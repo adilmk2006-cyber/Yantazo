@@ -98,7 +98,8 @@ interface LocHidden {
 export const obsLocation: GeneratorDef = {
   id: 'observation.location',
   category: 'observation',
-  version: 1,
+  // v2: the first hint called the middle row of a 3×3 or 5×5 grid "the bottom half".
+  version: 2,
   family: 'Location memory',
   description: 'Remember where objects were placed on a grid.',
   weight: 1,
@@ -121,6 +122,12 @@ export const obsLocation: GeneratorDef = {
     const tName = describeGlyph(glyphFor(t), { orientation: false });
     const col = (c: number) => String.fromCharCode(65 + (c % n));
     const row = (c: number) => Math.floor(c / n) + 1;
+    // On odd grids the middle row belongs to neither half.
+    const verticalPlace = (c: number) => {
+      const r = Math.floor(c / n);
+      if (n % 2 === 1 && r === (n - 1) / 2) return 'in the middle row of the grid';
+      return r < n / 2 ? 'in the top half of the grid' : 'in the bottom half of the grid';
+    };
     const memorize = { blocks: [{ type: 'visual' as const, visual: fig(scene), size: 'lg' as const }], exposureMs: 2000 + 900 * count, instruction: 'Memorise where each object is.' };
     if (ask === 'where') {
       const base: Visual = fig({ glyphs: [], lines: gridLines(n) });
@@ -130,7 +137,7 @@ export const obsLocation: GeneratorDef = {
         display: { memorize, blocks: [{ type: 'visual', visual: fig(glyphFor(t) ? { glyphs: [{ ...glyphFor(t), x: 50, y: 50, r: 20 }] } : { glyphs: [] }), size: 'sm', caption: 'Find this object' }] },
         interaction: { type: 'cell', base, rows: n, cols: n },
         answer: { type: 'cell', index: t.cell },
-        hints: [`It was ${row(t.cell) <= n / 2 ? 'in the top half' : 'in the bottom half'} of the grid.`, `It was in column ${col(t.cell)}.`, `It was in row ${row(t.cell)}.`],
+        hints: [`It was ${verticalPlace(t.cell)}.`, `It was in column ${col(t.cell)}.`, `It was in row ${row(t.cell)}.`],
         explanation: {
           answer: `Column ${col(t.cell)}, row ${row(t.cell)}.`,
           answerVisual: fig({ ...scene, glyphs: scene.glyphs.map((g, i) => (i === target ? { ...g, highlight: true } : g)) }),
