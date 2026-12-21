@@ -49,6 +49,7 @@ interaction: {
   glyphs?: Record<string, ShapeKind>;                               // draw a symbol as a shape
   unique?: number[][];          // groups that may not repeat a symbol — for the conflict aid only
   sumCages?: boolean;           // cage labels are plain totals — for the conflict aid only
+  edgeRule?: 'visible';         // edge clues count visible heights — for the conflict aid only
   // planned with kakuro: blocked?: { cell: number; down?: number; across?: number }[]
 }
 answer:   { type: 'grid-entry'; solution: string[] }
@@ -57,10 +58,12 @@ response: { type: 'grid-entry'; cells: (string | null)[] }
 
 Built with W1 (`src/ui/play/GridEntry.tsx`, helpers in `src/engine/grids/entry.ts`).
 The board is the static `numgrid` picture with a layer of focusable cells on
-top. The conflict aid checks only `unique` groups, `even` marks and (with
-`sumCages`) cage totals against what is on the board; it starts on when hints
-are allowed and off otherwise. The result view draws the player's grid (wrong
-or empty cells crossed and listed by name) beside the solution.
+top. The conflict aid checks only `unique` groups, `even` marks, (with
+`sumCages`) cage totals and (with `edgeRule`) the visible count of every
+full line against what is on the board; it starts on when hints
+are allowed and off otherwise. Edge cells name their clues ("top clue 3") and
+the full clue list is read out once. The result view draws the player's grid
+(wrong or empty cells crossed and listed by name) beside the solution.
 
 Correct when every playable cell that is not a given equals the solution;
 `score` = right empty cells ÷ empty cells. Validation: lengths match, givens

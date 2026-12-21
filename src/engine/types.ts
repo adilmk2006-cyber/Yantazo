@@ -277,6 +277,8 @@ export interface GridEntryInteraction {
   unique?: number[][];
   /** Cage labels are plain totals of numeric symbols (killer cages), for the same aid. */
   sumCages?: boolean;
+  /** Edge clues count visible heights (skyscrapers), for the same aid: a full line must match its clues. */
+  edgeRule?: 'visible';
 }
 
 export type Answer =

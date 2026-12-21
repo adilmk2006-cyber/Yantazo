@@ -313,4 +313,32 @@ describe('other renderers place things where the engine says', () => {
     expect(html).toContain('Cage 9: R2C2, R2C3.');
     expect(html).toContain('Wrong cells: R1C4.');
   });
+
+  it('edge clues sit outside their own row or column, on the named side', () => {
+    // distinct clue values so each one can be found: top 1–3, bottom 4–6, left 7–9 (as text)
+    const v: Visual = { kind: 'numgrid', rows: 3, cols: 3, values: new Array(9).fill(null), edges: { top: ['1', '2', '3'], bottom: ['4', '5', '6'], left: ['7', '8', '9'], right: [null, 'R', null] } };
+    const html = renderToStaticMarkup(<VisualView v={v} />);
+    const at = (t: string) => {
+      const m = html.match(new RegExp(`<text x="([\\d.]+)" y="([\\d.]+)"[^>]*>${t}</text>`))!;
+      return { x: Number(m[1]), y: Number(m[2]) };
+    };
+    // the grid spans 20..80 in both directions (margin 20, cells of 20)
+    const col = (x: number) => Math.floor((x - 20) / 20);
+    const row = (y: number) => Math.floor((y - 20) / 20);
+    ['1', '2', '3'].forEach((t, c) => {
+      expect(col(at(t).x), `top clue ${t}`).toBe(c);
+      expect(at(t).y).toBeLessThan(20);
+    });
+    ['4', '5', '6'].forEach((t, c) => {
+      expect(col(at(t).x), `bottom clue ${t}`).toBe(c);
+      expect(at(t).y).toBeGreaterThan(80);
+    });
+    ['7', '8', '9'].forEach((t, r) => {
+      expect(row(at(t).y - 4), `left clue ${t}`).toBe(r);
+      expect(at(t).x).toBeLessThan(20);
+    });
+    expect(row(at('R').y - 4)).toBe(1);
+    expect(at('R').x).toBeGreaterThan(80);
+    expect(html).toContain('Edge clues — top of column 1: 1; top of column 2: 2; top of column 3: 3; bottom of column 1: 4; bottom of column 2: 5; bottom of column 3: 6; left of row 1: 7; left of row 2: 8; left of row 3: 9; right of row 2: R.');
+  });
 });

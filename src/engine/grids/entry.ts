@@ -39,6 +39,16 @@ export function gridConflicts(it: GridEntryInteraction, cells: readonly (string 
       // over the total already, or full and short of it
       if (sum > total || (filled.length === vals.length && sum !== total)) cage.cells.forEach((i) => cells[i] !== null && bad.add(i));
     }
+  if (it.edgeRule === 'visible' && it.edges) {
+    const seen = (hs: number[]) => hs.reduce((acc, h) => (h > acc.max ? { max: h, n: acc.n + 1 } : acc), { max: 0, n: 0 }).n;
+    const check = (line: number[], start: string | null, end: string | null) => {
+      if (line.some((i) => cells[i] === null || cells[i] === undefined)) return;
+      const hs = line.map((i) => Number(cells[i]));
+      if ((start !== null && seen(hs) !== Number(start)) || (end !== null && seen(hs.slice().reverse()) !== Number(end))) line.forEach((i) => bad.add(i));
+    };
+    for (let r = 0; r < it.rows; r++) check(Array.from({ length: it.cols }, (_, c) => r * it.cols + c), it.edges.left[r], it.edges.right[r]);
+    for (let c = 0; c < it.cols; c++) check(Array.from({ length: it.rows }, (_, r) => r * it.cols + c), it.edges.top[c], it.edges.bottom[c]);
+  }
   return bad;
 }
 

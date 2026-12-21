@@ -21,6 +21,7 @@ import type { Cage, LogicResult, LogicStep, SudokuSpec, Tech } from '../../grids
 import { cellName, countSolutions, logicSolve, randomSolution, specFor, TIER_TECHS, unitsFor } from '../../grids/sudoku';
 import { bruteForceSolutions } from '../../grids/sudokuCheck';
 import { gridEntryVisual } from '../../grids/entry';
+import { narrateSteps } from '../../grids/narrate';
 
 type Variant = 'classic' | 'diagonal' | 'parity' | 'killer';
 type Theme = 'digits' | 'letters' | 'gems';
@@ -84,54 +85,11 @@ function hardest(used: Set<Tech>, tier: Difficulty): Tech | 'singles' {
 }
 
 const RANK: Record<Tech, number> = { naked: 0, hidden: 1, pointing: 2, pair: 2, parity: 3, cage: 3 };
-const isSingle = (t: Tech) => t === 'naked' || t === 'hidden';
-
 const NAMES: Record<Tech, string> = { naked: 'naked singles', hidden: 'hidden singles', pointing: 'pointing pairs', pair: 'naked pairs', parity: 'the even-cell rule', cage: 'cage sums' };
-const listing = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
-const MAX_LINES = 11;
 
-/**
- * The narrated solution: at least the first six steps, and every step up to
- * the last one that is not a single — so "the remaining cells follow by
- * singles" is always true. Routine singles below the puzzle's key technique
- * are summarised between key steps; a chain that is still too long keeps its
- * first nine lines and names (and counts) the deductions that follow.
- */
+/** The narrated solution (see `grids/narrate.ts`). */
 export function narrate(steps: LogicStep[], top: Tech | 'singles'): string[] {
-  const lastHard = steps.reduce((k, s, i) => (isSingle(s.tech) ? k : i), -1);
-  const firstTop = top === 'singles' ? -1 : steps.findIndex((s) => s.tech === top);
-  const need = Math.min(steps.length, Math.max(6, lastHard + 1, firstTop + 1));
-  const topRank = top === 'singles' ? 0 : RANK[top];
-  const placed = (list: LogicStep[]) => list.reduce((k, s) => k + s.placed.length, 0);
-  const follow = (k: number) => `cell${k === 1 ? '' : 's'} follow${k === 1 ? 's' : ''} by singles.`;
-  // entries cover steps [from, to)
-  const entries: { text: string; to: number }[] = [];
-  let runFrom = -1;
-  const flush = (to: number) => {
-    if (runFrom >= 0) entries.push({ text: `Then ${placed(steps.slice(runFrom, to))} more ${follow(placed(steps.slice(runFrom, to)))}`, to });
-    runFrom = -1;
-  };
-  steps.slice(0, need).forEach((s, i) => {
-    if (need > 10 && i >= 3 && isSingle(s.tech) && RANK[s.tech] < Math.max(1, topRank)) {
-      if (runFrom < 0) runFrom = i;
-      return;
-    }
-    flush(i);
-    entries.push({ text: s.text, to: i + 1 });
-  });
-  flush(need);
-  if (entries.length > MAX_LINES) {
-    const kept = entries.slice(0, 9);
-    const after = steps.slice(kept[kept.length - 1].to);
-    const hard = after.filter((s) => !isSingle(s.tech));
-    const kinds = [...new Set(hard.map((s) => NAMES[s.tech]))];
-    const tail = hard.length
-      ? `After that, ${hard.length} more deduction${hard.length === 1 ? '' : 's'} (${listing(kinds)}), with singles in between, fill the remaining ${placed(after)} cells.`
-      : `The remaining ${placed(after)} ${follow(placed(after))}`;
-    return [...kept.map((e) => e.text), tail];
-  }
-  const rest = placed(steps.slice(need));
-  return [...entries.map((e) => e.text), ...(rest ? [`The remaining ${rest} ${follow(rest)}`] : [])];
+  return narrateSteps(steps, { top, rank: RANK, names: NAMES, isSingle: (t) => t === 'naked' || t === 'hidden' });
 }
 
 /** Killer-lite cages: connected groups of 2–3 cells with distinct digits. */

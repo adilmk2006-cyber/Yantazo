@@ -9,6 +9,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { GameProvider } from '../GameContext';
 import { PuzzlePlayer } from './PuzzlePlayer';
 import { wingSudoku } from '../../engine/generators/wing/sudoku';
+import { wingSkyscrapers } from '../../engine/generators/wing/skyscrapers';
 import { buildPuzzle } from '../../engine/registry';
 import type { Difficulty, GridEntryInteraction, Puzzle } from '../../engine/types';
 import { RejectCandidate } from '../../engine/util';
@@ -258,6 +259,45 @@ describe('grid-entry input', () => {
     expect(label(cells[e])).not.toMatch(/breaks a rule/);
     fireEvent.click(toggle());
     expect(label(cells[e])).toMatch(/breaks a rule$/);
+  });
+
+  it('skyscrapers: edge cells name their clues, a clue list is read out, and a full line that breaks its clue is flagged', () => {
+    let p: Puzzle | null = null;
+    for (let i = 0; i < 200 && !p; i++) {
+      try {
+        const q = buildPuzzle(wingSkyscrapers, `ui-sky-${i}`, 1);
+        const e = (q.interaction as GridEntryInteraction).edges!;
+        if (e.left.some((x) => x !== null) && !(q.interaction as GridEntryInteraction).givens.some((g) => g !== null)) p = q;
+      } catch (e) {
+        if (!(e instanceof RejectCandidate)) throw e;
+      }
+    }
+    const { area, cells, it } = play(p!);
+    const e = it.edges!;
+    const r = e.left.findIndex((x) => x !== null);
+    expect(label(cells[r * it.cols])).toContain(`left clue ${e.left[r]}`);
+    const top = e.top.findIndex((x) => x !== null);
+    if (top >= 0) expect(label(cells[top])).toContain(`top clue ${e.top[top]}`);
+    expect(area.querySelector('p.sr-only')!.textContent).toMatch(/^Edge clues — /);
+    // fill row r with a Latin-valid order that shows the wrong number of heights from the left
+    const want = Number(e.left[r]);
+    const orders = [[1, 2, 3, 4], [4, 3, 2, 1], [2, 1, 4, 3], [1, 3, 2, 4], [3, 4, 1, 2]];
+    const seen = (o: number[]) => o.filter((h, k) => o.slice(0, k).every((x) => x < h)).length;
+    const bad = orders.find((o) => seen(o) !== want)!;
+    bad.forEach((h, c) => {
+      act(() => cells[r * it.cols + c].focus());
+      press(String(h));
+    });
+    for (let c = 0; c < it.cols; c++) expect(label(cells[r * it.cols + c])).toMatch(/breaks a rule$/);
+    // a fitting order is not flagged
+    const good = orders.find((o) => seen(o) === want && (e.right[r] === null || seen(o.slice().reverse()) === Number(e.right[r])));
+    if (good) {
+      good.forEach((h, c) => {
+        act(() => cells[r * it.cols + c].focus());
+        press(String(h));
+      });
+      for (let c = 0; c < it.cols; c++) expect(label(cells[r * it.cols + c])).not.toMatch(/breaks a rule/);
+    }
   });
 
   it('revealing shows the solution picture without a player grid', () => {

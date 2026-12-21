@@ -42,6 +42,14 @@ export function gridCellLabel(it: GridEntryInteraction, cells: readonly (string 
   for (const m of it.marks ?? []) if (m.cells.includes(i)) parts.push(m.style === 'even' ? 'must be even' : 'on a diagonal');
   const cage = it.cages?.find((c) => c.cells.includes(i));
   if (cage) parts.push(`cage ${cage.label}`);
+  if (it.edges) {
+    const r = Math.floor(i / it.cols);
+    const c = i % it.cols;
+    if (r === 0 && it.edges.top[c] !== null) parts.push(`top clue ${it.edges.top[c]}`);
+    if (r === it.rows - 1 && it.edges.bottom[c] !== null) parts.push(`bottom clue ${it.edges.bottom[c]}`);
+    if (c === 0 && it.edges.left[r] !== null) parts.push(`left clue ${it.edges.left[r]}`);
+    if (c === it.cols - 1 && it.edges.right[r] !== null) parts.push(`right clue ${it.edges.right[r]}`);
+  }
   if (opts.conflict) parts.push('breaks a rule');
   return parts.join(', ');
 }
