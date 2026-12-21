@@ -79,11 +79,12 @@ export function singleMoves(eq: string): Move[] {
       const rem = new Set(segs);
       rem.delete(s);
       const isOpI = ch === '+' || ch === '-';
-      // removing the only stick of "-" would leave nothing — not allowed
+      // What is left must be a valid character only when the stick leaves this
+      // character; a stick moved within one character (0 → 6) has no such step.
       const afterRemove = rem.size ? charFor(rem, isOpI) : null;
-      if (!afterRemove) continue;
       chars.forEach((ch2, j) => {
         if (ch2 === '=') return;
+        if (j !== i && !afterRemove) return;
         const base = j === i ? rem : new Set(DIGIT_SEGMENTS[ch2]);
         const isOpJ = ch2 === '+' || ch2 === '-';
         const pool = isOpJ ? ['h', 'v'] : ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
@@ -95,8 +96,8 @@ export function singleMoves(eq: string): Move[] {
           const newJ = charFor(added, isOpJ);
           if (!newJ) continue;
           const res = chars.slice();
-          res[i] = afterRemove;
-          res[j] = newJ; // when j === i this overwrites the removal with the re-placed stick
+          if (j !== i) res[i] = afterRemove!;
+          res[j] = newJ;
           out.push({ from: i, seg: s, to: j, seg2: t, result: res.join('') });
         }
       });
@@ -220,7 +221,9 @@ interface MatchHidden {
 export const riddleMatchsticks: GeneratorDef = {
   id: 'riddle.matchsticks',
   category: 'riddle',
-  version: 2,
+  // v3: moves inside one character (0 → 6) were missing from the move search, so
+  // some puzzles had a second fix and some "needs two moves" reasons were wrong.
+  version: 3,
   family: 'Matchstick equations',
   description: 'Move exactly one matchstick to make a false equation true.',
   weight: 1,
