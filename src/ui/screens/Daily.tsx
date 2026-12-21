@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { regeneratePuzzle } from '../../engine/registry';
-import type { Puzzle } from '../../engine/types';
+import type { Puzzle, PuzzleRef } from '../../engine/types';
 import { CATEGORY_INFO, DIFFICULTY_NAMES } from '../../engine/types';
 import { DAILY_SIZE, dailyRefs } from '../../state/daily';
 import { todayString } from '../../state/progress';
@@ -11,17 +11,26 @@ import { Icon } from '../components/Icon';
 export function DailyScreen() {
   const game = useGame();
   const date = todayString();
-  const { puzzles, error } = useMemo(() => {
-    try {
-      return { puzzles: dailyRefs(date).map((r) => regeneratePuzzle(r)), error: null as string | null };
-    } catch (e) {
-      return { puzzles: [] as (Puzzle | null)[], error: (e as Error).message };
-    }
-  }, [date]);
   const record = game.daily.find((d) => d.date === date);
+  // Once a day has been opened its refs are stored, so app updates cannot change it.
+  const stored = record?.refs;
+  const { refs, error } = useMemo(() => {
+    if (stored) return { refs: stored, error: null as string | null };
+    try {
+      return { refs: dailyRefs(date), error: null as string | null };
+    } catch (e) {
+      return { refs: [] as PuzzleRef[], error: (e as Error).message };
+    }
+  }, [date, stored]);
+  const puzzles = useMemo(() => refs.map((r) => regeneratePuzzle(r)), [refs]);
+  const retired = useMemo(() => puzzles.flatMap((p, i) => (p ? [] : [i])), [puzzles]);
+  const { openDaily } = game;
+  useEffect(() => {
+    if (refs.length) openDaily(date, refs, retired);
+  }, [openDaily, date, refs, retired]);
   const [active, setActive] = useState<number | null>(null);
   const results = record?.results ?? new Array(DAILY_SIZE).fill(null);
-  const firstOpen = results.findIndex((r) => !r);
+  const firstOpen = results.findIndex((r, i) => !r && puzzles[i]);
 
   if (active !== null && puzzles[active]) {
     const p = puzzles[active] as Puzzle;
@@ -90,13 +99,15 @@ export function DailyScreen() {
               </div>
             </li>
           ) : (
-            <li key={i} className="daily-item">
-              This puzzle could not be rebuilt (the generator has changed since it was created).
+            <li key={i} className="daily-item is-retired">
+              <span>
+                <strong>Retired by an update.</strong> This puzzle can no longer be rebuilt exactly, so it does not count today — the other puzzles still complete the day.
+              </span>
             </li>
           ),
         )}
       </ol>
-      {record?.completed && <p className="success-note">All five done today. Come back tomorrow for a new set!</p>}
+      {record?.completed && <p className="success-note">{retired.length ? 'Every remaining puzzle is done today.' : 'All five done today.'} Come back tomorrow for a new set!</p>}
     </div>
   );
 }

@@ -12,6 +12,10 @@ import { RejectCandidate } from '../engine/util';
 import { load, setStorageBackend } from '../state/storage';
 import type { KeyValueStore } from '../state/storage';
 import type { Profile } from '../state/progress';
+import { todayString } from '../state/progress';
+import { dailyRefs } from '../state/daily';
+import { PREFIX } from '../state/storage';
+import type { DailyRecord } from '../state/stores';
 
 class MapStore implements KeyValueStore {
   map = new Map<string, string>();
@@ -255,5 +259,37 @@ describe('screen error boundary', () => {
     );
     expect(screen.getByText('home again')).toBeTruthy();
     quiet.mockRestore();
+  });
+});
+
+describe('daily challenge after an update', () => {
+  it('shows a retired puzzle, keeps the stored set, and completes the day without it', () => {
+    const today = todayString();
+    const refs = dailyRefs(today).map((r, i) => (i === 1 ? { ...r, version: 999 } : r));
+    const store = new MapStore();
+    const stored: DailyRecord = { date: today, results: [null, null, null, null, null], completed: false, xp: 0, refs };
+    store.setItem(`${PREFIX}daily`, JSON.stringify([stored]));
+    setStorageBackend(store);
+    window.location.hash = '#/daily';
+    render(<App />);
+    expect(screen.getAllByText('Retired by an update.')).toHaveLength(1);
+    // play through: skip every puzzle that can still be played
+    for (let guard = 0; guard < 20; guard++) {
+      const skip = screen.queryByRole('button', { name: /Skip/ });
+      if (skip) {
+        fireEvent.click(skip); // Skip moves straight on to the next daily puzzle
+        continue;
+      }
+      const play = screen.queryAllByRole('button', { name: 'Play' });
+      if (!play.length) break;
+      fireEvent.click(play[0]);
+    }
+    const saved = load<DailyRecord[]>('daily', []).find((d) => d.date === today)!;
+    expect(saved.refs).toEqual(refs);
+    expect(saved.retired).toEqual([1]);
+    expect(saved.results.filter(Boolean)).toHaveLength(4);
+    expect(saved.completed).toBe(true);
+    expect(load<Profile | null>('profile', null)?.daily.streak).toBe(1);
+    expect(screen.getByText(/Every remaining puzzle is done today/)).toBeTruthy();
   });
 });

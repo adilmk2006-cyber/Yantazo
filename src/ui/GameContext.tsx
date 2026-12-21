@@ -15,6 +15,7 @@ import type { CaseProgress, DailyRecord, RecentPuzzle, SavedPuzzle, SessionSumma
 import {
   DEFAULT_SETTINGS,
   LIMITS,
+  dailyComplete,
   emptyCaseProgress,
   pushBounded,
   refKey,
@@ -51,6 +52,8 @@ interface GameState {
   removeSaved(ref: PuzzleRef): void;
   addSession(s: SessionSummary): void;
   setDailyResult(date: string, index: number, outcome: DailyRecord['results'][number], size: number, xp: number): void;
+  /** Stores the day's refs the first time it is opened, and which of them an update retired. */
+  openDaily(date: string, refs: PuzzleRef[], retired: number[]): void;
   updateCase(id: string, fn: (c: CaseProgress) => CaseProgress): void;
   mysterySolved(perfect: boolean, firstTime: boolean): void;
   resetHistory(): void;
@@ -180,11 +183,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const setDailyResult = useCallback(
     (date: string, index: number, outcome: DailyRecord['results'][number], size: number, xp: number) => {
       const list = dailyRef.current;
-      const existing = list.find((d) => d.date === date) ?? { date, results: new Array(size).fill(null), completed: false, xp: 0 };
+      const existing: DailyRecord = list.find((d) => d.date === date) ?? { date, results: new Array(size).fill(null), completed: false, xp: 0 };
       if (existing.results[index]) return; // only the first result of the day counts
       const results = existing.results.slice();
       results[index] = outcome;
-      const completed = results.every((r) => r !== null);
+      const completed = dailyComplete({ results, retired: existing.retired });
       const next = pushBounded(list.filter((d) => d.date !== date), { ...existing, results, completed, xp: existing.xp + xp }, LIMITS.dailyDays);
       dailyRef.current = next;
       setDaily(next);
@@ -197,6 +200,22 @@ export function GameProvider({ children }: { children: ReactNode }) {
       }
     },
     [setDaily, setProfile, pushToast, announce],
+  );
+
+  const openDaily = useCallback(
+    (date: string, refs: PuzzleRef[], retired: number[]) => {
+      const list = dailyRef.current;
+      const existing = list.find((d) => d.date === date);
+      const sameRetired = (a: number[] = [], b: number[] = []) => a.length === b.length && a.every((i) => b.includes(i));
+      if (existing?.refs && sameRetired(existing.retired, retired)) return;
+      const base: DailyRecord = existing ?? { date, results: new Array(refs.length).fill(null), completed: false, xp: 0 };
+      const rec: DailyRecord = { ...base, refs: base.refs ?? refs, retired: [...new Set([...(base.retired ?? []), ...retired])].sort((a, b) => a - b) };
+      if (!rec.retired!.length) delete rec.retired;
+      const next = pushBounded(list.filter((d) => d.date !== date), rec, LIMITS.dailyDays);
+      dailyRef.current = next;
+      setDaily(next);
+    },
+    [setDaily],
   );
 
   const updateCase = useCallback((id: string, fn: (c: CaseProgress) => CaseProgress) => setCases((all) => ({ ...all, [id]: fn(all[id] ?? emptyCaseProgress()) })), [setCases]);
@@ -247,6 +266,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       removeSaved,
       addSession,
       setDailyResult,
+      openDaily,
       updateCase,
       mysterySolved,
       resetHistory,
@@ -257,7 +277,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       storageWarning: storageWarning ?? (storageIsPersistent() ? null : 'Your browser is blocking local storage, so progress will not be kept after you close this tab.'),
       persistent: storageIsPersistent(),
     }),
-    [settings, setSettings, profile, history, recent, saved, sessions, daily, cases, record, noteShown, toggleSave, isSaved, removeSaved, addSession, setDailyResult, updateCase, mysterySolved, resetHistory, resetAll, toasts, pushToast, dismissToast, storageWarning],
+    [settings, setSettings, profile, history, recent, saved, sessions, daily, cases, record, noteShown, toggleSave, isSaved, removeSaved, addSession, setDailyResult, openDaily, updateCase, mysterySolved, resetHistory, resetAll, toasts, pushToast, dismissToast, storageWarning],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

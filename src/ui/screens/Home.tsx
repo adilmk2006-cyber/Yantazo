@@ -11,6 +11,7 @@ export function Home() {
   const lvl = levelFor(profile.xp);
   const today = daily.find((d) => d.date === todayString());
   const doneToday = today ? today.results.filter(Boolean).length : 0;
+  const countToday = DAILY_SIZE - (today?.retired?.length ?? 0);
   const solvedCases = CASES.filter((c) => cases[c.id]?.solved).length;
   return (
     <div className="screen home">
@@ -65,7 +66,7 @@ export function Home() {
             <Icon name="calendar" /> Daily challenge
           </h3>
           <p>
-            {doneToday === DAILY_SIZE ? 'Completed today — come back tomorrow.' : `${doneToday} of ${DAILY_SIZE} puzzles done today.`} Streak: {profile.daily.streak} day{profile.daily.streak === 1 ? '' : 's'}.
+            {today?.completed ? 'Completed today — come back tomorrow.' : `${doneToday} of ${countToday} puzzles done today.`} Streak: {profile.daily.streak} day{profile.daily.streak === 1 ? '' : 's'}.
           </p>
         </a>
         <a className="card" href={href('/dashboard')}>

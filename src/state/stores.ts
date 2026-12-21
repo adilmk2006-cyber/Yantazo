@@ -144,11 +144,36 @@ export interface DailyRecord {
   results: (Outcome | null)[];
   completed: boolean;
   xp: number;
+  /**
+   * The day's puzzles, stored when the day is first opened so that later app
+   * updates cannot change them. Records saved before this field existed have none.
+   */
+  refs?: PuzzleRef[];
+  /** Indices of stored refs that an update retired: shown as retired, never counted. */
+  retired?: number[];
 }
+
+const OUTCOMES: readonly Outcome[] = ['correct', 'incorrect', 'revealed', 'skipped'];
 
 export function sanitizeDaily(raw: unknown): DailyRecord[] | null {
   if (!Array.isArray(raw)) return null;
-  return raw.filter((x) => isObject(x) && typeof x.date === 'string' && Array.isArray(x.results)).slice(-LIMITS.dailyDays) as DailyRecord[];
+  return raw
+    .filter((x) => isObject(x) && typeof x.date === 'string' && Array.isArray(x.results))
+    .map((x) => {
+      const results = (x.results as unknown[]).map((r) => (OUTCOMES.includes(r as Outcome) ? (r as Outcome) : null));
+      const rec: DailyRecord = { date: x.date as string, results, completed: !!x.completed, xp: Number.isFinite(x.xp) ? (x.xp as number) : 0 };
+      if (Array.isArray(x.refs) && x.refs.length === results.length && x.refs.every(isRef))
+        rec.refs = (x.refs as PuzzleRef[]).map((r) => ({ generator: r.generator, version: r.version, difficulty: r.difficulty, seed: r.seed }));
+      if (Array.isArray(x.retired)) rec.retired = [...new Set((x.retired as unknown[]).filter((i): i is number => Number.isInteger(i) && (i as number) >= 0 && (i as number) < results.length))];
+      return rec;
+    })
+    .slice(-LIMITS.dailyDays);
+}
+
+/** A day counts as completed when every puzzle that was not retired has a result (and at least one does). */
+export function dailyComplete(rec: Pick<DailyRecord, 'results' | 'retired'>): boolean {
+  const retired = rec.retired ?? [];
+  return rec.results.some((r) => r !== null) && rec.results.every((r, i) => r !== null || retired.includes(i));
 }
 
 /* ---------------- murder mysteries ---------------- */
