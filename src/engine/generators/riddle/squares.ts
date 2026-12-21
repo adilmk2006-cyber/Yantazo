@@ -4,7 +4,7 @@ import { buildChoices } from '../../generator';
 import type { Puzzle } from '../../types';
 import type { Cell } from '../../spatial/poly';
 import { isConnected } from '../../spatial/poly';
-import { range, reject } from '../../util';
+import { reject } from '../../util';
 
 export function countShapes(cells: Cell[], W: number, H: number, squaresOnly: boolean): Map<string, number> {
   const has = new Set(cells.map(([x, y]) => `${x},${y}`));
@@ -24,6 +24,42 @@ export function countShapes(cells: Cell[], W: number, H: number, squaresOnly: bo
   return out;
 }
 
+function reachesOutside(start: Cell, missing: Cell[], W: number, H: number): boolean {
+  const gone = new Set(missing.map(([x, y]) => `${x},${y}`));
+  const seen = new Set([`${start[0]},${start[1]}`]);
+  const stack: Cell[] = [start];
+  while (stack.length) {
+    const [x, y] = stack.pop()!;
+    if (x === 0 || y === 0 || x === W - 1 || y === H - 1) return true;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const k = `${x + dx},${y + dy}`;
+      if (gone.has(k) && !seen.has(k)) {
+        seen.add(k);
+        stack.push([x + dx, y + dy]);
+      }
+    }
+  }
+  return false;
+}
+
+/** Rectangles whose four sides are drawn lines (every cell draws its own outline). */
+export function countDrawnRectangles(cells: Cell[], W: number, H: number, squaresOnly: boolean): number {
+  const drawn = new Set<string>();
+  for (const [x, y] of cells) for (const e of [`h${x},${y}`, `h${x},${y + 1}`, `v${x},${y}`, `v${x + 1},${y}`]) drawn.add(e);
+  let n = 0;
+  for (let x1 = 0; x1 < W; x1++)
+    for (let x2 = x1 + 1; x2 <= W; x2++)
+      for (let y1 = 0; y1 < H; y1++)
+        for (let y2 = y1 + 1; y2 <= H; y2++) {
+          if (squaresOnly && x2 - x1 !== y2 - y1) continue;
+          let closed = true;
+          for (let x = x1; x < x2 && closed; x++) closed = drawn.has(`h${x},${y1}`) && drawn.has(`h${x},${y2}`);
+          for (let y = y1; y < y2 && closed; y++) closed = drawn.has(`v${x1},${y}`) && drawn.has(`v${x2},${y}`);
+          if (closed) n++;
+        }
+  return n;
+}
+
 interface SqHidden {
   cells: Cell[];
   W: number;
@@ -35,7 +71,9 @@ interface SqHidden {
 export const riddleSquares: GeneratorDef = {
   id: 'riddle.squares',
   category: 'riddle',
-  version: 1,
+  // v2: a missing cell surrounded by other cells was invisible in the drawing but
+  // still removed from the count; such figures are now rejected.
+  version: 2,
   family: 'Counting figures',
   description: 'Count every square or rectangle hidden in a grid figure.',
   weight: 0.8,
@@ -49,6 +87,10 @@ export const riddleSquares: GeneratorDef = {
     const missing = rng.sample(all, missingCount);
     const cells = all.filter((c) => !missing.includes(c));
     if (!isConnected(cells)) reject('figure falls apart');
+    // A missing cell boxed in by present cells is invisible (its four edges are
+    // still drawn by its neighbours), so the drawing would show a full grid.
+    // Every missing cell must reach the outside through missing cells.
+    if (missing.some((m) => !reachesOutside(m, missing, W, H))) reject('a missing cell would be invisible');
     const counts = countShapes(cells, W, H, squaresOnly);
     const total = [...counts.values()].reduce((a, b) => a + b, 0);
     const unit = counts.get('1×1') ?? 0;
@@ -89,17 +131,9 @@ export const riddleSquares: GeneratorDef = {
   verify(p: Puzzle) {
     const h = p.hidden as unknown as SqHidden;
     const total = [...countShapes(h.cells, h.W, h.H, h.squaresOnly).values()].reduce((a, b) => a + b, 0);
-    // independent brute force over all corner pairs
-    const has = new Set(h.cells.map(([x, y]) => `${x},${y}`));
-    let brute = 0;
-    for (const x1 of range(h.W)) for (const y1 of range(h.H)) for (const x2 of range(h.W)) for (const y2 of range(h.H)) {
-      if (x2 < x1 || y2 < y1) continue;
-      if (h.squaresOnly && x2 - x1 !== y2 - y1) continue;
-      let ok = true;
-      for (let x = x1; x <= x2 && ok; x++) for (let y = y1; y <= y2 && ok; y++) if (!has.has(`${x},${y}`)) ok = false;
-      if (ok) brute++;
-    }
-    if (brute !== total || p.answer.type !== 'number' || p.answer.value !== total) return ['count mismatch'];
+    // Independent count from the drawing itself: rectangles whose sides are all drawn lines.
+    const drawn = countDrawnRectangles(h.cells, h.W, h.H, h.squaresOnly);
+    if (drawn !== total || p.answer.type !== 'number' || p.answer.value !== total) return [`count mismatch: ${total} by cells, ${drawn} in the drawing`];
     return [];
   },
 };
