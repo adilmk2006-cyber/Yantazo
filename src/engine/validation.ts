@@ -152,6 +152,27 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
       if (ans.indices.some((i) => i < 0 || i >= it.figure.glyphs.length)) fail('glyph answer out of range');
       break;
     }
+    case 'grid-entry': {
+      if (ans.type !== 'grid-entry') {
+        fail('grid-entry interaction needs a grid-entry answer');
+        break;
+      }
+      const size = it.rows * it.cols;
+      if (it.givens.length !== size || ans.solution.length !== size) fail('grid size mismatch');
+      if (it.symbols.length !== it.keys.length || it.symbols.length !== it.symbolNames.length) fail('symbols, keys and names must line up');
+      if (new Set(it.keys.map((k) => k.toLowerCase())).size !== it.keys.length) fail('duplicate entry keys');
+      // N toggles notes; keys are typed one character at a time
+      if (it.keys.some((k) => k.length !== 1 || k.toLowerCase() === 'n' || k === ' ')) fail('entry keys must be single characters other than N and space');
+      for (const g of it.unique ?? []) if (g.some((i) => i < 0 || i >= size)) fail('conflict group outside the grid');
+      for (const m of it.marks ?? []) if (m.cells.some((i) => i < 0 || i >= size)) fail('mark outside the grid');
+      if (ans.solution.some((x) => !it.symbols.includes(x))) fail('solution uses a symbol the player cannot enter');
+      if (it.givens.some((g, i) => g !== null && g !== ans.solution[i])) fail('a given disagrees with the solution');
+      if (!it.givens.some((g) => g === null)) fail('nothing left to fill');
+      if (it.boxes && it.boxes.length !== size) fail('box map size mismatch');
+      for (const c of it.cages ?? []) if (c.cells.some((i) => i < 0 || i >= size)) fail('cage outside the grid');
+      if (containsWord(hintText, ans.solution.join(''))) fail('a hint spells out the solution');
+      break;
+    }
     case 'open': {
       if (ans.type !== 'self' || !ans.model.trim() || ans.keyPoints.length === 0) fail('open puzzle needs a model answer and key points');
       break;

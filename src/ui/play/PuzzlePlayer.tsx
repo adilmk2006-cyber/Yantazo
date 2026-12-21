@@ -13,6 +13,8 @@ import { Blocks } from '../render/BlockView';
 import { VisualView } from '../render/VisualView';
 import { Icon } from '../components/Icon';
 import { AssignInput, CellInput, ChoiceGrid, ChoiceInput, GlyphInput, InvestigationInput, MultiInput, NumberInput, OpenInput, OrderInput, SequenceInput, TextInput } from './inputs';
+import { GridEntryInput } from './GridEntry';
+import { gridCellName, gridEntryVisual, gridWrongCells } from '../../engine/grids/entry';
 
 export interface PlayerProps {
   puzzle: Puzzle;
@@ -48,6 +50,8 @@ function isComplete(p: Puzzle, r: PlayerResponse | null): boolean {
       return p.interaction.type === 'glyphs' && r.indices.length === p.interaction.count;
     case 'multi':
       return r.ids.length > 0;
+    case 'grid-entry':
+      return p.interaction.type === 'grid-entry' && p.interaction.givens.every((g, i) => g !== null || (r.cells[i] ?? null) !== null);
     default:
       return true;
   }
@@ -244,7 +248,7 @@ export function PuzzlePlayer(props: PlayerProps) {
 
       {phase === 'solve' && (
         <section className="answer-area" aria-label="Your answer">
-          <AnswerInput puzzle={puzzle} value={response} onChange={setResponse} disabled={false} />
+          <AnswerInput puzzle={puzzle} value={response} onChange={setResponse} disabled={false} hintsEnabled={hintsEnabled} />
           <HintPanel hints={puzzle.hints} shown={hints} enabled={hintsEnabled} onMore={() => setHints((h) => Math.min(3, h + 1))} />
           <div className="actions">
             <button type="button" className="btn btn-primary" onClick={submit} disabled={!isComplete(puzzle, response)}>
@@ -375,7 +379,7 @@ function HintPanel({ hints, shown, enabled, onMore }: { hints: string[]; shown: 
   );
 }
 
-export function AnswerInput({ puzzle, value, onChange, disabled }: { puzzle: Puzzle; value: PlayerResponse | null; onChange(r: PlayerResponse | null): void; disabled: boolean }) {
+export function AnswerInput({ puzzle, value, onChange, disabled, hintsEnabled = true }: { puzzle: Puzzle; value: PlayerResponse | null; onChange(r: PlayerResponse | null): void; disabled: boolean; hintsEnabled?: boolean }) {
   const it = puzzle.interaction;
   switch (it.type) {
     case 'choice':
@@ -400,6 +404,8 @@ export function AnswerInput({ puzzle, value, onChange, disabled }: { puzzle: Puz
       return <InvestigationInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'open':
       return <OpenInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
+    case 'grid-entry':
+      return <GridEntryInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
   }
 }
 
@@ -430,6 +436,14 @@ function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
       return `${r.indices.length} object${r.indices.length === 1 ? '' : 's'} selected`;
     case 'self':
       return r.text;
+    case 'grid-entry': {
+      if (it.type !== 'grid-entry' || puzzle.answer.type !== 'grid-entry') return null;
+      const open = it.givens.filter((g) => g === null).length;
+      const wrong = gridWrongCells(it, puzzle.answer.solution, r.cells);
+      if (!wrong.length) return `the grid below — all ${open} cells you filled are right.`;
+      const names = wrong.map((i) => gridCellName(i, it.cols));
+      return `the grid below — ${wrong.length} of ${open} cells are wrong or empty (${names.length > 8 ? `${names.slice(0, 8).join(', ')} …` : names.join(', ')}), each marked with a cross.`;
+    }
   }
 }
 
@@ -471,6 +485,11 @@ function ResultPanel({
   const correctChoice = puzzle.answer.type === 'choice' ? puzzle.answer.correct : null;
   const choiceList = it.type === 'choice' || it.type === 'investigation' ? it.choices : null;
   const steps = useMemo(() => (allSteps ? ex.steps : ex.steps.slice(0, 6)), [allSteps, ex.steps]);
+  // grid answers: the player's grid (wrong cells crossed) beside the solution
+  const yourGrid =
+    it.type === 'grid-entry' && puzzle.answer.type === 'grid-entry' && response?.type === 'grid-entry' && result.outcome !== 'revealed'
+      ? gridEntryVisual(it, response.cells, gridWrongCells(it, puzzle.answer.solution, response.cells))
+      : null;
 
   return (
     <section className={`result result-${result.outcome}`} aria-live="polite" aria-labelledby="result-heading">
@@ -495,9 +514,23 @@ function ResultPanel({
       <div className="correct-answer">
         <span className="label">Correct answer</span>
         <p className="answer-text">{ex.answer}</p>
-        {ex.answerVisual && (
+        {ex.answerVisual && !yourGrid && (
           <div className="answer-visual">
             <VisualView v={ex.answerVisual} size="md" />
+          </div>
+        )}
+        {yourGrid && (
+          <div className="grid-compare">
+            <figure>
+              <VisualView v={yourGrid} size="md" />
+              <figcaption>Your grid{yourGrid.wrong?.length ? ' (wrong cells crossed)' : ''}</figcaption>
+            </figure>
+            {ex.answerVisual && (
+              <figure>
+                <VisualView v={ex.answerVisual} size="md" />
+                <figcaption>Solution</figcaption>
+              </figure>
+            )}
           </div>
         )}
       </div>

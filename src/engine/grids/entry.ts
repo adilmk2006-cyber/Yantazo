@@ -1,0 +1,69 @@
+/**
+ * Pure helpers for `grid-entry` puzzles, shared by the input component and the
+ * result view: cell names, the rule conflicts already on the board (the
+ * optional "highlight conflicts" aid — never solution information) and the
+ * picture of a filled grid.
+ */
+import type { GridEntryInteraction, NumGridVisual } from '../types';
+
+/** "R2C3" — row 2, column 3 (1-based). */
+export function gridCellName(i: number, cols: number): string {
+  return `R${Math.floor(i / cols) + 1}C${(i % cols) + 1}`;
+}
+
+/** Cells that break a rule given by the interaction, judged only from what is on the board. */
+export function gridConflicts(it: GridEntryInteraction, cells: readonly (string | null)[]): Set<number> {
+  const bad = new Set<number>();
+  for (const group of it.unique ?? []) {
+    const at = new Map<string, number[]>();
+    for (const i of group) {
+      const v = cells[i];
+      if (v === null || v === undefined) continue;
+      at.set(v, [...(at.get(v) ?? []), i]);
+    }
+    for (const list of at.values()) if (list.length > 1) list.forEach((i) => bad.add(i));
+  }
+  for (const m of it.marks ?? []) {
+    if (m.style !== 'even') continue;
+    for (const i of m.cells) {
+      const n = Number(cells[i]);
+      if (cells[i] !== null && Number.isInteger(n) && n % 2 !== 0) bad.add(i);
+    }
+  }
+  if (it.sumCages)
+    for (const cage of it.cages ?? []) {
+      const total = Number(cage.label);
+      const vals = cage.cells.map((i) => cells[i]);
+      const filled = vals.filter((v): v is string => v !== null && v !== undefined).map(Number);
+      const sum = filled.reduce((s, x) => s + x, 0);
+      // over the total already, or full and short of it
+      if (sum > total || (filled.length === vals.length && sum !== total)) cage.cells.forEach((i) => cells[i] !== null && bad.add(i));
+    }
+  return bad;
+}
+
+/** The grid as a picture (result view): the interaction's structure with these values. */
+export function gridEntryVisual(it: GridEntryInteraction, values: readonly (string | null)[], wrong: number[] = []): NumGridVisual {
+  const even = (it.marks ?? []).filter((m) => m.style === 'even').flatMap((m) => m.cells);
+  const names = Object.fromEntries(it.symbols.map((s, i) => [s, it.symbolNames[i]]).filter(([s, n]) => s !== n));
+  return {
+    kind: 'numgrid',
+    rows: it.rows,
+    cols: it.cols,
+    values: values.slice(),
+    given: it.givens.map((g) => g !== null),
+    ...(it.boxes ? { boxes: it.boxes } : {}),
+    ...(it.cages ? { cages: it.cages } : {}),
+    ...(even.length ? { shaded: even } : {}),
+    ...((it.marks ?? []).some((m) => m.style === 'diagonal') ? { diagonals: true } : {}),
+    ...(it.edges ? { edges: it.edges } : {}),
+    ...(it.glyphs ? { glyphs: it.glyphs } : {}),
+    ...(Object.keys(names).length ? { names } : {}),
+    ...(wrong.length ? { wrong } : {}),
+  };
+}
+
+/** Open cells whose value differs from the solution (empty ones included). */
+export function gridWrongCells(it: GridEntryInteraction, solution: readonly string[], cells: readonly (string | null)[]): number[] {
+  return it.givens.map((g, i) => (g === null && cells[i] !== solution[i] ? i : -1)).filter((i) => i >= 0);
+}

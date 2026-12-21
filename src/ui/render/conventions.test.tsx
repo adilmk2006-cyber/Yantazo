@@ -273,4 +273,44 @@ describe('other renderers place things where the engine says', () => {
     expect(count('-')).toBe(1);
     expect(count('=')).toBe(2);
   });
+
+  it('number grids draw cell i at column i mod n, row i div n, with boxes, cages and marks where stated', () => {
+    // 4×4, values 0..15 as text so every cell is identifiable
+    const values = Array.from({ length: 16 }, (_, i) => String(i));
+    const boxes = [0, 0, 1, 1, 0, 0, 1, 1, 2, 2, 3, 3, 2, 2, 3, 3];
+    const v: Visual = { kind: 'numgrid', rows: 4, cols: 4, values, boxes, cages: [{ cells: [5, 6], label: '9' }], shaded: [15], wrong: [3], given: values.map((_, i) => i === 0) };
+    const html = renderToStaticMarkup(<VisualView v={v} />);
+    const texts = [...html.matchAll(/<text x="([\d.]+)" y="([\d.]+)"[^>]*class="ng-value[^"]*"[^>]*>(\d+)<\/text>/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), i: Number(m[3]) }));
+    expect(texts).toHaveLength(16);
+    for (const t of texts) {
+      const col = Math.floor((t.x - 2) / 20);
+      const row = Math.floor((t.y - 2) / 20);
+      expect([row, col], `cell ${t.i}`).toEqual([Math.floor(t.i / 4), t.i % 4]);
+    }
+    // only cell 0 is drawn as a given
+    expect((html.match(/ng-value is-given/g) ?? []).length).toBe(1);
+    expect(html).toMatch(/class="ng-value is-given"[^>]*>0</);
+    // thick box lines exactly between the 2×2 boxes: one vertical and one horizontal line through the middle
+    const thick = [...html.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)" class="ng-line-box"/g)].map((m) => m.slice(1).map(Number));
+    expect(thick).toHaveLength(8); // 4 vertical unit segments at x = 42, 4 horizontal at y = 42
+    expect(thick.every(([x1, y1, x2, y2]) => (x1 === 42 && x2 === 42) || (y1 === 42 && y2 === 42))).toBe(true);
+    // the cage outline surrounds cells 5 and 6 only (row 1, columns 1–2) and carries its label in cell 5
+    const cage = [...html.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)" class="ng-cage"/g)].map((m) => m.slice(1).map(Number));
+    expect(cage).toHaveLength(6); // 2 top + 2 bottom + left + right
+    for (const [x1, y1, x2, y2] of cage) {
+      expect(Math.min(x1, x2)).toBeGreaterThanOrEqual(22);
+      expect(Math.max(x1, x2)).toBeLessThanOrEqual(62);
+      expect(Math.min(y1, y2)).toBeGreaterThanOrEqual(22);
+      expect(Math.max(y1, y2)).toBeLessThanOrEqual(42);
+    }
+    expect(html).toMatch(/<text x="25" y="28.2" class="ng-cage-label">9<\/text>/);
+    // shading on cell 15 (bottom right), the wrong mark on cell 3 (top right)
+    expect(html).toMatch(/<rect x="62" y="62" width="20" height="20" fill="url\(#[^)]+\)" class="ng-shaded"/);
+    expect(html).toMatch(/<g class="ng-wrong"><rect x="63.2" y="3.2"/);
+    // and the spoken description agrees
+    expect(html).toContain('Row 1: 0, 1, 2, 3.');
+    expect(html).toContain('Shaded (even) cells: R4C4.');
+    expect(html).toContain('Cage 9: R2C2, R2C3.');
+    expect(html).toContain('Wrong cells: R1C4.');
+  });
 });

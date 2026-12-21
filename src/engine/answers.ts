@@ -124,6 +124,13 @@ export function checkResponse(p: Puzzle, r: PlayerResponse): CheckResult {
       const score = r.verdict === 'match' ? 1 : r.verdict === 'partial' ? 0.5 : 0;
       return { correct: r.verdict === 'match', score, selfAssessed: true };
     }
+    case 'grid-entry': {
+      if (a.type !== 'grid-entry' || p.interaction.type !== 'grid-entry') return result(false);
+      const it = p.interaction;
+      const open = a.solution.map((_, i) => i).filter((i) => it.givens[i] === null);
+      const right = open.filter((i) => r.cells[i] === a.solution[i]).length;
+      return { correct: right === open.length, score: open.length ? right / open.length : 1, detail: `${right} of ${open.length} cells correct` };
+    }
   }
 }
 
@@ -155,6 +162,8 @@ export function correctResponse(p: Puzzle): PlayerResponse {
       return { type: 'glyphs', indices: a.indices.slice() };
     case 'self':
       return { type: 'self', text: a.model, verdict: 'match' };
+    case 'grid-entry':
+      return { type: 'grid-entry', cells: a.solution.slice() };
   }
 }
 
@@ -193,5 +202,13 @@ export function wrongResponse(p: Puzzle): PlayerResponse | null {
       return { type: 'glyphs', indices: a.indices.map((i) => i + 1000) };
     case 'self':
       return null;
+    case 'grid-entry': {
+      const it = p.interaction;
+      if (it.type !== 'grid-entry') return null;
+      const cells = a.solution.slice() as (string | null)[];
+      const i = it.givens.findIndex((g) => g === null);
+      cells[i] = it.symbols.find((x) => x !== a.solution[i]) ?? null;
+      return { type: 'grid-entry', cells };
+    }
   }
 }

@@ -38,18 +38,29 @@ Common rules for every new type:
 interaction: {
   type: 'grid-entry';
   rows: number; cols: number;
-  symbols: string[];            // what may be typed, in order ('1'..'6', 'A'..'D')
-  symbolNames?: string[];       // spoken names, parallel to symbols (themes: 'Mercury')
+  symbols: string[];            // what may be typed, in order ('1'..'6', 'A'..'D', 'circle')
+  keys: string[];               // the key that enters each symbol (single characters; never N or space)
+  symbolNames: string[];        // spoken names, parallel to symbols (themes: 'diamond')
   givens: (string | null)[];    // rows*cols; null = player fills it
   boxes?: number[];             // box id per cell (thick outlines between boxes)
   cages?: { cells: number[]; label: string }[];          // '12+', '3÷', '7'
   edges?: { top: (string | null)[]; bottom: (string | null)[]; left: (string | null)[]; right: (string | null)[] };
-  blocked?: { cell: number; down?: number; across?: number }[];   // kakuro clue / black cells
   marks?: { cells: number[]; style: 'even' | 'diagonal' }[];       // parity shading, diagonals
+  glyphs?: Record<string, ShapeKind>;                               // draw a symbol as a shape
+  unique?: number[][];          // groups that may not repeat a symbol — for the conflict aid only
+  sumCages?: boolean;           // cage labels are plain totals — for the conflict aid only
+  // planned with kakuro: blocked?: { cell: number; down?: number; across?: number }[]
 }
-answer:   { type: 'grid-entry'; solution: string[] }      // '' for blocked cells
+answer:   { type: 'grid-entry'; solution: string[] }
 response: { type: 'grid-entry'; cells: (string | null)[] }
 ```
+
+Built with W1 (`src/ui/play/GridEntry.tsx`, helpers in `src/engine/grids/entry.ts`).
+The board is the static `numgrid` picture with a layer of focusable cells on
+top. The conflict aid checks only `unique` groups, `even` marks and (with
+`sumCages`) cage totals against what is on the board; it starts on when hints
+are allowed and off otherwise. The result view draws the player's grid (wrong
+or empty cells crossed and listed by name) beside the solution.
 
 Correct when every playable cell that is not a given equals the solution;
 `score` = right empty cells ÷ empty cells. Validation: lengths match, givens

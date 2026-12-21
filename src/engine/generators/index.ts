@@ -24,6 +24,7 @@ import { visualAnalogy } from './visual/analogy';
 import { visualMatrix } from './visual/matrix';
 import { visualOddOne } from './visual/oddone';
 import { visualSequence } from './visual/sequence';
+import { wingSudoku } from './wing/sudoku';
 
 export const GENERATORS: GeneratorDef[] = [
   visualMatrix,
@@ -60,4 +61,6 @@ export const GENERATORS: GeneratorDef[] = [
   riddleAnagram,
   riddleClassic,
   lateralThinking,
+  // Curiosity Wing
+  wingSudoku,
 ];

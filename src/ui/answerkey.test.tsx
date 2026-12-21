@@ -11,7 +11,7 @@
  * that build the wrong response.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { GameProvider } from './GameContext';
 import { PuzzlePlayer } from './play/PuzzlePlayer';
 import { VisualView } from './render/VisualView';
@@ -239,6 +239,29 @@ function play(p: Puzzle, viaFallback = false) {
         expect(buttons.length, `${p.id}: glyph label must be unique`).toBe(1);
         fireEvent.click(buttons[0]);
       }
+      break;
+    }
+    case 'grid-entry': {
+      // Fill the grid by keyboard from the solution PICTURE, using the keys the palette advertises.
+      const pic = p.explanation.answerVisual;
+      if (a.type !== 'grid-entry' || pic?.kind !== 'numgrid') throw new Error(`${p.id}: no solution picture`);
+      const spoken = (s: string) => pic.names?.[s] ?? s;
+      const cells = within(area).getAllByRole('gridcell');
+      expect(cells).toHaveLength(pic.values.length);
+      expect(cells.filter((c) => c.tabIndex === 0), `${p.id}: the grid is one tab stop`).toHaveLength(1);
+      cells.forEach((cell, i) => {
+        const want = spoken(pic.values[i]!);
+        const label = cell.getAttribute('aria-label')!;
+        if (label.includes(', given ')) {
+          expect(label, `${p.id}: the given in cell ${i} must match the solution picture`).toContain(`, given ${want}`);
+          return;
+        }
+        const button = within(area).getByRole('button', { name: new RegExp(`^Enter ${want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\(key .\\))?$`) });
+        act(() => cell.focus());
+        fireEvent.keyDown(cell, { key: button.getAttribute('aria-keyshortcuts')! });
+        expect(cell.getAttribute('aria-label')).toBe(`Row ${Math.floor(i / pic.cols) + 1}, column ${(i % pic.cols) + 1}, ${want}${label.slice(label.indexOf(', empty') + ', empty'.length)}`);
+      });
+      methods.set(`${p.generator} ${p.interaction.type}`, 'grid filled by keyboard from the solution picture');
       break;
     }
     case 'open': {

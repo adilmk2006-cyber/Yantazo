@@ -238,6 +238,13 @@ describe('app shell', () => {
     expect(await screen.findByRole('button', { name: /Submit answer|Compare with the solution/ }, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Pause/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Skip/ })).toBeTruthy();
+    // pausing hides the puzzle and takes it out of keyboard reach
+    const content = document.querySelector('.play-content')!;
+    expect(content.hasAttribute('inert')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: /Pause/ }));
+    expect(content.hasAttribute('inert')).toBe(true);
+    fireEvent.click(screen.getAllByRole('button', { name: /Resume/ })[0]);
+    expect(content.hasAttribute('inert')).toBe(false);
   });
 });
 
@@ -301,9 +308,10 @@ describe('Curiosity Wing plumbing', () => {
     const rooms = openWingRooms();
     window.location.hash = '#/';
     render(<App />);
-    const link = screen.queryByRole('link', { name: /Curiosity Wing/ });
-    if (rooms.length) expect(link).not.toBeNull();
-    else expect(link).toBeNull();
+    const nav = within(screen.getByRole('navigation', { name: 'Main' })).queryAllByRole('link', { name: /Curiosity Wing/ });
+    const entrance = document.querySelector('a.entrance-wing');
+    expect(nav).toHaveLength(rooms.length ? 1 : 0);
+    expect(entrance !== null).toBe(rooms.length > 0);
     cleanup();
     window.location.hash = '#/curiosities';
     render(<App />);

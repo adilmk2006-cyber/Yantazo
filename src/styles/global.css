@@ -2649,3 +2649,242 @@ main:focus-visible {
 .history-list .cat-chip {
   margin-right: 8px;
 }
+
+/* ---------- number grids (numgrid visual) ---------- */
+.viz-numgrid .ng-bg {
+  fill: var(--panel-ink);
+}
+.viz-numgrid .ng-line {
+  stroke: var(--line-2);
+  stroke-width: 0.5;
+}
+.viz-numgrid .ng-line-box,
+.viz-numgrid .ng-border {
+  stroke: var(--ink-2);
+  stroke-width: 1.4;
+  fill: none;
+}
+.viz-numgrid .ng-cage {
+  stroke: var(--amber);
+  stroke-width: 0.6;
+  stroke-dasharray: 1.6 1.1;
+}
+.viz-numgrid .ng-cage-label {
+  font-size: 5px;
+  font-weight: 700;
+  fill: var(--amber);
+}
+.viz-numgrid .ng-hatch {
+  fill: var(--line-2);
+}
+.viz-numgrid .ng-diag line {
+  stroke: var(--lilac);
+  stroke-width: 0.6;
+  stroke-dasharray: 2 1.4;
+}
+.viz-numgrid .ng-value {
+  font-size: 11px;
+  fill: var(--cyan);
+}
+.viz-numgrid .ng-value.is-given {
+  fill: var(--ink);
+  font-weight: 800;
+}
+.viz-numgrid .ng-glyph {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.viz-numgrid .ng-glyph.is-given {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+.viz-numgrid .ng-wrong rect {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 0.9;
+  stroke-dasharray: 1.6 1;
+}
+.viz-numgrid .ng-wrong path {
+  stroke: var(--red);
+  stroke-width: 1;
+  fill: none;
+}
+.viz-numgrid .ng-edge text {
+  font-size: 9px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+/* ---------- grid entry ---------- */
+.grid-entry {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+}
+.ge-board {
+  position: relative;
+  width: min(420px, 100%);
+}
+.ge-underlay .viz {
+  width: 100%;
+}
+.ge-grid {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+}
+.ge-row {
+  flex: 1;
+  display: flex;
+}
+.ge-cell {
+  flex: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: clamp(1.1rem, 5vw, 1.7rem);
+  color: var(--cyan);
+  outline: none;
+  border-radius: 3px;
+  user-select: none;
+}
+.ge-cell.is-given {
+  color: var(--ink);
+  font-weight: var(--weight-heavy);
+  cursor: default;
+}
+.ge-cell:hover {
+  background: rgba(79, 214, 232, 0.1);
+}
+.ge-cell.is-focus {
+  box-shadow: inset 0 0 0 3px var(--amber);
+}
+.ge-cell:focus-visible {
+  box-shadow: inset 0 0 0 4px var(--amber);
+}
+.ge-grid.is-notes .ge-cell.is-focus {
+  box-shadow: inset 0 0 0 3px var(--amber), inset 0 0 0 6px var(--panel-ink);
+}
+.ge-cell.is-conflict::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 2px dashed var(--red);
+  border-radius: 3px;
+  pointer-events: none;
+}
+.ge-bad {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 1;
+  width: 1.15rem;
+  height: 1.15rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--red);
+  color: var(--bg);
+  font-size: 0.75rem;
+  font-weight: var(--weight-heavy);
+  line-height: 1;
+}
+.ge-glyph {
+  width: 58%;
+  height: 58%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.2;
+  stroke-linejoin: round;
+}
+.ge-cell.is-given .ge-glyph {
+  fill: currentColor;
+}
+.ge-notes {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  font-size: 0.62rem;
+  line-height: 1;
+  color: var(--muted);
+}
+.ge-note {
+  display: grid;
+  place-items: center;
+}
+.ge-note .ge-glyph {
+  width: 70%;
+  height: 70%;
+}
+.ge-palette {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.ge-key {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-2);
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+.ge-key:hover:not(:disabled) {
+  border-color: var(--cyan);
+}
+.ge-key:focus-visible {
+  box-shadow: var(--focus);
+  outline: none;
+}
+.ge-key .ge-glyph {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+.ge-key-hint {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 0.62rem;
+  color: var(--muted);
+}
+.ge-erase {
+  font-size: var(--text-sm);
+}
+.ge-tools {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.grid-compare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  justify-content: center;
+}
+.grid-compare figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+.grid-compare .viz {
+  width: min(220px, 80vw);
+}
+.grid-compare figcaption {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}

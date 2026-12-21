@@ -212,7 +212,8 @@ export function EndlessSession({ section = 'endless' }: { section?: Section }) {
               </button>
             </div>
           )}
-          <div aria-hidden={paused} className="play-content">
+          {/* inert: while paused nothing inside can take focus or keys (e.g. a grid being typed into) */}
+          <div aria-hidden={paused} inert={paused} className="play-content">
             <PuzzlePlayer
               key={puzzle.id}
               puzzle={puzzle}

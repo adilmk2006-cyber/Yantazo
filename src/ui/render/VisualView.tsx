@@ -4,6 +4,7 @@ import type { CubeSymbol, Figure, Visual } from '../../engine/types';
 import { DIGIT_SEGMENTS } from '../../engine/generators/riddle/matchsticks';
 import { GlyphShape, ShadeDefs, cubeSymbolShape, shapePath } from './shapes';
 import { describeGlyph } from '../../engine/visual/shapes';
+import { NumGridView } from './NumGrid';
 
 export type VisualSize = 'xs' | 'sm' | 'md' | 'lg';
 
@@ -328,6 +329,8 @@ export function VisualView({ v, size = 'md', label }: { v: Visual; size?: Visual
       return <NumTriangle v={v} size={size} />;
     case 'path-grid':
       return <PathGrid v={v} size={size} />;
+    case 'numgrid':
+      return <NumGridView v={v} size={size} label={label} />;
     case 'text':
       return <div className={`viz-text${v.big ? ' is-big' : ''}`}>{v.text}</div>;
   }

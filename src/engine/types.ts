@@ -167,7 +167,36 @@ export type Visual =
       end?: [number, number];
       labels?: boolean;
     }
-  | { kind: 'text'; text: string; big?: boolean };
+  | { kind: 'text'; text: string; big?: boolean }
+  | NumGridVisual;
+
+/**
+ * A grid of symbols (sudoku-like puzzles, their solutions and the player's
+ * grid in the result view). Symbols are drawn as text unless `glyphs` maps a
+ * symbol to a shape.
+ */
+export interface NumGridVisual {
+  kind: 'numgrid';
+  rows: number;
+  cols: number;
+  values: (string | null)[];
+  /** Box id per cell: thick lines are drawn between different boxes. */
+  boxes?: number[];
+  cages?: { cells: number[]; label: string }[];
+  /** Cells drawn shaded (with a pattern) — e.g. "must be even". */
+  shaded?: number[];
+  /** Both long diagonals are part of the rules. */
+  diagonals?: boolean;
+  /** Givens are drawn bold. */
+  given?: boolean[];
+  /** Cells marked wrong in the result view (drawn with a cross and a dashed outline). */
+  wrong?: number[];
+  /** Edge clues around the grid (skyscrapers). */
+  edges?: { top: (string | null)[]; bottom: (string | null)[]; left: (string | null)[]; right: (string | null)[] };
+  glyphs?: Record<string, ShapeKind>;
+  /** Spoken names for symbols (screen readers). */
+  names?: Record<string, string>;
+}
 
 /* ------------------------------------------------------------------ */
 /* Presentation                                                        */
@@ -220,7 +249,35 @@ export type Interaction =
   | { type: 'sequence'; palette: { id: string; visual: Visual; name: string }[]; length: number }
   | { type: 'glyphs'; figure: Figure; count: number }
   | { type: 'investigation'; questions: InvestigationQuestion[]; choices: Choice[] }
-  | { type: 'open'; placeholder?: string };
+  | { type: 'open'; placeholder?: string }
+  | GridEntryInteraction;
+
+/** Fill a grid of symbols (see docs/INTERACTIONS.md). */
+export interface GridEntryInteraction {
+  type: 'grid-entry';
+  rows: number;
+  cols: number;
+  /** Symbols the player may enter, in display order. */
+  symbols: string[];
+  /** Key that enters each symbol (parallel to `symbols`). */
+  keys: string[];
+  /** Spoken / written names, parallel to `symbols` (themes: "diamond"). */
+  symbolNames: string[];
+  /** Pre-filled cells; null = the player fills it. */
+  givens: (string | null)[];
+  boxes?: number[];
+  cages?: { cells: number[]; label: string }[];
+  edges?: { top: (string | null)[]; bottom: (string | null)[]; left: (string | null)[]; right: (string | null)[] };
+  marks?: { cells: number[]; style: 'even' | 'diagonal' }[];
+  glyphs?: Record<string, ShapeKind>;
+  /**
+   * Cell groups that may not repeat a symbol (rows, columns, boxes, …). Used
+   * only by the optional "highlight conflicts" aid, never for checking.
+   */
+  unique?: number[][];
+  /** Cage labels are plain totals of numeric symbols (killer cages), for the same aid. */
+  sumCages?: boolean;
+}
 
 export type Answer =
   | { type: 'choice'; correct: string }
@@ -232,7 +289,8 @@ export type Answer =
   | { type: 'cell'; index: number }
   | { type: 'sequence'; items: string[] }
   | { type: 'glyphs'; indices: number[] }
-  | { type: 'self'; model: string; keyPoints: string[] };
+  | { type: 'self'; model: string; keyPoints: string[] }
+  | { type: 'grid-entry'; solution: string[] };
 
 export type PlayerResponse =
   | { type: 'choice'; id: string; viaFallback?: boolean }
@@ -244,7 +302,8 @@ export type PlayerResponse =
   | { type: 'cell'; index: number }
   | { type: 'sequence'; items: string[] }
   | { type: 'glyphs'; indices: number[] }
-  | { type: 'self'; text: string; verdict: 'match' | 'partial' | 'miss' };
+  | { type: 'self'; text: string; verdict: 'match' | 'partial' | 'miss' }
+  | { type: 'grid-entry'; cells: (string | null)[] };
 
 export interface Explanation {
   /** Human readable statement of the correct answer. */
