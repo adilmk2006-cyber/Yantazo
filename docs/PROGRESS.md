@@ -25,8 +25,8 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 ## Phase status
 - Phase 0: done — baseline and audit recorded.
 - Phase 1: done — cube handedness fixed; 3 more bugs found and fixed by independent tests (squares, matchsticks, location hint); answer-key test; daily stability.
-- Phase 2: in progress — foundations.
-- Phase 3: not started — the Curiosity Wing.
+- Phase 2: done — Wing plumbing, interaction design, wording + decks, variety reporting, tokens + primitives.
+- Phase 3: in progress — the Curiosity Wing (Tier A first).
 - Phase 4: not started — Endless expansion.
 - Phase 5: not started — practice-profile radar.
 - Phase 5B: not started — Vault Heist.
@@ -58,6 +58,22 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - [done] phase0.baseline — numbers and audit recorded
 
 ## Checkpoint reports (newest first)
+
+```
+PHASE 2 CHECKPOINT
+Branch: improve/phase-2-foundations   Commits: 217914c a3788f2 3a06648 d620b31 5def2f4 + this one
+npm test:            351/353, 2 skipped, 0 failed
+MV_SEEDS=200 sweep:  pass (351/353, 2 skipped: probe and the VARIETY report)
+npm run typecheck:   clean
+npm run build:       ok (no warnings)
+npm run build:single: ok, mindvault.html = 803 KB (works from file:// with network blocked)
+New/changed generators: riddle.classic dealt from per-tier decks (no output change for existing seeds)
+Version bumps: none
+Storage changes: profile categories for the 5 Wing rooms — sanitizeProfile — old-profile test; decks {seed, position, version, size} per pool — sanitizeDecks — tests
+Dropped or deferred: grid-rotate stays design-only (no pipes family is planned)
+Variety baseline: docs/variety-baseline.md — 72 of 136 generator-tiers meet both A5 thresholds; long-session simulation passes
+Open questions for the owner: unchanged (see below)
+```
 
 ```
 PHASE 1 CHECKPOINT
