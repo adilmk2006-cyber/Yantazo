@@ -28,6 +28,10 @@ export interface NarrateOptions {
   routine?(step: NarratedStep): boolean;
   /** Text for a folded run. Default: "Then N more cells follow by singles." */
   summarise?(run: NarratedStep[]): string;
+  /** Closing line for the steps not shown. Default: "The remaining N cells follow by singles." */
+  rest?(cells: number): string;
+  /** What fills the gaps between the deductions named in a long-chain summary. Default 'singles'. */
+  between?: string;
 }
 
 export const listing = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -69,11 +73,13 @@ export function narrateSteps(steps: NarratedStep[], o: NarrateOptions): string[]
     const after = steps.slice(kept[kept.length - 1].to);
     const hard = after.filter((s) => !o.isSingle(s.tech));
     const kinds = [...new Set(hard.map((s) => o.names[s.tech] ?? s.tech))];
+    const closing = o.rest ?? ((k: number) => `The remaining ${k} ${followBySingles(k)}`);
     const tail = hard.length
-      ? `After that, ${hard.length} more deduction${hard.length === 1 ? '' : 's'} (${listing(kinds)}), with singles in between, fill the remaining ${placedCount(after)} cells.`
-      : `The remaining ${placedCount(after)} ${followBySingles(placedCount(after))}`;
+      ? `After that, ${hard.length} more deduction${hard.length === 1 ? '' : 's'} (${listing(kinds)}), with ${o.between ?? 'singles'} in between, fill the remaining ${placedCount(after)} cells.`
+      : closing(placedCount(after));
     return [...kept.map((e) => e.text), tail];
   }
   const rest = placedCount(steps.slice(need));
-  return [...entries.map((e) => e.text), ...(rest ? [`The remaining ${rest} ${followBySingles(rest)}`] : [])];
+  const closing = o.rest ?? ((k: number) => `The remaining ${k} ${followBySingles(k)}`);
+  return [...entries.map((e) => e.text), ...(rest ? [closing(rest)] : [])];
 }

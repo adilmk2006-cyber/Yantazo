@@ -168,7 +168,20 @@ export type Visual =
       labels?: boolean;
     }
   | { kind: 'text'; text: string; big?: boolean }
-  | NumGridVisual;
+  | NumGridVisual
+  | PixelsVisual;
+
+/** A black-and-white pixel picture (nonogram solutions and the player's grid in the result view). */
+export interface PixelsVisual {
+  kind: 'pixels';
+  rows: number;
+  cols: number;
+  cells: boolean[];
+  /** Cells marked wrong in the result view. */
+  wrong?: number[];
+  /** Spoken name ("a fish"), only on pictures shown after solving. */
+  name?: string;
+}
 
 /**
  * A grid of symbols (sudoku-like puzzles, their solutions and the player's
@@ -252,7 +265,19 @@ export type Interaction =
   | { type: 'glyphs'; figure: Figure; count: number }
   | { type: 'investigation'; questions: InvestigationQuestion[]; choices: Choice[] }
   | { type: 'open'; placeholder?: string }
-  | GridEntryInteraction;
+  | GridEntryInteraction
+  | GridShadeInteraction;
+
+/** Shade cells of a grid (nonograms; see docs/INTERACTIONS.md). */
+export interface GridShadeInteraction {
+  type: 'grid-shade';
+  rows: number;
+  cols: number;
+  rowClues: number[][];
+  colClues: number[][];
+  /** What a shaded cell is called in this theme ("tile", "stitch", "pixel"). */
+  cellNoun?: string;
+}
 
 /** Fill a grid of symbols (see docs/INTERACTIONS.md). */
 export interface GridEntryInteraction {
@@ -301,7 +326,8 @@ export type Answer =
   | { type: 'sequence'; items: string[] }
   | { type: 'glyphs'; indices: number[] }
   | { type: 'self'; model: string; keyPoints: string[] }
-  | { type: 'grid-entry'; solution: string[] };
+  | { type: 'grid-entry'; solution: string[] }
+  | { type: 'grid-shade'; solution: boolean[] };
 
 export type PlayerResponse =
   | { type: 'choice'; id: string; viaFallback?: boolean }
@@ -314,7 +340,9 @@ export type PlayerResponse =
   | { type: 'sequence'; items: string[] }
   | { type: 'glyphs'; indices: number[] }
   | { type: 'self'; text: string; verdict: 'match' | 'partial' | 'miss' }
-  | { type: 'grid-entry'; cells: (string | null)[] };
+  | { type: 'grid-entry'; cells: (string | null)[] }
+  /** 'on' = shaded, 'off' = marked empty, null = undecided (counts as empty). */
+  | { type: 'grid-shade'; cells: ('on' | 'off' | null)[] };
 
 export interface Explanation {
   /** Human readable statement of the correct answer. */

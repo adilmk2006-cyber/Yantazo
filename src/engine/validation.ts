@@ -173,6 +173,19 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
       if (containsWord(hintText, ans.solution.join(''))) fail('a hint spells out the solution');
       break;
     }
+    case 'grid-shade': {
+      if (ans.type !== 'grid-shade') {
+        fail('grid-shade interaction needs a grid-shade answer');
+        break;
+      }
+      if (ans.solution.length !== it.rows * it.cols) fail('picture size mismatch');
+      if (it.rowClues.length !== it.rows || it.colClues.length !== it.cols) fail('clue count mismatch');
+      const runs = (xs: boolean[]) => xs.reduce<number[]>((acc, on, k) => (on ? (k > 0 && xs[k - 1] ? [...acc.slice(0, -1), acc[acc.length - 1] + 1] : [...acc, 1]) : acc), []);
+      for (let r = 0; r < it.rows; r++) if (runs(ans.solution.slice(r * it.cols, (r + 1) * it.cols)).join() !== it.rowClues[r].join()) fail(`row ${r + 1} clue does not describe the picture`);
+      for (let c = 0; c < it.cols; c++) if (runs(Array.from({ length: it.rows }, (_, r) => ans.solution[r * it.cols + c])).join() !== it.colClues[c].join()) fail(`column ${c + 1} clue does not describe the picture`);
+      if (!ans.solution.some(Boolean)) fail('an empty picture');
+      break;
+    }
     case 'open': {
       if (ans.type !== 'self' || !ans.model.trim() || ans.keyPoints.length === 0) fail('open puzzle needs a model answer and key points');
       break;

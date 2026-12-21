@@ -78,18 +78,32 @@ cover only playable cells.
 interaction: {
   type: 'grid-shade';
   rows: number; cols: number;
-  rowClues?: number[][]; colClues?: number[][];   // nonograms
-  states?: [string, string];                      // two named states, e.g. ['innocent', 'criminal']
-  cellLabels?: string[];                          // per-cell names (suspect grid)
-  requireAll?: boolean;                           // every cell must be decided before submitting
+  rowClues: number[][]; colClues: number[][];     // nonograms ([] means a 0 / empty line)
+  cellNoun?: string;                              // theme word: 'pixel', 'tile', 'stitch'
+  // planned with the suspect grid (W11): states?: [string, string]; cellLabels?: string[]; requireAll?: boolean
 }
-answer:   { type: 'grid-shade'; solution: boolean[] }   // true = shaded / second state
-response: { type: 'grid-shade'; cells: ('on' | 'off' | null)[] }  // off = marked empty
+answer:   { type: 'grid-shade'; solution: boolean[] }   // true = shaded
+response: { type: 'grid-shade'; cells: ('on' | 'off' | null)[] }  // off = crossed out (marked empty)
 ```
 
-Correct when every cell's shaded state equals the solution; "marked empty"
-and unknown count as empty (except with `requireAll`, where unknown cells block
-submitting). `score` = cells right ÷ cells.
+Correct when every cell's shaded state equals the solution; crossed-out and
+blank cells both count as empty. `score` = cells right ÷ cells. Submitting
+needs at least one shaded cell.
+
+Built with W4 (`src/ui/play/GridShade.tsx`). The clues are real row and
+column headers (`rowheader` / `columnheader`, "Row 2 clue: 3, 1"), so screen
+readers announce them while moving through the cells. Keys: Space (or F)
+fills, X crosses out, Backspace/Delete clear, arrows / Home / End move,
+Ctrl+Z / Ctrl+Y undo and redo. Pointer: a Fill or Cross tool; tapping a cell
+toggles it and a drag paints a run along the row or column it starts in (one
+undo step per drag). "Check lines" (on by default only with hints) marks a
+line complete when its runs equal the clue and flags a line that can no
+longer fit — judged from the board only. Grids wider than 8 offer "Bigger
+cells" (40 px), scrolling inside their own box; otherwise the grid shrinks to
+the screen (about 20 px a cell for 15 columns on a 390 px phone — a deliberate
+trade-off recorded in docs/PROGRESS.md). The result view shows the player's
+picture with wrong cells crossed beside the solution, which is named and
+revealed with a short animation (none with reduced motion).
 
 ### `grid-rotate` — pipes (no family planned yet; design only)
 

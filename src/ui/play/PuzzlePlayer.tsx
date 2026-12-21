@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkResponse } from '../../engine/answers';
-import type { CheckResult, PlayerResponse, Puzzle } from '../../engine/types';
+import type { CheckResult, PlayerResponse, Puzzle, Visual } from '../../engine/types';
 import { CATEGORY_INFO, DIFFICULTY_NAMES } from '../../engine/types';
 import type { AttemptRecord, Outcome, RecordResult } from '../../state/progress';
 import { useGame } from '../GameContext';
@@ -14,6 +14,7 @@ import { VisualView } from '../render/VisualView';
 import { Icon } from '../components/Icon';
 import { AssignInput, CellInput, ChoiceGrid, ChoiceInput, GlyphInput, InvestigationInput, MultiInput, NumberInput, OpenInput, OrderInput, SequenceInput, TextInput } from './inputs';
 import { GridEntryInput } from './GridEntry';
+import { GridShadeInput } from './GridShade';
 import { gridCellName, gridEntryVisual, gridWrongCells } from '../../engine/grids/entry';
 
 export interface PlayerProps {
@@ -52,6 +53,9 @@ function isComplete(p: Puzzle, r: PlayerResponse | null): boolean {
       return r.ids.length > 0;
     case 'grid-entry':
       return p.interaction.type === 'grid-entry' && p.interaction.givens.every((g, i) => g !== null || (r.cells[i] ?? null) !== null);
+    case 'grid-shade':
+      // undecided cells count as empty, so any picture with a filled cell can be checked
+      return r.cells.some((m) => m === 'on');
     default:
       return true;
   }
@@ -406,6 +410,8 @@ export function AnswerInput({ puzzle, value, onChange, disabled, hintsEnabled = 
       return <OpenInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'grid-entry':
       return <GridEntryInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
+    case 'grid-shade':
+      return <GridShadeInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
   }
 }
 
@@ -443,6 +449,14 @@ function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
       if (!wrong.length) return `the grid below — all ${open} cells you filled are right.`;
       const names = wrong.map((i) => gridCellName(i, it.cols));
       return `the grid below — ${wrong.length} of ${open} cells are wrong or empty (${names.length > 8 ? `${names.slice(0, 8).join(', ')} …` : names.join(', ')}), each marked with a cross.`;
+    }
+    case 'grid-shade': {
+      if (it.type !== 'grid-shade' || puzzle.answer.type !== 'grid-shade') return null;
+      const sol = puzzle.answer.solution;
+      const wrong = sol.map((on, i) => ((r.cells[i] === 'on') !== on ? i : -1)).filter((i) => i >= 0);
+      if (!wrong.length) return 'the picture below — every cell is right.';
+      const names = wrong.map((i) => gridCellName(i, it.cols));
+      return `the picture below — ${wrong.length} of ${sol.length} cells differ (${names.length > 8 ? `${names.slice(0, 8).join(', ')} …` : names.join(', ')}), each marked with a cross.`;
     }
   }
 }
@@ -486,10 +500,17 @@ function ResultPanel({
   const choiceList = it.type === 'choice' || it.type === 'investigation' ? it.choices : null;
   const steps = useMemo(() => (allSteps ? ex.steps : ex.steps.slice(0, 6)), [allSteps, ex.steps]);
   // grid answers: the player's grid (wrong cells crossed) beside the solution
-  const yourGrid =
+  const yourGrid: Visual | null =
     it.type === 'grid-entry' && puzzle.answer.type === 'grid-entry' && response?.type === 'grid-entry' && result.outcome !== 'revealed'
       ? gridEntryVisual(it, response.cells, gridWrongCells(it, puzzle.answer.solution, response.cells))
-      : null;
+      : it.type === 'grid-shade' && puzzle.answer.type === 'grid-shade' && response?.type === 'grid-shade' && result.outcome !== 'revealed'
+        ? (() => {
+            const sol = puzzle.answer.solution;
+            const mine = response.cells.map((m) => m === 'on');
+            return { kind: 'pixels', rows: it.rows, cols: it.cols, cells: mine, wrong: sol.map((on, i) => (mine[i] !== on ? i : -1)).filter((i) => i >= 0) };
+          })()
+        : null;
+  const wrongCount = yourGrid && 'wrong' in yourGrid ? (yourGrid.wrong?.length ?? 0) : 0;
 
   return (
     <section className={`result result-${result.outcome}`} aria-live="polite" aria-labelledby="result-heading">
@@ -523,7 +544,10 @@ function ResultPanel({
           <div className="grid-compare">
             <figure>
               <VisualView v={yourGrid} size="md" />
-              <figcaption>Your grid{yourGrid.wrong?.length ? ' (wrong cells crossed)' : ''}</figcaption>
+              <figcaption>
+                {yourGrid.kind === 'pixels' ? 'Your picture' : 'Your grid'}
+                {wrongCount ? ' (wrong cells crossed)' : ''}
+              </figcaption>
             </figure>
             {ex.answerVisual && (
               <figure>

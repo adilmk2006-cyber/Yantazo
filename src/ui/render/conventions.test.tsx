@@ -314,6 +314,16 @@ describe('other renderers place things where the engine says', () => {
     expect(html).toContain('Wrong cells: R1C4.');
   });
 
+  it('pixel pictures draw cell i at column i mod n, row i div n, and describe the same picture', () => {
+    // an L in a 3×4 picture: column 1 filled in rows 1–3, then row 3 filled across
+    const cells = [true, false, false, false, true, false, false, false, true, true, true, false];
+    const html = renderToStaticMarkup(<VisualView v={{ kind: 'pixels', rows: 3, cols: 4, cells, wrong: [11] }} />);
+    const on = [...html.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="10" height="10" class="px-on"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    expect(on.map(([x, y]) => (y - 1) / 10 * 4 + (x - 1) / 10)).toEqual([0, 4, 8, 9, 10]);
+    expect(html).toContain('3 by 4 picture. Filled cells, row by row (column numbers): row 1: 1; row 2: 1; row 3: 1 to 3. Wrong cells: R3C4.');
+    expect(html).toMatch(/<g class="px-wrong"><rect x="31.8" y="21.8"/);
+  });
+
   it('KenKen-style cages: labels only, thick lines exactly where two cages meet', () => {
     // 2×2 grid, cages {0,1} "3+" and {2,3} "1−": one horizontal border between rows 1 and 2
     const v: Visual = { kind: 'numgrid', rows: 2, cols: 2, values: [null, null, null, null], boxes: [0, 0, 1, 1], cages: [{ cells: [0, 1], label: '3+' }, { cells: [2, 3], label: '1−' }], cageLines: 'none' };

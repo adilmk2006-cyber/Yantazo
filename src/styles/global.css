@@ -2895,3 +2895,169 @@ main:focus-visible {
   font-size: var(--text-sm);
   color: var(--muted);
 }
+
+/* ---------- pixel pictures (pixels visual) ---------- */
+.viz-pixels .px-bg {
+  fill: var(--panel-ink);
+}
+.viz-pixels .px-on {
+  fill: var(--ink);
+}
+.viz-pixels.is-reveal .px-on {
+  animation: px-reveal var(--dur-enter, 320ms) var(--ease, ease-out) both;
+}
+@keyframes px-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) .viz-pixels.is-reveal .px-on {
+    animation: none;
+  }
+}
+.viz-pixels .px-grid {
+  stroke: var(--line);
+  stroke-width: 0.25;
+}
+.viz-pixels .px-grid.is-five {
+  stroke: var(--line-2);
+  stroke-width: 0.5;
+}
+.viz-pixels .px-border {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 0.8;
+}
+.viz-pixels .px-wrong rect {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 0.6;
+  stroke-dasharray: 1.2 0.8;
+}
+.viz-pixels .px-wrong path {
+  stroke: var(--red);
+  stroke-width: 0.8;
+}
+
+/* ---------- grid shade (nonograms) ---------- */
+.grid-shade {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+}
+.gs-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+}
+.gs-grid {
+  --gs-max: 40px;
+  margin-inline: auto;
+  width: min(100%, calc(var(--gs-clue-w) + var(--gs-cols) * var(--gs-max)));
+  min-width: calc(var(--gs-clue-w) + var(--gs-cols) * 18px);
+  touch-action: none;
+  user-select: none;
+}
+.gs-scroll.is-zoomed .gs-grid {
+  width: calc(var(--gs-clue-w) + var(--gs-cols) * 40px);
+}
+.gs-row {
+  display: grid;
+  grid-template-columns: var(--gs-clue-w) repeat(var(--gs-cols), minmax(0, 1fr));
+}
+.gs-corner,
+.gs-colclue {
+  min-height: var(--gs-clue-h);
+}
+.gs-colclue {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  font-size: clamp(0.62rem, 2.4vw, 0.85rem);
+  font-weight: var(--weight-semibold);
+  line-height: 1.05;
+  padding-bottom: 3px;
+  color: var(--ink);
+}
+.gs-rowclue {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-right: 6px;
+  font-size: clamp(0.62rem, 2.4vw, 0.85rem);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.gs-colclue.is-done,
+.gs-rowclue.is-done {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.gs-colclue.is-broken,
+.gs-rowclue.is-broken {
+  color: var(--red);
+}
+.gs-flag {
+  font-weight: var(--weight-heavy);
+  color: var(--red);
+}
+.gs-cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--panel-ink);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  outline: none;
+  font-size: clamp(0.7rem, 3vw, 1rem);
+  color: var(--muted);
+}
+.gs-row:nth-child(2) .gs-cell {
+  border-top: 1.5px solid var(--ink-2);
+}
+.gs-row .gs-cell:nth-child(2) {
+  border-left: 1.5px solid var(--ink-2);
+}
+.gs-row .gs-cell:last-child {
+  border-right: 1.5px solid var(--ink-2);
+}
+.gs-row:last-child .gs-cell {
+  border-bottom: 1.5px solid var(--ink-2);
+}
+.gs-cell.edge-r {
+  border-right: 1.5px solid var(--line-2);
+}
+.gs-cell.edge-b {
+  border-bottom: 1.5px solid var(--line-2);
+}
+.gs-cell.is-on {
+  background: var(--ink);
+}
+.gs-cell.is-focus {
+  box-shadow: inset 0 0 0 3px var(--amber);
+}
+.gs-cell:focus-visible {
+  box-shadow: inset 0 0 0 4px var(--amber);
+}
+.gs-tools {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.gs-tools .btn.is-on {
+  border-color: var(--amber);
+  box-shadow: inset 0 0 0 1px var(--amber);
+}

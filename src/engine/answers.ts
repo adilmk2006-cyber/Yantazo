@@ -124,6 +124,11 @@ export function checkResponse(p: Puzzle, r: PlayerResponse): CheckResult {
       const score = r.verdict === 'match' ? 1 : r.verdict === 'partial' ? 0.5 : 0;
       return { correct: r.verdict === 'match', score, selfAssessed: true };
     }
+    case 'grid-shade': {
+      if (a.type !== 'grid-shade') return result(false);
+      const right = a.solution.filter((on, i) => (r.cells[i] === 'on') === on).length;
+      return { correct: right === a.solution.length, score: right / a.solution.length, detail: `${right} of ${a.solution.length} cells right` };
+    }
     case 'grid-entry': {
       if (a.type !== 'grid-entry' || p.interaction.type !== 'grid-entry') return result(false);
       const it = p.interaction;
@@ -164,6 +169,8 @@ export function correctResponse(p: Puzzle): PlayerResponse {
       return { type: 'self', text: a.model, verdict: 'match' };
     case 'grid-entry':
       return { type: 'grid-entry', cells: a.solution.slice() };
+    case 'grid-shade':
+      return { type: 'grid-shade', cells: a.solution.map((on) => (on ? 'on' : 'off')) };
   }
 }
 
@@ -202,6 +209,12 @@ export function wrongResponse(p: Puzzle): PlayerResponse | null {
       return { type: 'glyphs', indices: a.indices.map((i) => i + 1000) };
     case 'self':
       return null;
+    case 'grid-shade': {
+      // the right picture with its first filled cell left empty
+      const cells: ('on' | 'off' | null)[] = a.solution.map((on) => (on ? 'on' : 'off'));
+      cells[a.solution.indexOf(true)] = 'off';
+      return { type: 'grid-shade', cells };
+    }
     case 'grid-entry': {
       const it = p.interaction;
       if (it.type !== 'grid-entry') return null;

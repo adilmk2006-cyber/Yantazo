@@ -1,5 +1,5 @@
 /** Screen-reader descriptions for grid visuals (kept in the engine so they are tested). */
-import type { NumGridVisual } from '../types';
+import type { NumGridVisual, PixelsVisual } from '../types';
 
 const cell = (i: number, cols: number) => `R${Math.floor(i / cols) + 1}C${(i % cols) + 1}`;
 
@@ -23,4 +23,23 @@ export function describeEdges(edges: NonNullable<NumGridVisual['edges']>): strin
   const clue = (side: string, list: (string | null)[]) => list.map((x, i) => (x === null ? null : `${side} ${i + 1}: ${x}`)).filter(Boolean);
   const all = [...clue('top of column', edges.top), ...clue('bottom of column', edges.bottom), ...clue('left of row', edges.left), ...clue('right of row', edges.right)];
   return all.length ? `Edge clues — ${all.join('; ')}.` : '';
+}
+
+/** "columns 3 to 5 and 8" — filled runs along a line, 1-based. */
+function runText(on: boolean[]): string {
+  const parts: string[] = [];
+  for (let k = 0; k < on.length; k++) {
+    if (!on[k] || (k > 0 && on[k - 1])) continue;
+    let e = k;
+    while (e + 1 < on.length && on[e + 1]) e++;
+    parts.push(e === k ? `${k + 1}` : `${k + 1} to ${e + 1}`);
+  }
+  return parts.length ? parts.join(', ') : 'none';
+}
+
+export function describePixels(v: PixelsVisual): string {
+  const head = `${v.rows} by ${v.cols} picture${v.name ? ` of ${v.name}` : ''}. Filled cells, row by row (column numbers):`;
+  const rows = Array.from({ length: v.rows }, (_, r) => `row ${r + 1}: ${runText(v.cells.slice(r * v.cols, (r + 1) * v.cols))}`);
+  const wrong = v.wrong?.length ? ` Wrong cells: ${v.wrong.map((i) => cell(i, v.cols)).join(', ')}.` : '';
+  return `${head} ${rows.join('; ')}.${wrong}`;
 }

@@ -264,6 +264,31 @@ function play(p: Puzzle, viaFallback = false) {
       methods.set(`${p.generator} ${p.interaction.type}`, 'grid filled by keyboard from the solution picture');
       break;
     }
+    case 'grid-shade': {
+      // The clues on screen must describe the solution picture; then shade it by keyboard (Space).
+      const pic = p.explanation.answerVisual;
+      if (a.type !== 'grid-shade' || pic?.kind !== 'pixels') throw new Error(`${p.id}: no solution picture`);
+      const runs = (xs: boolean[]) => xs.join('').split('false').filter(Boolean).map((r) => r.split('true').length - 1);
+      const spoken = (xs: number[]) => (xs.length ? xs.join(', ') : '0, empty');
+      for (let r = 0; r < pic.rows; r++) {
+        const want = spoken(runs(pic.cells.slice(r * pic.cols, (r + 1) * pic.cols)));
+        expect(within(area).getByRole('rowheader', { name: new RegExp(`^Row ${r + 1} clue: ${want}(,|$)`) })).toBeTruthy();
+      }
+      for (let c = 0; c < pic.cols; c++) {
+        const want = spoken(runs(Array.from({ length: pic.rows }, (_, r) => pic.cells[r * pic.cols + c])));
+        expect(within(area).getByRole('columnheader', { name: new RegExp(`^Column ${c + 1} clue: ${want}(,|$)`) })).toBeTruthy();
+      }
+      const cells = within(area).getAllByRole('gridcell');
+      expect(cells.filter((c) => c.tabIndex === 0), `${p.id}: the grid is one tab stop`).toHaveLength(1);
+      cells.forEach((cell, i) => {
+        if (!pic.cells[i]) return;
+        act(() => cell.focus());
+        fireEvent.keyDown(cell, { key: ' ' });
+        expect(cell.getAttribute('aria-label')).toMatch(/, filled$/);
+      });
+      methods.set(`${p.generator} ${p.interaction.type}`, 'picture shaded by keyboard from the solution picture');
+      break;
+    }
     case 'open': {
       fireEvent.change(within(area).getByRole('textbox'), { target: { value: 'My own explanation' } });
       fireEvent.click(within(area).getByRole('button', { name: 'Compare with the solution' }));
