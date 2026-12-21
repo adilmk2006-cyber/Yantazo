@@ -1,0 +1,43 @@
+# MINDVAULT improvement programme — progress
+Last updated: 2026-12-21 by session 1 (Phase 0)
+
+## Phase 0 audit (written before any change)
+1. `spatial.cube`: `foldNet()` rolls the cube on top of the paper, so the stamped faces are the print folded inward (mirror image of a real net). `verify()` reuses `foldNet`/`isValidView`, so it agrees with the bug → 1.1.
+2. Self-consistent verifiers: `riddle.matchsticks` (`singleMoves`), `riddle.squares` (`countShapes`), `spatial.rotation`/`spatial.assembly` (`poly.ts`), `spatial.folding` (its own cell mapping), `logic.truth`/`logic.implication` (their own evaluators) all check answers with the generator's own helpers → 1.2.
+3. Daily: `dailyRefs()` re-derives the set from the live generator list and versions, and `DailyRecord` keeps only `results` by index. A version bump or a new Endless generator can change today's set mid-day and attach old results to new puzzles → 1.4.
+4. Daily: skipping all five puzzles marks the day "completed", extends the daily streak and can unlock daily achievements without one solve (question for the owner, below).
+5. Free-text self-comparison: an unrecognised typed answer shows the accepted answers, and "My answer means the same" then counts as correct with full XP, streak and adaptive credit (only flagged as self-assessed). Question for the owner; XP rules are frozen.
+6. Daily determinism also relies on `generatePuzzle` never hitting its 4 s hard limit; a very slow device could pick a different seed. Stored refs (1.4) remove the risk once a day is opened.
+7. `PuzzlePlayer.isComplete` needs at least one selection for `multi`, and `wrongResponse()` for an empty `multi` answer equals the correct one: future "none of them" answers must be an explicit option.
+8. Authored pools (`riddle.classic` ≈ 45, `lateral.scenario` 22 + 2 parametric) are drawn with plain `rng.pick`, not decks, so they repeat sooner than needed → F4/E9.
+9. `sessionConfig` has one sessionStorage key and filters to `CATEGORIES`; the Wing needs its own key and list → F1.
+10. `global.css` (2,665 lines) has colour variables but ad-hoc spacing, type sizes, radii and motion; the font stack starts with 'Inter'/'JetBrains Mono' (never loaded, only used if installed locally) → F6.
+11. The "follow system" reduced-motion setting is read when settings change, not when the OS setting changes mid-session (minor).
+12. `npm audit`: 3 dev-only advisories published since the last session — vite 7.3.7 (critical, dev server RCE when exposed to a network), ws 8.22 via jsdom (high), semver 6 (moderate). Nothing ships in the built game; fix in Phase 1 by updating dev dependencies only.
+13. No generator uses `Math.random`/`Date.now` (only the `randomSeed()` fallback and history timestamps, outside generation).
+14. Probe, 60 seeds per generator and tier: lowest yield 60% (`spatial.rotation` d2), slowest p95 candidate 55 ms (`fluid.transform` d4), no generic distractor reasons.
+15. Cube views only use rotation-symmetric symbols, so in-plane face orientation is untested; E3 (arrows) will need it.
+16. The original brief (with its section 12) is not stored in the repository; I follow the merged rules in A4.
+
+## Baseline (Phase 0)
+tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok (no warnings), build:single: ok, mindvault.html size: 783 KB (782,910 bytes)
+
+## Phase status
+- Phase 0: done — baseline and audit recorded.
+- Phase 1: in progress — correctness.
+- Phase 2: not started — foundations.
+- Phase 3: not started — the Curiosity Wing.
+- Phase 4: not started — Endless expansion.
+- Phase 5: not started — practice-profile radar.
+- Phase 5B: not started — Vault Heist.
+- Phase 6: not started — visual redesign.
+- Phase 7: not started — only on the owner's confirmation.
+- Phase 8: not started — hardening and release.
+
+## Item log (newest first)
+- [done] phase0.baseline — numbers and audit recorded
+
+## Known issues / decisions waiting for the owner
+- Daily completion by skipping (audit 4): should a day count as "completed" (streak, achievements) if every puzzle was skipped? Currently yes. I have not changed it.
+- Self-assessed text answers (audit 5): they currently earn full XP, streak and adaptive credit. Changing that would change XP/adaptive behaviour, so I have left it.
+- The brief's section 12 is not in the repository (audit 16). If it adds rules beyond A4, please add the brief under `docs/`.
