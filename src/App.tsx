@@ -11,6 +11,7 @@ import { Dashboard } from './ui/screens/Dashboard';
 import { HistoryScreen } from './ui/screens/History';
 import { ReplayScreen } from './ui/screens/Replay';
 import { SettingsScreen } from './ui/screens/Settings';
+import { openWingRooms } from './ui/sessionConfig';
 
 const MysteryList = lazy(() => import('./ui/mysteries/MysteryList'));
 const CaseScreen = lazy(() => import('./ui/mysteries/CaseScreen'));
@@ -18,6 +19,7 @@ const CaseScreen = lazy(() => import('./ui/mysteries/CaseScreen'));
 const NAV = [
   { path: '/', label: 'Home', icon: 'home' },
   { path: '/endless', label: 'Endless', icon: 'infinity' },
+  { path: '/curiosities', label: 'Curiosity Wing', icon: 'curios', wing: true },
   { path: '/mysteries', label: 'Mysteries', icon: 'mystery' },
   { path: '/daily', label: 'Daily', icon: 'calendar' },
   { path: '/dashboard', label: 'Progress', icon: 'chart' },
@@ -39,6 +41,7 @@ function Shell() {
   }, [settings.textSize, settings.highContrast, settings.reducedMotion]);
 
   const first = route.segments[0] ?? '';
+  const wingOpen = openWingRooms().length > 0;
   const active = (p: string) => (p === '/' ? first === '' : `/${first}` === p || (p === '/endless' && first === 'play'));
 
   let screen: React.ReactNode;
@@ -51,6 +54,9 @@ function Shell() {
       break;
     case 'play':
       screen = <EndlessSession />;
+      break;
+    case 'curiosities':
+      screen = route.segments[1] === 'play' ? <EndlessSession section="wing" /> : <EndlessSetup preset={route.query.get('focus')} section="wing" />;
       break;
     case 'daily':
       screen = <DailyScreen />;
@@ -93,7 +99,7 @@ function Shell() {
         </a>
         <nav aria-label="Main">
           <ul className="nav">
-            {NAV.map((n) => (
+            {NAV.filter((n) => !n.wing || wingOpen).map((n) => (
               <li key={n.path}>
                 <a href={href(n.path)} className={active(n.path) ? 'is-active' : undefined} aria-current={active(n.path) ? 'page' : undefined}>
                   <Icon name={n.icon} />

@@ -14,15 +14,17 @@ import type { SessionSummary } from '../../state/stores';
 import { useGame } from '../GameContext';
 import { PuzzlePlayer } from '../play/PuzzlePlayer';
 import { loadConfig } from '../sessionConfig';
+import type { Section } from '../sessionConfig';
 import { Icon } from '../components/Icon';
 import { href, navigate } from '../router';
 
 type Counts = Record<Outcome, number>;
 const zero = (): Counts => ({ correct: 0, incorrect: 0, revealed: 0, skipped: 0 });
 
-export function EndlessSession() {
+export function EndlessSession({ section = 'endless' }: { section?: Section }) {
   const game = useGame();
-  const [config] = useState(loadConfig);
+  const [config] = useState(() => loadConfig(section));
+  const setupPath = section === 'wing' ? '/curiosities' : '/endless';
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
   const [status, setStatus] = useState<'generating' | 'playing' | 'error' | 'summary'>('generating');
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +80,7 @@ export function EndlessSession() {
     recorded.current = true;
     const s: SessionSummary = {
       id: sessionId,
-      mode: 'endless',
+      mode: section,
       startedAt: startedAt.current,
       endedAt: Date.now(),
       categories: config.categories,
@@ -141,7 +143,7 @@ export function EndlessSession() {
           <button type="button" className="btn btn-primary" onClick={restart}>
             <Icon name="restart" /> New session with the same settings
           </button>
-          <a className="btn btn-secondary" href={href('/endless')}>
+          <a className="btn btn-secondary" href={href(setupPath)}>
             Change settings
           </a>
           <a className="btn btn-ghost" href={href('/dashboard')}>
@@ -152,7 +154,7 @@ export function EndlessSession() {
     );
   }
 
-  const cats = config.categories.length === 1 ? CATEGORY_INFO[config.categories[0]].name : `Mixed (${config.categories.length} categories)`;
+  const cats = config.categories.length === 1 ? CATEGORY_INFO[config.categories[0]].name : `Mixed (${config.categories.length} ${section === 'wing' ? 'rooms' : 'categories'})`;
 
   return (
     <div className="screen play">
@@ -194,7 +196,7 @@ export function EndlessSession() {
             <button type="button" className="btn btn-primary" onClick={showNext}>
               Try again
             </button>
-            <button type="button" className="btn btn-ghost" onClick={() => navigate('/endless')}>
+            <button type="button" className="btn btn-ghost" onClick={() => navigate(setupPath)}>
               Change settings
             </button>
           </div>
@@ -217,7 +219,7 @@ export function EndlessSession() {
               hintsEnabled={config.hints}
               timeLimitSec={config.timed ? config.timerSeconds : null}
               replay={false}
-              mode="endless"
+              mode={section}
               paused={paused}
               nextLabel={atLimit ? 'See session summary' : 'Next puzzle'}
               onFinished={(rec, res) => {

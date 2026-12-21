@@ -16,6 +16,8 @@ import { todayString } from '../state/progress';
 import { dailyRefs } from '../state/daily';
 import { PREFIX } from '../state/storage';
 import type { DailyRecord } from '../state/stores';
+import { defaultConfig, loadConfig, openWingRooms, saveConfig } from './sessionConfig';
+import { CATEGORY_INFO } from '../engine/types';
 
 class MapStore implements KeyValueStore {
   map = new Map<string, string>();
@@ -291,5 +293,39 @@ describe('daily challenge after an update', () => {
     expect(saved.completed).toBe(true);
     expect(load<Profile | null>('profile', null)?.daily.streak).toBe(1);
     expect(screen.getByText(/Every remaining puzzle is done today/)).toBeTruthy();
+  });
+});
+
+describe('Curiosity Wing plumbing', () => {
+  it('shows the Wing in navigation and on Home only when a room is open', () => {
+    const rooms = openWingRooms();
+    window.location.hash = '#/';
+    render(<App />);
+    const link = screen.queryByRole('link', { name: /Curiosity Wing/ });
+    if (rooms.length) expect(link).not.toBeNull();
+    else expect(link).toBeNull();
+    cleanup();
+    window.location.hash = '#/curiosities';
+    render(<App />);
+    expect(screen.getByRole('heading', { level: 1, name: 'The Curiosity Wing' })).toBeTruthy();
+    if (rooms.length) for (const c of rooms) expect(screen.getByText(CATEGORY_INFO[c].name)).toBeTruthy();
+    else expect(screen.getByText(/still being built/)).toBeTruthy();
+  });
+
+  it('keeps the Endless and Wing session settings apart', () => {
+    window.sessionStorage.clear();
+    saveConfig({ ...defaultConfig('endless'), categories: ['logic'], hints: false });
+    saveConfig({ ...defaultConfig('wing'), difficulty: 4 });
+    const endless = loadConfig('endless');
+    const wing = loadConfig('wing');
+    expect(endless.categories).toEqual(['logic']);
+    expect(endless.hints).toBe(false);
+    expect(endless.difficulty).toBe('adaptive');
+    expect(wing.section).toBe('wing');
+    expect(wing.difficulty).toBe(4);
+    expect(wing.categories).toEqual(openWingRooms());
+    // a Wing config can never smuggle in an Endless category, and vice versa
+    window.sessionStorage.setItem('mindvault.wing-config', JSON.stringify({ categories: ['logic', 'visual'] }));
+    expect(loadConfig('wing').categories.every((c) => openWingRooms().includes(c))).toBe(true);
   });
 });

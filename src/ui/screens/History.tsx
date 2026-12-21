@@ -114,7 +114,10 @@ export function HistoryScreen() {
                 return (
                   <li key={s.id}>
                     <span className="grow">
-                      <strong>{s.categories.length === 1 ? CATEGORY_INFO[s.categories[0]].name : `Mixed (${s.categories.length})`}</strong>{' '}
+                      <strong>
+                        {s.mode === 'wing' ? 'Curiosity Wing · ' : ''}
+                        {s.categories.length === 1 ? (CATEGORY_INFO[s.categories[0]]?.name ?? s.categories[0]) : `Mixed (${s.categories.length})`}
+                      </strong>{' '}
                       <span className="muted">
                         · {s.difficulty === 'adaptive' ? 'Adaptive' : DIFFICULTY_NAMES[s.difficulty]} · {when(s.startedAt)} · {Math.max(1, Math.round((s.endedAt - s.startedAt) / 60000))} min
                         {s.timed ? ' · timed' : ''}

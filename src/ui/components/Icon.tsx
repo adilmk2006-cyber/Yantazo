@@ -39,6 +39,12 @@ const P: Record<string, string> = {
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   menu: 'M4 6h16M4 12h16M4 18h16',
   vault: 'M3 4h18v16H3zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 12l2.5-1.5M7 20v1M17 20v1',
+  // Curiosity Wing rooms
+  grids: 'M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16M11.3 10.8l.9-.6v3.6',
+  chance: 'M3 9h9v9H3zM13 4h8v8h-8zM5.8 11.8h.01M9.2 15.2h.01M7.5 13.5h.01M15.6 6.6h.01M18.4 9.4h.01',
+  codes: 'M8 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10.5 7.5L17 14M14 11l2-2M16 13l2-2M4 21l2-5 2 5M5 19h2M12 21v-5h2a1.25 1.25 0 0 1 0 2.5h-2M14 18.5a1.25 1.25 0 0 1 0 2.5h-2M21 16.5a2.5 2.5 0 1 0 0 4',
+  curios: 'M8 5.5V3M8 13v2.5M3.5 9.5H1M14.5 9.5H12M4.8 6.3L3 4.5M12.7 14.2l-1.4-1.4M4.8 12.7L3 14.5M11.3 6.3l1.4-1.4M8 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM13 18s2-3.5 5-3.5 5 3.5 5 3.5-2 3.5-5 3.5-5-3.5-5-3.5zM18 17.2v1.6',
+  games: 'M7 21h10M8 21v-2l1-3c-2-.5-3-2-3-4l3-5 1-3 2 2h2c2 1 3 3 3 6v7M9 9h.01M11 12l-3 1',
 };
 
 export function Icon({ name, size = 18, className }: { name: string; size?: number; className?: string }) {

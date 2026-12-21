@@ -5,7 +5,7 @@
  * plain JSON. These are practice statistics, not an intelligence measure.
  */
 import type { Category, Difficulty, PuzzleRef } from '../engine/types';
-import { CATEGORIES } from '../engine/types';
+import { ALL_CATEGORIES, CATEGORIES, WING_CATEGORIES } from '../engine/types';
 
 export type Outcome = 'correct' | 'incorrect' | 'revealed' | 'skipped';
 
@@ -25,7 +25,7 @@ export interface AttemptRecord {
   replay: boolean;
   /** Observation practice mode (re-viewing allowed) is tracked separately too. */
   practice?: boolean;
-  mode: 'endless' | 'daily' | 'saved' | 'history';
+  mode: 'endless' | 'wing' | 'daily' | 'saved' | 'history';
 }
 
 export interface Tally {
@@ -106,7 +106,7 @@ export function emptyStats(level: Difficulty = 1): CategoryStats {
 
 export function emptyProfile(now = Date.now()): Profile {
   const categories = {} as Record<Category, CategoryStats>;
-  for (const c of CATEGORIES) categories[c] = emptyStats();
+  for (const c of ALL_CATEGORIES) categories[c] = emptyStats();
   return {
     version: 1,
     createdAt: now,
@@ -129,7 +129,7 @@ export function sanitizeProfile(raw: unknown): Profile | null {
   const base = emptyProfile();
   const r = raw as Partial<Profile>;
   const out: Profile = { ...base, ...r, version: 1, categories: { ...base.categories } };
-  for (const c of CATEGORIES) {
+  for (const c of ALL_CATEGORIES) {
     const s = (r.categories as Record<string, Partial<CategoryStats>> | undefined)?.[c];
     if (s && typeof s === 'object') {
       out.categories[c] = { ...emptyStats(), ...s, byDifficulty: { ...emptyStats().byDifficulty, ...(s.byDifficulty ?? {}) } } as CategoryStats;
@@ -228,6 +228,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'chief-inspector', name: 'Chief Inspector', description: 'Solve every murder mystery.', test: (p) => p.mysteriesSolved >= 6 },
   { id: 'sharp-eye', name: 'Sharp Eye', description: 'Solve a mystery on your first accusation with method and key evidence right.', test: (p) => p.mysteriesPerfect >= 1 },
   { id: 'curator', name: 'Curator', description: 'Save 5 puzzles to replay later.', test: (p) => p.saved >= 5 },
+  // Curiosity Wing (added in the improvement programme; never remove achievements)
+  { id: 'curious-mind', name: 'Curious Mind', description: 'Solve a puzzle in every room of the Curiosity Wing.', test: (p) => WING_CATEGORIES.every((c) => p.categories[c].correct > 0) },
+  { id: 'grand-tour', name: 'Grand Tour', description: 'Solve a Mastermind puzzle in every room of the Curiosity Wing.', test: (p) => WING_CATEGORIES.every((c) => p.categories[c].byDifficulty[4].correct > 0) },
 ];
 
 export interface RecordResult {

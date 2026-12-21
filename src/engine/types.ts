@@ -4,9 +4,22 @@
  * but normally only (generator, version, difficulty, seed) is persisted.
  */
 
-export type Category = 'visual' | 'fluid' | 'logic' | 'lateral' | 'riddle' | 'spatial' | 'observation';
+/** The seven Endless Reasoning categories. */
+export type EndlessCategory = 'visual' | 'fluid' | 'logic' | 'lateral' | 'riddle' | 'spatial' | 'observation';
+/** The five rooms of the Curiosity Wing. */
+export type WingCategory = 'grids' | 'chance' | 'codes' | 'curios' | 'games';
+export type Category = EndlessCategory | WingCategory;
 
+/**
+ * The seven Endless categories only. The daily challenge, the Endless setup
+ * and the "Explorer" and "Polymath" achievements depend on this list, so the
+ * Wing rooms are kept in WING_CATEGORIES.
+ */
 export const CATEGORIES: readonly Category[] = ['visual', 'fluid', 'logic', 'lateral', 'riddle', 'spatial', 'observation'];
+/** The Curiosity Wing rooms. A room is shown only once at least one of its families exists. */
+export const WING_CATEGORIES: readonly Category[] = ['grids', 'chance', 'codes', 'curios', 'games'];
+/** Every category: profiles, stores and statistics loop over this. */
+export const ALL_CATEGORIES: readonly Category[] = [...CATEGORIES, ...WING_CATEGORIES];
 
 export type Difficulty = 1 | 2 | 3 | 4;
 
@@ -353,5 +366,35 @@ export const CATEGORY_INFO: Record<Category, { name: string; short: string; blur
     short: 'Observation',
     blurb: 'Recall sequences and locations, spot differences and catch inconsistencies.',
     icon: 'observation',
+  },
+  grids: {
+    name: 'Grid Classics',
+    short: 'Grids',
+    blurb: 'Sudoku, skyscrapers, KenKen, nonograms and other logic grids, graded by the techniques they need.',
+    icon: 'grids',
+  },
+  chance: {
+    name: 'Chance & Paradox',
+    short: 'Chance',
+    blurb: 'Monty Hall, the selection task, base rates and other puzzles where intuition and probability disagree.',
+    icon: 'chance',
+  },
+  codes: {
+    name: 'Codes & Wordplay',
+    short: 'Codes',
+    blurb: 'Ciphers, cryptarithms, word ladders and word squares.',
+    icon: 'codes',
+  },
+  curios: {
+    name: 'Curios & Mechanisms',
+    short: 'Curios',
+    blurb: 'One-stroke drawings, clocks and calendars, gears, scales and other mechanical puzzles.',
+    icon: 'curios',
+  },
+  games: {
+    name: 'Games & Strategy',
+    short: 'Games',
+    blurb: 'Take-away games, payoff matrices, rational pirates and other puzzles about perfect play.',
+    icon: 'games',
   },
 };

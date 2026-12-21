@@ -1,4 +1,5 @@
-import { CATEGORIES, CATEGORY_INFO, DIFFICULTY_NAMES } from '../../engine/types';
+import { ALL_CATEGORIES, CATEGORIES, CATEGORY_INFO, DIFFICULTY_NAMES } from '../../engine/types';
+import { openWingRooms } from '../sessionConfig';
 import type { Difficulty } from '../../engine/types';
 import { ACHIEVEMENTS, accuracy, levelFor } from '../../state/progress';
 import { CASES } from '../../mysteries/cases';
@@ -29,14 +30,15 @@ const TIER_SHORT: Record<Difficulty, string> = { 1: 'Init.', 2: 'Analyst', 3: 'I
 export function Dashboard() {
   const { profile, cases, saved } = useGame();
   const lvl = levelFor(profile.xp);
-  const totals = CATEGORIES.reduce(
+  const shown = [...CATEGORIES, ...openWingRooms()];
+  const totals = ALL_CATEGORIES.reduce(
     (t, c) => {
       const s = profile.categories[c];
       return { attempts: t.attempts + s.attempts, correct: t.correct + s.correct, hints: t.hints + s.hintsUsed, skips: t.skips + s.skips, reveals: t.reveals + s.reveals };
     },
     { attempts: 0, correct: 0, hints: 0, skips: 0, reveals: 0 },
   );
-  const families = CATEGORIES.flatMap((c) => Object.entries(profile.categories[c].families).map(([f, t]) => ({ f, c, ...t }))).sort((a, b) => b.attempts - a.attempts);
+  const families = ALL_CATEGORIES.flatMap((c) => Object.entries(profile.categories[c].families).map(([f, t]) => ({ f, c, ...t }))).sort((a, b) => b.attempts - a.attempts);
   const solvedCases = CASES.filter((c) => cases[c.id]?.solved).length;
 
   return (
@@ -72,7 +74,7 @@ export function Dashboard() {
 
       <h2 className="section-title">By category</h2>
       <div className="stats-grid">
-        {CATEGORIES.map((c) => {
+        {shown.map((c) => {
           const s = profile.categories[c];
           const info = CATEGORY_INFO[c];
           return (

@@ -21,6 +21,12 @@
   --pink: #ff8fb8;
   --blue: #7aa6ff;
   --teal: #5eead4;
+  /* Curiosity Wing room accents (each paired with its own icon) */
+  --gold: #e6c36a;
+  --coral: #ff9e7a;
+  --lilac: #c9a6ff;
+  --mint: #8fe3c0;
+  --sky: #8cc8ff;
   --cat: var(--cyan);
   --shade-0: #5ad4e6;
   --shade-1: #6ee7a8;
@@ -540,6 +546,17 @@ main {
     radial-gradient(420px 200px at 100% 0%, rgba(245, 184, 77, 0.22), transparent),
     linear-gradient(160deg, #241a2c, #120f1d);
 }
+.entrance-wing {
+  background:
+    radial-gradient(420px 200px at 100% 0%, rgba(143, 227, 192, 0.2), transparent),
+    linear-gradient(160deg, #10262a, #0d1426);
+}
+.entrance-wing:hover {
+  border-color: var(--mint);
+}
+.entrance-wing .entrance-art {
+  color: var(--mint);
+}
 .entrance-mystery:hover {
   border-color: var(--amber);
 }
@@ -649,6 +666,21 @@ main {
 }
 .cat-observation {
   --cat: var(--teal);
+}
+.cat-grids {
+  --cat: var(--gold);
+}
+.cat-chance {
+  --cat: var(--coral);
+}
+.cat-codes {
+  --cat: var(--lilac);
+}
+.cat-curios {
+  --cat: var(--mint);
+}
+.cat-games {
+  --cat: var(--sky);
 }
 .cat-mixed {
   --cat: #e7edf8;
@@ -943,6 +975,21 @@ textarea {
 }
 .chip-observation {
   --cat: var(--teal);
+}
+.chip-grids {
+  --cat: var(--gold);
+}
+.chip-chance {
+  --cat: var(--coral);
+}
+.chip-codes {
+  --cat: var(--lilac);
+}
+.chip-curios {
+  --cat: var(--mint);
+}
+.chip-games {
+  --cat: var(--sky);
 }
 .timer {
   display: inline-flex;

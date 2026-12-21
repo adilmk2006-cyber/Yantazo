@@ -5,6 +5,7 @@ import { CATEGORIES, CATEGORY_INFO } from '../../engine/types';
 import { levelFor, todayString } from '../../state/progress';
 import { DAILY_SIZE } from '../../state/daily';
 import { CASES } from '../../mysteries/cases';
+import { openWingRooms } from '../sessionConfig';
 
 export function Home() {
   const { profile, daily, cases } = useGame();
@@ -13,6 +14,7 @@ export function Home() {
   const doneToday = today ? today.results.filter(Boolean).length : 0;
   const countToday = DAILY_SIZE - (today?.retired?.length ?? 0);
   const solvedCases = CASES.filter((c) => cases[c.id]?.solved).length;
+  const wingRooms = openWingRooms();
   return (
     <div className="screen home">
       <section className="hero">
@@ -46,6 +48,18 @@ export function Home() {
             Enter the vault <Icon name="arrow" />
           </span>
         </a>
+        {wingRooms.length > 0 && (
+          <a className="entrance entrance-wing" href={href('/curiosities')}>
+            <div className="entrance-art" aria-hidden>
+              <Icon name="curios" size={42} />
+            </div>
+            <h2>The Curiosity Wing</h2>
+            <p>{wingRooms.map((c) => CATEGORY_INFO[c].name).join(' · ')} — classic puzzles, paradoxes and games, generated and checked like the rest of the vault.</p>
+            <span className="entrance-cta">
+              Explore the wing <Icon name="arrow" />
+            </span>
+          </a>
+        )}
         <a className="entrance entrance-mystery" href={href('/mysteries')}>
           <div className="entrance-art" aria-hidden>
             <Icon name="mystery" size={42} />

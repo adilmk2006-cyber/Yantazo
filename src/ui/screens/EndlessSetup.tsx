@@ -1,21 +1,44 @@
 import { useState } from 'react';
 import type { Category, Difficulty } from '../../engine/types';
-import { CATEGORIES, CATEGORY_INFO, DIFFICULTIES, DIFFICULTY_BLURBS, DIFFICULTY_NAMES } from '../../engine/types';
+import { CATEGORY_INFO, DIFFICULTIES, DIFFICULTY_BLURBS, DIFFICULTY_NAMES } from '../../engine/types';
 import { generatorsFor } from '../../engine/registry';
 import { Icon } from '../components/Icon';
 import { navigate } from '../router';
-import type { SessionConfig } from '../sessionConfig';
-import { DEFAULT_CONFIG, loadConfig, saveConfig } from '../sessionConfig';
+import type { SessionConfig, Section } from '../sessionConfig';
+import { hasSavedConfig, loadConfig, saveConfig, sectionCategories } from '../sessionConfig';
 import { useGame } from '../GameContext';
 
-export function EndlessSetup({ preset }: { preset: string | null }) {
+const TEXT: Record<Section, { title: string; lead: string; heading: string; unit: string; units: string; all: string; play: string }> = {
+  endless: {
+    title: 'Endless reasoning',
+    lead: 'Choose what to practise. Puzzles are generated one at a time as you play — there is no fixed total.',
+    heading: 'Categories',
+    unit: 'category',
+    units: 'categories',
+    all: 'Select all (mixed)',
+    play: '/play',
+  },
+  wing: {
+    title: 'The Curiosity Wing',
+    lead: 'Classic grids, paradoxes, codes, mechanisms and games of strategy — generated, checked and explained like everything else in the vault.',
+    heading: 'Rooms',
+    unit: 'room',
+    units: 'rooms',
+    all: 'Select all rooms',
+    play: '/curiosities/play',
+  },
+};
+
+export function EndlessSetup({ preset, section = 'endless' }: { preset: string | null; section?: Section }) {
   const { settings } = useGame();
+  const offered = sectionCategories(section);
+  const text = TEXT[section];
   const [cfg, setCfg] = useState<SessionConfig>(() => {
-    const base = loadConfig();
+    const base = loadConfig(section);
     // first visit this tab: start from the player's default settings
-    const withDefaults = base === DEFAULT_CONFIG ? { ...base, hints: settings.defaultHints, timed: settings.defaultTimed, timerSeconds: settings.timerSeconds } : base;
-    if (preset === 'mixed') return { ...withDefaults, categories: [...CATEGORIES] };
-    if (preset && CATEGORIES.includes(preset as Category)) return { ...withDefaults, categories: [preset as Category] };
+    const withDefaults = hasSavedConfig(section) ? base : { ...base, hints: settings.defaultHints, timed: settings.defaultTimed, timerSeconds: settings.timerSeconds };
+    if (preset === 'mixed') return { ...withDefaults, categories: [...offered] };
+    if (preset && offered.includes(preset as Category)) return { ...withDefaults, categories: [preset as Category] };
     return withDefaults;
   });
   const set = (p: Partial<SessionConfig>) => setCfg((c) => ({ ...c, ...p }));
@@ -23,19 +46,26 @@ export function EndlessSetup({ preset }: { preset: string | null }) {
   const start = () => {
     if (!cfg.categories.length) return;
     saveConfig(cfg);
-    navigate('/play');
+    navigate(text.play);
   };
+  if (!offered.length)
+    return (
+      <div className="screen narrow">
+        <h1>{text.title}</h1>
+        <p className="lead">The first rooms of the Curiosity Wing are still being built. Endless Reasoning and the murder mysteries are open in the meantime.</p>
+      </div>
+    );
   return (
     <div className="screen setup">
-      <h1>Endless reasoning</h1>
-      <p className="lead">Choose what to practise. Puzzles are generated one at a time as you play — there is no fixed total.</p>
+      <h1>{text.title}</h1>
+      <p className="lead">{text.lead}</p>
 
       <section className="panel" aria-labelledby="cat-h">
         <div className="panel-head">
-          <h2 id="cat-h">Categories</h2>
+          <h2 id="cat-h">{text.heading}</h2>
           <div className="row-actions">
-            <button type="button" className="btn btn-ghost" onClick={() => set({ categories: [...CATEGORIES] })}>
-              Select all (mixed)
+            <button type="button" className="btn btn-ghost" onClick={() => set({ categories: [...offered] })}>
+              {text.all}
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => set({ categories: [] })}>
               Clear
@@ -43,7 +73,7 @@ export function EndlessSetup({ preset }: { preset: string | null }) {
           </div>
         </div>
         <div className="toggle-grid">
-          {CATEGORIES.map((c) => {
+          {offered.map((c) => {
             const on = cfg.categories.includes(c);
             return (
               <label key={c} className={`toggle-card cat-${c}${on ? ' is-on' : ''}`}>
@@ -59,10 +89,10 @@ export function EndlessSetup({ preset }: { preset: string | null }) {
         </div>
         <p className="muted small" role="status">
           {cfg.categories.length === 0
-            ? 'Pick at least one category.'
+            ? `Pick at least one ${text.unit}.`
             : cfg.categories.length === 1
-              ? 'Focused session: puzzles rotate between the families of this category.'
-              : 'Mixed session: the same category never appears twice in a row.'}
+              ? `Focused session: puzzles rotate between the families of this ${text.unit}.`
+              : `Mixed session: the same ${text.unit} never appears twice in a row.`}
         </p>
       </section>
 

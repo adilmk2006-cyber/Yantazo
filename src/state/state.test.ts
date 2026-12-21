@@ -282,3 +282,39 @@ describe('storage wrapper', () => {
     expect([...store.map.keys()]).toEqual(['someone-else']);
   });
 });
+
+describe('Curiosity Wing categories', () => {
+  it('an old profile without Wing rooms loads with empty stats for every room', () => {
+    // A profile saved before the Wing existed: only the seven Endless categories.
+    const old = JSON.parse(JSON.stringify(emptyProfile(0)));
+    for (const c of ['grids', 'chance', 'codes', 'curios', 'games']) delete old.categories[c];
+    old.xp = 420;
+    old.categories.logic.attempts = 12;
+    old.categories.logic.correct = 9;
+    const p = sanitizeProfile(old)!;
+    expect(p.xp).toBe(420);
+    expect(p.categories.logic.correct).toBe(9);
+    for (const c of ['grids', 'chance', 'codes', 'curios', 'games'] as const) {
+      expect(p.categories[c].attempts).toBe(0);
+      expect(p.categories[c].level).toBe(1);
+    }
+    // and play continues in a Wing room
+    const next = recordAttempt(p, attempt({ category: 'grids', family: 'Mini sudoku' })).profile;
+    expect(next.categories.grids.correct).toBe(1);
+  });
+
+  it('Curious Mind needs a solve in all five rooms; Grand Tour needs Mastermind solves', () => {
+    let p = emptyProfile(0);
+    const rooms = ['grids', 'chance', 'codes', 'curios', 'games'] as const;
+    for (const c of rooms.slice(0, 4)) p = recordAttempt(p, attempt({ category: c })).profile;
+    expect(p.achievements['curious-mind']).toBeUndefined();
+    const r = recordAttempt(p, attempt({ category: 'games' }));
+    expect(r.unlocked.map((a) => a.id)).toContain('curious-mind');
+    expect(r.profile.achievements['grand-tour']).toBeUndefined();
+    let q = r.profile;
+    for (const c of rooms) q = recordAttempt(q, attempt({ category: c, difficulty: 4 })).profile;
+    expect(q.achievements['grand-tour']).toBeDefined();
+    // Wing solves never count towards the Endless-only Explorer badge
+    expect(q.achievements.explorer).toBeUndefined();
+  });
+});

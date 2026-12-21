@@ -4,7 +4,7 @@
  * (generator, version, difficulty, seed), never as full puzzle data.
  */
 import type { Category, Difficulty, PuzzleRef } from '../engine/types';
-import { CATEGORIES } from '../engine/types';
+import { ALL_CATEGORIES } from '../engine/types';
 import type { HistoryEntry } from '../engine/diversity';
 import { HISTORY_LIMITS } from '../engine/diversity';
 import type { Outcome } from './progress';
@@ -86,13 +86,13 @@ function isRef(x: unknown): x is PuzzleRef {
 
 export function sanitizeRecent(raw: unknown): RecentPuzzle[] | null {
   if (!Array.isArray(raw)) return null;
-  return raw.filter((x) => isObject(x) && isRef(x.ref) && CATEGORIES.includes(x.category as Category)).slice(-LIMITS.recentPuzzles) as RecentPuzzle[];
+  return raw.filter((x) => isObject(x) && isRef(x.ref) && ALL_CATEGORIES.includes(x.category as Category)).slice(-LIMITS.recentPuzzles) as RecentPuzzle[];
 }
 
 export function sanitizeHistory(raw: unknown): HistoryEntry[] | null {
   if (!Array.isArray(raw)) return null;
   return raw
-    .filter((e) => isObject(e) && typeof e.k === 'string' && typeof e.s === 'string' && CATEGORIES.includes(e.c as Category))
+    .filter((e) => isObject(e) && typeof e.k === 'string' && typeof e.s === 'string' && ALL_CATEGORIES.includes(e.c as Category))
     .map((e) => ({ ...(e as unknown as HistoryEntry), f: Array.isArray((e as HistoryEntry).f) ? (e as HistoryEntry).f.slice(0, HISTORY_LIMITS.featuresPerEntry) : [] }))
     .slice(-LIMITS.structural);
 }
@@ -120,7 +120,7 @@ export function refKey(r: PuzzleRef): string {
 
 export interface SessionSummary {
   id: string;
-  mode: 'endless' | 'daily' | 'saved';
+  mode: 'endless' | 'wing' | 'daily' | 'saved';
   startedAt: number;
   endedAt: number;
   categories: Category[];
