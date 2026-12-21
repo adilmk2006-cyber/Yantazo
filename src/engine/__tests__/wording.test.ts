@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import { createRng } from '../rng';
+import { deckId, deckIndexFromSeed, deckOrder, deckSeed, drawFromDeck, variant, wording } from '../wording';
+import type { DeckState } from '../wording';
+import { GENERATORS } from '../generators';
+import { buildPuzzle, generatePuzzle, regeneratePuzzle } from '../registry';
+import { AUTHORED_RIDDLES } from '../content/riddles';
+import { sanitizeDecks } from '../../state/stores';
+
+describe('wording variants', () => {
+  it('draw from a fork, so wording never shifts the puzzle stream', () => {
+    const a = createRng('seed-1');
+    const b = createRng('seed-1');
+    const w = wording(b);
+    for (let i = 0; i < 5; i++) variant(w, ['x', 'y', 'z']);
+    expect(Array.from({ length: 10 }, () => a.next())).toEqual(Array.from({ length: 10 }, () => b.next()));
+  });
+});
+
+describe('shuffled decks', () => {
+  const fresh = (() => {
+    let n = 0;
+    return () => `s${n++}`;
+  })();
+
+  it('deals every item once before anything repeats, then reshuffles', () => {
+    let state: DeckState | undefined;
+    const first: number[] = [];
+    for (let i = 0; i < 12; i++) {
+      const r = drawFromDeck(state, 12, 1, fresh);
+      first.push(r.index);
+      state = r.state;
+    }
+    expect([...first].sort((x, y) => x - y)).toEqual(Array.from({ length: 12 }, (_, i) => i));
+    const seedBefore = state!.seed;
+    const next = drawFromDeck(state, 12, 1, fresh);
+    expect(next.state.seed).not.toBe(seedBefore);
+    expect(next.state.position).toBe(1);
+  });
+
+  it('starts a new deck when the pool changes size or version', () => {
+    const s: DeckState = { seed: 'abc', position: 3, version: 1, size: 12 };
+    expect(drawFromDeck(s, 12, 2, fresh).state.position).toBe(1);
+    expect(drawFromDeck(s, 13, 1, fresh).state.size).toBe(13);
+    expect(drawFromDeck(s, 12, 1, fresh).state).toEqual({ ...s, position: 4 });
+    expect(drawFromDeck(s, 12, 1, fresh).index).toBe(deckOrder('abc', 12)[3]);
+  });
+
+  it('carries the index in the seed, for this deck only', () => {
+    const id = deckId('riddle.classic', 2);
+    const seed = deckSeed(id, 17, 'k3j9x');
+    expect(deckIndexFromSeed(seed, id)).toBe(17);
+    expect(deckIndexFromSeed(seed, deckId('riddle.classic', 3))).toBeUndefined();
+    expect(deckIndexFromSeed('k3j9x', id)).toBeUndefined();
+  });
+
+  it('stores only small, valid deck states', () => {
+    const clean = sanitizeDecks({ a: { seed: 'x', position: 2, version: 1, size: 5 }, b: { seed: 'y', position: 9, version: 1, size: 5 }, c: 'junk', d: { seed: 1 } })!;
+    expect(Object.keys(clean)).toEqual(['a']);
+    expect(sanitizeDecks([1])).toBeNull();
+  });
+});
+
+describe('riddle.classic through a deck', () => {
+  const def = GENERATORS.find((g) => g.id === 'riddle.classic')!;
+  const eligible = (d: number) => AUTHORED_RIDDLES.filter((r) => r.level <= d && r.level >= d - 2);
+
+  it('a deck seed picks exactly that riddle, and the reference replays it', () => {
+    for (const d of [1, 2, 3, 4] as const) {
+      const pool = eligible(d);
+      pool.forEach((r, i) => {
+        const p = buildPuzzle(def, deckSeed(deckId('riddle.classic', d), i, 'z'), d);
+        expect((p.hidden as { id: string }).id).toBe(r.id);
+        expect(regeneratePuzzle({ generator: p.generator, version: p.version, difficulty: d, seed: p.seed })).toEqual(p);
+      });
+    }
+  });
+
+  it('a full pass through the deck shows every eligible riddle once', () => {
+    const state: Record<string, DeckState> = {};
+    let n = 0;
+    const decks = {
+      draw(id: string, size: number, version: number) {
+        const r = drawFromDeck(state[id], size, version, () => `fresh${n++}`);
+        state[id] = r.state;
+        return r.index;
+      },
+    };
+    const size = eligible(2).length;
+    const seen: string[] = [];
+    const rng = createRng('session');
+    for (let i = 0; i < size; i++) seen.push((generatePuzzle({ generator: 'riddle.classic', difficulty: 2, decks, rng }).puzzle.hidden as { id: string }).id);
+    expect(new Set(seen).size).toBe(size);
+  });
+
+  it('ordinary seeds still produce the same puzzles as before decks existed', () => {
+    // seeds without a deck prefix take the original rng.pick path
+    const p = buildPuzzle(def, 'pre-deck-seed', 2);
+    expect(eligible(2).map((r) => r.id)).toContain((p.hidden as { id: string }).id);
+  });
+});

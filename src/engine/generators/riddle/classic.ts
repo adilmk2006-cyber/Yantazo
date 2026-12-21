@@ -4,6 +4,8 @@ import type { Puzzle } from '../../types';
 import { AUTHORED_RIDDLES } from '../../content/riddles';
 import { capitalize, listJoin, reject } from '../../util';
 
+const eligible = (difficulty: number) => AUTHORED_RIDDLES.filter((r) => r.level <= difficulty && r.level >= difficulty - 2);
+
 interface ClassicHidden {
   id: string;
   [k: string]: unknown;
@@ -17,10 +19,13 @@ export const riddleClassic: GeneratorDef = {
   description: 'A curated seed set of riddles with every legitimate answer accepted.',
   weight: 1,
   candidates: 6,
-  generate({ rng, difficulty }) {
-    const pool = AUTHORED_RIDDLES.filter((r) => r.level <= difficulty && r.level >= difficulty - 2);
+  // Dealt from a shuffled deck per tier, so no riddle repeats until the tier's pool is used up.
+  deck: { pool: 'riddle.classic', version: 1, size: (d) => eligible(d).length },
+  generate({ rng, difficulty, deck }) {
+    const pool = eligible(difficulty);
     if (!pool.length) reject('no riddle for this tier');
-    const r = rng.pick(pool);
+    if (deck !== undefined && deck >= pool.length) reject('deck index out of range');
+    const r = deck === undefined ? rng.pick(pool) : pool[deck];
     const built = buildChoices(
       { key: r.answer.toLowerCase(), text: capitalize(r.answer) },
       r.wrong.map(([text, why]) => ({ key: text.toLowerCase(), text, reason: why })),

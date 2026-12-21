@@ -47,9 +47,9 @@ export function EndlessSession({ section = 'endless' }: { section?: Section }) {
     (profile: Profile): Puzzle => {
       const category: Category = pickCategory(config.categories, historyRef.current, selRng.current);
       const difficulty: Difficulty = config.difficulty === 'adaptive' ? profile.categories[category].level : config.difficulty;
-      return generatePuzzle({ category, difficulty, recent: historyRef.current, rng: selRng.current }).puzzle;
+      return generatePuzzle({ category, difficulty, recent: historyRef.current, rng: selRng.current, decks: game.decks }).puzzle;
     },
-    [config],
+    [config, game.decks],
   );
 
   const showNext = useCallback(() => {

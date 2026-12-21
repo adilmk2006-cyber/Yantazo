@@ -9,6 +9,7 @@ import type { HistoryEntry } from '../engine/diversity';
 import { HISTORY_LIMITS } from '../engine/diversity';
 import type { Outcome } from './progress';
 import { isObject } from './storage';
+import type { DeckState } from '../engine/wording';
 
 export const LIMITS = {
   recentPuzzles: 100,
@@ -237,6 +238,25 @@ export function sanitizeCases(raw: unknown): Record<string, CaseProgress> | null
       notes: isObject(v.notes) ? (v.notes as Record<string, string>) : {},
       timelinePlaced: isObject(v.timelinePlaced) ? (v.timelinePlaced as Record<string, string>) : {},
     };
+  }
+  return out;
+}
+
+/* ---------------- shuffled decks for authored pools ---------------- */
+
+export const MAX_DECKS = 40;
+
+/** Deck state per pool and tier: only a seed and a position are stored, never the list. */
+export function sanitizeDecks(raw: unknown): Record<string, DeckState> | null {
+  if (!isObject(raw)) return null;
+  const out: Record<string, DeckState> = {};
+  for (const [id, v] of Object.entries(raw).slice(-MAX_DECKS)) {
+    if (!isObject(v) || typeof v.seed !== 'string' || v.seed.length > 40) continue;
+    const position = Number(v.position);
+    const version = Number(v.version);
+    const size = Number(v.size);
+    if (![position, version, size].every((n) => Number.isInteger(n) && n >= 0) || size === 0 || position > size) continue;
+    out[id] = { seed: v.seed, position, version, size };
   }
   return out;
 }

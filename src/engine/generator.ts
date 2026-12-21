@@ -1,10 +1,13 @@
 import type { Category, Choice, Difficulty, Puzzle, PuzzleDraft, Visual } from './types';
 import type { Rng } from './rng';
 import { choiceLabel } from './util';
+import type { DeckSpec } from './wording';
 
 export interface GenContext {
   rng: Rng;
   difficulty: Difficulty;
+  /** Index dealt from this generator's deck, when the seed is a deck seed (see wording.ts). */
+  deck?: number;
 }
 
 export interface GeneratorDef {
@@ -25,6 +28,8 @@ export interface GeneratorDef {
   weight?: number;
   /** How many valid candidates the selector may compare for diversity. */
   candidates?: number;
+  /** Authored pool dealt from a shuffled deck (see wording.ts). */
+  deck?: DeckSpec;
   /** Must be deterministic for a given rng seed + difficulty. Throws RejectCandidate when invalid. */
   generate(ctx: GenContext): PuzzleDraft;
   /** Independent re-derivation of the answer from hidden rule data. Returns problems found. */

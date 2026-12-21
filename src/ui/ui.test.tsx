@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { GameProvider } from './GameContext';
+import { GameProvider, useGame } from './GameContext';
 import { PuzzlePlayer } from './play/PuzzlePlayer';
 import App from '../App';
 import { ScreenBoundary } from './components/ScreenBoundary';
@@ -327,5 +327,34 @@ describe('Curiosity Wing plumbing', () => {
     // a Wing config can never smuggle in an Endless category, and vice versa
     window.sessionStorage.setItem('mindvault.wing-config', JSON.stringify({ categories: ['logic', 'visual'] }));
     expect(loadConfig('wing').categories.every((c) => openWingRooms().includes(c))).toBe(true);
+  });
+});
+
+describe('deck state in the game context', () => {
+  it('deals without repeats, stores only seed and position, and resets with the history', () => {
+    const dealt: number[] = [];
+    let reset: () => void = () => {};
+    function Dealer() {
+      const game = useGame();
+      reset = game.resetHistory;
+      return (
+        <button type="button" onClick={() => dealt.push(game.decks.draw('test.pool.d1', 6, 1))}>
+          deal
+        </button>
+      );
+    }
+    render(
+      <GameProvider>
+        <Dealer />
+      </GameProvider>,
+    );
+    for (let i = 0; i < 6; i++) fireEvent.click(screen.getByRole('button', { name: 'deal' }));
+    expect([...dealt].sort()).toEqual([0, 1, 2, 3, 4, 5]);
+    const saved = load<Record<string, Record<string, unknown>>>('decks', {});
+    expect(Object.keys(saved)).toEqual(['test.pool.d1']);
+    expect(Object.keys(saved['test.pool.d1']).sort()).toEqual(['position', 'seed', 'size', 'version']);
+    expect(saved['test.pool.d1'].position).toBe(6);
+    act(() => reset());
+    expect(load<Record<string, unknown>>('decks', { x: 1 })).toEqual({});
   });
 });

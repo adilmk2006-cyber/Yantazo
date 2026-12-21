@@ -18,6 +18,8 @@ import type { Category, Difficulty, Puzzle, PuzzleRef } from './types';
 import { CATEGORIES } from './types';
 import { RejectCandidate } from './util';
 import { validatePuzzle } from './validation';
+import type { DeckProvider } from './wording';
+import { deckId, deckIndexFromSeed, deckSeed } from './wording';
 
 const BY_ID = new Map(GENERATORS.map((g) => [g.id, g]));
 
@@ -36,7 +38,8 @@ export function puzzleId(ref: PuzzleRef): string {
 /** Deterministically builds and validates one puzzle. Throws RejectCandidate when invalid. */
 export function buildPuzzle(def: GeneratorDef, seed: string, difficulty: Difficulty): Puzzle {
   const rng = createRng(`${def.id}|${difficulty}|${seed}`);
-  const draft = def.generate({ rng, difficulty });
+  const deck = def.deck ? deckIndexFromSeed(seed, deckId(def.deck.pool, difficulty)) : undefined;
+  const draft = def.generate(deck === undefined ? { rng, difficulty } : { rng, difficulty, deck });
   const { structure, features, detail } = draft.fingerprint;
   const key = shortHash(`${def.id}|${structure}|${features.slice().sort().join(',')}|${detail ?? ''}`);
   const puzzle: Puzzle = {
@@ -84,6 +87,8 @@ export interface GenerateOptions {
   maxCandidates?: number;
   /** Soft time budget once at least one candidate is valid. */
   timeBudgetMs?: number;
+  /** Deals authored-pool items without repeats (UI-owned state). Without it, pools are sampled. */
+  decks?: DeckProvider;
 }
 
 export interface GenerationReport {
@@ -142,14 +147,22 @@ export function generatePuzzle(opts: GenerateOptions): GenerationReport {
     if (!def) break;
     tried.add(def.id);
 
-    const target = Math.max(1, opts.maxCandidates ?? def.candidates ?? 6);
+    // A deck decides which authored item comes next, so there is nothing to compare.
+    const dealt = def.deck && opts.decks ? def.deck : null;
+    const target = dealt ? 1 : Math.max(1, opts.maxCandidates ?? def.candidates ?? 6);
     const budget = opts.timeBudgetMs ?? 350;
     const valid: Puzzle[] = [];
     const genStart = now();
     for (let i = 0; i < MAX_ATTEMPTS_PER_GENERATOR && valid.length < target; i++) {
       attempts++;
       try {
-        valid.push(buildPuzzle(def, seedFrom(sel), difficulty));
+        let seed = seedFrom(sel);
+        if (dealt) {
+          const id = deckId(dealt.pool, difficulty);
+          const size = dealt.size(difficulty);
+          if (size > 0) seed = deckSeed(id, opts.decks!.draw(id, size, dealt.version), seed);
+        }
+        valid.push(buildPuzzle(def, seed, difficulty));
       } catch (e) {
         rejected++;
         if (rejectReasons.length < 20) rejectReasons.push((e as Error).message);

@@ -6,6 +6,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { HistoryEntry } from '../engine/diversity';
+import type { DeckProvider, DeckState } from '../engine/wording';
+import { drawFromDeck } from '../engine/wording';
+import { randomSeed } from '../engine/rng';
 import { historyEntryFor, pushHistory } from '../engine/diversity';
 import type { Puzzle, PuzzleRef } from '../engine/types';
 import type { AchievementDef, AttemptRecord, Profile, RecordResult } from '../state/progress';
@@ -19,8 +22,10 @@ import {
   emptyCaseProgress,
   pushBounded,
   refKey,
+  MAX_DECKS,
   sanitizeCases,
   sanitizeDaily,
+  sanitizeDecks,
   sanitizeHistory,
   sanitizeRecent,
   sanitizeSaved,
@@ -57,6 +62,8 @@ interface GameState {
   updateCase(id: string, fn: (c: CaseProgress) => CaseProgress): void;
   mysterySolved(perfect: boolean, firstTime: boolean): void;
   resetHistory(): void;
+  /** Deals authored-pool items without repeats; pass to generatePuzzle as `decks`. */
+  decks: DeckProvider;
   resetAll(): void;
   toasts: Toast[];
   pushToast(t: Omit<Toast, 'id'>): void;
@@ -97,6 +104,22 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [sessions, setSessions] = usePersisted<SessionSummary[]>('sessions', [], sanitizeSessions, onFail);
   const [daily, setDaily] = usePersisted<DailyRecord[]>('daily', [], sanitizeDaily, onFail);
   const [cases, setCases] = usePersisted<Record<string, CaseProgress>>('cases', {}, sanitizeCases, onFail);
+  const [deckState, setDeckState] = usePersisted<Record<string, DeckState>>('decks', {}, sanitizeDecks, onFail);
+  const deckRef = useRef(deckState);
+  deckRef.current = deckState;
+  const decks = useMemo<DeckProvider>(
+    () => ({
+      draw(id, size, version) {
+        const { index, state } = drawFromDeck(deckRef.current[id], size, version, () => randomSeed(10));
+        const ids = Object.keys(deckRef.current).filter((k) => k !== id);
+        const kept = Object.fromEntries(ids.slice(-(MAX_DECKS - 1)).map((k) => [k, deckRef.current[k]]));
+        deckRef.current = { ...kept, [id]: state };
+        setDeckState(deckRef.current);
+        return index;
+      },
+    }),
+    [setDeckState],
+  );
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toastId = useRef(1);
 
@@ -235,7 +258,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   );
 
   const setSettings = useCallback((s: Partial<Settings>) => setSettingsState((prev) => ({ ...prev, ...s })), [setSettingsState]);
-  const resetHistory = useCallback(() => setHistory([]), [setHistory]);
+  // Anti-repetition memory: the structural history and the authored-pool decks.
+  const resetHistory = useCallback(() => {
+    setHistory([]);
+    deckRef.current = {};
+    setDeckState({});
+  }, [setHistory, setDeckState]);
   const resetAll = useCallback(() => {
     clearAll();
     setSettingsState(DEFAULT_SETTINGS);
@@ -246,7 +274,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setSessions([]);
     setDaily([]);
     setCases({});
-  }, [setSettingsState, setProfile, setHistory, setRecent, setSaved, setSessions, setDaily, setCases]);
+    deckRef.current = {};
+    setDeckState({});
+  }, [setSettingsState, setProfile, setHistory, setRecent, setSaved, setSessions, setDaily, setCases, setDeckState]);
 
   const value = useMemo<GameState>(
     () => ({
@@ -270,6 +300,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       updateCase,
       mysterySolved,
       resetHistory,
+      decks,
       resetAll,
       toasts,
       pushToast,
@@ -277,7 +308,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       storageWarning: storageWarning ?? (storageIsPersistent() ? null : 'Your browser is blocking local storage, so progress will not be kept after you close this tab.'),
       persistent: storageIsPersistent(),
     }),
-    [settings, setSettings, profile, history, recent, saved, sessions, daily, cases, record, noteShown, toggleSave, isSaved, removeSaved, addSession, setDailyResult, openDaily, updateCase, mysterySolved, resetHistory, resetAll, toasts, pushToast, dismissToast, storageWarning],
+    [settings, setSettings, profile, history, recent, saved, sessions, daily, cases, record, noteShown, toggleSave, isSaved, removeSaved, addSession, setDailyResult, openDaily, updateCase, mysterySolved, resetHistory, decks, resetAll, toasts, pushToast, dismissToast, storageWarning],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
