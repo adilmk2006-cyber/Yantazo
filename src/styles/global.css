@@ -1,68 +1,7 @@
 /* ==========================================================================
-   MINDVAULT — dark navy interface with restrained cyan, purple and amber.
+   MINDVAULT — screen styles. Tokens live in tokens.css and shared primitive
+   components in components.css (imported first, in that order).
    ========================================================================== */
-
-:root {
-  --bg: #0a0f1e;
-  --bg-2: #0d1426;
-  --panel: #111a2f;
-  --panel-2: #16223e;
-  --panel-ink: #0f1830;
-  --line: #243252;
-  --line-2: #33456e;
-  --ink: #e7edf8;
-  --ink-2: #c7d2e8;
-  --muted: #93a2c3;
-  --cyan: #4fd6e8;
-  --purple: #a88bff;
-  --amber: #f5b84d;
-  --green: #6ee7a8;
-  --red: #ff7d8d;
-  --pink: #ff8fb8;
-  --blue: #7aa6ff;
-  --teal: #5eead4;
-  /* Curiosity Wing room accents (each paired with its own icon) */
-  --gold: #e6c36a;
-  --coral: #ff9e7a;
-  --lilac: #c9a6ff;
-  --mint: #8fe3c0;
-  --sky: #8cc8ff;
-  --cat: var(--cyan);
-  --shade-0: #5ad4e6;
-  --shade-1: #6ee7a8;
-  --shade-2: #b49cff;
-  --shade-3: #f7b955;
-  --radius: 14px;
-  --radius-sm: 9px;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  --focus: 0 0 0 3px var(--amber);
-  --font: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
-  --mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
-  color-scheme: dark;
-}
-
-html[data-text-size='large'] {
-  font-size: 18px;
-}
-html[data-text-size='xlarge'] {
-  font-size: 20px;
-}
-html[data-contrast='high'] {
-  --ink: #ffffff;
-  --ink-2: #f1f5ff;
-  --muted: #c9d3ea;
-  --line: #5a6f9c;
-  --line-2: #7f93c2;
-  --panel: #0c1428;
-  --panel-2: #142246;
-}
-html[data-motion='reduced'] *,
-html[data-motion='reduced'] *::before,
-html[data-motion='reduced'] *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
-}
 
 * {
   box-sizing: border-box;

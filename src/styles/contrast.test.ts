@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ALL_CATEGORIES } from '../engine/types';
 
-const css = readFileSync(new URL('./global.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8') + readFileSync(new URL('./global.css', import.meta.url), 'utf8');
 const root = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')));
 const token = (name: string): string => {
   const m = root.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));

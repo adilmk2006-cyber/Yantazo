@@ -3,7 +3,8 @@ import type { Category, Difficulty } from '../../engine/types';
 import { CATEGORY_INFO, DIFFICULTIES, DIFFICULTY_BLURBS, DIFFICULTY_NAMES } from '../../engine/types';
 import { generatorsFor } from '../../engine/registry';
 import { Icon } from '../components/Icon';
-import { navigate } from '../router';
+import { href, navigate } from '../router';
+import { EmptyState } from '../primitives';
 import type { SessionConfig, Section } from '../sessionConfig';
 import { hasSavedConfig, loadConfig, saveConfig, sectionCategories } from '../sessionConfig';
 import { useGame } from '../GameContext';
@@ -52,7 +53,9 @@ export function EndlessSetup({ preset, section = 'endless' }: { preset: string |
     return (
       <div className="screen narrow">
         <h1>{text.title}</h1>
-        <p className="lead">The first rooms of the Curiosity Wing are still being built. Endless Reasoning and the murder mysteries are open in the meantime.</p>
+        <EmptyState icon="curios" title="Opening soon" action={<a className="ui-btn ui-btn-primary" href={href('/endless')}>Go to Endless Reasoning</a>}>
+          The first rooms of the Curiosity Wing are still being built. Endless Reasoning and the murder mysteries are open in the meantime.
+        </EmptyState>
       </div>
     );
   return (

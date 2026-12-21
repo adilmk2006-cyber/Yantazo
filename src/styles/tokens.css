@@ -1,0 +1,129 @@
+/* ==========================================================================
+   MINDVAULT design tokens. Every colour, size, radius, shadow, layer and
+   duration used by the UI is defined here. Screens and primitives use these
+   variables instead of literal values.
+   ========================================================================== */
+
+:root {
+  /* ---- colour identity (unchanged) ---- */
+  --bg: #0a0f1e;
+  --bg-2: #0d1426;
+  --panel: #111a2f;
+  --panel-2: #16223e;
+  --panel-ink: #0f1830;
+  --line: #243252;
+  --line-2: #33456e;
+  --ink: #e7edf8;
+  --ink-2: #c7d2e8;
+  --muted: #93a2c3;
+  --cyan: #4fd6e8;
+  --purple: #a88bff;
+  --amber: #f5b84d;
+  --green: #6ee7a8;
+  --red: #ff7d8d;
+  --pink: #ff8fb8;
+  --blue: #7aa6ff;
+  --teal: #5eead4;
+  /* Curiosity Wing room accents (each paired with its own icon) */
+  --gold: #e6c36a;
+  --coral: #ff9e7a;
+  --lilac: #c9a6ff;
+  --mint: #8fe3c0;
+  --sky: #8cc8ff;
+  --cat: var(--cyan);
+  --shade-0: #5ad4e6;
+  --shade-1: #6ee7a8;
+  --shade-2: #b49cff;
+  --shade-3: #f7b955;
+
+  /* ---- spacing (4 px base) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* ---- type ---- */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+  --leading-body: 1.5;
+  --leading-heading: 1.2;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-heavy: 800;
+  /* system fonts only: no web fonts are ever loaded */
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* ---- radii ---- */
+  --radius-1: 6px;
+  --radius-2: 10px;
+  --radius-3: 14px;
+  --radius-4: 20px;
+  --radius-pill: 999px;
+
+  /* ---- elevation: border + shadow recipes ---- */
+  --elev-1-border: 1px solid var(--line);
+  --elev-1-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --elev-2-border: 1px solid var(--line-2);
+  --elev-2-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  --elev-3-border: 1px solid var(--line-2);
+  --elev-3-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+
+  /* ---- layers ---- */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-overlay: 40;
+  --z-toast: 50;
+  --z-dialog: 60;
+  --z-tooltip: 70;
+
+  /* ---- motion (switched off by data-motion="reduced") ---- */
+  --dur-press: 120ms;
+  --dur-state: 200ms;
+  --dur-enter: 320ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* breakpoints (media queries cannot read variables; use these values):
+     390 small phone · 430 large phone · 768 tablet · 1024 laptop · 1280 desktop */
+
+  /* ---- aliases kept for existing screens (Phase 6 moves them to the scale) ---- */
+  --radius: var(--radius-3);
+  --radius-sm: 9px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --focus: 0 0 0 3px var(--amber);
+  color-scheme: dark;
+}
+
+html[data-text-size='large'] {
+  font-size: 18px;
+}
+html[data-text-size='xlarge'] {
+  font-size: 20px;
+}
+html[data-contrast='high'] {
+  --ink: #ffffff;
+  --ink-2: #f1f5ff;
+  --muted: #c9d3ea;
+  --line: #5a6f9c;
+  --line-2: #7f93c2;
+  --panel: #0c1428;
+  --panel-2: #142246;
+}
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
