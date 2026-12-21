@@ -1,0 +1,276 @@
+/**
+ * Renderer conventions, measured from the SVG the game actually draws.
+ *
+ * The engine assumes: glyph `rot` turns clockwise on screen in 45° steps;
+ * `mirror` reflects before rotating; stripes keep one screen angle however a
+ * glyph is turned; each shape's symmetry table (period, achiral) matches its
+ * outline; cube faces, the walker's arrow, cell grids and matchstick segments
+ * sit where the engine's text says they are. Every check here parses the
+ * rendered markup and does its own geometry.
+ */
+import { describe, expect, it } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import type { CubeSymbol, Figure, Glyph, ShapeKind, Visual } from '../../engine/types';
+import { directionName, flipFigure, mirrorFigure, rotateFigure, shapeInfo } from '../../engine/visual/shapes';
+import { FigureView, PathGrid, VisualView } from './VisualView';
+import { cubeSymbolShape, shapePath } from './shapes';
+
+type P = [number, number];
+type Affine = [number, number, number, number, number, number]; // a b c d e f (SVG matrix)
+
+const compose = (m: Affine, n: Affine): Affine => [
+  m[0] * n[0] + m[2] * n[1],
+  m[1] * n[0] + m[3] * n[1],
+  m[0] * n[2] + m[2] * n[3],
+  m[1] * n[2] + m[3] * n[3],
+  m[0] * n[4] + m[2] * n[5] + m[4],
+  m[1] * n[4] + m[3] * n[5] + m[5],
+];
+const applyM = (m: Affine, [x, y]: P): P => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+
+/** Parses an SVG transform list (translate, rotate, scale, matrix). Leftmost applies last. */
+function parseTransform(t: string): Affine {
+  let m: Affine = [1, 0, 0, 1, 0, 0];
+  for (const [, name, args] of t.matchAll(/(\w+)\(([^)]*)\)/g)) {
+    const v = args.split(/[\s,]+/).filter(Boolean).map(Number);
+    let n: Affine;
+    if (name === 'translate') n = [1, 0, 0, 1, v[0], v[1] ?? 0];
+    else if (name === 'scale') n = [v[0], 0, 0, v[1] ?? v[0], 0, 0];
+    else if (name === 'rotate') {
+      const a = (v[0] * Math.PI) / 180;
+      n = [Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0];
+    } else if (name === 'matrix') n = v as Affine;
+    else throw new Error(`unsupported transform ${name}`);
+    m = compose(m, n);
+  }
+  return m;
+}
+
+/** Samples an absolute SVG path made of M, L, C, A and Z commands. */
+function samplePath(d: string, per = 24): P[] {
+  const tokens = d.match(/[MLCAZ]|-?\d*\.?\d+(?:e-?\d+)?/gi)!;
+  const out: P[] = [];
+  let i = 0;
+  let cur: P = [0, 0];
+  let start: P = [0, 0];
+  const num = () => Number(tokens[i++]);
+  const line = (to: P) => {
+    for (let k = 1; k <= per; k++) out.push([cur[0] + ((to[0] - cur[0]) * k) / per, cur[1] + ((to[1] - cur[1]) * k) / per]);
+    cur = to;
+  };
+  while (i < tokens.length) {
+    const cmd = tokens[i++];
+    if (cmd === 'M') {
+      cur = [num(), num()];
+      start = cur;
+      out.push(cur);
+    } else if (cmd === 'L') line([num(), num()]);
+    else if (cmd === 'Z' || cmd === 'z') line(start);
+    else if (cmd === 'C') {
+      const c1: P = [num(), num()];
+      const c2: P = [num(), num()];
+      const to: P = [num(), num()];
+      for (let k = 1; k <= per; k++) {
+        const t = k / per;
+        const u = 1 - t;
+        out.push([u * u * u * cur[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * to[0], u * u * u * cur[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * to[1]]);
+      }
+      cur = to;
+    } else if (cmd === 'A') {
+      let rx = num();
+      let ry = num();
+      num(); // x-axis rotation (always 0 here)
+      const large = num();
+      const sweep = num();
+      const to: P = [num(), num()];
+      // endpoint → centre parameterisation (SVG 1.1, F.6.5) with φ = 0
+      const x1p = (cur[0] - to[0]) / 2;
+      const y1p = (cur[1] - to[1]) / 2;
+      const lam = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry);
+      if (lam > 1) {
+        rx *= Math.sqrt(lam);
+        ry *= Math.sqrt(lam);
+      }
+      const num2 = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p;
+      const den = rx * rx * y1p * y1p + ry * ry * x1p * x1p;
+      const co = (large === sweep ? -1 : 1) * Math.sqrt(Math.max(0, num2 / den));
+      const cxp = (co * rx * y1p) / ry;
+      const cyp = (-co * ry * x1p) / rx;
+      const cx = cxp + (cur[0] + to[0]) / 2;
+      const cy = cyp + (cur[1] + to[1]) / 2;
+      const ang = (ux: number, uy: number, vx: number, vy: number) => Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+      const t1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry);
+      let dt = ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
+      if (!sweep && dt > 0) dt -= 2 * Math.PI;
+      if (sweep && dt < 0) dt += 2 * Math.PI;
+      for (let k = 1; k <= per; k++) {
+        const t = t1 + (dt * k) / per;
+        out.push([cx + rx * Math.cos(t), cy + ry * Math.sin(t)]);
+      }
+      cur = to;
+    } else throw new Error(`unsupported path command ${cmd}`);
+  }
+  return out;
+}
+
+/** Largest distance from any point of one cloud to the nearest point of the other (both ways). */
+function cloudDistance(a: P[], b: P[]): number {
+  const directed = (x: P[], y: P[]) => Math.max(...x.map((p) => Math.min(...y.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1])))));
+  return Math.max(directed(a, b), directed(b, a));
+}
+
+const turnCW = ([x, y]: P, steps: number, about: P = [0, 0]): P => {
+  const a = (steps * Math.PI) / 4;
+  const dx = x - about[0];
+  const dy = y - about[1];
+  // on a y-down screen this formula turns clockwise
+  return [about[0] + dx * Math.cos(a) - dy * Math.sin(a), about[1] + dx * Math.sin(a) + dy * Math.cos(a)];
+};
+
+/** The rendered outline of every glyph in a figure, in screen coordinates. */
+function renderedGlyphs(f: Figure): P[][] {
+  const html = renderToStaticMarkup(<FigureView figure={f} />);
+  return [...html.matchAll(/<path d="([^"]+)" transform="([^"]+)"/g)].map(([, d, t]) => samplePath(d, 12).map((p) => applyM(parseTransform(t), p)));
+}
+
+const glyph = (over: Partial<Glyph>): Glyph => ({ shape: 'arrow', x: 50, y: 50, r: 20, rot: 0, shade: 0, ...over });
+
+describe('glyph orientation as drawn', () => {
+  it('rot turns clockwise on screen in 45° steps, starting from "up"', () => {
+    for (let k = 0; k < 8; k++) {
+      const [outline] = renderedGlyphs({ glyphs: [glyph({ rot: k })] });
+      // the arrow's tip is its point farthest from the centre
+      const tip = outline.reduce((best, p) => (Math.hypot(p[0] - 50, p[1] - 50) > Math.hypot(best[0] - 50, best[1] - 50) ? p : best));
+      const expected = turnCW([50, 30], k, [50, 50]);
+      expect(Math.hypot(tip[0] - expected[0], tip[1] - expected[1]), `rot ${k}`).toBeLessThan(0.01);
+    }
+    expect([0, 2, 4, 6].map(directionName)).toEqual(['up', 'right', 'down', 'left']);
+  });
+
+  it('mirror reflects the shape about its own vertical axis before rotating', () => {
+    const plain = renderedGlyphs({ glyphs: [glyph({ shape: 'flag', rot: 0 })] })[0];
+    for (let k = 0; k < 8; k++) {
+      const drawn = renderedGlyphs({ glyphs: [glyph({ shape: 'flag', rot: k, mirror: true })] })[0];
+      const expected = plain.map(([x, y]) => turnCW([100 - x, y], k, [50, 50]));
+      expect(cloudDistance(drawn, expected), `rot ${k}`).toBeLessThan(0.01);
+    }
+  });
+
+  it('rotateFigure, mirrorFigure and flipFigure move the drawing exactly as named', () => {
+    const fig: Figure = {
+      glyphs: [glyph({ shape: 'lshape', x: 30, y: 25, r: 12, rot: 1 }), glyph({ shape: 'flag', x: 70, y: 60, r: 14, rot: 3, mirror: true }), glyph({ shape: 'arrow', x: 40, y: 75, r: 10, rot: 6 })],
+    };
+    const before = renderedGlyphs(fig);
+    for (let k = 1; k < 8; k++) {
+      const after = renderedGlyphs(rotateFigure(fig, k));
+      before.forEach((g, i) => expect(cloudDistance(after[i], g.map((p) => turnCW(p, k, [50, 50]))), `rotate ${k}`).toBeLessThan(0.2));
+    }
+    const mirrored = renderedGlyphs(mirrorFigure(fig));
+    before.forEach((g, i) => expect(cloudDistance(mirrored[i], g.map(([x, y]) => [100 - x, y] as P))).toBeLessThan(0.2));
+    const flipped = renderedGlyphs(flipFigure(fig));
+    before.forEach((g, i) => expect(cloudDistance(flipped[i], g.map(([x, y]) => [x, 100 - y] as P))).toBeLessThan(0.2));
+  });
+
+  it('stripes keep the same screen angle whatever the rotation or mirroring', () => {
+    const directions: number[] = [];
+    for (let k = 0; k < 8; k++)
+      for (const mirror of [false, true]) {
+        const html = renderToStaticMarkup(<FigureView figure={{ glyphs: [glyph({ shape: 'lshape', rot: k, mirror, shade: 2 })] }} />);
+        const glyphT = parseTransform(html.match(/<path d="[^"]+" transform="([^"]+)"/)![1]);
+        // the glyph's own pattern if it has one, else the shared stripes pattern
+        const local = html.match(/<pattern id="st[^"]*"[^>]*patternTransform="([^"]+)"/);
+        const shared = html.match(/<pattern id="[^"]*-stripes"[^>]*patternTransform="([^"]+)"/);
+        const patternT = parseTransform((local ?? shared)![1]);
+        // stripes are tall thin bars: direction (0, 1) in pattern space
+        const v = applyM(compose([glyphT[0], glyphT[1], glyphT[2], glyphT[3], 0, 0], [patternT[0], patternT[1], patternT[2], patternT[3], 0, 0]), [0, 1]);
+        directions.push(((Math.atan2(v[1], v[0]) * 180) / Math.PI + 360) % 180);
+      }
+    for (const d of directions) expect(Math.abs(d - directions[0])).toBeLessThan(0.5);
+  });
+
+  it("each shape's symmetry table matches its drawn outline", () => {
+    const kinds: ShapeKind[] = ['circle', 'square', 'triangle', 'diamond', 'pentagon', 'hexagon', 'star', 'cross', 'heart', 'arrow', 'semicircle', 'drop', 'lshape', 'flag', 'ring', 'xmark', 'star4', 'dots4'];
+    for (const kind of kinds) {
+      const outline = samplePath(shapePath(kind), 40);
+      const same = (pts: P[]) => cloudDistance(pts, outline) < 0.04;
+      let period = 8;
+      for (const k of [1, 2, 4]) {
+        if (same(outline.map((p) => turnCW(p, k)))) {
+          period = k;
+          break;
+        }
+      }
+      expect(period, `${kind} period`).toBe(shapeInfo(kind).period);
+      expect(same(outline.map(([x, y]) => [-x, y] as P)), `${kind} mirror symmetry`).toBe(shapeInfo(kind).achiral);
+    }
+  });
+});
+
+describe('other renderers place things where the engine says', () => {
+  it('cube views draw the top, left and right symbols on the matching faces', () => {
+    const syms: CubeSymbol[] = ['square', 'circle', 'star4'];
+    const v: Visual = { kind: 'cube', top: syms[0], left: syms[1], right: syms[2] };
+    const html = renderToStaticMarkup(<VisualView v={v} />);
+    const faces = [...html.matchAll(/<polygon points="([^"]+)"[^>]*>(?:<\/polygon>)?<g transform="([^"]+)"><path d="([^"]+)"/g)].map(([, pts, t, d]) => {
+      const corners = pts.split(' ').map((s) => s.split(',').map(Number) as P);
+      const centre: P = [corners.reduce((a, c) => a + c[0], 0) / 4, corners.reduce((a, c) => a + c[1], 0) / 4];
+      const symbolAt = applyM(compose(parseTransform(t), parseTransform('translate(0.5 0.5) scale(0.3)')), [0, 0]);
+      const symbol = syms.find((s) => shapePath(cubeSymbolShape(s)) === d);
+      return { centre, symbolAt, symbol };
+    });
+    expect(faces).toHaveLength(3);
+    const top = faces.reduce((a, b) => (a.centre[1] < b.centre[1] ? a : b));
+    const lower = faces.filter((f) => f !== top).sort((a, b) => a.centre[0] - b.centre[0]);
+    expect(top.symbol).toBe(v.top);
+    expect(lower[0].symbol).toBe(v.left);
+    expect(lower[1].symbol).toBe(v.right);
+    for (const f of faces) expect(Math.hypot(f.symbolAt[0] - f.centre[0], f.symbolAt[1] - f.centre[1])).toBeLessThan(1);
+  });
+
+  it("the walker's arrow points north, east, south and west for facing 0–3", () => {
+    const want: P[] = [
+      [0, -1],
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+    ];
+    for (const facing of [0, 1, 2, 3] as const) {
+      const html = renderToStaticMarkup(<PathGrid v={{ kind: 'path-grid', rows: 4, cols: 4, start: [1, 1], facing }} size="md" />);
+      const t = parseTransform(html.match(/<g transform="([^"]+)" class="grid-start"/)![1]);
+      const centre = applyM(t, [0, 0]);
+      const tip = applyM(t, [0, -5]);
+      expect(Math.sign(Math.round(tip[0] - centre[0]))).toBe(want[facing][0]);
+      expect(Math.sign(Math.round(tip[1] - centre[1]))).toBe(want[facing][1]);
+    }
+  });
+
+  it('cells grow right with x and down with y', () => {
+    const html = renderToStaticMarkup(<VisualView v={{ kind: 'cells', w: 3, h: 2, layers: [{ cells: [[0, 0], [2, 0], [0, 1]], style: 'solid' }] }} />);
+    const rects = [...html.matchAll(/<rect x="([\d.]+)" y="([\d.]+)"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    expect(rects[1][0]).toBeGreaterThan(rects[0][0]); // (2,0) right of (0,0)
+    expect(rects[1][1]).toBe(rects[0][1]);
+    expect(rects[2][1]).toBeGreaterThan(rects[0][1]); // (0,1) below (0,0)
+    expect(rects[2][0]).toBe(rects[0][0]);
+  });
+
+  it('matchstick digits draw exactly the seven-segment sticks', () => {
+    // where each segment sits in a 26 × 52 digit cell
+    const segmentAt = ([x1, y1, x2, y2]: number[]): string => {
+      const vertical = x1 === x2;
+      const midY = (y1 + y2) / 2;
+      if (!vertical) return midY < 13 ? 'a' : midY > 39 ? 'd' : 'g';
+      if (x1 > 13) return midY < 26 ? 'b' : 'c';
+      return midY < 26 ? 'f' : 'e';
+    };
+    const SEVEN: Record<string, string> = { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg' };
+    for (const [digit, segs] of Object.entries(SEVEN)) {
+      const html = renderToStaticMarkup(<VisualView v={{ kind: 'matchsticks', text: digit }} />);
+      const lines = [...html.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)"/g)].map((m) => m.slice(1).map(Number));
+      expect(lines.map(segmentAt).sort().join(''), `digit ${digit}`).toBe(segs.split('').sort().join(''));
+    }
+    const count = (text: string) => (renderToStaticMarkup(<VisualView v={{ kind: 'matchsticks', text }} />).match(/<line /g) ?? []).length;
+    expect(count('+')).toBe(2);
+    expect(count('-')).toBe(1);
+    expect(count('=')).toBe(2);
+  });
+});

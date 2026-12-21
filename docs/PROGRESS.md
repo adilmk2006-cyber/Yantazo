@@ -35,7 +35,18 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 8: not started — hardening and release.
 
 ## Item log (newest first)
-- [done] 1.1 spatial.cube handedness — foldNet now rolls with screen y flipped; spatial.cube v1→v2. Independent 3D fold test (cubefold.test.ts, 6,720 view checks over all 56 fixed nets + the hand-checked fixture + 120+ generated puzzles) fails on the old code (3 of 4 tests) and passes on the fix — commit d1c5487
+- [done] 1.2 convention audit — independent tests in `src/engine/__tests__/independent/` and `src/ui/render/conventions.test.tsx` (each re-reads the puzzle as the player sees it and re-solves it with separately written code). Results:
+  - spatial.path: checked, no issue (re-walked from the instruction text; arrow drawn N/E/S/W for facing 0–3).
+  - spatial.rotation + poly.ts: checked, no issue (independent rotate/flip; rotateCW is clockwise on screen, mirrorH is left↔right, "flip top↔bottom" is vertical; analogies have one fitting move).
+  - spatial.folding: checked, no issue (arrows point the way the fold text says and cross the fold line; a geometric unfold of the drawn holes matches exactly one option; no hole on a fold line).
+  - spatial.assembly: checked, no issue (exactly one piece fits by turning only; board is the full rectangle).
+  - visual.* glyphs: checked, no issue (rot is clockwise in 45° steps from "up"; mirror applies before rotating; rotate/mirror/flipFigure move the drawing as named; stripes keep one screen angle; every shape's period/achiral entry matches its drawn outline).
+  - observation.location: bug found → fixed, v1→v2 (hint 1 called the middle row of 3×3/5×5 grids "the bottom half") — commit 564798f.
+  - riddle.matchsticks: bug found → fixed, v2→v3 (moves inside one character were never searched, so some puzzles had a second fix and some "needs two moves" reasons were wrong); rendered sticks match DIGIT_SEGMENTS — commit 06ef461.
+  - riddle.squares: bug found → fixed, v1→v2 (a missing cell boxed in by other cells is invisible in the drawing but was removed from the count: 21 of ~200 sampled tier-3/4 answers disagreed with the picture; verify() now counts from drawn lines) — commit 5e3da55.
+  - logic.truth / logic.implication: checked, no issue (statements and premises parsed from the text, every case brute-forced).
+  - Each failing test was seen failing on the old code before its fix.
+- [done] 1.1 spatial.cube handedness — foldNet now rolls with screen y flipped; spatial.cube v1→v2. Independent 3D fold test (cubefold.test.ts, 6,720 view checks over all 56 fixed nets + the hand-checked fixture + 120+ generated puzzles) fails on the old code (3 of 4 tests) and passes on the fix — commit a080658
 - [done] phase0.baseline — numbers and audit recorded
 
 ## Known issues / decisions waiting for the owner
