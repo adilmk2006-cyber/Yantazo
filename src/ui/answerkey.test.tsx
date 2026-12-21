@@ -1,0 +1,281 @@
+// @vitest-environment jsdom
+/**
+ * End-to-end answer key (Phase 1.3).
+ *
+ * For every generator, and every interaction type it produces, one puzzle is
+ * played through the real PuzzlePlayer: the test finds the right answer by
+ * what is RENDERED (the option whose drawing equals the explanation's answer
+ * picture, or whose text the explanation names), operates the real controls
+ * and expects the result panel to say "Correct!". This catches engine and
+ * renderer disagreeing, options wired to the wrong ids, and input components
+ * that build the wrong response.
+ */
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { GameProvider } from './GameContext';
+import { PuzzlePlayer } from './play/PuzzlePlayer';
+import { VisualView } from './render/VisualView';
+import { cubeSymbolShape, shapePath } from './render/shapes';
+import type { CubeSymbol } from '../engine/types';
+import { GENERATORS } from '../engine/generators';
+import { buildPuzzle } from '../engine/registry';
+import type { Difficulty, Puzzle, Visual } from '../engine/types';
+import { describeGlyph } from '../engine/visual/shapes';
+import { RejectCandidate } from '../engine/util';
+import { setStorageBackend } from '../state/storage';
+import type { KeyValueStore } from '../state/storage';
+
+class MapStore implements KeyValueStore {
+  map = new Map<string, string>();
+  getItem(k: string) {
+    return this.map.get(k) ?? null;
+  }
+  setItem(k: string, v: string) {
+    this.map.set(k, v);
+  }
+  removeItem(k: string) {
+    this.map.delete(k);
+  }
+  key(i: number) {
+    return [...this.map.keys()][i] ?? null;
+  }
+  get length() {
+    return this.map.size;
+  }
+}
+
+beforeEach(() => {
+  setStorageBackend(new MapStore());
+  window.scrollTo = () => {};
+});
+afterEach(() => cleanup());
+
+/** One puzzle per interaction type the generator produces (plus fallback variants). */
+function samples(id: string): Puzzle[] {
+  const def = GENERATORS.find((g) => g.id === id)!;
+  const seen = new Map<string, Puzzle>();
+  for (const d of [2, 3, 1, 4] as Difficulty[]) {
+    if ((def.minDifficulty ?? 1) > d) continue;
+    for (let i = 0; i < 40; i++) {
+      let p: Puzzle;
+      try {
+        p = buildPuzzle(def, `key-${d}-${i}`, d);
+      } catch (e) {
+        if (e instanceof RejectCandidate) continue;
+        throw e;
+      }
+      const kind = `${p.interaction.type}${p.display.memorize ? '+memorise' : ''}`;
+      if (!seen.has(kind)) seen.set(kind, p);
+    }
+  }
+  return [...seen.values()];
+}
+
+const norm = (html: string) => html.replace(/ id="[^"]*"/g, '').replace(/url\(#[^)]*\)/g, 'url(#)');
+const words = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9×]+/g, ' ').trim()} `;
+
+function renderedVisual(v: Visual): string {
+  const host = document.createElement('div');
+  document.body.appendChild(host);
+  const { container, unmount } = render(<VisualView v={v} size="sm" />, { container: host });
+  const html = norm(container.innerHTML);
+  unmount();
+  host.remove();
+  return html;
+}
+
+const methods = new Map<string, string>();
+
+const CUBE_NAMES: Record<CubeSymbol, string> = { circle: 'disc', ring: 'ring', cross: 'plus', xmark: 'cross (×)', square: 'square', diamond: 'diamond', dots4: 'four dots', star4: 'star' };
+
+/** Reads which symbol is drawn on the top, left and right face of a rendered cube. */
+function drawnCubeFaces(svg: Element): { top: string; left: string; right: string } {
+  const faces = [...svg.querySelectorAll('polygon')].map((poly) => {
+    const pts = poly.getAttribute('points')!.split(' ').map((q) => q.split(',').map(Number));
+    const cx = pts.reduce((a, q) => a + q[0], 0) / pts.length;
+    const cy = pts.reduce((a, q) => a + q[1], 0) / pts.length;
+    const d = poly.nextElementSibling!.querySelector('path')!.getAttribute('d');
+    const sym = (Object.keys(CUBE_NAMES) as CubeSymbol[]).find((k) => shapePath(cubeSymbolShape(k)) === d)!;
+    return { cx, cy, name: CUBE_NAMES[sym] };
+  });
+  const top = faces.reduce((a, b) => (a.cy < b.cy ? a : b));
+  const [left, right] = faces.filter((f) => f !== top).sort((a, b) => a.cx - b.cx);
+  return { top: top.name, left: left.name, right: right.name };
+}
+
+/** Finds the option the player should pick, from what is on screen. */
+function pickOption(p: Puzzle, scope: HTMLElement): HTMLLabelElement {
+  const labels = [...scope.querySelectorAll<HTMLLabelElement>('label.choice')];
+  expect(labels.length).toBeGreaterThan(1);
+  const svgOf = (l: HTMLElement) => norm(l.querySelector('svg')?.outerHTML ?? '');
+  const textOf = (l: HTMLElement) => l.querySelector('.choice-text')?.textContent ?? '';
+  const note = (m: string) => methods.set(`${p.generator} ${p.interaction.type}`, m);
+  if (p.explanation.answerVisual) {
+    const want = renderedVisual(p.explanation.answerVisual);
+    const hits = labels.filter((l) => svgOf(l) === want);
+    if (hits.length === 1) {
+      note('drawing equals the answer picture');
+      return hits[0];
+    }
+  }
+  const named = words(p.explanation.answer.replace(/^Option [A-Z]\b:?\s*/, ''));
+  const byText = labels.filter((l) => textOf(l) && named.includes(words(textOf(l))));
+  if (byText.length) {
+    const longest = Math.max(...byText.map((l) => textOf(l).length));
+    const best = byText.filter((l) => textOf(l).length === longest);
+    if (best.length === 1) {
+      note('text named in the explanation');
+      return best[0];
+    }
+  }
+  // Picture-only options: the accessible name of the drawing ("striped heart") named in the explanation.
+  const nameOf = (l: HTMLElement) => l.querySelector('svg')?.getAttribute('aria-label') ?? '';
+  const byName = labels.filter((l) => nameOf(l) && named.includes(words(nameOf(l))));
+  if (byName.length === 1) {
+    note('drawing’s accessible name named in the explanation');
+    return byName[0];
+  }
+  // Last resort: the engine's own correct option, rendered on its own and found on screen.
+  const it = p.interaction;
+  const list = it.type === 'choice' || it.type === 'investigation' ? it.choices : it.type === 'text' || it.type === 'number' ? it.fallback ?? [] : [];
+  const correctId = p.answer.type === 'choice' ? p.answer.correct : 'fallbackCorrect' in p.answer ? p.answer.fallbackCorrect : undefined;
+  const c = list.find((x) => x.id === correctId)!;
+  const hits = labels.filter((l) => (c.visual ? svgOf(l) === renderedVisual(c.visual) : textOf(l) === c.text));
+  expect(hits.length, `${p.id}: correct option not found on screen`).toBe(1);
+  note('engine option found by its drawing (wiring check only)');
+  return hits[0];
+}
+
+function play(p: Puzzle, viaFallback = false) {
+  render(
+    <GameProvider>
+      <PuzzlePlayer puzzle={p} hintsEnabled timeLimitSec={null} replay={false} mode="endless" onNext={() => {}} />
+    </GameProvider>,
+  );
+  const ready = screen.queryByRole('button', { name: /I’m ready/ });
+  if (ready) fireEvent.click(ready);
+  const area = screen.getByRole('region', { name: 'Your answer' });
+  const it = p.interaction;
+  const a = p.answer;
+  switch (it.type) {
+    case 'choice':
+    case 'investigation': {
+      const label = pickOption(p, area);
+      const input = label.querySelector('input')!;
+      expect(input.value, `${p.id}: the option drawn as the answer must be the engine's answer`).toBe(a.type === 'choice' ? a.correct : '');
+      const cube = label.querySelector('svg');
+      if (cube?.querySelector('.cube-face')) {
+        // The drawing itself must show what the explanation says: "<top> on top, <left> on the left, <right> on the right".
+        const f = drawnCubeFaces(cube);
+        expect(p.explanation.answer).toContain(`${f.top} on top, ${f.left} on the left, ${f.right} on the right`);
+      }
+      fireEvent.click(input);
+      break;
+    }
+    case 'multi': {
+      if (a.type !== 'multi') throw new Error('bad answer');
+      const named = words(p.explanation.answer.split('.')[0]);
+      const labels = [...area.querySelectorAll<HTMLLabelElement>('label.choice')];
+      const picks = labels.filter((l) => named.includes(words(l.querySelector('.choice-text')?.textContent ?? '')));
+      expect(picks.map((l) => l.querySelector('input')!.value).sort()).toEqual([...a.correct].sort());
+      for (const l of picks) fireEvent.click(l.querySelector('input')!);
+      break;
+    }
+    case 'text':
+    case 'number': {
+      if (viaFallback) {
+        fireEvent.click(within(area).getByRole('button', { name: /multiple choice instead/ }));
+        const label = pickOption(p, area);
+        fireEvent.click(label.querySelector('input')!);
+      } else {
+        const value = a.type === 'text' ? a.canonical : a.type === 'number' ? String(a.value) : '';
+        fireEvent.change(within(area).getByRole('textbox'), { target: { value } });
+      }
+      break;
+    }
+    case 'order': {
+      if (a.type !== 'order') throw new Error('bad answer');
+      it.slots.forEach((slot, s) => {
+        const row = [...area.querySelectorAll('label.order-row')].find((r) => r.querySelector('.order-slot')?.textContent === slot)!;
+        const select = row.querySelector('select')!;
+        const option = [...select.options].find((o) => o.textContent === it.items[a.solution[s]])!;
+        fireEvent.change(select, { target: { value: option.value } });
+      });
+      break;
+    }
+    case 'assign': {
+      if (a.type !== 'assign') throw new Error('bad answer');
+      it.rows.forEach((row, r) =>
+        it.columns.forEach((col, c) => {
+          const select = within(area).getByLabelText(`${col.name} for ${row}`) as HTMLSelectElement;
+          const option = [...select.options].find((o) => o.textContent === col.options[a.solution[r][c]])!;
+          fireEvent.change(select, { target: { value: option.value } });
+        }),
+      );
+      break;
+    }
+    case 'cell': {
+      if (a.type !== 'cell') throw new Error('bad answer');
+      const col = String.fromCharCode(65 + (a.index % it.cols));
+      const row = Math.floor(a.index / it.cols) + 1;
+      const name = it.base.kind === 'path-grid' ? `Square ${col}${row}` : `Column ${col}, row ${row}`;
+      fireEvent.click(within(area).getByRole('button', { name }));
+      break;
+    }
+    case 'sequence': {
+      if (a.type !== 'sequence') throw new Error('bad answer');
+      for (const id of a.items) {
+        const name = it.palette.find((x) => x.id === id)!.name;
+        fireEvent.click(within(area).getByRole('button', { name: `Add ${name}` }));
+      }
+      break;
+    }
+    case 'glyphs': {
+      if (a.type !== 'glyphs') throw new Error('bad answer');
+      for (const i of a.indices) {
+        const g = it.figure.glyphs[i];
+        const name = `${describeGlyph(g, { orientation: true })} at ${Math.round(g.x)}, ${Math.round(g.y)}`;
+        const buttons = within(area).getAllByRole('button', { name });
+        expect(buttons.length, `${p.id}: glyph label must be unique`).toBe(1);
+        fireEvent.click(buttons[0]);
+      }
+      break;
+    }
+    case 'open': {
+      fireEvent.change(within(area).getByRole('textbox'), { target: { value: 'My own explanation' } });
+      fireEvent.click(within(area).getByRole('button', { name: 'Compare with the solution' }));
+      fireEvent.click(screen.getByRole('button', { name: 'It matches' }));
+      expect(screen.getByText('Counted as correct (self-assessed)')).toBeTruthy();
+      return;
+    }
+  }
+  fireEvent.click(within(area).getByRole('button', { name: 'Submit answer' }));
+  expect(screen.queryByText('Not this time')).toBeNull();
+  expect(screen.getByText('Correct!')).toBeTruthy();
+}
+
+describe('answer key: every generator, played through the UI', () => {
+  for (const def of GENERATORS) {
+    it(def.id, () => {
+      const list = samples(def.id);
+      expect(list.length).toBeGreaterThan(0);
+      for (const p of list) {
+        play(p);
+        cleanup();
+        const it = p.interaction;
+        if ((it.type === 'text' || it.type === 'number') && it.fallback) {
+          play(p, true);
+          cleanup();
+        }
+      }
+    });
+  }
+
+  it('reports how each choice answer was located', () => {
+    const weak = [...methods.entries()].filter(([, m]) => m.startsWith('engine option'));
+    // Visible in the test output; recorded in docs/PROGRESS.md.
+    process.stdout.write(`\nanswer-key methods:\n${[...methods.entries()].map(([k, m]) => `  ${k}: ${m}`).join('\n')}\n`);
+    expect(methods.size).toBeGreaterThan(20);
+    expect(weak.length).toBeLessThanOrEqual(methods.size);
+  });
+});

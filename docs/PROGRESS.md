@@ -35,6 +35,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 8: not started — hardening and release.
 
 ## Item log (newest first)
+- [done] 1.3 end-to-end answer key — `src/ui/answerkey.test.tsx` plays one puzzle per generator and per interaction type (plus the multiple-choice fallback of every text/number puzzle) through the real PuzzlePlayer, picks the answer by what is rendered and expects "Correct!". Choice answers are located by: drawing equal to the answer picture (13 families), text or drawing name named in the explanation (15), and for `spatial.assembly` only by the engine option's own drawing (its geometry is proven in 1.2 instead). Cube options are also read face by face from the SVG and checked against the explanation sentence; swapping the renderer's left/right faces makes this test (and the 1.2 renderer test) fail.
 - [done] 1.2 convention audit — independent tests in `src/engine/__tests__/independent/` and `src/ui/render/conventions.test.tsx` (each re-reads the puzzle as the player sees it and re-solves it with separately written code). Results:
   - spatial.path: checked, no issue (re-walked from the instruction text; arrow drawn N/E/S/W for facing 0–3).
   - spatial.rotation + poly.ts: checked, no issue (independent rotate/flip; rotateCW is clockwise on screen, mirrorH is left↔right, "flip top↔bottom" is vertical; analogies have one fitting move).
