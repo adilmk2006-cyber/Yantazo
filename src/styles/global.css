@@ -2751,6 +2751,13 @@ main:focus-visible {
   border-radius: 3px;
   user-select: none;
 }
+/* a cage label sits in the corner: nudge the value down without changing the cell's size */
+.ge-cell.has-label .ge-value {
+  transform: translateY(0.3em);
+}
+.ge-cell.has-label .ge-notes {
+  transform: translateY(0.9em) scale(0.85);
+}
 .ge-cell.is-given {
   color: var(--ink);
   font-weight: var(--weight-heavy);

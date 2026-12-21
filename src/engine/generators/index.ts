@@ -24,6 +24,7 @@ import { visualAnalogy } from './visual/analogy';
 import { visualMatrix } from './visual/matrix';
 import { visualOddOne } from './visual/oddone';
 import { visualSequence } from './visual/sequence';
+import { wingKenken } from './wing/kenken';
 import { wingSkyscrapers } from './wing/skyscrapers';
 import { wingSudoku } from './wing/sudoku';
 
@@ -65,4 +66,5 @@ export const GENERATORS: GeneratorDef[] = [
   // Curiosity Wing
   wingSudoku,
   wingSkyscrapers,
+  wingKenken,
 ];

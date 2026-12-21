@@ -5,6 +5,8 @@
  * picture of a filled grid.
  */
 import type { GridEntryInteraction, NumGridVisual } from '../types';
+import { reaches } from './kenken';
+import type { KenOp } from './kenken';
 
 /** "R2C3" — row 2, column 3 (1-based). */
 export function gridCellName(i: number, cols: number): string {
@@ -39,6 +41,15 @@ export function gridConflicts(it: GridEntryInteraction, cells: readonly (string 
       // over the total already, or full and short of it
       if (sum > total || (filled.length === vals.length && sum !== total)) cage.cells.forEach((i) => cells[i] !== null && bad.add(i));
     }
+  if (it.cageRule === 'arith')
+    for (const cage of it.cages ?? []) {
+      const vals = cage.cells.map((i) => cells[i]);
+      if (vals.some((v) => v === null || v === undefined)) continue;
+      const m = cage.label.match(/^(\d+)([+−×÷]?)$/);
+      if (!m) continue;
+      const op: KenOp = ({ '+': '+', '−': '-', '×': '×', '÷': '÷' } as Record<string, KenOp>)[m[2]] ?? (cage.cells.length === 1 ? '=' : '?');
+      if (!reaches(vals.map(Number), op, Number(m[1]))) cage.cells.forEach((i) => bad.add(i));
+    }
   if (it.edgeRule === 'visible' && it.edges) {
     const seen = (hs: number[]) => hs.reduce((acc, h) => (h > acc.max ? { max: h, n: acc.n + 1 } : acc), { max: 0, n: 0 }).n;
     const check = (line: number[], start: string | null, end: string | null) => {
@@ -64,6 +75,7 @@ export function gridEntryVisual(it: GridEntryInteraction, values: readonly (stri
     given: it.givens.map((g) => g !== null),
     ...(it.boxes ? { boxes: it.boxes } : {}),
     ...(it.cages ? { cages: it.cages } : {}),
+    ...(it.cageLines ? { cageLines: it.cageLines } : {}),
     ...(even.length ? { shaded: even } : {}),
     ...((it.marks ?? []).some((m) => m.style === 'diagonal') ? { diagonals: true } : {}),
     ...(it.edges ? { edges: it.edges } : {}),

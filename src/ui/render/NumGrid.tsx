@@ -38,7 +38,7 @@ export function NumGridView({ v, size = 'md', label }: { v: NumGridVisual; size?
   const cageOf = new Map<number, number>();
   (v.cages ?? []).forEach((cg, k) => cg.cells.forEach((i) => cageOf.set(i, k)));
   const cageEdges: React.ReactNode[] = [];
-  (v.cages ?? []).forEach((cg, k) => {
+  (v.cageLines === 'none' ? [] : (v.cages ?? [])).forEach((cg, k) => {
     for (const i of cg.cells) {
       const r = Math.floor(i / v.cols);
       const c = i % v.cols;

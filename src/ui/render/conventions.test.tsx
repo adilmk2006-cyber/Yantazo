@@ -314,6 +314,20 @@ describe('other renderers place things where the engine says', () => {
     expect(html).toContain('Wrong cells: R1C4.');
   });
 
+  it('KenKen-style cages: labels only, thick lines exactly where two cages meet', () => {
+    // 2×2 grid, cages {0,1} "3+" and {2,3} "1−": one horizontal border between rows 1 and 2
+    const v: Visual = { kind: 'numgrid', rows: 2, cols: 2, values: [null, null, null, null], boxes: [0, 0, 1, 1], cages: [{ cells: [0, 1], label: '3+' }, { cells: [2, 3], label: '1−' }], cageLines: 'none' };
+    const html = renderToStaticMarkup(<VisualView v={v} />);
+    expect(html).not.toContain('class="ng-cage"');
+    expect(html).toMatch(/class="ng-cage-label">3\+</);
+    expect(html).toMatch(/class="ng-cage-label">1−</);
+    const thick = [...html.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)" class="ng-line-box"/g)].map((m) => m.slice(1).map(Number));
+    expect(thick).toEqual([
+      [2, 22, 22, 22],
+      [22, 22, 42, 22],
+    ]);
+  });
+
   it('edge clues sit outside their own row or column, on the named side', () => {
     // distinct clue values so each one can be found: top 1–3, bottom 4–6, left 7–9 (as text)
     const v: Visual = { kind: 'numgrid', rows: 3, cols: 3, values: new Array(9).fill(null), edges: { top: ['1', '2', '3'], bottom: ['4', '5', '6'], left: ['7', '8', '9'], right: [null, 'R', null] } };

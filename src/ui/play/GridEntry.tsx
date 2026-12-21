@@ -204,6 +204,8 @@ export function GridEntryInput({ interaction: it, value, onChange, disabled, hin
   };
 
   const noteCols = Math.ceil(Math.sqrt(it.symbols.length));
+  // cells carrying a cage label in their corner: their value sits a little lower
+  const labelled = new Set((it.cages ?? []).map((c) => Math.min(...c.cells)));
   const pct = (x: number, of: number) => `${(x / of) * 100}%`;
 
   return (
@@ -212,7 +214,8 @@ export function GridEntryInput({ interaction: it, value, onChange, disabled, hin
         Select a cell, then type a symbol or use the buttons. Arrow keys move, Backspace clears, N switches notes, Ctrl+Z undoes. {left === 0 ? 'Every cell is filled.' : `${left} cell${left === 1 ? '' : 's'} left.`}
       </p>
       {it.edges && describeEdges(it.edges) && <p className="sr-only">{describeEdges(it.edges)}</p>}
-      <div className="ge-board" style={{ aspectRatio: `${layout.W} / ${layout.H}` }}>
+      {/* about 90 px a cell at most, so small grids do not balloon */}
+      <div className="ge-board" style={{ aspectRatio: `${layout.W} / ${layout.H}`, width: `min(100%, ${Math.round(Math.min(420, (layout.W / layout.S) * 90))}px)` }}>
         <div aria-hidden="true" className="ge-underlay">
           <NumGridView v={structure} size="lg" label="" />
         </div>
@@ -243,7 +246,7 @@ export function GridEntryInput({ interaction: it, value, onChange, disabled, hin
                     aria-label={gridCellLabel(it, cells, i, { notes: notes[i], conflict: bad })}
                     aria-readonly={given || undefined}
                     aria-selected={i === focus}
-                    className={`ge-cell${given ? ' is-given' : ''}${i === focus ? ' is-focus' : ''}${bad ? ' is-conflict' : ''}`}
+                    className={`ge-cell${given ? ' is-given' : ''}${i === focus ? ' is-focus' : ''}${bad ? ' is-conflict' : ''}${labelled.has(i) ? ' has-label' : ''}`}
                     onClick={() => !disabled && move(i)}
                     onFocus={() => setFocus(i)}
                   >

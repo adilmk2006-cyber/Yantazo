@@ -10,6 +10,7 @@ import { GameProvider } from '../GameContext';
 import { PuzzlePlayer } from './PuzzlePlayer';
 import { wingSudoku } from '../../engine/generators/wing/sudoku';
 import { wingSkyscrapers } from '../../engine/generators/wing/skyscrapers';
+import { wingKenken } from '../../engine/generators/wing/kenken';
 import { buildPuzzle } from '../../engine/registry';
 import type { Difficulty, GridEntryInteraction, Puzzle } from '../../engine/types';
 import { RejectCandidate } from '../../engine/util';
@@ -298,6 +299,35 @@ describe('grid-entry input', () => {
       });
       for (let c = 0; c < it.cols; c++) expect(label(cells[r * it.cols + c])).not.toMatch(/breaks a rule/);
     }
+  });
+
+  it('KenKen: cells name their cage, and a full cage that misses its target is flagged', () => {
+    const p = buildPuzzle(wingKenken, 'ui-ken-1', 2);
+    const { cells, it, solution } = play(p);
+    const cage = it.cages!.find((c) => c.cells.length === 2 && /[+×]$/.test(c.label))!;
+    for (const i of cage.cells) expect(label(cells[i])).toContain(`cage ${cage.label}`);
+    // the right numbers: not flagged; a pair that breaks the target (but no row or column) is
+    const [a, b] = cage.cells;
+    act(() => cells[a].focus());
+    press(solution[a]);
+    act(() => cells[b].focus());
+    press(solution[b]);
+    expect(label(cells[a])).not.toMatch(/breaks a rule/);
+    const n = it.rows;
+    const target = Number(cage.label.slice(0, -1));
+    const op = cage.label.slice(-1);
+    for (let x = 1; x <= n; x++)
+      for (let y = 1; y <= n; y++) {
+        if (x === y || (op === '+' ? x + y === target : x * y === target)) continue;
+        act(() => cells[a].focus());
+        press(String(x));
+        act(() => cells[b].focus());
+        press(String(y));
+        // judged only on this cage: the cells may also clash with others, so look for the cage's own flag on both
+        expect(label(cells[a])).toMatch(/breaks a rule$/);
+        expect(label(cells[b])).toMatch(/breaks a rule$/);
+        return;
+      }
   });
 
   it('revealing shows the solution picture without a player grid', () => {

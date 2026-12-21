@@ -183,6 +183,8 @@ export interface NumGridVisual {
   /** Box id per cell: thick lines are drawn between different boxes. */
   boxes?: number[];
   cages?: { cells: number[]; label: string }[];
+  /** 'dashed' (default): cages drawn as dashed outlines over the grid; 'none': only their labels (their borders come from `boxes`). */
+  cageLines?: 'dashed' | 'none';
   /** Cells drawn shaded (with a pattern) — e.g. "must be even". */
   shaded?: number[];
   /** Both long diagonals are part of the rules. */
@@ -267,6 +269,8 @@ export interface GridEntryInteraction {
   givens: (string | null)[];
   boxes?: number[];
   cages?: { cells: number[]; label: string }[];
+  /** How cages are drawn: dashed outlines (killer sudoku) or only labels with `boxes` giving thick borders (KenKen). */
+  cageLines?: 'dashed' | 'none';
   edges?: { top: (string | null)[]; bottom: (string | null)[]; left: (string | null)[]; right: (string | null)[] };
   marks?: { cells: number[]; style: 'even' | 'diagonal' }[];
   glyphs?: Record<string, ShapeKind>;
@@ -279,6 +283,11 @@ export interface GridEntryInteraction {
   sumCages?: boolean;
   /** Edge clues count visible heights (skyscrapers), for the same aid: a full line must match its clues. */
   edgeRule?: 'visible';
+  /**
+   * Cage labels are KenKen targets ("7+", "2−", "6×", "3÷", "4"; a bare number on a
+   * bigger cage means the operation is hidden), for the same aid: a full cage must reach its target.
+   */
+  cageRule?: 'arith';
 }
 
 export type Answer =
