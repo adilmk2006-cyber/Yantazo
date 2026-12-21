@@ -35,6 +35,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 8: not started — hardening and release.
 
 ## Item log (newest first)
+- [done] 1.1 spatial.cube handedness — foldNet now rolls with screen y flipped; spatial.cube v1→v2. Independent 3D fold test (cubefold.test.ts, 6,720 view checks over all 56 fixed nets + the hand-checked fixture + 120+ generated puzzles) fails on the old code (3 of 4 tests) and passes on the fix — commit d1c5487
 - [done] phase0.baseline — numbers and audit recorded
 
 ## Known issues / decisions waiting for the owner

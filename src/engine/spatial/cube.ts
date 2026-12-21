@@ -2,6 +2,15 @@
  * Cube-net geometry. All 11 nets are found by enumerating hexominoes and
  * "rolling" a cube across each one: a hexomino is a net exactly when the
  * rolling stamps six different faces (and it has no 2×2 block).
+ *
+ * Handedness. Net cells use screen coordinates: x grows to the right and y
+ * grows DOWN. The body frame below is right-handed with +y pointing "up the
+ * screen", so a step of +1 in screen y is a roll towards body -y. Rolling a
+ * cube across the TOP of the paper stamps the side that ends up inside the
+ * folded cube, which is the mirror image of a printed net folded with the
+ * print outward. Flipping screen y when rolling (`roll(o, dx, -dy)`) gives
+ * the printed, print-outward net. `__tests__/cubefold.test.ts` checks this
+ * against an independent 3D fold.
  */
 import type { Cell } from './poly';
 import { normalize, polyKey, rotateTimes, mirrorH } from './poly';
@@ -47,7 +56,7 @@ export function foldNet(cells: readonly Cell[]): number[] | null {
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const j = idx.get(`${x + dx},${y + dy}`);
       if (j === undefined || faces[j] !== -1) continue;
-      const next = roll(o, dx, dy);
+      const next = roll(o, dx, -dy); // screen y grows down: see the handedness note above
       faces[j] = next.bottom;
       queue.push([j, next]);
     }

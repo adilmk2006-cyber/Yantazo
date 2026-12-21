@@ -27,7 +27,8 @@ interface CubeHidden {
 export const spatialCube: GeneratorDef = {
   id: 'spatial.cube',
   category: 'spatial',
-  version: 1,
+  // v2: corner handedness fixed (v1 marked mirror-image views as correct).
+  version: 2,
   family: 'Cube nets',
   description: 'Fold a net into a cube: opposite faces and which views are possible.',
   weight: 1,
