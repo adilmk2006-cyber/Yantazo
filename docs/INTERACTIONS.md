@@ -1,0 +1,183 @@
+# New interaction types and visual kinds — shared design (Phase 2, F2/F3)
+
+This fixes the shapes and rules every new family shares. Each type is **built
+with the first family that needs it** (engine types, `checkResponse`,
+`correctResponse`, `wrongResponse`, `validatePuzzle` rules, an input component,
+`PuzzlePlayer` wiring, a result view and UI tests), but it must follow this
+design so later families reuse it unchanged.
+
+Common rules for every new type:
+
+- **Partial credit** uses the existing `CheckResult.score` (fraction right), so
+  XP rules stay unchanged.
+- **Exactly one defensible answer** unless the type says "any valid answer"
+  (`expression`, `moves`, `game-play`); then the checker validates the
+  player's answer against the rules and the prompt says "any valid answer is
+  accepted".
+- `correctResponse` returns a perfect answer; `wrongResponse` returns a
+  definitely wrong one (used by `runCategorySuite`).
+- The **result view** shows the correct solution beside the player's own, with
+  every wrong cell or step marked by shape and text, not colour alone.
+
+## Keyboard, pointer and screen-reader contract (all grid-like inputs)
+
+| Need | Behaviour |
+|---|---|
+| Focus | Roving tab stop: the grid is one Tab stop; arrow keys move between cells; Tab leaves the grid. |
+| Entry | Digits or letters enter a symbol; Backspace/Delete clears; Space toggles a shade; `X` marks a cell empty; `N` toggles notes mode on number grids. |
+| Pointer | Click/tap selects a cell; drag shades a run on nonograms; tap rotates a pipe tile. Touch targets ≥ 40 px; the grid scales to fit 390 px without horizontal scroll. |
+| Screen readers | `role="grid"` / `role="gridcell"` with labels such as "Row 2, column 3, empty, cage 12 plus". Clues are readable text. Changes are announced in an `aria-live="polite"` region. |
+| Editing | Undo/redo (Ctrl+Z / Ctrl+Y and buttons), Clear, and an optional "highlight conflicts" toggle that shows only rule conflicts already on the board, never solution information; it is off by default when hints are disabled. |
+| Pause | Pausing hides the grid like any other puzzle. Saving mid-puzzle is not required. |
+
+## Interaction types
+
+### `grid-entry` — sudoku, skyscrapers, KenKen, kakuro, magic squares
+
+```ts
+interaction: {
+  type: 'grid-entry';
+  rows: number; cols: number;
+  symbols: string[];            // what may be typed, in order ('1'..'6', 'A'..'D')
+  symbolNames?: string[];       // spoken names, parallel to symbols (themes: 'Mercury')
+  givens: (string | null)[];    // rows*cols; null = player fills it
+  boxes?: number[];             // box id per cell (thick outlines between boxes)
+  cages?: { cells: number[]; label: string }[];          // '12+', '3÷', '7'
+  edges?: { top: (string | null)[]; bottom: (string | null)[]; left: (string | null)[]; right: (string | null)[] };
+  blocked?: { cell: number; down?: number; across?: number }[];   // kakuro clue / black cells
+  marks?: { cells: number[]; style: 'even' | 'diagonal' }[];       // parity shading, diagonals
+}
+answer:   { type: 'grid-entry'; solution: string[] }      // '' for blocked cells
+response: { type: 'grid-entry'; cells: (string | null)[] }
+```
+
+Correct when every playable cell that is not a given equals the solution;
+`score` = right empty cells ÷ empty cells. Validation: lengths match, givens
+agree with the solution, every solution symbol is in `symbols`, cages and boxes
+cover only playable cells.
+
+### `grid-shade` — nonograms, suspect grid
+
+```ts
+interaction: {
+  type: 'grid-shade';
+  rows: number; cols: number;
+  rowClues?: number[][]; colClues?: number[][];   // nonograms
+  states?: [string, string];                      // two named states, e.g. ['innocent', 'criminal']
+  cellLabels?: string[];                          // per-cell names (suspect grid)
+  requireAll?: boolean;                           // every cell must be decided before submitting
+}
+answer:   { type: 'grid-shade'; solution: boolean[] }   // true = shaded / second state
+response: { type: 'grid-shade'; cells: ('on' | 'off' | null)[] }  // off = marked empty
+```
+
+Correct when every cell's shaded state equals the solution; "marked empty"
+and unknown count as empty (except with `requireAll`, where unknown cells block
+submitting). `score` = cells right ÷ cells.
+
+### `grid-rotate` — pipes (no family planned yet; design only)
+
+```ts
+interaction: { type: 'grid-rotate'; rows: number; cols: number; tiles: { kind: 'end' | 'straight' | 'corner' | 'tee' | 'cross'; rot: 0 | 1 | 2 | 3; fixed?: boolean }[]; source: number }
+answer:   { type: 'grid-rotate'; rotations: number[] }   // one valid solution (for reveal)
+response: { type: 'grid-rotate'; rotations: number[] }
+```
+
+Checked by **rules**, not by comparing rotations: every tile connects to the
+source's network and no pipe end is left open. Symmetric tiles have several
+equivalent rotations, so any rotation set meeting the rules is correct.
+
+### `mapping` — cryptarithms, substitution ciphers
+
+```ts
+interaction: { type: 'mapping'; from: string[]; to: string[]; given?: Record<string, string>; distinct: boolean; acceptsText?: { placeholder: string } }
+answer:   { type: 'mapping'; solution: Record<string, string>; text?: { canonical: string; accepted: string[] } }
+response: { type: 'mapping'; map: Record<string, string | null> } | { type: 'text'; text: string }
+```
+
+Correct when every non-given symbol maps to its solution value; `score` =
+right ÷ non-given. Ciphers may also accept the plaintext through `text`,
+matched with the existing `textMatches` normalisation.
+
+### `expression` — make-24 and friends (any valid answer)
+
+```ts
+interaction: { type: 'expression'; numbers: number[]; operators: ('+' | '-' | '×' | '÷')[]; target: number; parentheses: boolean }
+answer:   { type: 'expression'; example: string }   // one solution, for reveal
+response: { type: 'expression'; text: string }
+```
+
+Parsed and evaluated with **exact rationals** by a small parser (no `eval`).
+Correct when every number is used exactly once, only allowed operators appear,
+no division by zero occurs, and the value equals the target exactly.
+
+### `moves` — river crossings, torch bridge (any valid answer)
+
+```ts
+interaction: { type: 'moves'; puzzle: MovesSpec; limit: { moves?: number; time?: number } }
+answer:   { type: 'moves'; example: Move[]; best: number }
+response: { type: 'moves'; moves: Move[] }
+```
+
+`MovesSpec` describes items, capacity, who can row, "X eats Y" rules or
+crossing times. The checker simulates the moves: valid when the goal is reached
+with no rule broken within the stated limit. The optimum (`best`) comes from a
+BFS/Dijkstra search, cross-checked in tests by an independent search.
+
+### `groups` — word grouping (conditional), card sorting
+
+```ts
+interaction: { type: 'groups'; items: string[]; groupCount: number; groupSize: number }
+answer:   { type: 'groups'; groups: number[][] }        // item indices
+response: { type: 'groups'; assignment: (number | null)[] }   // item → group slot
+```
+
+Order-insensitive partition equality; `score` = correct groups ÷ groups.
+
+### `game-play` — play to win against perfect play (G7)
+
+```ts
+interaction: { type: 'game-play'; game: GameSpec; start: GameState; moveLimit: number }
+answer:   { type: 'game-play'; line: Move[] }           // a perfect line, for the explanation
+response: { type: 'game-play'; transcript: { by: 'player' | 'computer'; move: Move }[] }
+```
+
+The engine plays perfectly from a solved table with deterministic tie-breaks.
+The checker replays the transcript: every player move must be legal, every
+computer move must be the engine's reply, and the player must reach the won
+position within `moveLimit`. `score` = player moves that kept a winning
+position ÷ player moves.
+
+## Visual kinds (F3)
+
+Every kind is SVG in `VisualView.tsx`, in the existing style (same stroke
+weights, shade pattern + colour pairs, label typography), and has an
+aria-label generator in the engine (like `describeGlyph`) so labels are tested.
+
+| Kind | Shape (sketch) | First user |
+|---|---|---|
+| `numgrid` | rows, cols, cell values, starred target, box lines, cage outlines + labels, kakuro clue triangles, edge clues | W1–W3, W9, W10 |
+| `nonogram` | rows, cols, clues, shaded cells | W4 |
+| `persons` | suspect cards: name, job, state | W11 |
+| `pipes` | tiles with rotation | (design only) |
+| `graph` | nodes (x, y, label), edges (curved multi-edges for bridges), degree labels | W8 |
+| `clock` | hour, minute, optional mirror | W15 |
+| `calendar` | month grid with highlighted days | W15 |
+| `venn` | 2–3 sets, region labels, highlighted region | W24 |
+| `illusion` | Müller-Lyer, Ebbinghaus, Ponzo, Delboeuf, vertical–horizontal; optional post-answer ruler overlay | W23 |
+| `cards` | face values (Wason cards, playing cards) | W5, W6 |
+| `dice` | faces showing, optional highlight | W5 |
+| `doors` | n doors (also boxes, envelopes skins), opened/closed, revealed content | W5 |
+| `coins` | sequences of heads/tails, or coin rows | W5, W19 |
+| `scale` | left and right pans with items, tilt state | W19 |
+| `gears` | toothed outlines, axles, open/crossed belts, direction arrows | W21 |
+| `blocks` | isometric cube stacks with optional view arrows | E4 |
+| `views` | orthographic front/side/top grids | E4 |
+| `river` | two banks, boat, tokens | W20 |
+| `icon-array` | 100/1000-dot frequency grid, marks by shape and colour | W13 |
+| `lattice-figure` | segments on a square or triangular lattice | E5 |
+| `heaps` | Nim piles of counters, coins, matches | G1, G7 |
+| `payoff` | 2×2 or 3×3 matrix, row/column players, split payoffs | G2 |
+| `game-tree` | small extensive-form tree, players at nodes, payoffs at leaves | G3 |
+| `duel` | three shooters with hit chances | G4 |
+| `hats` | people in a line or circle, visible and hidden hats | G6 |
