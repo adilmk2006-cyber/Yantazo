@@ -24,8 +24,8 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 
 ## Phase status
 - Phase 0: done — baseline and audit recorded.
-- Phase 1: in progress — correctness.
-- Phase 2: not started — foundations.
+- Phase 1: done — cube handedness fixed; 3 more bugs found and fixed by independent tests (squares, matchsticks, location hint); answer-key test; daily stability.
+- Phase 2: in progress — foundations.
 - Phase 3: not started — the Curiosity Wing.
 - Phase 4: not started — Endless expansion.
 - Phase 5: not started — practice-profile radar.
@@ -35,6 +35,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 8: not started — hardening and release.
 
 ## Item log (newest first)
+- [done] dev dependencies — `npm audit fix` (package-lock only): vite 7.3.7→7.3.8, ws 8.22→8.23.4, semver 6.3.1→6.3.2; `npm audit` now reports 0 vulnerabilities (audit item 12).
 - [done] 1.4 daily stability — `DailyRecord` stores the day's five refs when first opened (sanitiser accepts old records without them; `refs` and `retired` validated); a stored ref that no longer rebuilds is shown as "Retired by an update" and does not count, and the day completes without it (`dailyComplete`). `dailyRefs` now uses the frozen `DAILY_POOL_EPOCHS` (one epoch from 2000-01-01 with the 34 current Endless generators) and gives each slot its own generator choice and seed list (`daily<date>s<slot>k<n>`), so a new generator, a version bump or a behaviour change in one generator cannot move another slot. Tests: `src/state/daily.test.ts` (same date across simulated updates, epochs, version bumps, contained behaviour change, old/malformed records, completion rule) and a UI test that completes a day with one retired puzzle. Note: today's set changes once, with this update, for anyone who opened the daily before it (their results stay attached by position).
 - [done] 1.3 end-to-end answer key — `src/ui/answerkey.test.tsx` plays one puzzle per generator and per interaction type (plus the multiple-choice fallback of every text/number puzzle) through the real PuzzlePlayer, picks the answer by what is rendered and expects "Correct!". Choice answers are located by: drawing equal to the answer picture (13 families), text or drawing name named in the explanation (15), and for `spatial.assembly` only by the engine option's own drawing (its geometry is proven in 1.2 instead). Cube options are also read face by face from the SVG and checked against the explanation sentence; swapping the renderer's left/right faces makes this test (and the 1.2 renderer test) fail.
 - [done] 1.2 convention audit — independent tests in `src/engine/__tests__/independent/` and `src/ui/render/conventions.test.tsx` (each re-reads the puzzle as the player sees it and re-solves it with separately written code). Results:
@@ -50,6 +51,23 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
   - Each failing test was seen failing on the old code before its fix.
 - [done] 1.1 spatial.cube handedness — foldNet now rolls with screen y flipped; spatial.cube v1→v2. Independent 3D fold test (cubefold.test.ts, 6,720 view checks over all 56 fixed nets + the hand-checked fixture + 120+ generated puzzles) fails on the old code (3 of 4 tests) and passes on the fix — commit a080658
 - [done] phase0.baseline — numbers and audit recorded
+
+## Checkpoint reports (newest first)
+
+```
+PHASE 1 CHECKPOINT
+Branch: improve/phase-1-correctness   Commits: 77efa3a a080658 5e3da55 06ef461 564798f ea504a4 10aa190 f425389 + this one
+npm test:            326/327, 1 skipped, 0 failed
+MV_SEEDS=200 sweep:  pass (326/327, 1 skipped)
+npm run typecheck:   clean
+npm run build:       ok (no warnings)
+npm run build:single: ok, mindvault.html = 786 KB (works from file:// with network blocked)
+New/changed generators: spatial.cube (fold handedness), riddle.squares (invisible holes rejected), riddle.matchsticks (in-character moves), observation.location (middle-row hint)
+Version bumps: spatial.cube v1→v2, riddle.squares v1→v2, riddle.matchsticks v2→v3, observation.location v1→v2 (all bug fixes)
+Storage changes: DailyRecord gains optional refs and retired — sanitizeDaily accepts old records — daily.test.ts + UI test
+Dropped or deferred: none
+Open questions for the owner: see below
+```
 
 ## Known issues / decisions waiting for the owner
 - Daily completion by skipping (audit 4): should a day count as "completed" (streak, achievements) if every puzzle was skipped? Currently yes. I have not changed it.
