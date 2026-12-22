@@ -15,6 +15,7 @@ import { directionName, flipFigure, mirrorFigure, rotateFigure, shapeInfo } from
 import { FigureView, PathGrid, VisualView } from './VisualView';
 import { cubeSymbolShape, shapePath } from './shapes';
 import { GLYPHS } from '../../engine/codes/glyphs';
+import { MAPS } from '../../engine/content/onestroke';
 
 type P = [number, number];
 type Affine = [number, number, number, number, number, number]; // a b c d e f (SVG matrix)
@@ -342,6 +343,43 @@ describe('other renderers place things where the engine says', () => {
     expect(ghtml).toContain(`aria-label="Coded message, 1 word: (${g.map((x) => x.name).join(', ')}) = ABC."`);
     const paths = [...ghtml.matchAll(/<svg viewBox="0 0 20 20"[^>]*>(?:<path d="([^"]*)"><\/path>)?/g)].map((m) => m[1] ?? '');
     expect(paths).toEqual(g.map((x) => x.d));
+  });
+
+  it('one-stroke drawings draw what their descriptions say: the listed lines, the new line, the counts', () => {
+    const v: Visual = {
+      kind: 'graph',
+      nodes: [
+        { x: 10, y: 10, label: 'A' },
+        { x: 90, y: 10, label: 'B' },
+        { x: 50, y: 80, label: 'C' },
+      ],
+      edges: [
+        [0, 1],
+        [1, 2],
+      ],
+      added: [2, 0],
+      degrees: true,
+    };
+    const html = renderToStaticMarkup(<VisualView v={v} />);
+    expect(html).toContain('aria-label="A drawing with 3 points and 2 lines: A–B, B–C. A new line C–A is drawn. Lines at each point: A 2, B 2, C 2."');
+    const lines = [...html.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)" class="gr-line( is-added)?"/g)].map((m) => `${m[1]},${m[2]}>${m[3]},${m[4]}${m[5] ? ' new' : ''}`);
+    expect(lines).toEqual(['10,10>90,10', '90,10>50,80', '50,80>10,10 new']);
+    expect([...html.matchAll(/<tspan class="gr-count"> (\d+)<\/tspan>/g)].map((m) => m[1])).toEqual(['2', '2', '2']);
+    // no odd point, so no ring; with C–A rubbed out instead, A and C would be odd and ringed
+    expect(html).not.toContain('gr-odd');
+    const odd = renderToStaticMarkup(<VisualView v={{ ...v, added: undefined, edges: [[0, 1], [1, 2], [2, 0]], removed: 2 } as Visual} />);
+    expect(odd).toContain('The line C–A is rubbed out. Lines at each point: A 1 (odd), B 2, C 1 (odd).');
+    expect(odd.match(/class="gr-odd"/g)).toHaveLength(2);
+  });
+
+  it('bridge maps put each numbered bridge on its slot, joining the regions the description names', () => {
+    const v: Visual = { kind: 'bridges', layout: 'two-islands', bridges: [{ a: 0, b: 2, slot: 0 }, { a: 2, b: 3, slot: 1 }], removed: 1, degrees: true };
+    const html = renderToStaticMarkup(<VisualView v={v} />);
+    expect(html).toContain('2 bridges: bridge 1 joins A and C; bridge 2 (C–D) is taken down. Bridges on each piece of land: A 1 (odd), B 0, C 1 (odd), D 0.');
+    // bridge 1 is the north bank–west island slot 0, bridge 2 the west–east island slot 1 (drawn as taken down)
+    const decks = [...html.matchAll(/<g class="br ([^"]*)"><line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)" class="br-deck"/g)].map((m) => `${m[2]},${m[3]}>${m[4]},${m[5]}${m[1].includes('is-removed') ? ' down' : ''}`);
+    expect(decks).toEqual([MAPS['two-islands'].slots['0-2'][0], MAPS['two-islands'].slots['2-3'][1]].map(([a, b, c, d], i) => `${a},${b}>${c},${d}${i === 1 ? ' down' : ''}`));
+    expect([...html.matchAll(/class="br-num">([\d+]+)</g)].map((m) => m[1])).toEqual(['1', '2']);
   });
 
   it('the cipher glyph alphabet has 26 different shapes with 26 different names', () => {

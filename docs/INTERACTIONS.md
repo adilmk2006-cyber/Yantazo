@@ -217,7 +217,8 @@ aria-label generator in the engine (like `describeGlyph`) so labels are tested.
 | `nonogram` | rows, cols, clues, shaded cells | W4 |
 | `persons` | suspect cards: name, job, state | W11 |
 | `pipes` | tiles with rotation | (design only) |
-| `graph` | nodes (x, y, label), edges (curved multi-edges for bridges), degree labels | W8 |
+| `graph` *(built)* | points (x, y, letter) and lines in a 100 × 100 box; optional counts beside each point (odd ones ringed), a line rubbed out (dashed, ×) or added (bold); described by `describeGraph` | W8 |
+| `bridges` *(built)* | a river town from a fixed layout (one island, lake, two islands, island chain): land shapes, numbered bridges on slots between facing regions (several per pair), optional counts, a bridge taken down or added; described by `describeBridges`. Bridges got their own kind instead of curved graph edges: a map reads far better than a graph with multi-edges | W8 |
 | `clock` | hour, minute, optional mirror | W15 |
 | `calendar` | month grid with highlighted days | W15 |
 | `venn` | 2–3 sets, region labels, highlighted region | W24 |

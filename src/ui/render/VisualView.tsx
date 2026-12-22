@@ -5,6 +5,7 @@ import { DIGIT_SEGMENTS } from '../../engine/generators/riddle/matchsticks';
 import { GlyphShape, ShadeDefs, cubeSymbolShape, shapePath } from './shapes';
 import { describeGlyph } from '../../engine/visual/shapes';
 import { CipherView } from './CipherView';
+import { BridgesView, GraphView } from './Graph';
 import { NumGridView } from './NumGrid';
 import { PixelsView } from './Pixels';
 import { ChanceView } from './Chance';
@@ -340,6 +341,10 @@ export function VisualView({ v, size = 'md', label }: { v: Visual; size?: Visual
       return <ChanceView v={v} size={size} label={label} />;
     case 'cipher':
       return <CipherView v={v} label={label} />;
+    case 'graph':
+      return <GraphView v={v} size={size} label={label} />;
+    case 'bridges':
+      return <BridgesView v={v} size={size} label={label} />;
     case 'text':
       return <div className={`viz-text${v.big ? ' is-big' : ''}`}>{v.text}</div>;
   }

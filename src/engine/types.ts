@@ -171,7 +171,35 @@ export type Visual =
   | NumGridVisual
   | PixelsVisual
   | ChanceVisual
-  | CipherVisual;
+  | CipherVisual
+  | GraphVisual
+  | BridgesVisual;
+
+/**
+ * A line drawing for one-stroke puzzles: points (in a 100 × 100 box) and
+ * the lines between them. Explanations can show each point's number of
+ * lines, and a line rubbed out (dashed) or added (bold).
+ */
+export interface GraphVisual {
+  kind: 'graph';
+  nodes: { x: number; y: number; label: string }[];
+  edges: [number, number][];
+  degrees?: boolean;
+  removed?: number;
+  added?: [number, number];
+}
+
+/** A town map with bridges (Königsberg style); regions and bridge slots come from the layout. */
+export interface BridgesVisual {
+  kind: 'bridges';
+  layout: 'one-island' | 'lake' | 'two-islands' | 'chain';
+  bridges: { a: number; b: number; slot: number }[];
+  degrees?: boolean;
+  /** Index of a bridge shown as taken down. */
+  removed?: number;
+  /** A new bridge, drawn as new. */
+  added?: { a: number; b: number; slot: number };
+}
 
 /**
  * A coded message with what each symbol decodes to (cipher solutions and the

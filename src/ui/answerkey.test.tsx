@@ -65,7 +65,10 @@ function samples(id: string): Puzzle[] {
         if (e instanceof RejectCandidate) continue;
         throw e;
       }
-      const kind = `${p.interaction.type}${p.display.memorize ? '+memorise' : ''}`;
+      // cipher workbenches come in three flavours (letters, glyphs, a Vigenère key row): play one of each
+      const it = p.interaction;
+      const flavour = it.type === 'mapping' ? (it.bench?.keyed ? '+keyed' : it.bench?.glyphs ? '+glyphs' : '') : '';
+      const kind = `${it.type}${flavour}${p.display.memorize ? '+memorise' : ''}`;
       if (!seen.has(kind)) seen.set(kind, p);
     }
   }
