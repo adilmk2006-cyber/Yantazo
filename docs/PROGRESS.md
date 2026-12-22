@@ -69,6 +69,32 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 ## Checkpoint reports (newest first)
 
 ```
+PHASE 3 CHECKPOINT — TIER A (the brief: "report the tier, then continue")
+Branch: improve/phase-3-wing   Commits: 4e62d2b f381fb8 306029f cfc36be 7456f59 1109c78 ba6c344 6ce7862 0829c80 64408cd (each followed by a docs commit recording its hash) + this one
+npm test:            560/562, 2 skipped, 0 failed
+MV_SEEDS=200 sweep:  pass (560/562, 2 skipped: probe and the VARIETY report)
+npm run typecheck:   clean
+npm run build:       ok (no warnings; authored content now has its own chunk, engine 424 KB)
+npm run build:single: ok, mindvault.html = 1098 KB (puzzles solved from file:// with no network requests)
+New/changed generators (yield — distinct/300 by fingerprint — structures, per tier 1–4):
+  wing.sudoku      — 1–4 — 98–100% — 299–300 — 6/9/11/11  — narrating technique solver + independent brute-force counter; fixtures
+  wing.skyscrapers — 1–4 — 96–100% — 180–300 — 11/4/6/6   — technique solver + independent permutation checker (top-clue pruning); fixtures
+  wing.kenken      — 1–4 — 100%    — 299–300 — 10/64/55/60 — technique solver + independent cage checker; fixtures
+  wing.nonogram    — 1–4 — 100%    — 50–104  — 11/10/7/22  — line solver with probe + independent row-pattern brute force; fixtures
+  wing.probability — 1–4 — 100%    — 48–64   — 7/13/9/8    — brute-force enumeration of every sample space; text-reading independent test; fixtures
+  wing.wason       — 1–4 — 100%    — 200–294 — 4/4/16/12   — every hidden side tried; rule-parsing independent test; fixtures
+  wing.cipher      — 1–4 — 75–100% — 250–291 — 4/5/8/6     — every key / split / rail count tried, pattern solver for substitutions; independent re-solve from the display; fixtures
+  wing.onestroke   — 1–4 — 87–100% — 276–299 — 6/8/14/7    — odd-point rule checked against a stroke search; independent search from the picture and option wording; fixtures
+  slowest p95: wing.sudoku tier 3, 100 ms (limit 400 ms)
+New interactions and pictures: grid-entry, grid-shade, mapping (cipher workbench); numgrid, pixels, chance, cipher, graph, bridges — each with UI or convention tests
+Version bumps: none (every Tier A id is new, at v1)
+Storage changes: none in Tier A (the Wing session config and room profile entries came with Phase 2)
+Dropped or deferred: nothing dropped; decisions recorded below (no 4×4 sudoku at tier 2, no classic 6×6 at tier 3, nonogram touch size, dictionary counted by headwords, typed cipher answers by letters, cipher mode details)
+Screenshots taken: none for the record yet (Phase 6); every new picture and interaction was checked at 1100 px and 390 px (no sideways scroll, no page errors)
+Open questions for the owner: unchanged (see below)
+```
+
+```
 PHASE 2 CHECKPOINT
 Branch: improve/phase-2-foundations   Commits: 217914c a3788f2 3a06648 d620b31 5def2f4 + this one
 npm test:            351/353, 2 skipped, 0 failed
