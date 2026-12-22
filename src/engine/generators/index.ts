@@ -35,6 +35,7 @@ import { wingMagic } from './wing/magic';
 import { wingSuspects } from './wing/suspects';
 import { wingCryptarithm } from './wing/cryptarithm';
 import { wingBaserate } from './wing/baserate';
+import { wingSimpson } from './wing/simpson';
 import { wingSkyscrapers } from './wing/skyscrapers';
 import { wingSudoku } from './wing/sudoku';
 
@@ -87,4 +88,5 @@ export const GENERATORS: GeneratorDef[] = [
   wingSuspects,
   wingCryptarithm,
   wingBaserate,
+  wingSimpson,
 ];

@@ -111,11 +111,17 @@ export function BlockView({ block }: { block: Block }) {
             <tbody>
               {block.rows.map((r, i) => (
                 <tr key={i}>
-                  {r.map((c, j) => (
-                    <td key={j} className={c === '?' ? 'is-q' : undefined}>
-                      {c}
-                    </td>
-                  ))}
+                  {r.map((c, j) =>
+                    j === 0 && block.rowHeaders ? (
+                      <th key={j} scope="row">
+                        {c}
+                      </th>
+                    ) : (
+                      <td key={j} className={c === '?' ? 'is-q' : undefined}>
+                        {c}
+                      </td>
+                    ),
+                  )}
                 </tr>
               ))}
             </tbody>

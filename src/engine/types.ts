@@ -334,7 +334,7 @@ export type Block =
       size?: 'sm' | 'md' | 'lg';
     }
   | { type: 'pairs'; pairs: { input: Visual; output: Visual | null }[]; caption?: string }
-  | { type: 'table'; headers: string[]; rows: string[][]; caption?: string }
+  | { type: 'table'; headers: string[]; rows: string[][]; caption?: string; /** the first cell of each row heads it */ rowHeaders?: boolean }
   | { type: 'visual'; visual: Visual; caption?: string; size?: 'sm' | 'md' | 'lg' }
   | { type: 'equations'; lines: string[][] }
   | { type: 'statements'; items: { speaker: string; text: string }[] };
