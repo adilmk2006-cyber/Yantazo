@@ -282,8 +282,14 @@ describe('daily challenge after an update', () => {
     window.location.hash = '#/daily';
     render(<App />);
     expect(screen.getAllByText('Retired by an update.')).toHaveLength(1);
-    // play through: skip every puzzle that can still be played
-    for (let guard = 0; guard < 20; guard++) {
+    // play through: skip every puzzle that can still be played (a puzzle that opens with a
+    // memorise phase only offers Skip after "I'm ready")
+    for (let guard = 0; guard < 30; guard++) {
+      const ready = screen.queryByRole('button', { name: /I’m ready/ });
+      if (ready) {
+        fireEvent.click(ready);
+        continue;
+      }
       const skip = screen.queryByRole('button', { name: /Skip/ });
       if (skip) {
         fireEvent.click(skip); // Skip moves straight on to the next daily puzzle
