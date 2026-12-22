@@ -169,7 +169,18 @@ export type Visual =
     }
   | { kind: 'text'; text: string; big?: boolean }
   | NumGridVisual
-  | PixelsVisual;
+  | PixelsVisual
+  | ChanceVisual;
+
+/** Scene pictures for the Chance room: doors, dice, cards, coins, children, colour picks. */
+export type ChanceVisual =
+  | { kind: 'chance'; scene: 'doors'; n: number; picked: number; open: number[] }
+  | { kind: 'chance'; scene: 'dice'; dice: { face: number | null; label?: string }[] }
+  | { kind: 'chance'; scene: 'special-dice'; dice: { name: string; faces: number[] }[] }
+  | { kind: 'chance'; scene: 'cards'; cards: { rank: string; suit: 'spades' | 'hearts' | 'diamonds' | 'clubs' }[]; hidden: number }
+  | { kind: 'chance'; scene: 'coins'; rows: { label: string; coins: ('H' | 'T' | null)[] }[] }
+  | { kind: 'chance'; scene: 'children'; kids: { label: string; known: string | null }[] }
+  | { kind: 'chance'; scene: 'colours'; people: number; colours: number };
 
 /** A black-and-white pixel picture (nonogram solutions and the player's grid in the result view). */
 export interface PixelsVisual {

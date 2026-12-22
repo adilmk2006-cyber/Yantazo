@@ -324,6 +324,23 @@ describe('other renderers place things where the engine says', () => {
     expect(html).toMatch(/<g class="px-wrong"><rect x="31.8" y="21.8"/);
   });
 
+  it('chance scenes draw what their descriptions say: open doors, the picked door, dice pips', () => {
+    // 5 doors, door 1 picked, doors 3 and 5 open: crosses sit on the open doors' columns, the arrow over door 1
+    const doors = renderToStaticMarkup(<VisualView v={{ kind: 'chance', scene: 'doors', n: 5, picked: 0, open: [2, 4] }} />);
+    const doorX = [...doors.matchAll(/<rect x="([\d.]+)" y="10" width="26" height="44" rx="2" class="ch-door( is-open)?"/g)].map((m) => ({ x: Number(m[1]), open: !!m[2] }));
+    expect(doorX.map((d) => d.open)).toEqual([false, false, true, false, true]);
+    const crosses = [...doors.matchAll(/<path d="M([\d.]+) 30l12 12m0 -12l-12 12" class="ch-empty"/g)].map((m) => Number(m[1]) - 7);
+    expect(crosses).toEqual([doorX[2].x, doorX[4].x]);
+    const pick = doors.match(/<path d="M([\d.]+) 2l-5 -0 5 6 5 -6z" class="ch-pick"/)!;
+    expect(Number(pick[1]) - 13).toBe(doorX[0].x);
+    expect(doors).toContain('Your pick: door 1. Open and empty: door 3 and door 5.');
+    // dice faces 1–6: the number of pips equals the face
+    for (let f = 1; f <= 6; f++) {
+      const html = renderToStaticMarkup(<VisualView v={{ kind: 'chance', scene: 'dice', dice: [{ face: f }] }} />);
+      expect((html.match(/class="ch-pip"/g) ?? []).length, `face ${f}`).toBe(f);
+    }
+  });
+
   it('KenKen-style cages: labels only, thick lines exactly where two cages meet', () => {
     // 2×2 grid, cages {0,1} "3+" and {2,3} "1−": one horizontal border between rows 1 and 2
     const v: Visual = { kind: 'numgrid', rows: 2, cols: 2, values: [null, null, null, null], boxes: [0, 0, 1, 1], cages: [{ cells: [0, 1], label: '3+' }, { cells: [2, 3], label: '1−' }], cageLines: 'none' };

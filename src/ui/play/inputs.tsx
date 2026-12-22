@@ -35,7 +35,7 @@ export function ChoiceGrid({
 }) {
   const hasVisual = choices.some((c) => c.visual);
   return (
-    <fieldset className={`choices ${hasVisual ? 'choices-visual' : 'choices-text'}`} style={columns && hasVisual ? ({ '--cols': columns } as React.CSSProperties) : undefined} disabled={disabled}>
+    <fieldset className={`choices ${hasVisual ? 'choices-visual' : 'choices-text'}`} style={columns && hasVisual ? ({ '--cols': columns } as React.CSSProperties) : undefined} data-cols={!hasVisual && columns === 1 ? 1 : undefined} disabled={disabled}>
       <legend className="sr-only">{multi ? 'Select all that apply' : 'Choose one option'}</legend>
       {choices.map((c) => {
         const isSel = selected.includes(c.id);

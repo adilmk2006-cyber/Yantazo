@@ -1615,6 +1615,10 @@ textarea {
 .choices-text {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
+/* long statements read best one per line */
+.choices-text[data-cols='1'] {
+  grid-template-columns: 1fr;
+}
 .choice {
   position: relative;
   display: flex;
@@ -3061,3 +3065,90 @@ main:focus-visible {
   border-color: var(--amber);
   box-shadow: inset 0 0 0 1px var(--amber);
 }
+
+/* ---------- chance scenes ---------- */
+.viz-chance {
+  max-width: 100%;
+}
+.viz-chance .ch-die,
+.viz-chance .ch-card {
+  fill: var(--ink);
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+.viz-chance .ch-pip {
+  fill: var(--bg);
+}
+.viz-chance .ch-q,
+.viz-chance .ch-face,
+.viz-chance .ch-card-text {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--bg);
+}
+.viz-chance .ch-q {
+  font-size: 15px;
+}
+.viz-chance .ch-label {
+  font-size: 9px;
+  fill: var(--muted);
+}
+.viz-chance .ch-label.is-left {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.viz-chance .ch-door {
+  fill: var(--panel-2);
+  stroke: var(--ink-2);
+  stroke-width: 1.2;
+}
+.viz-chance .ch-door.is-open {
+  fill: var(--panel-ink);
+  stroke-dasharray: 3 2;
+}
+.viz-chance .ch-empty {
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  fill: none;
+}
+.viz-chance .ch-knob {
+  fill: var(--amber);
+}
+.viz-chance .ch-pick {
+  fill: var(--amber);
+}
+.viz-chance .ch-suit {
+  font-size: 20px;
+  fill: var(--bg);
+}
+.viz-chance .is-red {
+  fill: #b3261e;
+}
+.viz-chance .ch-card.is-back {
+  fill: var(--panel-2);
+}
+.viz-chance .ch-back-pattern {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-dasharray: 2 2;
+}
+.viz-chance .ch-coin {
+  fill: var(--gold);
+  stroke: var(--amber);
+}
+.viz-chance .ch-head,
+.viz-chance .ch-body {
+  fill: var(--ink-2);
+}
+.viz-chance .ch-swatch {
+  stroke: var(--line-2);
+}
+.viz-chance .sw-0 { fill: #e05d5d; }
+.viz-chance .sw-1 { fill: #e9a23b; }
+.viz-chance .sw-2 { fill: #e3d24a; }
+.viz-chance .sw-3 { fill: #5cbf6a; }
+.viz-chance .sw-4 { fill: #4aa8d8; }
+.viz-chance .sw-5 { fill: #7b6be0; }
+.viz-chance .sw-6 { fill: #d066b8; }
+.viz-chance .sw-7 { fill: #9a9a9a; }

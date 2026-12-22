@@ -6,6 +6,7 @@ import { GlyphShape, ShadeDefs, cubeSymbolShape, shapePath } from './shapes';
 import { describeGlyph } from '../../engine/visual/shapes';
 import { NumGridView } from './NumGrid';
 import { PixelsView } from './Pixels';
+import { ChanceView } from './Chance';
 
 export type VisualSize = 'xs' | 'sm' | 'md' | 'lg';
 
@@ -334,6 +335,8 @@ export function VisualView({ v, size = 'md', label }: { v: Visual; size?: Visual
       return <NumGridView v={v} size={size} label={label} />;
     case 'pixels':
       return <PixelsView v={v} size={size} label={label} reveal={!!v.name} />;
+    case 'chance':
+      return <ChanceView v={v} size={size} label={label} />;
     case 'text':
       return <div className={`viz-text${v.big ? ' is-big' : ''}`}>{v.text}</div>;
   }
