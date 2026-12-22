@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkResponse } from '../../engine/answers';
-import type { CheckResult, CipherVisual, MappingInteraction, PlayerResponse, Puzzle, Visual } from '../../engine/types';
+import type { CheckResult, CipherVisual, GridShadeInteraction, MappingInteraction, PersonsVisual, PlayerResponse, Puzzle, Visual } from '../../engine/types';
 import { CATEGORY_INFO, DIFFICULTY_NAMES } from '../../engine/types';
 import type { AttemptRecord, Outcome, RecordResult } from '../../state/progress';
 import { useGame } from '../GameContext';
@@ -15,6 +15,7 @@ import { Icon } from '../components/Icon';
 import { AssignInput, CellInput, ChoiceGrid, ChoiceInput, GlyphInput, InvestigationInput, MultiInput, NumberInput, OpenInput, OrderInput, SequenceInput, TextInput } from './inputs';
 import { GridEntryInput } from './GridEntry';
 import { GridShadeInput } from './GridShade';
+import { SuspectGridInput } from './SuspectGrid';
 import { CipherBench } from './CipherBench';
 import { symbolName } from '../../engine/codes/describe';
 import { gridCellName, gridEntryVisual, gridWrongCells } from '../../engine/grids/entry';
@@ -56,7 +57,8 @@ function isComplete(p: Puzzle, r: PlayerResponse | null): boolean {
     case 'grid-entry':
       return p.interaction.type === 'grid-entry' && p.interaction.givens.every((g, i) => g !== null || (r.cells[i] ?? null) !== null);
     case 'grid-shade':
-      // undecided cells count as empty, so any picture with a filled cell can be checked
+      // a suspect grid needs everyone marked; in a picture, undecided cells count as empty
+      if (p.interaction.type === 'grid-shade' && p.interaction.people) return r.cells.every((m) => m !== null);
       return r.cells.some((m) => m === 'on');
     case 'mapping': {
       // a typed message, or a full table
@@ -419,10 +421,21 @@ export function AnswerInput({ puzzle, value, onChange, disabled, hintsEnabled = 
     case 'grid-entry':
       return <GridEntryInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
     case 'grid-shade':
+      if (it.people) return <SuspectGridInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
       return <GridShadeInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
     case 'mapping':
       return <CipherBench interaction={it} value={value} onChange={onChange} disabled={disabled} />;
   }
+}
+
+/** The player's marks on a suspect grid, wrong ones crossed. */
+function playerPersons(it: GridShadeInteraction, sol: boolean[], cells: ('on' | 'off' | null)[]): PersonsVisual {
+  return {
+    kind: 'persons',
+    rows: it.rows,
+    cols: it.cols,
+    people: it.people!.map((x, i) => ({ name: x.name, job: x.job, state: cells[i] === 'on' ? 'criminal' : cells[i] === 'off' ? 'innocent' : null, ...((cells[i] === 'on') !== sol[i] ? { wrong: true } : {}) })),
+  };
 }
 
 /** The player's table as a cipher picture, wrong or empty entries crossed. */
@@ -498,6 +511,12 @@ function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
     case 'grid-shade': {
       if (it.type !== 'grid-shade' || puzzle.answer.type !== 'grid-shade') return null;
       const sol = puzzle.answer.solution;
+      if (it.people) {
+        const open = sol.filter((_, i) => it.fixed?.[i] == null).length;
+        const wrong = sol.map((c, i) => ((r.cells[i] === 'on') !== c ? i : -1)).filter((i) => i >= 0);
+        if (!wrong.length) return 'the people below — everyone you marked is right.';
+        return `the people below — ${wrong.length} of ${open} are marked wrongly (${wrong.map((i) => it.people![i].name).join(', ')}), each marked with a cross.`;
+      }
       const wrong = sol.map((on, i) => ((r.cells[i] === 'on') !== on ? i : -1)).filter((i) => i >= 0);
       if (!wrong.length) return 'the picture below — every cell is right.';
       const names = wrong.map((i) => gridCellName(i, it.cols));
@@ -548,7 +567,9 @@ function ResultPanel({
   const yourGrid: Visual | null =
     it.type === 'grid-entry' && puzzle.answer.type === 'grid-entry' && response?.type === 'grid-entry' && result.outcome !== 'revealed'
       ? gridEntryVisual(it, response.cells, gridWrongCells(it, puzzle.answer.solution, response.cells))
-      : it.type === 'grid-shade' && puzzle.answer.type === 'grid-shade' && response?.type === 'grid-shade' && result.outcome !== 'revealed'
+      : it.type === 'grid-shade' && it.people && puzzle.answer.type === 'grid-shade' && response?.type === 'grid-shade' && result.outcome !== 'revealed'
+        ? playerPersons(it, puzzle.answer.solution, response.cells)
+        : it.type === 'grid-shade' && puzzle.answer.type === 'grid-shade' && response?.type === 'grid-shade' && result.outcome !== 'revealed'
         ? (() => {
             const sol = puzzle.answer.solution;
             const mine = response.cells.map((m) => m === 'on');
@@ -557,7 +578,15 @@ function ResultPanel({
         : it.type === 'mapping' && it.bench && puzzle.answer.type === 'mapping' && response?.type === 'mapping' && !response.text?.trim() && result.outcome !== 'revealed'
           ? playerCipher(it, puzzle.answer.solution, response.map)
           : null;
-  const wrongCount = yourGrid ? (yourGrid.kind === 'cipher' ? yourGrid.words.flat().filter((c) => c.wrong).length : 'wrong' in yourGrid ? (yourGrid.wrong?.length ?? 0) : 0) : 0;
+  const wrongCount = yourGrid
+    ? yourGrid.kind === 'cipher'
+      ? yourGrid.words.flat().filter((c) => c.wrong).length
+      : yourGrid.kind === 'persons'
+        ? yourGrid.people.filter((x) => x.wrong).length
+        : 'wrong' in yourGrid
+          ? (yourGrid.wrong?.length ?? 0)
+          : 0
+    : 0;
 
   return (
     <section className={`result result-${result.outcome}`} aria-live="polite" aria-labelledby="result-heading">
@@ -592,8 +621,8 @@ function ResultPanel({
             <figure>
               <VisualView v={yourGrid} size="md" />
               <figcaption>
-                {yourGrid.kind === 'pixels' ? 'Your picture' : yourGrid.kind === 'cipher' ? 'Your decoding' : 'Your grid'}
-                {wrongCount ? (yourGrid.kind === 'cipher' ? ' (wrong letters crossed)' : ' (wrong cells crossed)') : ''}
+                {yourGrid.kind === 'pixels' ? 'Your picture' : yourGrid.kind === 'cipher' ? 'Your decoding' : yourGrid.kind === 'persons' ? 'Your marks' : 'Your grid'}
+                {wrongCount ? (yourGrid.kind === 'cipher' ? ' (wrong letters crossed)' : yourGrid.kind === 'persons' ? ' (wrong marks crossed)' : ' (wrong cells crossed)') : ''}
               </figcaption>
             </figure>
             {ex.answerVisual && (

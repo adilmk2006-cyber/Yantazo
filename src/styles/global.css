@@ -3826,3 +3826,166 @@ html[data-contrast='high'] .viz-numgrid .ng-block rect {
   font-weight: 700;
   text-anchor: middle;
 }
+
+/* ---------- suspect grid (W11) ---------- */
+.sg-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(220px, 2fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .sg-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.sg-grid {
+  display: grid;
+  gap: 6px;
+}
+.sg-row {
+  display: contents;
+}
+.sg-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 66px;
+  padding: 8px 4px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  background: var(--panel-ink);
+  cursor: pointer;
+  user-select: none;
+}
+.sg-card:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+/* the selected person's neighbours (a dashed outline, not just a colour) */
+.sg-card.is-near {
+  border-style: dashed;
+  border-color: var(--ink-2);
+}
+.sg-card.is-focus {
+  border-color: var(--cat, var(--cyan));
+  border-width: 2px;
+  padding: 7px 3px;
+}
+.sg-card.is-criminal {
+  background: color-mix(in srgb, var(--red) 22%, var(--panel-ink));
+}
+.sg-card.is-innocent {
+  background: color-mix(in srgb, var(--green) 16%, var(--panel-ink));
+}
+.sg-name {
+  max-width: 100%;
+  font-size: 0.95rem;
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.sg-job {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.sg-mark {
+  min-height: 1.2em;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--muted);
+}
+.sg-card.is-criminal .sg-mark {
+  color: var(--red);
+}
+.sg-card.is-innocent .sg-mark {
+  color: var(--green);
+}
+.sg-clues {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.sg-clues li {
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-1);
+  cursor: pointer;
+}
+.sg-clues li.is-focus {
+  border-color: var(--cat, var(--cyan));
+  background: var(--panel-2);
+}
+.sg-who {
+  font-weight: var(--weight-heavy);
+}
+.sg-tools {
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+/* the answer, or the player's marks */
+.viz-persons {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 520px);
+}
+.pv-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 6px 4px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-1);
+  background: var(--panel-ink);
+}
+.pv-card.is-criminal {
+  background: color-mix(in srgb, var(--red) 22%, var(--panel-ink));
+}
+.pv-card.is-innocent {
+  background: color-mix(in srgb, var(--green) 16%, var(--panel-ink));
+}
+.pv-card.is-wrong {
+  outline: 2px dashed var(--amber);
+  outline-offset: -2px;
+}
+.pv-name {
+  max-width: 100%;
+  font-size: 0.85rem;
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.pv-job {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.pv-state {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+.pv-card.is-criminal .pv-state {
+  color: var(--red);
+}
+.pv-card.is-innocent .pv-state {
+  color: var(--green);
+}
+.pv-x {
+  color: var(--amber);
+}
+.sg-selected {
+  margin: var(--space-2) 0 0;
+  padding: 8px 10px;
+  min-height: 2.6em;
+  border-left: 3px solid var(--cat, var(--cyan));
+  background: var(--panel-2);
+  border-radius: var(--radius-1);
+  font-size: var(--text-sm);
+}

@@ -1,5 +1,5 @@
 /** Screen-reader descriptions for grid visuals (kept in the engine so they are tested). */
-import type { MagicVisual, NumGridVisual, PixelsVisual } from '../types';
+import type { MagicVisual, NumGridVisual, PersonsVisual, PixelsVisual } from '../types';
 import { magicLetters, magicLines } from './magic';
 
 const cell = (i: number, cols: number) => `R${Math.floor(i / cols) + 1}C${(i % cols) + 1}`;
@@ -66,4 +66,11 @@ export function describePixels(v: PixelsVisual): string {
   const rows = Array.from({ length: v.rows }, (_, r) => `row ${r + 1}: ${runText(v.cells.slice(r * v.cols, (r + 1) * v.cols))}`);
   const wrong = v.wrong?.length ? ` Wrong cells: ${v.wrong.map((i) => cell(i, v.cols)).join(', ')}.` : '';
   return `${head} ${rows.join('; ')}.${wrong}`;
+}
+
+/** "Row 1: Ada (baker), criminal; Ben (farmer), innocent. …" with wrong marks named. */
+export function describePersons(v: PersonsVisual): string {
+  const state = (x: PersonsVisual['people'][number]) => `${x.state ?? 'not marked'}${x.wrong ? ' (wrong)' : ''}`;
+  const rows = Array.from({ length: v.rows }, (_, r) => `Row ${r + 1}: ${v.people.slice(r * v.cols, (r + 1) * v.cols).map((x) => `${x.name} (${x.job}), ${state(x)}`).join('; ')}.`);
+  return `${v.rows} by ${v.cols} grid of people. ${rows.join(' ')}`;
 }

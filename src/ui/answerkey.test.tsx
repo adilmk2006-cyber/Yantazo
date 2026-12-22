@@ -278,6 +278,26 @@ function play(p: Puzzle, viaFallback = false) {
       break;
     }
     case 'grid-shade': {
+      if (it.type === 'grid-shade' && it.people) {
+        // A suspect grid: mark everyone by keyboard (C / I) from the solution picture of the people.
+        const pic = p.explanation.answerVisual;
+        if (a.type !== 'grid-shade' || pic?.kind !== 'persons') throw new Error(`${p.id}: no solution picture`);
+        const cards = within(area).getAllByRole('gridcell');
+        expect(cards.filter((c) => c.tabIndex === 0), `${p.id}: the grid is one tab stop`).toHaveLength(1);
+        cards.forEach((card, i) => {
+          const want = pic.people[i].state!;
+          expect(card.getAttribute('aria-label')).toContain(`: ${pic.people[i].name}, ${pic.people[i].job}.`);
+          if (card.getAttribute('aria-readonly') === 'true') {
+            expect(card.getAttribute('aria-label')).toMatch(new RegExp(`Known to be ${want}\\.$`));
+            return;
+          }
+          act(() => card.focus());
+          fireEvent.keyDown(card, { key: want === 'criminal' ? 'c' : 'i' });
+          expect(card.getAttribute('aria-label')).toMatch(new RegExp(`Marked ${want}\\.$`));
+        });
+        methods.set(`${p.generator} ${p.interaction.type} (people)`, 'everyone marked by keyboard (C / I) from the solution picture of the people');
+        break;
+      }
       // The clues on screen must describe the solution picture; then shade it by keyboard (Space).
       const pic = p.explanation.answerVisual;
       if (a.type !== 'grid-shade' || pic?.kind !== 'pixels') throw new Error(`${p.id}: no solution picture`);

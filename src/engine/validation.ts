@@ -181,6 +181,15 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
         break;
       }
       if (ans.solution.length !== it.rows * it.cols) fail('picture size mismatch');
+      if (it.people) {
+        // a suspect grid: one person per cell, settled people agree with the answer, someone left to mark
+        if (it.people.length !== it.rows * it.cols) fail('one person per cell');
+        if (new Set(it.people.map((x) => x.name)).size !== it.people.length) fail('two people share a name');
+        if (it.fixed && it.fixed.some((m, i) => m !== null && (m === 'on') !== ans.solution[i])) fail('a settled person disagrees with the answer');
+        if (it.fixed && it.fixed.every((m) => m !== null)) fail('nobody left to mark');
+        if (!ans.solution.some(Boolean) || ans.solution.every(Boolean)) fail('needs criminals and innocents');
+        break;
+      }
       if (it.rowClues.length !== it.rows || it.colClues.length !== it.cols) fail('clue count mismatch');
       const runs = (xs: boolean[]) => xs.reduce<number[]>((acc, on, k) => (on ? (k > 0 && xs[k - 1] ? [...acc.slice(0, -1), acc[acc.length - 1] + 1] : [...acc, 1]) : acc), []);
       for (let r = 0; r < it.rows; r++) if (runs(ans.solution.slice(r * it.cols, (r + 1) * it.cols)).join() !== it.rowClues[r].join()) fail(`row ${r + 1} clue does not describe the picture`);

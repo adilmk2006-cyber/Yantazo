@@ -87,7 +87,8 @@ interaction: {
   rows: number; cols: number;
   rowClues: number[][]; colClues: number[][];     // nonograms ([] means a 0 / empty line)
   cellNoun?: string;                              // theme word: 'pixel', 'tile', 'stitch'
-  // planned with the suspect grid (W11): states?: [string, string]; cellLabels?: string[]; requireAll?: boolean
+  people?: { name: string; job: string; clue: string | null }[];  // suspect grid (W11): one per cell
+  fixed?: ('on' | 'off' | null)[];                // suspect grid: people known from the start (locked)
 }
 answer:   { type: 'grid-shade'; solution: boolean[] }   // true = shaded
 response: { type: 'grid-shade'; cells: ('on' | 'off' | null)[] }  // off = crossed out (marked empty)
@@ -111,6 +112,23 @@ the screen (about 20 px a cell for 15 columns on a 390 px phone — a deliberate
 trade-off recorded in docs/PROGRESS.md). The result view shows the player's
 picture with wrong cells crossed beside the solution, which is named and
 revealed with a short animation (none with reduced motion).
+
+**Suspect grid (W11, `src/ui/play/SuspectGrid.tsx`).** When `people` is
+present the same interaction is played as a grid of person cards: 'on' marks
+a criminal, 'off' an innocent. Every person must be marked before the answer
+can be sent; `score` counts only the people the player had to mark (those in
+`fixed` are shown as "Known innocent" / "Known criminal" and locked), with
+the detail "15 of 19 people right". The cards are one Tab stop with roving
+focus: arrows / Home / End move, C marks a criminal, I an innocent, Space
+applies the chosen tool, Backspace/Delete clear, Ctrl+Z / Ctrl+Y undo and
+redo; a tap applies the tool (Criminal / Innocent radio pair) and a second
+tap clears. Each card's label reads "Row 2, column 3: Ada, baker. Says:
+“…” Marked criminal." The selected person's clue is repeated under the grid
+(phones see it without scrolling), their clue is highlighted in the list
+beside it, and their neighbours — diagonals included — get a dashed outline.
+A polite live region announces each change. The result view shows the
+player's marks as `persons` cards (wrong ones outlined and crossed) beside
+the solution.
 
 ### `grid-rotate` — pipes (no family planned yet; design only)
 
@@ -222,7 +240,7 @@ aria-label generator in the engine (like `describeGlyph`) so labels are tested.
 |---|---|---|
 | `numgrid` | rows, cols, cell values, starred target, box lines, cage outlines + labels, kakuro clue triangles, edge clues | W1–W3, W9, W10 |
 | `nonogram` | rows, cols, clues, shaded cells | W4 |
-| `persons` | suspect cards: name, job, state | W11 |
+| `persons` *(built)* | suspect cards in a rows × cols grid: name, job, state (criminal / innocent / unmarked) and a `wrong` flag for the result view (dashed outline and ✗, never colour alone); described by `describePersons` ("Row 1: Ada (baker), criminal; …") | W11 |
 | `pipes` | tiles with rotation | (design only) |
 | `graph` *(built)* | points (x, y, letter) and lines in a 100 × 100 box; optional counts beside each point (odd ones ringed), a line rubbed out (dashed, ×) or added (bold); described by `describeGraph` | W8 |
 | `bridges` *(built)* | a river town from a fixed layout (one island, lake, two islands, island chain): land shapes, numbered bridges on slots between facing regions (several per pair), optional counts, a bridge taken down or added; described by `describeBridges`. Bridges got their own kind instead of curved graph edges: a map reads far better than a graph with multi-edges | W8 |

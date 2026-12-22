@@ -174,7 +174,16 @@ export type Visual =
   | CipherVisual
   | GraphVisual
   | BridgesVisual
-  | MagicVisual;
+  | MagicVisual
+  | PersonsVisual;
+
+/** Suspect cards (W11): name, job and whether the person is a criminal (wrong marks crossed in the result view). */
+export interface PersonsVisual {
+  kind: 'persons';
+  rows: number;
+  cols: number;
+  people: { name: string; job: string; state: 'criminal' | 'innocent' | null; wrong?: boolean }[];
+}
 
 /**
  * A line drawing for one-stroke puzzles: points (in a 100 × 100 box) and
@@ -375,6 +384,14 @@ export interface GridShadeInteraction {
   colClues: number[][];
   /** What a shaded cell is called in this theme ("tile", "stitch", "pixel"). */
   cellNoun?: string;
+  /**
+   * Suspect grids (W11): one person per cell — 'on' marks a criminal, 'off'
+   * an innocent — with their name, job and clue (null: says nothing). The
+   * row and column clues are then empty and unused.
+   */
+  people?: { name: string; job: string; clue: string | null }[];
+  /** Cells settled from the start (shown and locked). */
+  fixed?: ('on' | 'off' | null)[];
 }
 
 /** Fill a grid of symbols (see docs/INTERACTIONS.md). */

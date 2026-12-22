@@ -126,6 +126,14 @@ export function checkResponse(p: Puzzle, r: PlayerResponse): CheckResult {
     }
     case 'grid-shade': {
       if (a.type !== 'grid-shade') return result(false);
+      const it = p.interaction;
+      if (it.type === 'grid-shade' && it.people) {
+        // a suspect grid: credit counts the people the player had to mark, not those known from the start
+        const open = a.solution.map((_, i) => i).filter((i) => it.fixed?.[i] == null);
+        const marked = open.filter((i) => (r.cells[i] === 'on') === a.solution[i]).length;
+        const all = a.solution.every((on, i) => (r.cells[i] === 'on') === on);
+        return { correct: all, score: open.length ? marked / open.length : 1, detail: `${marked} of ${open.length} people right` };
+      }
       const right = a.solution.filter((on, i) => (r.cells[i] === 'on') === on).length;
       return { correct: right === a.solution.length, score: right / a.solution.length, detail: `${right} of ${a.solution.length} cells right` };
     }
@@ -228,9 +236,12 @@ export function wrongResponse(p: Puzzle): PlayerResponse | null {
     case 'self':
       return null;
     case 'grid-shade': {
-      // the right picture with its first filled cell left empty
+      // the right picture with its first filled cell left empty (on a suspect grid: the first
+      // criminal the player had to find, marked innocent)
       const cells: ('on' | 'off' | null)[] = a.solution.map((on) => (on ? 'on' : 'off'));
-      cells[a.solution.indexOf(true)] = 'off';
+      const it = p.interaction;
+      const fixed = it.type === 'grid-shade' && it.people ? (it.fixed ?? []) : [];
+      cells[a.solution.findIndex((on, i) => on && fixed[i] == null)] = 'off';
       return { type: 'grid-shade', cells };
     }
     case 'grid-entry': {
