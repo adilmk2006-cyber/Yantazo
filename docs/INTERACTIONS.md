@@ -53,6 +53,7 @@ interaction: {
   cageRule?: 'arith';           // cage labels are KenKen targets ("7+", "2−", bare = hidden op) — for the conflict aid only
   cageLines?: 'dashed' | 'none'; // dashed cage outlines (killer) or labels only, with `boxes` = cage ids for thick borders (KenKen)
   blocked?: { cell: number; across?: number; down?: number }[];   // Kakuro clue cells (built in W9): '' in givens and solution
+  lines?: { cells: number[][]; total?: number };                  // magic squares (W10), for the conflict aid only
 }
 answer:   { type: 'grid-entry'; solution: string[] }
 response: { type: 'grid-entry'; cells: (string | null)[] }
@@ -245,4 +246,5 @@ aria-label generator in the engine (like `describeGlyph`) so labels are tested.
 | `game-tree` | small extensive-form tree, players at nodes, payoffs at leaves | G3 |
 | `duel` | three shooters with hit chances | G4 |
 | `hats` | people in a line or circle, visible and hidden hats | G6 |
+| `magic` *(built)* | a magic triangle (9 circles) or five-point star (10 circles), lettered in reading order, values or blanks, one starred circle shown as "?"; lines listed by letter in `describeMagic`. Squares use `numgrid` with a new `star` cell | W10 |
 | `cipher` *(built)* | code words as symbols (letters or glyph ids), the letter each decodes to, optional key letter, given / wrong marks; HTML (it wraps like text), described by `describeCipher` | W7 |

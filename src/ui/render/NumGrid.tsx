@@ -115,6 +115,14 @@ export function NumGridView({ v, size = 'md', label }: { v: NumGridVisual; size?
           </text>
         );
       })}
+      {v.star !== undefined && (
+        <g className="ng-star">
+          <rect x={X(v.star % v.cols) + 1.2} y={Y(Math.floor(v.star / v.cols)) + 1.2} width={S - 2.4} height={S - 2.4} />
+          <text x={X(v.star % v.cols) + S / 2} y={Y(Math.floor(v.star / v.cols)) + S / 2 + 4} textAnchor="middle">
+            ?
+          </text>
+        </g>
+      )}
       {[...wrong].map((i) => {
         const x = X(i % v.cols);
         const y = Y(Math.floor(i / v.cols));

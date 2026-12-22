@@ -83,6 +83,18 @@ export function gridConflicts(it: GridEntryInteraction, cells: readonly (string 
       const sum = vals.reduce((s, v) => s + Number(v), 0);
       if (sum > run.total || (vals.length === run.cells.length && sum !== run.total)) run.cells.forEach((i) => cells[i] && bad.add(i));
     }
+  if (it.lines) {
+    const full: { cells: number[]; sum: number }[] = [];
+    for (const line of it.lines.cells) {
+      const vals = line.map((i) => cells[i]);
+      const sum = vals.reduce((s, v) => s + (v ? Number(v) : 0), 0);
+      const isFull = vals.every((v) => v !== null && v !== undefined && v !== '');
+      if (it.lines.total !== undefined && (sum > it.lines.total || (isFull && sum !== it.lines.total))) line.forEach((i) => cells[i] && bad.add(i));
+      if (isFull) full.push({ cells: line, sum });
+    }
+    // with no total stated, full lines must at least agree with each other
+    if (it.lines.total === undefined && new Set(full.map((f) => f.sum)).size > 1) for (const f of full) f.cells.forEach((i) => bad.add(i));
+  }
   if (it.edgeRule === 'visible' && it.edges) {
     const seen = (hs: number[]) => hs.reduce((acc, h) => (h > acc.max ? { max: h, n: acc.n + 1 } : acc), { max: 0, n: 0 }).n;
     const check = (line: number[], start: string | null, end: string | null) => {

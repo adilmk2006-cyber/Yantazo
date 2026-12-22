@@ -173,7 +173,8 @@ export type Visual =
   | ChanceVisual
   | CipherVisual
   | GraphVisual
-  | BridgesVisual;
+  | BridgesVisual
+  | MagicVisual;
 
 /**
  * A line drawing for one-stroke puzzles: points (in a 100 × 100 box) and
@@ -265,6 +266,17 @@ export interface NumGridVisual {
   names?: Record<string, string>;
   /** Black cells, with Kakuro clues (across total in the upper right, down total in the lower left). */
   blocked?: { cell: number; across?: number; down?: number }[];
+  /** The cell a question asks about, marked with a star. */
+  star?: number;
+}
+
+/** A magic triangle (9 circles, three sides) or a five-point magic star (10 points, five lines). */
+export interface MagicVisual {
+  kind: 'magic';
+  shape: 'triangle' | 'star';
+  values: (number | null)[];
+  /** The position a question asks about, marked with a star and a question mark. */
+  star?: number;
 }
 
 /* ------------------------------------------------------------------ */
@@ -406,6 +418,8 @@ export interface GridEntryInteraction {
    * runs for repeats and totals.
    */
   blocked?: { cell: number; across?: number; down?: number }[];
+  /** Magic squares: these lines must reach the total (or, with no total, all match) — for the conflict aid only. */
+  lines?: { cells: number[][]; total?: number };
 }
 
 export type Answer =

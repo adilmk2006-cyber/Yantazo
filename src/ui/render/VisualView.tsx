@@ -6,6 +6,7 @@ import { GlyphShape, ShadeDefs, cubeSymbolShape, shapePath } from './shapes';
 import { describeGlyph } from '../../engine/visual/shapes';
 import { CipherView } from './CipherView';
 import { BridgesView, GraphView } from './Graph';
+import { MagicShapeView } from './MagicShape';
 import { NumGridView } from './NumGrid';
 import { PixelsView } from './Pixels';
 import { ChanceView } from './Chance';
@@ -345,6 +346,8 @@ export function VisualView({ v, size = 'md', label }: { v: Visual; size?: Visual
       return <GraphView v={v} size={size} label={label} />;
     case 'bridges':
       return <BridgesView v={v} size={size} label={label} />;
+    case 'magic':
+      return <MagicShapeView v={v} size={size} label={label} />;
     case 'text':
       return <div className={`viz-text${v.big ? ' is-big' : ''}`}>{v.text}</div>;
   }

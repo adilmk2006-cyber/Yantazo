@@ -16,6 +16,7 @@ import { FigureView, PathGrid, VisualView } from './VisualView';
 import { cubeSymbolShape, shapePath } from './shapes';
 import { GLYPHS } from '../../engine/codes/glyphs';
 import { MAPS } from '../../engine/content/onestroke';
+import { magicLetters, magicPoints } from '../../engine/grids/magic';
 
 type P = [number, number];
 type Affine = [number, number, number, number, number, number]; // a b c d e f (SVG matrix)
@@ -392,6 +393,29 @@ describe('other renderers place things where the engine says', () => {
     expect(html).toMatch(/<text x="19.8" y="29.4" text-anchor="end" class="ng-clue">3<\/text>/);
     // a clue tile is crossed by its diagonal; the plain black corner is not
     expect(html.match(/class="ng-block-diag"/g)).toHaveLength(4);
+  });
+
+  it('magic triangles and stars put each number in the circle the description names, and the asked circle shows ?', () => {
+    for (const shape of ['triangle', 'star'] as const) {
+      const n = shape === 'triangle' ? 9 : 10;
+      const values = Array.from({ length: n }, (_, i) => (i % 3 === 0 ? null : i + 1));
+      const star = values.findIndex((v) => v === null);
+      const v: Visual = { kind: 'magic', shape, values, star };
+      const html = renderToStaticMarkup(<VisualView v={v} />);
+      const pts = magicPoints(shape);
+      const letters = magicLetters(shape);
+      // each value is drawn at its own circle's centre
+      const drawn = [...html.matchAll(/<text x="([\d.]+)" y="([\d.]+)" class="mg-value">([^<]*)<\/text>/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]) - 3.3, t: m[3] }));
+      expect(drawn).toHaveLength(n);
+      drawn.forEach((d, i) => {
+        expect(Math.abs(d.x - pts[i].x) + Math.abs(d.y - pts[i].y)).toBeLessThan(0.01);
+        expect(d.t).toBe(i === star ? '?' : values[i] === null ? '' : String(values[i]));
+      });
+      // the description names the asked circle by its drawn letter as starred
+      const label = html.match(/aria-label="([^"]*)"/)![1];
+      expect(label).toMatch(new RegExp(`line [^:]*${letters[star]}[^:]*:`));
+      expect(label.split('starred').length - 1).toBe(shape === 'triangle' ? (star < 3 ? 2 : 1) : 2);
+    }
   });
 
   it('the cipher glyph alphabet has 26 different shapes with 26 different names', () => {

@@ -31,6 +31,7 @@ import { wingWason } from './wing/wason';
 import { wingCipher } from './wing/cipher';
 import { wingOneStroke } from './wing/onestroke';
 import { wingKakuro } from './wing/kakuro';
+import { wingMagic } from './wing/magic';
 import { wingSkyscrapers } from './wing/skyscrapers';
 import { wingSudoku } from './wing/sudoku';
 
@@ -79,4 +80,5 @@ export const GENERATORS: GeneratorDef[] = [
   wingCipher,
   wingOneStroke,
   wingKakuro,
+  wingMagic,
 ];

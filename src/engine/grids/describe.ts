@@ -1,5 +1,6 @@
 /** Screen-reader descriptions for grid visuals (kept in the engine so they are tested). */
-import type { NumGridVisual, PixelsVisual } from '../types';
+import type { MagicVisual, NumGridVisual, PixelsVisual } from '../types';
+import { magicLetters, magicLines } from './magic';
 
 const cell = (i: number, cols: number) => `R${Math.floor(i / cols) + 1}C${(i % cols) + 1}`;
 
@@ -28,7 +29,17 @@ export function describeNumGrid(v: NumGridVisual): string {
     if (e) parts.push(e);
   }
   if (v.wrong?.length) parts.push(`Wrong cells: ${v.wrong.map((i) => cell(i, v.cols)).join(', ')}.`);
+  if (v.star !== undefined) parts.push(`The starred cell is ${cell(v.star, v.cols)}.`);
   return parts.join(' ');
+}
+
+/** "A magic triangle of 9 circles. Line A, B, D, G: 4, empty, starred, 2. …" */
+export function describeMagic(v: MagicVisual): string {
+  const L = magicLetters(v.shape);
+  const val = (p: number) => (p === v.star ? 'starred' : v.values[p] === null ? 'empty' : String(v.values[p]));
+  const lines = magicLines(v.shape).map((line) => `line ${line.map((p) => L[p]).join(', ')}: ${line.map(val).join(', ')}`);
+  const head = v.shape === 'triangle' ? 'A magic triangle of 9 circles lettered A to I, three along each side between the corners.' : 'A five-point star of 10 circles lettered A to J: five tips and the five crossings of its lines.';
+  return `${head} ${lines.join('; ')}.`;
 }
 
 /** Edge clues as text ("Edge clues — top of column 1: 3; …."), or '' when there are none. */

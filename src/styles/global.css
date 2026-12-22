@@ -3772,3 +3772,57 @@ html[data-contrast='high'] .viz-numgrid .ng-block rect {
   cursor: default;
   background: transparent;
 }
+
+/* ---------- magic squares, triangles and stars (W10) ---------- */
+.viz-numgrid .ng-star rect {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1;
+  stroke-dasharray: 2 1.2;
+}
+.viz-numgrid .ng-star text {
+  fill: var(--amber);
+  font-size: 11px;
+  font-weight: 800;
+}
+.viz-magic {
+  width: min(380px, 100%);
+  height: auto;
+}
+.viz-magic .mg-line {
+  stroke: var(--line-2);
+  stroke-width: 1.6;
+}
+.viz-magic .mg-circle {
+  fill: var(--panel-2);
+  stroke: var(--ink-2);
+  stroke-width: 1.2;
+}
+.viz-magic .mg-circle.is-filled {
+  fill: var(--bg);
+}
+.viz-magic .mg-circle.is-star {
+  stroke: var(--amber);
+  stroke-width: 1.6;
+}
+.viz-magic .mg-star-ring {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1;
+  stroke-dasharray: 2 1.5;
+}
+.viz-magic .mg-value {
+  fill: var(--ink);
+  font-size: 8.5px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+.viz-magic .mg-circle.is-star + .mg-star-ring + .mg-value {
+  fill: var(--amber);
+}
+.viz-magic .mg-letter {
+  fill: var(--muted);
+  font-size: 5.5px;
+  font-weight: 700;
+  text-anchor: middle;
+}
