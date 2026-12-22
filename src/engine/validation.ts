@@ -186,6 +186,29 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
       if (!ans.solution.some(Boolean)) fail('an empty picture');
       break;
     }
+    case 'mapping': {
+      if (ans.type !== 'mapping') {
+        fail('mapping interaction needs a mapping answer');
+        break;
+      }
+      const from = new Set(it.from);
+      if (!it.from.length || from.size !== it.from.length) fail('mapping symbols must be present and distinct');
+      if (it.from.some((s) => !(s in ans.solution))) fail('a symbol has no solution value');
+      if (Object.keys(ans.solution).some((s) => !from.has(s))) fail('the solution maps an unknown symbol');
+      if (Object.values(ans.solution).some((v) => !it.to.includes(v))) fail('a solution value is not one the player can choose');
+      if (it.distinct && new Set(Object.values(ans.solution)).size !== Object.keys(ans.solution).length) fail('two symbols share a value');
+      const given = it.given ?? {};
+      if (Object.entries(given).some(([s, v]) => !from.has(s) || ans.solution[s] !== v)) fail('a given disagrees with the solution');
+      if (it.from.every((s) => s in given)) fail('nothing left to decode');
+      if (it.acceptsText && !ans.text) fail('a typed answer is offered but no plaintext is stored');
+      if (ans.text && containsWord(hintText, ans.text.canonical)) fail('a hint spells out the message');
+      if (it.bench) {
+        const used = new Set(it.bench.words.flat());
+        if (!it.bench.keyed && [...used].some((s) => !from.has(s))) fail('the workbench shows a symbol the table does not list');
+        if (!it.bench.keyed && it.from.some((s) => !used.has(s))) fail('the table lists a symbol the message does not use');
+      }
+      break;
+    }
     case 'open': {
       if (ans.type !== 'self' || !ans.model.trim() || ans.keyPoints.length === 0) fail('open puzzle needs a model answer and key points');
       break;

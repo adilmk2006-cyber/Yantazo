@@ -117,17 +117,44 @@ Checked by **rules**, not by comparing rotations: every tile connects to the
 source's network and no pipe end is left open. Symmetric tiles have several
 equivalent rotations, so any rotation set meeting the rules is correct.
 
-### `mapping` — cryptarithms, substitution ciphers
+### `mapping` — cryptarithms, substitution ciphers (built in W7)
 
 ```ts
-interaction: { type: 'mapping'; from: string[]; to: string[]; given?: Record<string, string>; distinct: boolean; acceptsText?: { placeholder: string } }
+interaction: { type: 'mapping'; from: string[]; to: string[]; given?: Record<string, string>; distinct: boolean;
+               acceptsText?: { placeholder: string }; bench?: CipherBench }
+CipherBench: { words: string[][]; glyphs?: boolean; dial?: { start: number }; keyed?: boolean }
 answer:   { type: 'mapping'; solution: Record<string, string>; text?: { canonical: string; accepted: string[] } }
-response: { type: 'mapping'; map: Record<string, string | null> } | { type: 'text'; text: string }
+response: { type: 'mapping'; map: Record<string, string | null>; text?: string }
 ```
 
-Correct when every non-given symbol maps to its solution value; `score` =
-right ÷ non-given. Ciphers may also accept the plaintext through `text`,
-matched with the existing `textMatches` normalisation.
+Correct when every non-given symbol maps to its solution value (`score` =
+right ÷ non-given), **or** when the typed `text` matches the message — by
+the usual `textMatches` normalisation, or letter for letter once spaces and
+punctuation are ignored (so a rail-fence answer typed without gaps counts).
+A wrong typed message never makes a right table wrong. `validatePuzzle`
+checks that the solution covers exactly `from`, uses values from `to`, is
+one-to-one when `distinct`, agrees with every given, leaves something open,
+stores the plaintext when text is accepted, that no hint spells out the
+message, and that the workbench shows only listed symbols.
+
+**Cipher workbench** (`CipherBench.tsx`, when `bench` is set):
+- The code text with an entry box under every symbol (letters, or glyphs
+  from the cipher glyph alphabet, named for screen readers). Typing a letter
+  decodes every copy of that symbol; given symbols are read-only and marked
+  by a dashed underline as well as colour. The boxes are real text inputs
+  (phones show their keyboard) but one tab stop: ←/→ (or ↑/↓) move,
+  Home/End jump, Backspace clears or, on an empty box, steps back. A letter
+  used for two symbols is flagged "!" and in the box's label.
+- `keyed` (Vigenère): `from` lists key positions; a key row of entry boxes,
+  with the message decoded live underneath (and announced politely).
+- A frequency chart of the code symbols (counts as text), and for Caesar
+  codes a shift dial: an SVG wheel that is a keyboard slider (←/→, Home)
+  with "code D is plain A, …" as its value text, plus ◀/▶ buttons and a
+  code/plain strip.
+- A plaintext box under the tools; typing the message is an answer in its
+  own right.
+- Result view: the player's table as a `cipher` picture with wrong or empty
+  entries crossed (and named in its description), beside the solution.
 
 ### `expression` — make-24 and friends (any valid answer)
 
@@ -211,3 +238,4 @@ aria-label generator in the engine (like `describeGlyph`) so labels are tested.
 | `game-tree` | small extensive-form tree, players at nodes, payoffs at leaves | G3 |
 | `duel` | three shooters with hit chances | G4 |
 | `hats` | people in a line or circle, visible and hidden hats | G6 |
+| `cipher` *(built)* | code words as symbols (letters or glyph ids), the letter each decodes to, optional key letter, given / wrong marks; HTML (it wraps like text), described by `describeCipher` | W7 |

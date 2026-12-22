@@ -170,7 +170,20 @@ export type Visual =
   | { kind: 'text'; text: string; big?: boolean }
   | NumGridVisual
   | PixelsVisual
-  | ChanceVisual;
+  | ChanceVisual
+  | CipherVisual;
+
+/**
+ * A coded message with what each symbol decodes to (cipher solutions and the
+ * player's letters in the result view). `out` null = not decoded; `key` is
+ * the Vigenère key letter used at that position.
+ */
+export interface CipherVisual {
+  kind: 'cipher';
+  words: { sym: string; out: string | null; key?: string; wrong?: boolean; given?: boolean }[][];
+  /** Symbols are glyph ids from the cipher glyph alphabet. */
+  glyphs?: boolean;
+}
 
 /** Scene pictures for the Chance room: doors, dice, cards, coins, children, colour picks. */
 export type ChanceVisual =
@@ -277,7 +290,39 @@ export type Interaction =
   | { type: 'investigation'; questions: InvestigationQuestion[]; choices: Choice[] }
   | { type: 'open'; placeholder?: string }
   | GridEntryInteraction
-  | GridShadeInteraction;
+  | GridShadeInteraction
+  | MappingInteraction;
+
+/**
+ * Map symbols to values (cipher letters → plain letters, key positions → key
+ * letters; see docs/INTERACTIONS.md). Ciphers may also accept the plaintext.
+ */
+export interface MappingInteraction {
+  type: 'mapping';
+  /** Symbols to map, in the order the workbench first shows them. */
+  from: string[];
+  /** Values a symbol can take. */
+  to: string[];
+  /** Symbols already decided. */
+  given?: Record<string, string>;
+  /** No two symbols may share a value. */
+  distinct: boolean;
+  /** The plaintext may be typed instead of (or as well as) the table. */
+  acceptsText?: { placeholder: string };
+  bench?: CipherBench;
+}
+
+/** What the cipher workbench shows. */
+export interface CipherBench {
+  /** The ciphertext, word by word, as symbols (letters or glyph ids). */
+  words: string[][];
+  /** Symbols are glyph ids (`from` holds the same ids). */
+  glyphs?: boolean;
+  /** Show the Caesar shift dial, starting at this shift. */
+  dial?: { start: number };
+  /** Vigenère: `from` is the key's positions; letter i of the message uses key position i mod the key length. */
+  keyed?: boolean;
+}
 
 /** Shade cells of a grid (nonograms; see docs/INTERACTIONS.md). */
 export interface GridShadeInteraction {
@@ -338,7 +383,8 @@ export type Answer =
   | { type: 'glyphs'; indices: number[] }
   | { type: 'self'; model: string; keyPoints: string[] }
   | { type: 'grid-entry'; solution: string[] }
-  | { type: 'grid-shade'; solution: boolean[] };
+  | { type: 'grid-shade'; solution: boolean[] }
+  | { type: 'mapping'; solution: Record<string, string>; text?: { canonical: string; accepted: string[] } };
 
 export type PlayerResponse =
   | { type: 'choice'; id: string; viaFallback?: boolean }
@@ -353,7 +399,9 @@ export type PlayerResponse =
   | { type: 'self'; text: string; verdict: 'match' | 'partial' | 'miss' }
   | { type: 'grid-entry'; cells: (string | null)[] }
   /** 'on' = shaded, 'off' = marked empty, null = undecided (counts as empty). */
-  | { type: 'grid-shade'; cells: ('on' | 'off' | null)[] };
+  | { type: 'grid-shade'; cells: ('on' | 'off' | null)[] }
+  /** The table as filled in, and the plaintext if one was typed. */
+  | { type: 'mapping'; map: Record<string, string | null>; text?: string };
 
 export interface Explanation {
   /** Human readable statement of the correct answer. */

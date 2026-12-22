@@ -21,6 +21,7 @@ import { GENERATORS } from '../engine/generators';
 import { buildPuzzle } from '../engine/registry';
 import type { Difficulty, Puzzle, Visual } from '../engine/types';
 import { describeGlyph } from '../engine/visual/shapes';
+import { symbolName } from '../engine/codes/describe';
 import { RejectCandidate } from '../engine/util';
 import { setStorageBackend } from '../state/storage';
 import type { KeyValueStore } from '../state/storage';
@@ -289,6 +290,39 @@ function play(p: Puzzle, viaFallback = false) {
       methods.set(`${p.generator} ${p.interaction.type}`, 'picture shaded by keyboard from the solution picture');
       break;
     }
+    case 'mapping': {
+      // Fill the table by keyboard from the solution PICTURE (each box must sit under the picture's symbol),
+      // or — every other puzzle — type the message instead.
+      const pic = p.explanation.answerVisual;
+      if (a.type !== 'mapping' || pic?.kind !== 'cipher') throw new Error(`${p.id}: no solution picture`);
+      const flat = pic.words.flat();
+      const typed = a.text && typedTurn++ % 2 === 1;
+      if (typed) {
+        const box = within(area).getByRole('textbox', { name: /type the (whole|decoded) message/i });
+        fireEvent.change(box, { target: { value: flat.map((c) => c.out).join('') } });
+        methods.set(`${p.generator} ${p.interaction.type} (typed)`, 'message typed from the solution picture, spaces left out');
+      } else if (it.type === 'mapping' && it.bench?.keyed) {
+        const boxes = within(area).getAllByRole('textbox', { name: /^Key letter \d$/ });
+        boxes.forEach((b, i) => fireEvent.change(b, { target: { value: flat[i].key! } }));
+        methods.set(`${p.generator} ${p.interaction.type} (key)`, 'key typed from the solution picture');
+      } else {
+        const cells = within(area).getAllByRole('textbox', { name: /^Word \d+, \d+(st|nd|rd|th) (letter|symbol): code / });
+        expect(cells).toHaveLength(flat.length);
+        expect(cells.filter((c) => c.tabIndex === 0), `${p.id}: the code text is one tab stop`).toHaveLength(1);
+        cells.forEach((cell, i) => {
+          const name = symbolName(flat[i].sym, pic.glyphs).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          expect(cell.getAttribute('aria-label'), `${p.id}: box ${i} sits under the picture's symbol`).toMatch(new RegExp(`: code ${name}(,|$)`));
+          if ((cell as HTMLInputElement).value) {
+            expect((cell as HTMLInputElement).value, `${p.id}: a given or already-filled box matches the picture`).toBe(flat[i].out);
+            return;
+          }
+          act(() => cell.focus());
+          fireEvent.keyDown(cell, { key: flat[i].out! });
+        });
+        methods.set(`${p.generator} ${p.interaction.type}`, 'letters typed by keyboard from the solution picture');
+      }
+      break;
+    }
     case 'open': {
       fireEvent.change(within(area).getByRole('textbox'), { target: { value: 'My own explanation' } });
       fireEvent.click(within(area).getByRole('button', { name: 'Compare with the solution' }));
@@ -301,6 +335,8 @@ function play(p: Puzzle, viaFallback = false) {
   expect(screen.queryByText('Not this time')).toBeNull();
   expect(screen.getByText('Correct!')).toBeTruthy();
 }
+
+let typedTurn = 0;
 
 describe('answer key: every generator, played through the UI', () => {
   for (const def of GENERATORS) {

@@ -28,6 +28,7 @@ import { wingKenken } from './wing/kenken';
 import { wingNonogram } from './wing/nonogram';
 import { wingProbability } from './wing/probability';
 import { wingWason } from './wing/wason';
+import { wingCipher } from './wing/cipher';
 import { wingSkyscrapers } from './wing/skyscrapers';
 import { wingSudoku } from './wing/sudoku';
 
@@ -73,4 +74,5 @@ export const GENERATORS: GeneratorDef[] = [
   wingNonogram,
   wingProbability,
   wingWason,
+  wingCipher,
 ];

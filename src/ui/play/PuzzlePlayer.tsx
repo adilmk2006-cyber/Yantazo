@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkResponse } from '../../engine/answers';
-import type { CheckResult, PlayerResponse, Puzzle, Visual } from '../../engine/types';
+import type { CheckResult, CipherVisual, MappingInteraction, PlayerResponse, Puzzle, Visual } from '../../engine/types';
 import { CATEGORY_INFO, DIFFICULTY_NAMES } from '../../engine/types';
 import type { AttemptRecord, Outcome, RecordResult } from '../../state/progress';
 import { useGame } from '../GameContext';
@@ -15,6 +15,8 @@ import { Icon } from '../components/Icon';
 import { AssignInput, CellInput, ChoiceGrid, ChoiceInput, GlyphInput, InvestigationInput, MultiInput, NumberInput, OpenInput, OrderInput, SequenceInput, TextInput } from './inputs';
 import { GridEntryInput } from './GridEntry';
 import { GridShadeInput } from './GridShade';
+import { CipherBench } from './CipherBench';
+import { symbolName } from '../../engine/codes/describe';
 import { gridCellName, gridEntryVisual, gridWrongCells } from '../../engine/grids/entry';
 
 export interface PlayerProps {
@@ -56,6 +58,12 @@ function isComplete(p: Puzzle, r: PlayerResponse | null): boolean {
     case 'grid-shade':
       // undecided cells count as empty, so any picture with a filled cell can be checked
       return r.cells.some((m) => m === 'on');
+    case 'mapping': {
+      // a typed message, or a full table
+      if (r.text?.trim()) return true;
+      const it = p.interaction;
+      return it.type === 'mapping' && it.from.every((s) => s in (it.given ?? {}) || !!r.map[s]);
+    }
     default:
       return true;
   }
@@ -412,7 +420,33 @@ export function AnswerInput({ puzzle, value, onChange, disabled, hintsEnabled = 
       return <GridEntryInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
     case 'grid-shade':
       return <GridShadeInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
+    case 'mapping':
+      return <CipherBench interaction={it} value={value} onChange={onChange} disabled={disabled} />;
   }
+}
+
+/** The player's table as a cipher picture, wrong or empty entries crossed. */
+function playerCipher(it: MappingInteraction, sol: Record<string, string>, map: Record<string, string | null>): CipherVisual {
+  const bench = it.bench!;
+  const given = it.given ?? {};
+  const len = it.from.length;
+  let pos = 0;
+  return {
+    kind: 'cipher',
+    glyphs: bench.glyphs,
+    words: bench.words.map((w) =>
+      w.map((s) => {
+        if (bench.keyed) {
+          const p = it.from[pos++ % len];
+          const k = map[p] ?? null;
+          const out = k ? String.fromCharCode(65 + ((s.charCodeAt(0) - k.charCodeAt(0) + 26) % 26)) : null;
+          return { sym: s, key: k ?? '?', out, wrong: k !== sol[p] || undefined };
+        }
+        const v = given[s] ?? map[s] ?? null;
+        return { sym: s, out: v, given: s in given || undefined, wrong: (!(s in given) && v !== sol[s]) || undefined };
+      }),
+    ),
+  };
 }
 
 function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
@@ -449,6 +483,17 @@ function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
       if (!wrong.length) return `the grid below — all ${open} cells you filled are right.`;
       const names = wrong.map((i) => gridCellName(i, it.cols));
       return `the grid below — ${wrong.length} of ${open} cells are wrong or empty (${names.length > 8 ? `${names.slice(0, 8).join(', ')} …` : names.join(', ')}), each marked with a cross.`;
+    }
+    case 'mapping': {
+      if (r.text?.trim()) return `“${r.text.trim()}”`;
+      if (it.type !== 'mapping' || puzzle.answer.type !== 'mapping') return null;
+      const sol = puzzle.answer.solution;
+      const open = it.from.filter((s) => !(s in (it.given ?? {})));
+      const wrong = open.filter((s) => r.map[s] !== sol[s]);
+      const noun = it.bench?.keyed ? 'key letters' : it.bench?.glyphs ? 'symbols' : 'letters';
+      if (!wrong.length) return `the ${noun} below — all ${open.length} are right.`;
+      const names = wrong.map((s) => symbolName(s, it.bench?.glyphs));
+      return `the ${noun} below — ${wrong.length} of ${open.length} are wrong or empty (${names.length > 8 ? `${names.slice(0, 8).join(', ')} …` : names.join(', ')}), each marked with a cross.`;
     }
     case 'grid-shade': {
       if (it.type !== 'grid-shade' || puzzle.answer.type !== 'grid-shade') return null;
@@ -509,8 +554,10 @@ function ResultPanel({
             const mine = response.cells.map((m) => m === 'on');
             return { kind: 'pixels', rows: it.rows, cols: it.cols, cells: mine, wrong: sol.map((on, i) => (mine[i] !== on ? i : -1)).filter((i) => i >= 0) };
           })()
-        : null;
-  const wrongCount = yourGrid && 'wrong' in yourGrid ? (yourGrid.wrong?.length ?? 0) : 0;
+        : it.type === 'mapping' && it.bench && puzzle.answer.type === 'mapping' && response?.type === 'mapping' && !response.text?.trim() && result.outcome !== 'revealed'
+          ? playerCipher(it, puzzle.answer.solution, response.map)
+          : null;
+  const wrongCount = yourGrid ? (yourGrid.kind === 'cipher' ? yourGrid.words.flat().filter((c) => c.wrong).length : 'wrong' in yourGrid ? (yourGrid.wrong?.length ?? 0) : 0) : 0;
 
   return (
     <section className={`result result-${result.outcome}`} aria-live="polite" aria-labelledby="result-heading">
@@ -545,8 +592,8 @@ function ResultPanel({
             <figure>
               <VisualView v={yourGrid} size="md" />
               <figcaption>
-                {yourGrid.kind === 'pixels' ? 'Your picture' : 'Your grid'}
-                {wrongCount ? ' (wrong cells crossed)' : ''}
+                {yourGrid.kind === 'pixels' ? 'Your picture' : yourGrid.kind === 'cipher' ? 'Your decoding' : 'Your grid'}
+                {wrongCount ? (yourGrid.kind === 'cipher' ? ' (wrong letters crossed)' : ' (wrong cells crossed)') : ''}
               </figcaption>
             </figure>
             {ex.answerVisual && (

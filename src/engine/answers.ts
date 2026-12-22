@@ -136,7 +136,23 @@ export function checkResponse(p: Puzzle, r: PlayerResponse): CheckResult {
       const right = open.filter((i) => r.cells[i] === a.solution[i]).length;
       return { correct: right === open.length, score: open.length ? right / open.length : 1, detail: `${right} of ${open.length} cells correct` };
     }
+    case 'mapping': {
+      if (a.type !== 'mapping' || p.interaction.type !== 'mapping') return result(false);
+      const given = p.interaction.given ?? {};
+      const open = p.interaction.from.filter((s) => !(s in given));
+      const right = open.filter((s) => r.map[s] === a.solution[s]).length;
+      // a typed plaintext counts when it matches (usual text matching) or has exactly the right letters, ignoring spaces
+      const typed = r.text?.trim() ?? '';
+      const textOk = !!typed && !!a.text && (textMatches(typed, [a.text.canonical, ...a.text.accepted]) || lettersOnly(typed) === lettersOnly(a.text.canonical));
+      if (textOk) return { correct: true, score: 1, detail: 'message decoded' };
+      return { correct: right === open.length, score: open.length ? right / open.length : 1, detail: `${right} of ${open.length} letters right` };
+    }
   }
+}
+
+/** Just the letters, lowercased: "Meet at nine!" → "meetatnine". */
+export function lettersOnly(s: string): string {
+  return s.toLowerCase().replace(/[^a-z]/g, '');
 }
 
 function result(ok: boolean): CheckResult {
@@ -171,6 +187,8 @@ export function correctResponse(p: Puzzle): PlayerResponse {
       return { type: 'grid-entry', cells: a.solution.slice() };
     case 'grid-shade':
       return { type: 'grid-shade', cells: a.solution.map((on) => (on ? 'on' : 'off')) };
+    case 'mapping':
+      return { type: 'mapping', map: { ...a.solution } };
   }
 }
 
@@ -222,6 +240,15 @@ export function wrongResponse(p: Puzzle): PlayerResponse | null {
       const i = it.givens.findIndex((g) => g === null);
       cells[i] = it.symbols.find((x) => x !== a.solution[i]) ?? null;
       return { type: 'grid-entry', cells };
+    }
+    case 'mapping': {
+      // the right table with one open symbol given a wrong value
+      const it = p.interaction;
+      if (it.type !== 'mapping') return null;
+      const map: Record<string, string | null> = { ...a.solution };
+      const s = it.from.find((x) => !(x in (it.given ?? {})))!;
+      map[s] = it.to.find((v) => v !== a.solution[s]) ?? null;
+      return { type: 'mapping', map };
     }
   }
 }

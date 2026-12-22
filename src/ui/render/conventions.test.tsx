@@ -14,6 +14,7 @@ import type { CubeSymbol, Figure, Glyph, ShapeKind, Visual } from '../../engine/
 import { directionName, flipFigure, mirrorFigure, rotateFigure, shapeInfo } from '../../engine/visual/shapes';
 import { FigureView, PathGrid, VisualView } from './VisualView';
 import { cubeSymbolShape, shapePath } from './shapes';
+import { GLYPHS } from '../../engine/codes/glyphs';
 
 type P = [number, number];
 type Affine = [number, number, number, number, number, number]; // a b c d e f (SVG matrix)
@@ -322,6 +323,31 @@ describe('other renderers place things where the engine says', () => {
     expect(on.map(([x, y]) => (y - 1) / 10 * 4 + (x - 1) / 10)).toEqual([0, 4, 8, 9, 10]);
     expect(html).toContain('3 by 4 picture. Filled cells, row by row (column numbers): row 1: 1; row 2: 1; row 3: 1 to 3. Wrong cells: R3C4.');
     expect(html).toMatch(/<g class="px-wrong"><rect x="31.8" y="21.8"/);
+  });
+
+  it('cipher pictures draw what their descriptions say: code above, decoded letter below, glyphs by their paths', () => {
+    // letters: "WKH" decoded as THE, its middle letter marked wrong
+    const v: Visual = { kind: 'cipher', words: [[{ sym: 'W', out: 'T' }, { sym: 'K', out: 'X', wrong: true }, { sym: 'H', out: 'E' }]] };
+    const html = renderToStaticMarkup(<VisualView v={v} />);
+    expect(html).toContain('aria-label="Coded message, 1 word: WKH = TXE (wrong: K)."');
+    const syms = [...html.matchAll(/<span class="cv-sym">([A-Z])<\/span>/g)].map((m) => m[1]);
+    const outs = [...html.matchAll(/<span class="cv-out">([A-Z])/g)].map((m) => m[1]);
+    expect(syms.join('')).toBe('WKH');
+    expect(outs.join('')).toBe('TXE');
+    expect(html.match(/class="cv-cell is-wrong"/g)).toHaveLength(1);
+    // glyphs: each drawn path is the named glyph's own path
+    const g = GLYPHS.slice(0, 3);
+    const gv: Visual = { kind: 'cipher', glyphs: true, words: [g.map((x, i) => ({ sym: x.id, out: 'ABC'[i] }))] };
+    const ghtml = renderToStaticMarkup(<VisualView v={gv} />);
+    expect(ghtml).toContain(`aria-label="Coded message, 1 word: (${g.map((x) => x.name).join(', ')}) = ABC."`);
+    const paths = [...ghtml.matchAll(/<svg viewBox="0 0 20 20"[^>]*>(?:<path d="([^"]*)"><\/path>)?/g)].map((m) => m[1] ?? '');
+    expect(paths).toEqual(g.map((x) => x.d));
+  });
+
+  it('the cipher glyph alphabet has 26 different shapes with 26 different names', () => {
+    expect(GLYPHS).toHaveLength(26);
+    expect(new Set(GLYPHS.map((x) => x.name)).size).toBe(26);
+    expect(new Set(GLYPHS.map((x) => `${x.d}|${JSON.stringify(x.dots ?? [])}`)).size).toBe(26);
   });
 
   it('chance scenes draw what their descriptions say: open doors, the picked door, dice pips', () => {

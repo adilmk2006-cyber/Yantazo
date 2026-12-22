@@ -62,6 +62,8 @@ export default defineConfig(({ mode }) =>
         // chunks let browsers keep one cached while the other updates.
         manualChunks(id) {
           if (id.includes('node_modules')) return 'vendor';
+          // authored text (riddles, scenarios, pictures, the dictionary) apart from the engine code
+          if (id.includes('/src/engine/content/')) return 'content';
           if (id.includes('/src/engine/')) return 'engine';
           return undefined;
         },
