@@ -268,8 +268,8 @@ aria-label generator in the engine (like `describeGlyph`) so labels are tested.
 | `pipes` | tiles with rotation | (design only) |
 | `graph` *(built)* | points (x, y, letter) and lines in a 100 × 100 box; optional counts beside each point (odd ones ringed), a line rubbed out (dashed, ×) or added (bold); described by `describeGraph` | W8 |
 | `bridges` *(built)* | a river town from a fixed layout (one island, lake, two islands, island chain): land shapes, numbered bridges on slots between facing regions (several per pair), optional counts, a bridge taken down or added; described by `describeBridges`. Bridges got their own kind instead of curved graph edges: a map reads far better than a graph with multi-edges | W8 |
-| `clock` | hour, minute, optional mirror | W15 |
-| `calendar` | month grid with highlighted days | W15 |
+| `clock` *(built)* | an analogue face at a time (whole minutes after 12:00; the hour hand between the numbers), optionally seen in a mirror (the whole face reflected, numbers and hands), optionally with the smaller angle between the hands shaded; described by `describeClock` ("A clock seen in a mirror: … the hands appear to show 2:35.") | W15 |
+| `calendar` *(built)* | a month grid, Monday first (year, month, weekday of the 1st, length), with marked days ringed and bold — never colour alone — and their reason in a key; described by `describeCalendar` ("January 2033: 31 days, starting on a Saturday. Sunday: the 2nd, 9th, …") | W15 |
 | `venn` | 2–3 sets, region labels, highlighted region | W24 |
 | `illusion` | Müller-Lyer, Ebbinghaus, Ponzo, Delboeuf, vertical–horizontal; optional post-answer ruler overlay | W23 |
 | `cards` | face values (Wason cards, playing cards) | W5, W6 |

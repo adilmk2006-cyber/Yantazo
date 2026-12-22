@@ -1,5 +1,7 @@
 /** Screen-reader text for one-stroke drawings and bridge maps: every line or bridge, and the counts when shown. */
-import type { BridgesVisual, GraphVisual } from '../types';
+import type { BridgesVisual, CalendarVisual, ClockVisual, GraphVisual } from '../types';
+import { dial, mirror } from './clock';
+import { MONTHS, WEEKDAYS } from './calendar';
 import { MAPS } from '../content/onestroke';
 
 /** Lines as they stand after a rubbed-out or added line. */
@@ -61,4 +63,19 @@ export function describeBridges(v: BridgesVisual): string {
     s += ` Bridges on each piece of land: ${spec.regions.map((_, i) => withOdd(name(i), d[i])).join(', ')}.`;
   }
   return s;
+}
+
+/** "A clock showing 3:40." / "A clock seen in a mirror: the numbers read backwards and the hands appear to show 2:35." */
+export function describeClock(v: ClockVisual): string {
+  if (v.mirror) return `A clock seen in a mirror: the numbers read backwards and the hands appear to show ${dial(mirror(v.minutes))}.`;
+  return `A clock showing ${dial(v.minutes)}.${v.showAngle ? ' The smaller angle between the hands is shaded.' : ''}`;
+}
+
+/** "January 2033: 31 days, starting on a Saturday. Sunday: the 2nd, 9th, 16th, 23rd and 30th." */
+export function describeCalendar(v: CalendarVisual): string {
+  const ord = (n: number) => `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`;
+  const groups = new Map<string, number[]>();
+  for (const m of v.marks) groups.set(m.label, [...(groups.get(m.label) ?? []), m.day]);
+  const marked = [...groups].map(([label, ds]) => `${label.charAt(0).toUpperCase() + label.slice(1)}: the ${ds.map(ord).join(', ').replace(/, ([^,]+)$/, ' and $1')}.`);
+  return `${MONTHS[v.month - 1]} ${v.year}: ${v.days} days, starting on a ${WEEKDAYS[v.first]}.${marked.length ? ` ${marked.join(' ')}` : ''}`;
 }

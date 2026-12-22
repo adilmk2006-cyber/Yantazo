@@ -177,7 +177,33 @@ export type Visual =
   | MagicVisual
   | PersonsVisual
   | SumVisual
-  | IconArrayVisual;
+  | IconArrayVisual
+  | ClockVisual
+  | CalendarVisual;
+
+/** An analogue clock face (W15). */
+export interface ClockVisual {
+  kind: 'clock';
+  /** The real time, in minutes after 12:00 (whole minutes). */
+  minutes: number;
+  /** Drawn as seen in a mirror: numbers reversed, hands reflected. */
+  mirror?: boolean;
+  /** Shade the smaller angle between the hands. */
+  showAngle?: boolean;
+}
+
+/** A month as a grid, Monday first (W15). */
+export interface CalendarVisual {
+  kind: 'calendar';
+  year: number;
+  /** 1–12 */
+  month: number;
+  /** Weekday of the 1st, 0 = Monday. */
+  first: number;
+  days: number;
+  /** Marked days, each with a word for why ("given", "asked", "Friday"). */
+  marks: { day: number; label: string }[];
+}
 
 /**
  * An icon array (W13): one icon per individual, in drawing order — H a true alarm (real, flagged),
