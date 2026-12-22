@@ -8,6 +8,7 @@ import { CipherView } from './CipherView';
 import { BridgesView, GraphView } from './Graph';
 import { MagicShapeView } from './MagicShape';
 import { PersonsView } from './Persons';
+import { SumView } from './SumView';
 import { NumGridView } from './NumGrid';
 import { PixelsView } from './Pixels';
 import { ChanceView } from './Chance';
@@ -351,6 +352,8 @@ export function VisualView({ v, size = 'md', label }: { v: Visual; size?: Visual
       return <MagicShapeView v={v} size={size} label={label} />;
     case 'persons':
       return <PersonsView v={v} label={label} />;
+    case 'sum':
+      return <SumView v={v} label={label} />;
     case 'text':
       return <div className={`viz-text${v.big ? ' is-big' : ''}`}>{v.text}</div>;
   }

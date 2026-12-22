@@ -3989,3 +3989,149 @@ html[data-contrast='high'] .viz-numgrid .ng-block rect {
   border-radius: var(--radius-1);
   font-size: var(--text-sm);
 }
+
+/* ---------- letter sums (W12) ---------- */
+.viz-sum {
+  display: block;
+  height: auto;
+  margin: 0 auto;
+}
+.viz-sum text {
+  font-family: var(--mono);
+  fill: var(--ink);
+}
+.viz-sum .sv-letter {
+  font-size: 24px;
+  font-weight: 800;
+}
+.viz-sum .sv-op {
+  font-size: 24px;
+  font-weight: 700;
+  fill: var(--muted);
+}
+.viz-sum .sv-small {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--muted);
+}
+.viz-sum .sv-digit {
+  font-size: 24px;
+  font-weight: 800;
+}
+.viz-sum .sv-empty {
+  fill: var(--muted);
+}
+.viz-sum .sv-rule {
+  stroke: var(--ink-2);
+  stroke-width: 2;
+}
+.viz-sum .sv-given .sv-digit {
+  fill: var(--cyan);
+}
+.viz-sum .sv-underline {
+  stroke: var(--cyan);
+  stroke-width: 2;
+}
+.viz-sum .sv-wrong .sv-digit {
+  fill: var(--amber);
+}
+.viz-sum .sv-strike {
+  stroke: var(--amber);
+  stroke-width: 2.5;
+}
+.viz-sum .sv-x {
+  font-size: 12px;
+  fill: var(--amber);
+}
+.sum-bench {
+  display: grid;
+  gap: var(--space-3);
+}
+.viz-sum .sv-check {
+  font-size: 16px;
+  font-weight: 800;
+}
+.viz-sum .sv-check.is-ok {
+  fill: var(--green);
+}
+.viz-sum .sv-check.is-bad {
+  fill: var(--amber);
+}
+.sb-cols-key {
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.sb-table {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.sb-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.sb-letter {
+  font: 800 18px var(--mono);
+}
+input.sb-in {
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  text-align: center;
+  font: 800 20px var(--mono);
+}
+input.sb-in:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.sb-cell.is-given input.sb-in {
+  color: var(--cyan);
+  border-style: dashed;
+}
+.sb-cell.is-flagged input.sb-in {
+  border-color: var(--amber);
+  border-width: 2px;
+}
+.sb-flag {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  font-weight: var(--weight-heavy);
+  color: var(--amber);
+}
+.sb-used {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  margin: 0;
+  font: 600 var(--text-sm) var(--mono);
+  color: var(--muted);
+}
+.sb-used-title {
+  font-family: var(--font);
+}
+.sb-digit.is-used {
+  color: var(--ink);
+}
+.sb-digit.is-flagged {
+  color: var(--amber);
+  text-decoration: underline wavy;
+}
+.sb-problems {
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--amber);
+  font-size: var(--text-sm);
+}
+.sb-tools {
+  justify-content: center;
+  flex-wrap: wrap;
+}

@@ -146,7 +146,8 @@ equivalent rotations, so any rotation set meeting the rules is correct.
 
 ```ts
 interaction: { type: 'mapping'; from: string[]; to: string[]; given?: Record<string, string>; distinct: boolean;
-               acceptsText?: { placeholder: string }; bench?: CipherBench }
+               acceptsText?: { placeholder: string }; bench?: CipherBench;
+               sum?: { operands: string[]; op: '+' | '−' | '×'; result: string } }   // W12 letter sums
 CipherBench: { words: string[][]; glyphs?: boolean; dial?: { start: number }; keyed?: boolean }
 answer:   { type: 'mapping'; solution: Record<string, string>; text?: { canonical: string; accepted: string[] } }
 response: { type: 'mapping'; map: Record<string, string | null>; text?: string }
@@ -180,6 +181,28 @@ message, and that the workbench shows only listed symbols.
   own right.
 - Result view: the player's table as a `cipher` picture with wrong or empty
   entries crossed (and named in its description), beside the solution.
+
+**Sum workbench** (`SumBench.tsx`, when `sum` is set — W12 cryptarithms):
+`from` is the sum's letters in reading order and `to` the ten digits
+(validated: the table and the sum list the same letters).
+- The calculation as a `sum` picture with the digits typed so far under its
+  letters, live; given letters are underlined.
+- One box per letter (real text inputs with a numeric keyboard): typing a
+  digit fills it and moves to the next letter; ←/→ move, Home/End jump,
+  Backspace clears or, on an empty box, steps back; typing over a given
+  letter only says it is given. Each box's label names the letter, whether
+  it starts a number, and any clash.
+- "Digits used" lists which letter holds each digit. A digit given to two
+  letters and a leading letter set to 0 are flagged with "!" and in a
+  sentence ("5 is used for both E and N…", "S starts a number, so it can't
+  be 0").
+- "Check the columns" (on by default only with hints): ✓ or ✗ under each
+  column once its digits and everything to its right are known — judged
+  from the board only, so it never reveals a digit — with the same verdicts
+  in a list for screen readers ("units adds up", "tens not known yet").
+- Result view: the player's digits as a `sum` picture, wrong or missing ones
+  struck through and crossed (and named in its description), beside the
+  solution.
 
 ### `expression` — make-24 and friends (any valid answer)
 
@@ -241,6 +264,7 @@ aria-label generator in the engine (like `describeGlyph`) so labels are tested.
 | `numgrid` | rows, cols, cell values, starred target, box lines, cage outlines + labels, kakuro clue triangles, edge clues | W1–W3, W9, W10 |
 | `nonogram` | rows, cols, clues, shaded cells | W4 |
 | `persons` *(built)* | suspect cards in a rows × cols grid: name, job, state (criminal / innocent / unmarked) and a `wrong` flag for the result view (dashed outline and ✗, never colour alone); described by `describePersons` ("Row 1: Ada (baker), criminal; …") | W11 |
+| `sum` *(built)* | a cryptarithm in columns: the words right-aligned, the operator beside the last, a rule, the result; optional digits under the letters, given letters underlined, wrong ones struck through and crossed; described by `describeSum` ("SEND (9567) plus MORE (1085) equals MONEY (10652), written in columns.") | W12 |
 | `pipes` | tiles with rotation | (design only) |
 | `graph` *(built)* | points (x, y, letter) and lines in a 100 × 100 box; optional counts beside each point (odd ones ringed), a line rubbed out (dashed, ×) or added (bold); described by `describeGraph` | W8 |
 | `bridges` *(built)* | a river town from a fixed layout (one island, lake, two islands, island chain): land shapes, numbered bridges on slots between facing regions (several per pair), optional counts, a bridge taken down or added; described by `describeBridges`. Bridges got their own kind instead of curved graph edges: a map reads far better than a graph with multi-edges | W8 |

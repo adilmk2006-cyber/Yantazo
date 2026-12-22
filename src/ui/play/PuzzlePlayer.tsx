@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkResponse } from '../../engine/answers';
-import type { CheckResult, CipherVisual, GridShadeInteraction, MappingInteraction, PersonsVisual, PlayerResponse, Puzzle, Visual } from '../../engine/types';
+import type { CheckResult, CipherVisual, GridShadeInteraction, MappingInteraction, PersonsVisual, PlayerResponse, Puzzle, SumVisual, Visual } from '../../engine/types';
 import { CATEGORY_INFO, DIFFICULTY_NAMES } from '../../engine/types';
 import type { AttemptRecord, Outcome, RecordResult } from '../../state/progress';
 import { useGame } from '../GameContext';
@@ -16,6 +16,7 @@ import { AssignInput, CellInput, ChoiceGrid, ChoiceInput, GlyphInput, Investigat
 import { GridEntryInput } from './GridEntry';
 import { GridShadeInput } from './GridShade';
 import { SuspectGridInput } from './SuspectGrid';
+import { SumBench } from './SumBench';
 import { CipherBench } from './CipherBench';
 import { symbolName } from '../../engine/codes/describe';
 import { gridCellName, gridEntryVisual, gridWrongCells } from '../../engine/grids/entry';
@@ -424,8 +425,20 @@ export function AnswerInput({ puzzle, value, onChange, disabled, hintsEnabled = 
       if (it.people) return <SuspectGridInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
       return <GridShadeInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
     case 'mapping':
+      if (it.sum) return <SumBench interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
       return <CipherBench interaction={it} value={value} onChange={onChange} disabled={disabled} />;
   }
+}
+
+/** The player's digits under a cryptarithm, wrong or missing ones crossed. */
+function playerSum(it: MappingInteraction, sol: Record<string, string>, map: Record<string, string | null>): SumVisual {
+  const given = it.given ?? {};
+  const digits: Record<string, string> = {};
+  for (const L of it.from) {
+    const d = given[L] ?? map[L];
+    if (d) digits[L] = d;
+  }
+  return { kind: 'sum', ...it.sum!, digits, given: Object.keys(given), wrong: it.from.filter((L) => !(L in given) && map[L] !== sol[L]) };
 }
 
 /** The player's marks on a suspect grid, wrong ones crossed. */
@@ -577,7 +590,9 @@ function ResultPanel({
           })()
         : it.type === 'mapping' && it.bench && puzzle.answer.type === 'mapping' && response?.type === 'mapping' && !response.text?.trim() && result.outcome !== 'revealed'
           ? playerCipher(it, puzzle.answer.solution, response.map)
-          : null;
+          : it.type === 'mapping' && it.sum && puzzle.answer.type === 'mapping' && response?.type === 'mapping' && result.outcome !== 'revealed'
+            ? playerSum(it, puzzle.answer.solution, response.map)
+            : null;
   const wrongCount = yourGrid
     ? yourGrid.kind === 'cipher'
       ? yourGrid.words.flat().filter((c) => c.wrong).length
@@ -621,8 +636,16 @@ function ResultPanel({
             <figure>
               <VisualView v={yourGrid} size="md" />
               <figcaption>
-                {yourGrid.kind === 'pixels' ? 'Your picture' : yourGrid.kind === 'cipher' ? 'Your decoding' : yourGrid.kind === 'persons' ? 'Your marks' : 'Your grid'}
-                {wrongCount ? (yourGrid.kind === 'cipher' ? ' (wrong letters crossed)' : yourGrid.kind === 'persons' ? ' (wrong marks crossed)' : ' (wrong cells crossed)') : ''}
+                {yourGrid.kind === 'pixels' ? 'Your picture' : yourGrid.kind === 'cipher' ? 'Your decoding' : yourGrid.kind === 'persons' ? 'Your marks' : yourGrid.kind === 'sum' ? 'Your digits' : 'Your grid'}
+                {wrongCount
+                  ? yourGrid.kind === 'cipher'
+                    ? ' (wrong letters crossed)'
+                    : yourGrid.kind === 'persons'
+                      ? ' (wrong marks crossed)'
+                      : yourGrid.kind === 'sum'
+                        ? ' (wrong digits crossed)'
+                        : ' (wrong cells crossed)'
+                  : ''}
               </figcaption>
             </figure>
             {ex.answerVisual && (

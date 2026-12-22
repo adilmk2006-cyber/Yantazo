@@ -213,6 +213,12 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
       if (it.from.every((s) => s in given)) fail('nothing left to decode');
       if (it.acceptsText && !ans.text) fail('a typed answer is offered but no plaintext is stored');
       if (ans.text && containsWord(hintText, ans.text.canonical)) fail('a hint spells out the message');
+      if (it.sum) {
+        // a cryptarithm: the table lists exactly the letters of the sum, and offers the ten digits
+        const inSum = new Set([...it.sum.operands.join(''), ...it.sum.result]);
+        if (it.from.some((s) => !inSum.has(s)) || [...inSum].some((s) => !from.has(s))) fail('the table and the sum list different letters');
+        if (it.to.join('') !== '0123456789') fail('a letter sum must offer the ten digits');
+      }
       if (it.bench) {
         const used = new Set(it.bench.words.flat());
         if (!it.bench.keyed && [...used].some((s) => !from.has(s))) fail('the workbench shows a symbol the table does not list');

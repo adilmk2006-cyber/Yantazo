@@ -323,6 +323,23 @@ function play(p: Puzzle, viaFallback = false) {
       break;
     }
     case 'mapping': {
+      if (it.type === 'mapping' && it.sum) {
+        // A letter sum: type each letter's digit by keyboard from the solution picture of the sum.
+        const pic = p.explanation.answerVisual;
+        if (a.type !== 'mapping' || pic?.kind !== 'sum' || !pic.digits) throw new Error(`${p.id}: no solution picture`);
+        for (const L of it.from) {
+          const box = within(area).getByRole('textbox', { name: new RegExp(`^Digit for ${L}(,|$)`) }) as HTMLInputElement;
+          if (box.readOnly) {
+            expect(box.value, `${p.id}: the given ${L} matches the picture`).toBe(pic.digits[L]);
+            continue;
+          }
+          act(() => box.focus());
+          fireEvent.keyDown(box, { key: pic.digits[L] });
+          expect(box.value).toBe(pic.digits[L]);
+        }
+        methods.set(`${p.generator} ${p.interaction.type} (sum)`, 'digits typed by keyboard from the solution picture of the sum');
+        break;
+      }
       // Fill the table by keyboard from the solution PICTURE (each box must sit under the picture's symbol),
       // or — every other puzzle — type the message instead.
       const pic = p.explanation.answerVisual;

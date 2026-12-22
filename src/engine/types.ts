@@ -175,7 +175,22 @@ export type Visual =
   | GraphVisual
   | BridgesVisual
   | MagicVisual
-  | PersonsVisual;
+  | PersonsVisual
+  | SumVisual;
+
+/** A cryptarithm in columns (W12): letters, with digits under them when known. */
+export interface SumVisual {
+  kind: 'sum';
+  operands: string[];
+  op: '+' | '−' | '×';
+  result: string;
+  /** Digits shown under the letters (the answer, or the player's table). */
+  digits?: Record<string, string>;
+  /** Letters given from the start. */
+  given?: string[];
+  /** Letters whose digit is wrong (result view). */
+  wrong?: string[];
+}
 
 /** Suspect cards (W11): name, job and whether the person is a criminal (wrong marks crossed in the result view). */
 export interface PersonsVisual {
@@ -361,6 +376,8 @@ export interface MappingInteraction {
   /** The plaintext may be typed instead of (or as well as) the table. */
   acceptsText?: { placeholder: string };
   bench?: CipherBench;
+  /** Cryptarithms (W12): the sum being decoded; `from` are its letters, `to` the digits. */
+  sum?: { operands: string[]; op: '+' | '−' | '×'; result: string };
 }
 
 /** What the cipher workbench shows. */
