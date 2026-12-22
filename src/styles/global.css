@@ -4135,3 +4135,55 @@ input.sb-in:focus-visible {
   justify-content: center;
   flex-wrap: wrap;
 }
+
+/* ---------- icon arrays (W13) ---------- */
+.viz-icons {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+.viz-icons svg {
+  height: auto;
+}
+.ia-caption {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  text-align: center;
+}
+.ia-hit {
+  fill: var(--red);
+  stroke: var(--red);
+  stroke-width: 0.6;
+}
+.ia-false {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.2;
+}
+.ia-miss {
+  fill: var(--purple);
+}
+.ia-quiet {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 0.9;
+}
+.ia-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.ia-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ia-n {
+  font-weight: var(--weight-heavy);
+}

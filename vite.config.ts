@@ -64,6 +64,10 @@ export default defineConfig(({ mode }) =>
           if (id.includes('node_modules')) return 'vendor';
           // authored text (riddles, scenarios, pictures, the dictionary) apart from the engine code
           if (id.includes('/src/engine/content/')) return 'content';
+          // the helpers everything shares, so the two engine chunks below never import each other
+          if (/\/src\/engine\/(util|rng|generator|wording|types)\.ts$/.test(id)) return 'engine-base';
+          // the Curiosity Wing's generators and solvers
+          if (/\/src\/engine\/(generators\/wing|grids|codes|chance|curios)\//.test(id)) return 'wing';
           if (id.includes('/src/engine/')) return 'engine';
           return undefined;
         },

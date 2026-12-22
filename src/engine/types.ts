@@ -176,7 +176,23 @@ export type Visual =
   | BridgesVisual
   | MagicVisual
   | PersonsVisual
-  | SumVisual;
+  | SumVisual
+  | IconArrayVisual;
+
+/**
+ * An icon array (W13): one icon per individual, in drawing order — H a true alarm (real, flagged),
+ * M a miss (real, not flagged), F a false alarm, Q quiet (neither). Drawn by shape, fill and colour.
+ */
+export interface IconArrayVisual {
+  kind: 'icon-array';
+  icons: string;
+  cols: number;
+  /** What one icon stands for ("emails"). */
+  noun: string;
+  labels: { hit: string; miss: string; false: string; quiet: string };
+  /** What the icons are, when not the whole group ("the 140 emails the first check flagged"). */
+  caption?: string;
+}
 
 /** A cryptarithm in columns (W12): letters, with digits under them when known. */
 export interface SumVisual {

@@ -281,7 +281,7 @@ aria-label generator in the engine (like `describeGlyph`) so labels are tested.
 | `blocks` | isometric cube stacks with optional view arrows | E4 |
 | `views` | orthographic front/side/top grids | E4 |
 | `river` | two banks, boat, tokens | W20 |
-| `icon-array` | 100/1000-dot frequency grid, marks by shape and colour | W13 |
+| `icon-array` *(built)* | one icon per individual, up to 1,000, as a letter string in drawing order (H true alarm, M miss, F false alarm, Q quiet) with a column count; shape says alarm or not (triangle / circle), fill says real or not (filled / hollow), colour repeats both; a legend with counts; an optional caption when the icons are not the whole group; described by `describeIconArray` ("100 bags, one icon each: 13 forbidden item, beeped (true alarm); …") | W13 |
 | `lattice-figure` | segments on a square or triangular lattice | E5 |
 | `heaps` | Nim piles of counters, coins, matches | G1, G7 |
 | `payoff` | 2×2 or 3×3 matrix, row/column players, split payoffs | G2 |

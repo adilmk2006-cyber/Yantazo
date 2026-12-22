@@ -1,5 +1,6 @@
 /** Screen-reader descriptions of Chance-room scenes (kept in the engine so they are tested). */
-import type { ChanceVisual } from '../types';
+import type { ChanceVisual, IconArrayVisual } from '../types';
+import { num } from './baserate';
 
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 
@@ -20,4 +21,11 @@ export function describeChance(v: ChanceVisual): string {
     case 'colours':
       return `${v.people} people and ${v.colours} colours to choose from.`;
   }
+}
+
+/** "100 bags, one icon each: 13 forbidden item, beeped (true alarm); 2 …; 24 …; and 61 harmless, no beep." */
+export function describeIconArray(v: IconArrayVisual): string {
+  const n = (ch: string) => [...v.icons].filter((x) => x === ch).length;
+  const what = v.caption ? v.caption.charAt(0).toUpperCase() + v.caption.slice(1) : `${num(v.icons.length)} ${v.noun}`;
+  return `${what}, one icon each: ${n('H')} ${v.labels.hit}; ${n('M')} ${v.labels.miss}; ${n('F')} ${v.labels.false}; and ${num(n('Q'))} ${v.labels.quiet}.`;
 }
