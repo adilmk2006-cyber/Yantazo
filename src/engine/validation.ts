@@ -165,7 +165,9 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
       if (it.keys.some((k) => k.length !== 1 || k.toLowerCase() === 'n' || k === ' ')) fail('entry keys must be single characters other than N and space');
       for (const g of it.unique ?? []) if (g.some((i) => i < 0 || i >= size)) fail('conflict group outside the grid');
       for (const m of it.marks ?? []) if (m.cells.some((i) => i < 0 || i >= size)) fail('mark outside the grid');
-      if (ans.solution.some((x) => !it.symbols.includes(x))) fail('solution uses a symbol the player cannot enter');
+      const black = new Set((it.blocked ?? []).map((b) => b.cell));
+      for (const b of it.blocked ?? []) if (b.cell < 0 || b.cell >= size || it.givens[b.cell] !== '' || ans.solution[b.cell] !== '') fail('a black cell must hold nothing');
+      if (ans.solution.some((x, i) => !black.has(i) && !it.symbols.includes(x))) fail('solution uses a symbol the player cannot enter');
       if (it.givens.some((g, i) => g !== null && g !== ans.solution[i])) fail('a given disagrees with the solution');
       if (!it.givens.some((g) => g === null)) fail('nothing left to fill');
       if (it.boxes && it.boxes.length !== size) fail('box map size mismatch');

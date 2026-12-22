@@ -52,13 +52,19 @@ interaction: {
   edgeRule?: 'visible';         // edge clues count visible heights — for the conflict aid only
   cageRule?: 'arith';           // cage labels are KenKen targets ("7+", "2−", bare = hidden op) — for the conflict aid only
   cageLines?: 'dashed' | 'none'; // dashed cage outlines (killer) or labels only, with `boxes` = cage ids for thick borders (KenKen)
-  // planned with kakuro: blocked?: { cell: number; down?: number; across?: number }[]
+  blocked?: { cell: number; across?: number; down?: number }[];   // Kakuro clue cells (built in W9): '' in givens and solution
 }
 answer:   { type: 'grid-entry'; solution: string[] }
 response: { type: 'grid-entry'; cells: (string | null)[] }
 ```
 
 Built with W1 (`src/ui/play/GridEntry.tsx`, helpers in `src/engine/grids/entry.ts`).
+Kakuro (W9) adds `blocked`: clue cells are drawn as lighter shaded tiles split
+by a diagonal (across total above it, down total below), stay in the roving
+focus so screen readers can read them ("Row 1, column 2, clue down 9"), take
+no digit, and every open cell's label names its runs ("across total 16 in 2
+cells, down total 7 in 3 cells"). The conflict aid flags repeats in a run and
+runs over (or, when full, off) their total.
 The board is the static `numgrid` picture with a layer of focusable cells on
 top. The conflict aid checks only `unique` groups, `even` marks, (with
 `sumCages`) cage totals, (with `cageRule`) KenKen cage arithmetic and (with

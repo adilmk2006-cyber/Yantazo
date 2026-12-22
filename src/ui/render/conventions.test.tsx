@@ -382,6 +382,18 @@ describe('other renderers place things where the engine says', () => {
     expect([...html.matchAll(/class="br-num">([\d+]+)</g)].map((m) => m[1])).toEqual(['1', '2']);
   });
 
+  it('kakuro clue tiles put the across total above the diagonal and the down total below it, as described', () => {
+    const v: Visual = { kind: 'numgrid', rows: 3, cols: 3, values: ['', '', '', '', '1', '2', '', '8', '9'], blocked: [{ cell: 0 }, { cell: 1, down: 9 }, { cell: 2, down: 11 }, { cell: 3, across: 3 }, { cell: 6, across: 17 }] };
+    const html = renderToStaticMarkup(<VisualView v={v} />);
+    expect(html).toContain('Row 1: (black), (clue down 9), (clue down 11). Row 2: (clue across 3), 1, 2. Row 3: (clue across 17), 8, 9.');
+    // cell 1 (top row) sits at x 22..42, y 2..22 (margin 2, 20 per cell): its down total is drawn low and on the left
+    expect(html).toMatch(/<text x="24.2" y="19.4" class="ng-clue">9<\/text>/);
+    // cell 3 sits at y 22..42: an across total is drawn high and on the right, right-aligned
+    expect(html).toMatch(/<text x="19.8" y="29.4" text-anchor="end" class="ng-clue">3<\/text>/);
+    // a clue tile is crossed by its diagonal; the plain black corner is not
+    expect(html.match(/class="ng-block-diag"/g)).toHaveLength(4);
+  });
+
   it('the cipher glyph alphabet has 26 different shapes with 26 different names', () => {
     expect(GLYPHS).toHaveLength(26);
     expect(new Set(GLYPHS.map((x) => x.name)).size).toBe(26);

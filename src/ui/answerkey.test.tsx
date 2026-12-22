@@ -253,9 +253,18 @@ function play(p: Puzzle, viaFallback = false) {
       const cells = within(area).getAllByRole('gridcell');
       expect(cells).toHaveLength(pic.values.length);
       expect(cells.filter((c) => c.tabIndex === 0), `${p.id}: the grid is one tab stop`).toHaveLength(1);
+      const blackCells = new Map((pic.blocked ?? []).map((b) => [b.cell, b]));
       cells.forEach((cell, i) => {
-        const want = spoken(pic.values[i]!);
         const label = cell.getAttribute('aria-label')!;
+        if (/, (clue|black cell)/.test(label)) {
+          // a Kakuro clue cell: the picture must show the same totals
+          const b = blackCells.get(i);
+          expect(b, `${p.id}: cell ${i} is a clue cell on screen but not in the solution picture`).toBeTruthy();
+          if (b!.across !== undefined) expect(label).toContain(`across ${b!.across}`);
+          if (b!.down !== undefined) expect(label).toContain(`down ${b!.down}`);
+          return;
+        }
+        const want = spoken(pic.values[i]!);
         if (label.includes(', given ')) {
           expect(label, `${p.id}: the given in cell ${i} must match the solution picture`).toContain(`, given ${want}`);
           return;

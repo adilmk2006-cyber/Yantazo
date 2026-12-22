@@ -13,6 +13,27 @@ export function gridCellName(i: number, cols: number): string {
   return `R${Math.floor(i / cols) + 1}C${(i % cols) + 1}`;
 }
 
+/** Kakuro runs read from the clue cells: the white cells to the right of (or below) each clue, up to the next black cell. */
+export function clueRuns(rows: number, cols: number, blocked: NonNullable<GridEntryInteraction['blocked']>): { dir: 'across' | 'down'; clue: number; total: number; cells: number[] }[] {
+  const black = new Set(blocked.map((b) => b.cell));
+  const out: { dir: 'across' | 'down'; clue: number; total: number; cells: number[] }[] = [];
+  for (const b of blocked) {
+    const r = Math.floor(b.cell / cols);
+    const c = b.cell % cols;
+    if (b.across !== undefined) {
+      const cells: number[] = [];
+      for (let k = c + 1; k < cols && !black.has(r * cols + k); k++) cells.push(r * cols + k);
+      out.push({ dir: 'across', clue: b.cell, total: b.across, cells });
+    }
+    if (b.down !== undefined) {
+      const cells: number[] = [];
+      for (let k = r + 1; k < rows && !black.has(k * cols + c); k++) cells.push(k * cols + c);
+      out.push({ dir: 'down', clue: b.cell, total: b.down, cells });
+    }
+  }
+  return out;
+}
+
 /** Cells that break a rule given by the interaction, judged only from what is on the board. */
 export function gridConflicts(it: GridEntryInteraction, cells: readonly (string | null)[]): Set<number> {
   const bad = new Set<number>();
@@ -50,6 +71,18 @@ export function gridConflicts(it: GridEntryInteraction, cells: readonly (string 
       const op: KenOp = ({ '+': '+', '−': '-', '×': '×', '÷': '÷' } as Record<string, KenOp>)[m[2]] ?? (cage.cells.length === 1 ? '=' : '?');
       if (!reaches(vals.map(Number), op, Number(m[1]))) cage.cells.forEach((i) => bad.add(i));
     }
+  if (it.blocked)
+    for (const run of clueRuns(it.rows, it.cols, it.blocked)) {
+      const vals = run.cells.map((i) => cells[i]).filter((v): v is string => v !== null && v !== undefined && v !== '');
+      const seenDigits = new Map<string, number[]>();
+      run.cells.forEach((i) => {
+        const v = cells[i];
+        if (v) seenDigits.set(v, [...(seenDigits.get(v) ?? []), i]);
+      });
+      for (const list of seenDigits.values()) if (list.length > 1) list.forEach((i) => bad.add(i));
+      const sum = vals.reduce((s, v) => s + Number(v), 0);
+      if (sum > run.total || (vals.length === run.cells.length && sum !== run.total)) run.cells.forEach((i) => cells[i] && bad.add(i));
+    }
   if (it.edgeRule === 'visible' && it.edges) {
     const seen = (hs: number[]) => hs.reduce((acc, h) => (h > acc.max ? { max: h, n: acc.n + 1 } : acc), { max: 0, n: 0 }).n;
     const check = (line: number[], start: string | null, end: string | null) => {
@@ -82,6 +115,7 @@ export function gridEntryVisual(it: GridEntryInteraction, values: readonly (stri
     ...(it.glyphs ? { glyphs: it.glyphs } : {}),
     ...(Object.keys(names).length ? { names } : {}),
     ...(wrong.length ? { wrong } : {}),
+    ...(it.blocked ? { blocked: it.blocked } : {}),
   };
 }
 

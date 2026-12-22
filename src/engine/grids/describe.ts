@@ -3,10 +3,23 @@ import type { NumGridVisual, PixelsVisual } from '../types';
 
 const cell = (i: number, cols: number) => `R${Math.floor(i / cols) + 1}C${(i % cols) + 1}`;
 
+/** "clue: across 16, down 7", or "black" for a black cell without clues. */
+export function blockText(b: { across?: number; down?: number }): string {
+  const parts = [b.across !== undefined ? `across ${b.across}` : '', b.down !== undefined ? `down ${b.down}` : ''].filter(Boolean);
+  return parts.length ? `clue ${parts.join(', ')}` : 'black';
+}
+
 export function describeNumGrid(v: NumGridVisual): string {
-  const name = (x: string | null) => (x === null ? 'blank' : (v.names?.[x] ?? x));
+  const blocks = new Map((v.blocked ?? []).map((b) => [b.cell, b]));
+  const name = (x: string | null, i: number) => (blocks.has(i) ? `(${blockText(blocks.get(i)!)})` : x === null ? 'blank' : (v.names?.[x] ?? x));
   const parts = [`${v.rows} by ${v.cols} grid.`];
-  for (let r = 0; r < v.rows; r++) parts.push(`Row ${r + 1}: ${v.values.slice(r * v.cols, (r + 1) * v.cols).map(name).join(', ')}.`);
+  for (let r = 0; r < v.rows; r++)
+    parts.push(
+      `Row ${r + 1}: ${v.values
+        .slice(r * v.cols, (r + 1) * v.cols)
+        .map((x, c) => name(x, r * v.cols + c))
+        .join(', ')}.`,
+    );
   if (v.shaded?.length) parts.push(`Shaded (even) cells: ${v.shaded.map((i) => cell(i, v.cols)).join(', ')}.`);
   if (v.diagonals) parts.push('Both long diagonals are part of the rules.');
   for (const c of v.cages ?? []) parts.push(`Cage ${c.label}: ${c.cells.map((i) => cell(i, v.cols)).join(', ')}.`);

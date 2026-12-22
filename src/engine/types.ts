@@ -263,6 +263,8 @@ export interface NumGridVisual {
   glyphs?: Record<string, ShapeKind>;
   /** Spoken names for symbols (screen readers). */
   names?: Record<string, string>;
+  /** Black cells, with Kakuro clues (across total in the upper right, down total in the lower left). */
+  blocked?: { cell: number; across?: number; down?: number }[];
 }
 
 /* ------------------------------------------------------------------ */
@@ -397,6 +399,13 @@ export interface GridEntryInteraction {
    * bigger cage means the operation is hidden), for the same aid: a full cage must reach its target.
    */
   cageRule?: 'arith';
+  /**
+   * Black cells (Kakuro): never filled, held as '' in `givens` and the
+   * solution. A clue cell carries the total of the run of white cells to its
+   * right (`across`) and/or below it (`down`); the conflict aid checks those
+   * runs for repeats and totals.
+   */
+  blocked?: { cell: number; across?: number; down?: number }[];
 }
 
 export type Answer =

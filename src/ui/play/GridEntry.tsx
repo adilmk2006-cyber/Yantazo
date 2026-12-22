@@ -10,8 +10,8 @@
  */
 import { useId, useMemo, useRef, useState } from 'react';
 import type { GridEntryInteraction, PlayerResponse } from '../../engine/types';
-import { gridConflicts, gridEntryVisual } from '../../engine/grids/entry';
-import { describeEdges } from '../../engine/grids/describe';
+import { clueRuns, gridConflicts, gridEntryVisual } from '../../engine/grids/entry';
+import { blockText, describeEdges } from '../../engine/grids/describe';
 import { NumGridView, numGridLayout } from '../render/NumGrid';
 import { shapePath } from '../render/shapes';
 
@@ -35,6 +35,8 @@ export interface GridEntryProps {
 export function gridCellLabel(it: GridEntryInteraction, cells: readonly (string | null)[], i: number, opts: { notes?: string[]; conflict?: boolean } = {}): string {
   const name = (s: string) => it.symbolNames[it.symbols.indexOf(s)] ?? s;
   const parts = [`Row ${Math.floor(i / it.cols) + 1}, column ${(i % it.cols) + 1}`];
+  const block = it.blocked?.find((b) => b.cell === i);
+  if (block) return `${parts[0]}, ${blockText(block) === 'black' ? 'black cell' : `${blockText(block)}`}`;
   const v = cells[i];
   if (it.givens[i] !== null) parts.push(`given ${name(it.givens[i]!)}`);
   else if (v !== null && v !== undefined) parts.push(name(v));
@@ -50,6 +52,7 @@ export function gridCellLabel(it: GridEntryInteraction, cells: readonly (string 
     if (c === 0 && it.edges.left[r] !== null) parts.push(`left clue ${it.edges.left[r]}`);
     if (c === it.cols - 1 && it.edges.right[r] !== null) parts.push(`right clue ${it.edges.right[r]}`);
   }
+  if (it.blocked) for (const run of clueRuns(it.rows, it.cols, it.blocked)) if (run.cells.includes(i)) parts.push(`${run.dir} total ${run.total} in ${run.cells.length} cells`);
   if (opts.conflict) parts.push('breaks a rule');
   return parts.join(', ');
 }
@@ -83,6 +86,7 @@ export function GridEntryInput({ interaction: it, value, onChange, disabled, hin
   const helpId = `ge-help-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   const structure = useMemo(() => gridEntryVisual(it, it.givens.map(() => null)), [it]);
+  const blocked = useMemo(() => new Set((it.blocked ?? []).map((b) => b.cell)), [it]);
   const layout = numGridLayout(structure);
   const conflicts = useMemo(() => (showConflicts ? gridConflicts(it, cells) : new Set<number>()), [showConflicts, it, cells]);
   const left = it.givens.reduce((n, g, i) => n + (g === null && cells[i] === null ? 1 : 0), 0);
@@ -100,7 +104,7 @@ export function GridEntryInput({ interaction: it, value, onChange, disabled, hin
   const enter = (i: number, s: string) => {
     if (disabled) return;
     if (it.givens[i] !== null) {
-      setSaid(`${where(i)} is a given and cannot change.`);
+      setSaid(`${where(i)} ${blocked.has(i) ? 'is a clue cell and takes no digit' : 'is a given and cannot change'}.`);
       return;
     }
     if (notesMode) {
@@ -233,7 +237,8 @@ export function GridEntryInput({ interaction: it, value, onChange, disabled, hin
               {Array.from({ length: it.cols }, (_, c) => {
                 const i = r * it.cols + c;
                 const given = it.givens[i] !== null;
-                const v = cells[i];
+                const isBlock = blocked.has(i);
+                const v = isBlock ? null : cells[i];
                 const bad = conflicts.has(i);
                 return (
                   <div
@@ -246,7 +251,7 @@ export function GridEntryInput({ interaction: it, value, onChange, disabled, hin
                     aria-label={gridCellLabel(it, cells, i, { notes: notes[i], conflict: bad })}
                     aria-readonly={given || undefined}
                     aria-selected={i === focus}
-                    className={`ge-cell${given ? ' is-given' : ''}${i === focus ? ' is-focus' : ''}${bad ? ' is-conflict' : ''}${labelled.has(i) ? ' has-label' : ''}`}
+                    className={`ge-cell${given ? ' is-given' : ''}${isBlock ? ' is-blocked' : ''}${i === focus ? ' is-focus' : ''}${bad ? ' is-conflict' : ''}${labelled.has(i) ? ' has-label' : ''}`}
                     onClick={() => !disabled && move(i)}
                     onFocus={() => setFocus(i)}
                   >

@@ -3748,3 +3748,27 @@ html[data-contrast='high'] .viz-bridges {
   stroke-width: 3;
   stroke-linecap: round;
 }
+
+/* ---------- Kakuro clue cells (W9) ---------- */
+/* clue tiles are lighter than the dark entry cells, so the cells to fill stand out */
+.viz-numgrid .ng-block rect {
+  fill: #33425f;
+  stroke: var(--line-2);
+  stroke-width: 0.5;
+}
+html[data-contrast='high'] .viz-numgrid .ng-block rect {
+  fill: #5a5a5a;
+}
+.viz-numgrid .ng-block-diag {
+  stroke: var(--ink-2);
+  stroke-width: 0.5;
+}
+.viz-numgrid .ng-clue {
+  font-size: 6.2px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.ge-cell.is-blocked {
+  cursor: default;
+  background: transparent;
+}

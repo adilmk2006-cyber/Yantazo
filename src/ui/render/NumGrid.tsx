@@ -81,9 +81,30 @@ export function NumGridView({ v, size = 'md', label }: { v: NumGridVisual; size?
           </text>
         );
       })}
+      {(v.blocked ?? []).map((b) => {
+        const x = X(b.cell % v.cols);
+        const y = Y(Math.floor(b.cell / v.cols));
+        const clued = b.across !== undefined || b.down !== undefined;
+        return (
+          <g key={`b${b.cell}`} className="ng-block">
+            <rect x={x} y={y} width={S} height={S} />
+            {clued && <line x1={x} y1={y} x2={x + S} y2={y + S} className="ng-block-diag" />}
+            {b.across !== undefined && (
+              <text x={x + S - 2.2} y={y + 7.4} textAnchor="end" className="ng-clue">
+                {b.across}
+              </text>
+            )}
+            {b.down !== undefined && (
+              <text x={x + 2.2} y={y + S - 2.6} className="ng-clue">
+                {b.down}
+              </text>
+            )}
+          </g>
+        );
+      })}
       <rect x={m} y={m} width={v.cols * S} height={v.rows * S} className="ng-border" />
       {v.values.map((val, i) => {
-        if (val === null) return null;
+        if (val === null || val === '') return null;
         const cx = X(i % v.cols) + S / 2;
         const cy = Y(Math.floor(i / v.cols)) + S / 2;
         const glyph = v.glyphs?.[val];
