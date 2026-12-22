@@ -3605,3 +3605,146 @@ html[data-contrast='high'] .viz-bridges {
   font-weight: 800;
   dominant-baseline: central;
 }
+
+/* ---------- Curiosity Wing room cards ---------- */
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+.room-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-3);
+  border: 1px solid var(--line);
+  background: var(--panel-ink);
+  cursor: pointer;
+}
+.room-card:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.room-card.is-on {
+  border-color: var(--cat);
+  border-width: 2px;
+  padding: 13px;
+  background: color-mix(in srgb, var(--cat) 8%, var(--panel-ink));
+}
+.room-art {
+  width: 100%;
+  height: auto;
+  max-height: 110px;
+  border-radius: var(--radius-2);
+  background: color-mix(in srgb, var(--cat) 7%, var(--bg));
+  --ra: var(--cat);
+}
+.room-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.room-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.room-name .icon {
+  color: var(--cat);
+}
+.room-state {
+  margin-top: auto;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--muted);
+}
+.room-card.is-on .room-state {
+  color: var(--cat);
+}
+/* the scenes */
+.room-art .ra-panel {
+  fill: var(--panel-2);
+  stroke: var(--line-2);
+  stroke-width: 1.2;
+}
+.room-art .ra-frame {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+}
+.room-art .ra-fill {
+  fill: var(--ra);
+  fill-opacity: 0.75;
+  stroke: var(--ra);
+  stroke-width: 1.2;
+}
+.room-art .ra-thin {
+  stroke: var(--line-2);
+  stroke-width: 1.2;
+}
+.room-art .ra-ring {
+  fill: var(--bg);
+  stroke: var(--ra);
+  stroke-width: 1.2;
+}
+.room-art .ra-dot,
+.room-art .ra-knob {
+  fill: var(--ink);
+}
+.room-art .ra-digit,
+.room-art .ra-code,
+.room-art .ra-mark {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.room-art .ra-mark {
+  fill: var(--bg);
+  font-size: 16px;
+}
+.room-art .ra-code {
+  fill: var(--ra);
+}
+.room-art .ra-small {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  text-anchor: middle;
+}
+.room-art .ra-tiny {
+  fill: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 6.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.room-art .ra-accent {
+  fill: var(--ra);
+}
+.room-art .ra-stroke {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.room-art .ra-odd {
+  fill: none;
+  stroke: var(--ra);
+  stroke-width: 1.6;
+  stroke-dasharray: 2.5 1.8;
+}
+.room-art .ra-water {
+  fill: #12305a;
+}
+.room-art .ra-bridge {
+  fill: none;
+  stroke: var(--ra);
+  stroke-width: 3;
+  stroke-linecap: round;
+}

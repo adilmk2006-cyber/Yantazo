@@ -17,6 +17,7 @@ import { dailyRefs } from '../state/daily';
 import { PREFIX } from '../state/storage';
 import type { DailyRecord } from '../state/stores';
 import { defaultConfig, loadConfig, openWingRooms, saveConfig } from './sessionConfig';
+import { generatorsFor } from '../engine/registry';
 import { CATEGORY_INFO } from '../engine/types';
 
 class MapStore implements KeyValueStore {
@@ -324,6 +325,53 @@ describe('Curiosity Wing plumbing', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'The Curiosity Wing' })).toBeTruthy();
     if (rooms.length) for (const c of rooms) expect(screen.getByText(CATEGORY_INFO[c].name)).toBeTruthy();
     else expect(screen.getByText(/still being built/)).toBeTruthy();
+  });
+
+  it('offers a card per open room — illustration, families, keyboard toggle — and starts a session with the chosen rooms', () => {
+    const rooms = openWingRooms();
+    if (!rooms.length) return;
+    window.sessionStorage.clear();
+    window.location.hash = '#/curiosities?focus=' + rooms[0];
+    render(<App />);
+    const cards = rooms.map((c) => screen.getByRole('checkbox', { name: CATEGORY_INFO[c].name }));
+    // the focus preset picks just that room
+    expect(cards.map((c) => (c as HTMLInputElement).checked)).toEqual(rooms.map((_, i) => i === 0));
+    for (const c of rooms) {
+      const box = screen.getByRole('checkbox', { name: CATEGORY_INFO[c].name });
+      const card = box.closest('label')!;
+      // a drawn scene, hidden from screen readers; the description lists the open families
+      expect(card.querySelector('svg.room-art')?.getAttribute('aria-hidden')).toBe('true');
+      const about = document.getElementById(box.getAttribute('aria-describedby')!)!.textContent!;
+      for (const g of generatorsFor(c)) expect(about).toContain(g.family);
+    }
+    // the selection is said in words, not only by the outline colour
+    expect(cards[0].closest('label')!.textContent).toContain('In this session');
+    fireEvent.click(cards[1]);
+    expect(cards[1].closest('label')!.textContent).toContain('In this session');
+    fireEvent.click(cards[0]);
+    expect(cards[0].closest('label')!.textContent).toContain('Add this room');
+    fireEvent.click(screen.getByRole('button', { name: /Start session/ }));
+    expect(loadConfig('wing').categories).toEqual([rooms[1]]);
+    expect(window.location.hash).toBe('#/curiosities/play');
+  });
+
+  it('shows the room accent and icon in the header of a Wing puzzle', async () => {
+    const rooms = openWingRooms();
+    if (!rooms.length) return;
+    for (const room of rooms) {
+      window.sessionStorage.clear();
+      saveConfig({ ...defaultConfig('wing'), categories: [room], difficulty: 1 });
+      window.location.hash = '#/curiosities/play';
+      render(<App />);
+      await screen.findByRole('button', { name: /Submit answer|Compare with the solution/ }, { timeout: 5000 });
+      const article = document.querySelector('article.player')!;
+      // the room's accent comes from its category class; the chip carries its icon and name
+      expect(article.classList.contains(`cat-${room}`), room).toBe(true);
+      const chip = article.querySelector(`.cat-chip.chip-${room}`)!;
+      expect(chip.textContent).toContain(CATEGORY_INFO[room].short);
+      expect(chip.querySelector('svg')).not.toBeNull();
+      cleanup();
+    }
   });
 
   it('keeps the Endless and Wing session settings apart', () => {

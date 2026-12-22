@@ -5,6 +5,7 @@ import { ScreenBoundary } from './ui/components/ScreenBoundary';
 import { Icon } from './ui/components/Icon';
 import { Home } from './ui/screens/Home';
 import { EndlessSetup } from './ui/screens/EndlessSetup';
+import { WingSetup } from './ui/screens/WingSetup';
 import { EndlessSession } from './ui/screens/EndlessSession';
 import { DailyScreen } from './ui/screens/Daily';
 import { Dashboard } from './ui/screens/Dashboard';
@@ -56,7 +57,7 @@ function Shell() {
       screen = <EndlessSession />;
       break;
     case 'curiosities':
-      screen = route.segments[1] === 'play' ? <EndlessSession section="wing" /> : <EndlessSetup preset={route.query.get('focus')} section="wing" />;
+      screen = route.segments[1] === 'play' ? <EndlessSession section="wing" /> : <WingSetup preset={route.query.get('focus')} />;
       break;
     case 'daily':
       screen = <DailyScreen />;
