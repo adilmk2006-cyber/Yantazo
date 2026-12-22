@@ -27,6 +27,7 @@ import { visualSequence } from './visual/sequence';
 import { wingKenken } from './wing/kenken';
 import { wingNonogram } from './wing/nonogram';
 import { wingProbability } from './wing/probability';
+import { wingWason } from './wing/wason';
 import { wingSkyscrapers } from './wing/skyscrapers';
 import { wingSudoku } from './wing/sudoku';
 
@@ -71,4 +72,5 @@ export const GENERATORS: GeneratorDef[] = [
   wingKenken,
   wingNonogram,
   wingProbability,
+  wingWason,
 ];

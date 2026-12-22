@@ -266,7 +266,7 @@ export interface InvestigationQuestion {
 
 export type Interaction =
   | { type: 'choice'; choices: Choice[]; columns?: number }
-  | { type: 'multi'; choices: Choice[]; instruction: string }
+  | { type: 'multi'; choices: Choice[]; instruction: string; look?: 'cards' }
   | { type: 'text'; placeholder?: string; fallback?: Choice[] }
   | { type: 'number'; placeholder?: string; fallback?: Choice[] }
   | { type: 'order'; items: string[]; slots: string[]; circular?: boolean }

@@ -23,6 +23,7 @@ export function ChoiceGrid({
   multi,
   correctIds,
   name,
+  look,
 }: {
   choices: Choice[];
   selected: string[];
@@ -32,10 +33,12 @@ export function ChoiceGrid({
   multi?: boolean;
   correctIds?: string[];
   name: string;
+  /** 'cards': text options drawn as playing cards (Wason). */
+  look?: 'cards';
 }) {
   const hasVisual = choices.some((c) => c.visual);
   return (
-    <fieldset className={`choices ${hasVisual ? 'choices-visual' : 'choices-text'}`} style={columns && hasVisual ? ({ '--cols': columns } as React.CSSProperties) : undefined} data-cols={!hasVisual && columns === 1 ? 1 : undefined} disabled={disabled}>
+    <fieldset className={`choices ${hasVisual ? 'choices-visual' : 'choices-text'}${look === 'cards' ? ' choices-cards' : ''}`} style={columns && hasVisual ? ({ '--cols': columns } as React.CSSProperties) : undefined} data-cols={!hasVisual && columns === 1 ? 1 : undefined} disabled={disabled}>
       <legend className="sr-only">{multi ? 'Select all that apply' : 'Choose one option'}</legend>
       {choices.map((c) => {
         const isSel = selected.includes(c.id);
@@ -72,6 +75,7 @@ export function MultiInput({ interaction, value, onChange, disabled, correctIds 
       <ChoiceGrid
         name="multi"
         multi
+        look={interaction.look}
         choices={interaction.choices}
         selected={sel}
         onSelect={(id) => {
