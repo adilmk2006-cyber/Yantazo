@@ -36,8 +36,10 @@ function useSvgId() {
 }
 
 export function describeFigure(f: Figure): string {
-  if (!f.glyphs.length) return 'empty panel';
-  return f.glyphs.map((g) => describeGlyph(g, { orientation: true })).join(', ');
+  const lines = f.lines?.length ? `${f.lines.length} straight line${f.lines.length === 1 ? '' : 's'}: ${f.lines.map((l) => `from (${Math.round(l.x1)}, ${Math.round(l.y1)}) to (${Math.round(l.x2)}, ${Math.round(l.y2)})`).join(', ')}` : '';
+  if (!f.glyphs.length) return lines || 'empty panel';
+  const glyphs = f.glyphs.map((g) => describeGlyph(g, { orientation: true })).join(', ');
+  return lines ? `${glyphs}; ${lines}` : glyphs;
 }
 
 export function FigureView({ figure, size = 'md', onGlyph, selected, label }: { figure: Figure; size?: VisualSize; onGlyph?: (i: number) => void; selected?: number[]; label?: string }) {
