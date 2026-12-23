@@ -1,5 +1,5 @@
 # MINDVAULT improvement programme — progress
-Last updated: 2026-12-23 (Phase 3, Tier C checkpoint)
+Last updated: 2026-12-23 (Phase 3 complete)
 
 ## Phase 0 audit (written before any change)
 1. `spatial.cube`: `foldNet()` rolls the cube on top of the paper, so the stamped faces are the print folded inward (mirror image of a real net). `verify()` reuses `foldNet`/`isValidView`, so it agrees with the bug → 1.1.
@@ -26,7 +26,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 0: done — baseline and audit recorded.
 - Phase 1: done — cube handedness fixed; 3 more bugs found and fixed by independent tests (squares, matchsticks, location hint); answer-key test; daily stability.
 - Phase 2: done — Wing plumbing, interaction design, wording + decks, variety reporting, tokens + primitives.
-- Phase 3: in progress — the Curiosity Wing. Tier A done (W1–W8 and the Wing UI; checkpoint report below). Tier B: W9, W10, W11, W12, W13, W14, W15, W16, W17, G1, G2, G3 done — Tier B complete (checkpoint report below). Tier C: W18, W19, W20, W21, W22, W23, W24 done; W25 dropped (see decisions); G4, G5, G6, G7 done — Tier C complete (checkpoint report below).
+- Phase 3: complete — the Curiosity Wing. Tier A done (W1–W8 and the Wing UI; checkpoint report below). Tier B: W9, W10, W11, W12, W13, W14, W15, W16, W17, G1, G2, G3 done — Tier B complete (checkpoint report below). Tier C: W18, W19, W20, W21, W22, W23, W24 done; W25 dropped (see decisions); G4, G5, G6, G7 done — Tier C complete (checkpoint report below).
 - Phase 4: not started — Endless expansion.
 - Phase 5: not started — practice-profile radar.
 - Phase 5B: not started — Vault Heist.
@@ -216,7 +216,7 @@ Open questions for the owner: see below
 ## Known issues / decisions waiting for the owner
 - G7 decision — a game is stored as your moves only: the computer's reply is a fixed function of the position, so the judge regenerates its moves and nothing the computer "did" can be forged (the F2 design had a full transcript). Moves cannot be taken back during play; the result screen's Replay starts a fresh game. The third hint gives the exact first move, as the brief asks for this family only.
 - Skill tags (found during G4) — nine tags used since W17 were not real `Skill` values, so those puzzles' skills never showed up in progress statistics. They now map to listed skills and validation rejects unknown ones. This changes the skill list of some Tier B generators (ladder, nim, matrix, pirates) without a version bump, because none of this branch has shipped; if any of it had been released, those would need bumps.
-- W25 decision — dropped: its verification standard (every plausible category of every word listed, so an exact-cover solver proves one partition) cannot be certified for open English words; see the item log. If you want it anyway under a narrower rule (only closed, listed categories, with the risk stated), say so and it can be built.
+- [resolved 2026-12-23 — the owner left it to my judgement; stays dropped] W25: its verification standard (every plausible category of every word listed, so an exact-cover solver proves one partition) cannot be certified for open English words; see the item log. A narrower build (closed, listed categories only) was not chosen: it would still risk groupings a player can fairly defend that the solver never saw, and the format sits too close to a well-known commercial game.
 - [resolved 2026-12-23 — the owner left it to my judgement; kept as below] Order of W18/W19 vs G1–G3: the instruction for this run listed W16, W17, W18, W19, G1, G2, G3, then the Tier B checkpoint. The brief puts W18 (`wing.words`) and W19 (`wing.coins`) under **Tier C** (heading and the id list) and G1–G3 in Tier B, and says a tier must be fully done before the next starts. So G1–G3 were built right after W17, the Tier B checkpoint (W9–W17, G1–G3) is written after G3, and W18 and W19 follow as the first Tier C items, reported with the checkpoint. Every listed item is still built; only the order changed.
 - W17 decision — a `ladder` interaction instead of `text`: the brief says `text` or `choice`, but "any valid ladder" cannot be a list of accepted strings, so the ladder is typed rung by rung and checked by rule (see docs/INTERACTIONS.md). Live marks show only letter counts; dictionary checks happen on submit.
 - W16 decision — "ways" for make-24 count rearrangements of + and × once (with − and ÷ folded in as their inverse parts). Two calculations that differ only by flipping signs in both a numerator and a denominator, such as (a − b) ÷ (c − d) and (b − a) ÷ (d − c), count as two ways; tier 4 needs exactly one way under this rule, so it is never more lenient than an algebraic rule would be.
