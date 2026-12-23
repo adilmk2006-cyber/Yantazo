@@ -1,5 +1,5 @@
 # MINDVAULT improvement programme — progress
-Last updated: 2026-12-23 (Phase 3, G3)
+Last updated: 2026-12-23 (Phase 3, Tier B checkpoint)
 
 ## Phase 0 audit (written before any change)
 1. `spatial.cube`: `foldNet()` rolls the cube on top of the paper, so the stamped faces are the print folded inward (mirror image of a real net). `verify()` reuses `foldNet`/`isValidView`, so it agrees with the bug → 1.1.
@@ -79,6 +79,38 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - [done] phase0.baseline — numbers and audit recorded
 
 ## Checkpoint reports (newest first)
+
+```
+PHASE 3 CHECKPOINT — TIER B (the brief: "report the tier, then continue")
+Branch: improve/phase-3-wing   Commits: b6684bc 2456caa bfb9f77 fb4b508 67959ac d47d528 50c4e1f 4497718 b8b7d22 23cbafc 5b2c4a4 803e075 (W9–W17, G1–G3; each followed by a docs commit recording its hash) + this one
+npm test:            1711/1713, 2 skipped, 0 failed
+MV_SEEDS=200 sweep:  pass (5281/5283, 2 skipped: probe and the VARIETY report)
+npm run typecheck:   clean
+npm run build:       ok (no warnings)
+npm run build:single: ok, mindvault.html = 1350 KB (1,382,839 bytes; limit 1.6 MB). From file:// with every network request blocked, a puzzle from each new Tier B generator opened with its answer area and no page errors; the Games & Strategy room is listed.
+New/changed generators (tiers — yield — distinct/300 — structures per tier 1–4 — verification):
+  wing.kakuro      — 1–4 — 98–100% — 300 every tier   — 9/12/20/36   — technique solver; verify() re-solves from the clue cells alone (grids/kakuroCheck); independent check; fixtures
+  wing.magic       — 1–4 — 100%    — 269–300          — 8/13/6/22    — solver + verify() repeats both a second way (grids/magicCheck); independent check; fixtures
+  wing.suspects    — 1–4 — 100%    — 300 every tier   — 10/36/18/9   — narrating deduction solver + independent brute force over every assignment; fixtures
+  wing.cryptarithm — 1–4 — 87–100% — 300 every tier   — 22/26/10/12  — column/pair/what-if deduction + permutation brute force (codes/cryptarithmCheck); independent check; fixtures
+  wing.baserate    — 1–4 — 100%    — 245–300          — 6/7/7/12     — counting a whole population; independent Bayes in exact fractions; fixtures
+  wing.simpson     — 1–4 — 99–100% — 300 every tier   — 13/8/9/12    — exact recounts by cross-multiplication; independent re-reading of the table; fixtures
+  wing.clock       — 1–4 — 93–100% — 68–280           — 11/19/13/13  — minute-by-minute and tick-by-tick (1/11 minute) simulations; independent hand-position arithmetic; fixtures
+  wing.calendar    — 1–4 — 100%    — 193–282          — 8/18/17/15   — Zeller's congruence and a running day count from 1600 must agree; independent Sakamoto + Julian day numbers; fixtures
+  wing.make24      — 1–4 — 100%    — 108–289          — 6/7/16/10    — exhaustive search in exact fractions, canonical forms; verify() re-searches every reverse-Polish sequence; independent order × bracketing × sign search with BigInt fractions; fixtures
+  wing.ladder      — 1–4 — 99–100% — 293–299          — 11/32/43/62  — BFS over the dictionary graph listing every shortest ladder; verify() counts paths a second way; independent pairwise graph + depth-limited search; fixtures
+  game.nim         — 1–4 — 81–100% — 97–287           — 6/9/24/14    — memoised whole-tree search; verify() from theory (nim-sum, Grundy values, misère rule, Wythoff pairs); independent own search; fixtures cross-check search vs theory on every small position
+  game.matrix      — 1–4 — 73–91%  — 282–300          — 12/9/12/9    — best replies; verify() by deviation tests, pairwise dominance, columns-first elimination, linear indifference solve; independent check from the picture; fixtures
+  game.pirates     — 1–4 — 78–100% — 52–243           — 9/10/18/7    — stage-by-stage induction; verify() by brute force over every split (≤ 4 pirates, ≤ 10 coins) or a second induction; trees re-solved by a post-order pass; independent own recursion + brute force; fixtures
+  slowest generatePuzzle p95: wing.make24 tier 4, 209 ms (limit 400 ms); wing.cryptarithm tier 3, 128 ms
+  every family: ≥ 3 titles and prompts via the wording rng, ≥ 40 distinct and ≥ 4 structures per tier in 300, MV_SEEDS=200 yield ≥ 20%, surface-cue test and answer-key UI drive pass, mutation-checked independent tests
+New interactions and pictures: expression (make-24 workbench), ladder (rung-by-rung); grid-entry clue cells (kakuro), grid-shade person cards (suspects), mapping sum workbench (cryptarithm); pictures sum, icon array, clock, calendar, heaps, payoff table, game tree; optional rowHeaders on table blocks; optional explanation.table (worked tables in results) — each with UI tests
+Version bumps: none (every Tier B id is new, at v1)
+Storage changes: none (player responses are not stored; new response kinds exist only during play)
+Dropped or deferred: W11 reveal mode deferred (optional in the brief; needs a check-as-you-go flow); nothing dropped
+Screenshots taken: none for the record yet (Phase 6); every new picture and interaction was checked at 1100–1280 px and 390 px (no sideways scroll, no page errors)
+Open questions for the owner: the ordering of W18/W19 (Tier C) after this checkpoint, and the Tier B decisions listed below (W11, W12, W16, W17)
+```
 
 ```
 PHASE 3 CHECKPOINT — TIER A (the brief: "report the tier, then continue")
