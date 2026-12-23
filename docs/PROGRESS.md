@@ -1,5 +1,5 @@
 # MINDVAULT improvement programme — progress
-Last updated: 2026-12-23 (Phase 3, G7)
+Last updated: 2026-12-23 (Phase 3, Tier C checkpoint)
 
 ## Phase 0 audit (written before any change)
 1. `spatial.cube`: `foldNet()` rolls the cube on top of the paper, so the stamped faces are the print folded inward (mirror image of a real net). `verify()` reuses `foldNet`/`isValidView`, so it agrees with the bug → 1.1.
@@ -26,7 +26,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 0: done — baseline and audit recorded.
 - Phase 1: done — cube handedness fixed; 3 more bugs found and fixed by independent tests (squares, matchsticks, location hint); answer-key test; daily stability.
 - Phase 2: done — Wing plumbing, interaction design, wording + decks, variety reporting, tokens + primitives.
-- Phase 3: in progress — the Curiosity Wing. Tier A done (W1–W8 and the Wing UI; checkpoint report below). Tier B: W9, W10, W11, W12, W13, W14, W15, W16, W17, G1, G2, G3 done — Tier B complete (checkpoint report below). Tier C: W18, W19, W20, W21, W22, W23, W24 done; W25 dropped (see decisions); G4, G5, G6, G7 done.
+- Phase 3: in progress — the Curiosity Wing. Tier A done (W1–W8 and the Wing UI; checkpoint report below). Tier B: W9, W10, W11, W12, W13, W14, W15, W16, W17, G1, G2, G3 done — Tier B complete (checkpoint report below). Tier C: W18, W19, W20, W21, W22, W23, W24 done; W25 dropped (see decisions); G4, G5, G6, G7 done — Tier C complete (checkpoint report below).
 - Phase 4: not started — Endless expansion.
 - Phase 5: not started — practice-profile radar.
 - Phase 5B: not started — Vault Heist.
@@ -92,6 +92,37 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - [done] phase0.baseline — numbers and audit recorded
 
 ## Checkpoint reports (newest first)
+
+```
+PHASE 3 CHECKPOINT — TIER C (the brief: report the tier; this run stops here)
+Branch: improve/phase-3-wing   Commits: 753309e 4a1228d f12d0c9 89a9090 402ea3c b320373 1bf0afd e446f2a 8f348c6 ffe54d4 6b8e5e2 (W18–W24, G4–G7; each followed by a docs commit recording its hash), d8e8cfd (W25 dropped), 0f9acef (W18/W19 ordering settled) + this one
+npm test:            2355/2357, 2 skipped, 0 failed
+MV_SEEDS=200 sweep:  pass (8001/8003, 2 skipped: probe and the VARIETY report)
+npm run typecheck:   clean
+npm run build:       ok (no warnings). G7 pushed the shared wing chunk to 506 kB, past Vite's 500 kB warning, so the Games & Strategy room now has its own chunk (games 95 kB, wing 411 kB); chance/frac moved to engine-base so the two never import each other
+npm run build:single: ok, mindvault.html = 1497 KB (1,532,676 bytes; limit 1.6 MB). From file:// with every network request blocked, a puzzle from each Tier C generator opened with its answer area and no page errors; the Games & Strategy room is listed in the Wing
+New/changed generators (tiers — yield — distinct/300 — structures per tier 1–4 — verification):
+  wing.words     — 1–4 — 79–100% — 190–281 — 7/10/6/7     — search over the word list; verify() repeats it with plain loops and checks every teaser option; independent check; fixtures
+  wing.coins     — 1–4 — 90–100% — 122–247 — 13/29/21/26  — weighing-strategy search; verify() re-reads results with numeric weights and checks one weighing fewer fails; independent check; fixtures
+  wing.river     — 1–4 — 100%    — 103–181 — 8/12/25/7    — Dijkstra over bank states; verify() re-searches by levels and by relaxation (curios/riverCheck); independent check; fixtures
+  wing.gears     — 1–4 — 80–100% — 300 every tier — 23/143/198/213 — direction and speed along the path; verify() by a union–find with relative direction and speed (curios/gearsCheck); independent check; fixtures
+  wing.dominoes  — 1–4 — 100%    — 205–293 — 27/72/102/89 — tiling by matching and colour counting; verify() by a colour-blind backtracking tiler (curios/dominoesCheck); independent check; fixtures
+  wing.illusion  — 1–4 — 95–100% — 276–290 — 15 each      — stored geometry and the 8% rule; independent check measures the rendered SVG; fixtures
+  wing.venn      — 1–4 — 90–100% — 300 every tier — 8/8/12/8 — region solve; verify() by inclusion–exclusion from the stated totals; independent check; fixtures
+  game.truel     — 1–4 — 98–100% — 70–278  — 6/6/49/49    — exact Markov-chain solve in fractions; verify() by value iteration and a best-response check; independent forward play-out of every strategy; fixtures
+  game.knowledge — 1–4 — 96–100% — 300 every tier — 29/82/32/130 — public announcements over the candidates; verify() by a separate possible-worlds model with knowledge partitions; independent check reads each spoken line's meaning; fixtures
+  game.hats      — 1–4 — 100%    — 86–235  — 44/53/68/109 — every hat assignment enumerated, answers as announcements; verify() re-derives with separate code; independent check reads counts, layout and answers from text and picture; fixtures
+  game.play      — 1–4 — 100%    — 48–235  — 23/46/11/39  — memoised whole-tree search, deterministic perfect computer; verify() by theory (nim-sum, remainders, Grundy values); independent own solver plus 30 random games per puzzle through the real judge; fixtures
+  slowest generatePuzzle p95: wing.dominoes tier 2, 126 ms; wing.words tier 4, 88 ms; wing.river tier 4, 75 ms (limit 400 ms)
+  every family: ≥ 3 titles and prompts via the wording rng, ≥ 40 distinct and ≥ 4 structures per tier in 300, MV_SEEDS=200 yield ≥ 20%, surface-cue test and answer-key UI drive pass, two mutation checks each, recorded in the item log (W20's couples-in-the-boat mutation changed no answer in the sampled puzzles and was caught by the fixtures, not the independent check)
+New interactions and pictures: moves (river and torch-bridge workbench), game-play (play against the computer: radio groups, Make move, replies in a live region, partial credit); pictures scale, gears, board, illusion, venn, duel, hats; worked sandbox for weighings — each with UI tests
+Validation: unknown skill tags are now rejected for every generator (nine tags used since W17 mapped to listed skills; see decisions)
+Version bumps: none (every Tier C id is new, at v1; the skill-tag correction touched unreleased Tier B generators only)
+Storage changes: none (player responses are not stored; the new response kinds exist only during play)
+Dropped or deferred: W25 wing.grouping dropped (its verification standard cannot be certified for open English words; see decisions); nothing deferred
+Screenshots taken: none for the record yet (Phase 6); every new picture and interaction was checked on a 390 px phone (no sideways scroll, no page errors), and the result screens were read for wording
+Open questions for the owner: W25 (build it under a narrower rule?), the G7 storage-of-moves choice and the skill-tag correction — all listed below; earlier decisions unchanged
+```
 
 ```
 PHASE 3 CHECKPOINT — TIER B (the brief: "report the tier, then continue")
@@ -183,6 +214,8 @@ Open questions for the owner: see below
 ```
 
 ## Known issues / decisions waiting for the owner
+- G7 decision — a game is stored as your moves only: the computer's reply is a fixed function of the position, so the judge regenerates its moves and nothing the computer "did" can be forged (the F2 design had a full transcript). Moves cannot be taken back during play; the result screen's Replay starts a fresh game. The third hint gives the exact first move, as the brief asks for this family only.
+- Skill tags (found during G4) — nine tags used since W17 were not real `Skill` values, so those puzzles' skills never showed up in progress statistics. They now map to listed skills and validation rejects unknown ones. This changes the skill list of some Tier B generators (ladder, nim, matrix, pirates) without a version bump, because none of this branch has shipped; if any of it had been released, those would need bumps.
 - W25 decision — dropped: its verification standard (every plausible category of every word listed, so an exact-cover solver proves one partition) cannot be certified for open English words; see the item log. If you want it anyway under a narrower rule (only closed, listed categories, with the risk stated), say so and it can be built.
 - [resolved 2026-12-23 — the owner left it to my judgement; kept as below] Order of W18/W19 vs G1–G3: the instruction for this run listed W16, W17, W18, W19, G1, G2, G3, then the Tier B checkpoint. The brief puts W18 (`wing.words`) and W19 (`wing.coins`) under **Tier C** (heading and the id list) and G1–G3 in Tier B, and says a tier must be fully done before the next starts. So G1–G3 were built right after W17, the Tier B checkpoint (W9–W17, G1–G3) is written after G3, and W18 and W19 follow as the first Tier C items, reported with the checkpoint. Every listed item is still built; only the order changed.
 - W17 decision — a `ladder` interaction instead of `text`: the brief says `text` or `choice`, but "any valid ladder" cannot be a list of accepted strings, so the ladder is typed rung by rung and checked by rule (see docs/INTERACTIONS.md). Live marks show only letter counts; dictionary checks happen on submit.
