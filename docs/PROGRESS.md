@@ -111,7 +111,7 @@ Version bumps: none (every Tier B id is new, at v1)
 Storage changes: none (player responses are not stored; new response kinds exist only during play)
 Dropped or deferred: W11 reveal mode deferred (optional in the brief; needs a check-as-you-go flow); nothing dropped
 Screenshots taken: none for the record yet (Phase 6); every new picture and interaction was checked at 1100–1280 px and 390 px (no sideways scroll, no page errors)
-Open questions for the owner: the ordering of W18/W19 (Tier C) after this checkpoint, and the Tier B decisions listed below (W11, W12, W16, W17)
+Open questions for the owner: the Tier B decisions listed below (W11, W12, W16, W17); the W18/W19 ordering was settled (kept)
 ```
 
 ```
@@ -172,7 +172,7 @@ Open questions for the owner: see below
 ```
 
 ## Known issues / decisions waiting for the owner
-- Order of W18/W19 vs G1–G3 (decision taken, reversible): the instruction for this run listed W16, W17, W18, W19, G1, G2, G3, then the Tier B checkpoint. The brief puts W18 (`wing.words`) and W19 (`wing.coins`) under **Tier C** (heading and the id list) and G1–G3 in Tier B, and says a tier must be fully done before the next starts. So G1–G3 were built right after W17, the Tier B checkpoint (W9–W17, G1–G3) is written after G3, and W18 and W19 follow as the first Tier C items, reported with the checkpoint. Every listed item is still built; only the order changed.
+- [resolved 2026-12-23 — the owner left it to my judgement; kept as below] Order of W18/W19 vs G1–G3: the instruction for this run listed W16, W17, W18, W19, G1, G2, G3, then the Tier B checkpoint. The brief puts W18 (`wing.words`) and W19 (`wing.coins`) under **Tier C** (heading and the id list) and G1–G3 in Tier B, and says a tier must be fully done before the next starts. So G1–G3 were built right after W17, the Tier B checkpoint (W9–W17, G1–G3) is written after G3, and W18 and W19 follow as the first Tier C items, reported with the checkpoint. Every listed item is still built; only the order changed.
 - W17 decision — a `ladder` interaction instead of `text`: the brief says `text` or `choice`, but "any valid ladder" cannot be a list of accepted strings, so the ladder is typed rung by rung and checked by rule (see docs/INTERACTIONS.md). Live marks show only letter counts; dictionary checks happen on submit.
 - W16 decision — "ways" for make-24 count rearrangements of + and × once (with − and ÷ folded in as their inverse parts). Two calculations that differ only by flipping signs in both a numerator and a denominator, such as (a − b) ÷ (c − d) and (b − a) ÷ (d − c), count as two ways; tier 4 needs exactly one way under this rule, so it is never more lenient than an algebraic rule would be.
 - W12 decision — given letters: short letter sums almost never have exactly one answer, so, as puzzle books do, some letters may be given — at most 3 at tier 1, 2 at tier 2 and 1 at tiers 3–4 — and always at least three letters are left to find. Given letters are stated in the rules, locked in the table and underlined in the pictures.
