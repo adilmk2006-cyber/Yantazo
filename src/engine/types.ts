@@ -400,7 +400,16 @@ export type Interaction =
   | GridEntryInteraction
   | GridShadeInteraction
   | MappingInteraction
-  | ExpressionInteraction;
+  | ExpressionInteraction
+  | LadderInteraction;
+
+/** A word ladder (W17): type the words between `from` and `to`; any valid ladder of at most `maxSteps` steps is right. */
+export interface LadderInteraction {
+  type: 'ladder';
+  from: string;
+  to: string;
+  maxSteps: number;
+}
 
 /** Build an expression from given numbers (W16 make-24); any valid expression reaching the target is right. */
 export interface ExpressionInteraction {
@@ -522,7 +531,9 @@ export type Answer =
   | { type: 'grid-shade'; solution: boolean[] }
   | { type: 'mapping'; solution: Record<string, string>; text?: { canonical: string; accepted: string[] } }
   /** One solution, for reveal; any valid expression is accepted. */
-  | { type: 'expression'; example: string };
+  | { type: 'expression'; example: string }
+  /** One shortest ladder, both ends included, for reveal; any valid ladder is accepted. */
+  | { type: 'ladder'; example: string[] };
 
 export type PlayerResponse =
   | { type: 'choice'; id: string; viaFallback?: boolean }
@@ -540,7 +551,9 @@ export type PlayerResponse =
   | { type: 'grid-shade'; cells: ('on' | 'off' | null)[] }
   /** The table as filled in, and the plaintext if one was typed. */
   | { type: 'mapping'; map: Record<string, string | null>; text?: string }
-  | { type: 'expression'; text: string };
+  | { type: 'expression'; text: string }
+  /** The words typed between the two ends (blanks ignored). */
+  | { type: 'ladder'; rungs: string[] };
 
 export interface Explanation {
   /** Human readable statement of the correct answer. */

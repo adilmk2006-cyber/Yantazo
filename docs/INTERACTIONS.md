@@ -227,6 +227,29 @@ typed only, so it never reveals a solution. A wrong submission names the
 reason ("it makes 22, not 24", "÷ is not allowed in this puzzle", "it must use
 … each once").
 
+### `ladder` — word ladders (any valid answer) *(built, W17)*
+
+```ts
+interaction: { type: 'ladder'; from: string; to: string; maxSteps: number }
+answer:   { type: 'ladder'; example: string[] }   // one shortest ladder, both ends included, for reveal
+response: { type: 'ladder'; rungs: string[] }     // the words typed between the ends; blanks skipped
+```
+
+Added for W17 (the brief allowed `text`, but a typed ladder needs rung-by-rung
+checking, not a list of accepted strings). Correct when every rung is a word
+(`codes/ladder.ts` `isRung`: the dictionary without capitalised names), each
+step changes exactly one letter, no word repeats, and there are at most
+`maxSteps` steps. `wrongResponse` drops the last rung (the final step then
+changes two or more letters).
+
+UI (`ui/play/LadderInput.tsx`): the start word, one box per possible rung
+(`maxSteps − 1`), the end word, in a list labelled "Ladder from A to B". Each
+box is marked live, with a ✓/✗ symbol and words (and a dashed border when
+off), by what the letters alone show: the length, and how many letters changed
+from the word above. Dictionary membership is only judged on submit, so the
+input never hints at which words exist. The result names the first broken
+rung ("ZZZZ is not in the word list", "COT → DOG changes 2 letters").
+
 ### `moves` — river crossings, torch bridge (any valid answer)
 
 ```ts

@@ -18,6 +18,8 @@ import { GridShadeInput } from './GridShade';
 import { SuspectGridInput } from './SuspectGrid';
 import { SumBench } from './SumBench';
 import { ExpressionInput } from './ExpressionInput';
+import { LadderInput } from './LadderInput';
+import { judgeLadder } from '../../engine/codes/ladder';
 import { judge } from '../../engine/curios/make24';
 import { CipherBench } from './CipherBench';
 import { symbolName } from '../../engine/codes/describe';
@@ -65,6 +67,8 @@ function isComplete(p: Puzzle, r: PlayerResponse | null): boolean {
       return r.cells.some((m) => m === 'on');
     case 'expression':
       return !!r.text.trim();
+    case 'ladder':
+      return r.rungs.some((x) => x.trim());
     case 'mapping': {
       // a typed message, or a full table
       if (r.text?.trim()) return true;
@@ -428,6 +432,8 @@ export function AnswerInput({ puzzle, value, onChange, disabled, hintsEnabled = 
     case 'grid-shade':
       if (it.people) return <SuspectGridInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
       return <GridShadeInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
+    case 'ladder':
+      return <LadderInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'expression':
       return <ExpressionInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'mapping':
@@ -515,6 +521,12 @@ function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
       if (!wrong.length) return `the grid below — all ${open} cells you filled are right.`;
       const names = wrong.map((i) => gridCellName(i, it.cols));
       return `the grid below — ${wrong.length} of ${open} cells are wrong or empty (${names.length > 8 ? `${names.slice(0, 8).join(', ')} …` : names.join(', ')}), each marked with a cross.`;
+    }
+    case 'ladder': {
+      if (it.type !== 'ladder') return null;
+      const j = judgeLadder(it.from, it.to, r.rungs, it.maxSteps);
+      const words = [it.from, ...r.rungs.map((x) => x.trim()).filter(Boolean), it.to].map((w) => w.toUpperCase());
+      return `${words.join(' → ')}${j.ok ? ` — ${words.length - 1} steps, every rung a word.` : ` — ${j.reason}.`}`;
     }
     case 'expression': {
       if (it.type !== 'expression') return null;

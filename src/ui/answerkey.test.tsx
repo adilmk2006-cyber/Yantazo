@@ -322,6 +322,18 @@ function play(p: Puzzle, viaFallback = false) {
       methods.set(`${p.generator} ${p.interaction.type}`, 'picture shaded by keyboard from the solution picture');
       break;
     }
+    case 'ladder': {
+      // Type each rung of the example ladder from the explanation into its box.
+      if (it.type !== 'ladder') throw new Error('bad interaction');
+      const m = /^One ladder: (.+) \((\d+) steps\)\.$/.exec(p.explanation.answer);
+      if (!m) throw new Error(`${p.id}: no ladder in the explanation`);
+      const words = m[1].split(' → ').map((x) => x.toLowerCase());
+      expect(words[0]).toBe(it.from);
+      expect(words[words.length - 1]).toBe(it.to);
+      words.slice(1, -1).forEach((w, i) => fireEvent.change(within(area).getByRole('textbox', { name: new RegExp(`^Word after step ${i + 1}(,|$)`) }), { target: { value: w } }));
+      methods.set(`${p.generator} ${p.interaction.type}`, 'rungs typed from the ladder in the explanation');
+      break;
+    }
     case 'expression': {
       // Build the calculation from the explanation with the on-screen keys (numbers, signs and brackets).
       if (it.type !== 'expression') throw new Error('bad interaction');

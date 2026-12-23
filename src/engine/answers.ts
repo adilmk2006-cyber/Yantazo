@@ -4,6 +4,7 @@
  * with a small typo tolerance. Anything the system cannot judge reliably is
  * handed back to the player for self-comparison instead of being guessed.
  */
+import { judgeLadder } from './codes/ladder';
 import { judge } from './curios/make24';
 import type { CheckResult, PlayerResponse, Puzzle } from './types';
 
@@ -145,6 +146,12 @@ export function checkResponse(p: Puzzle, r: PlayerResponse): CheckResult {
       const right = open.filter((i) => r.cells[i] === a.solution[i]).length;
       return { correct: right === open.length, score: open.length ? right / open.length : 1, detail: `${right} of ${open.length} cells correct` };
     }
+    case 'ladder': {
+      const it = p.interaction;
+      if (a.type !== 'ladder' || it.type !== 'ladder') return result(false);
+      const j = judgeLadder(it.from, it.to, r.rungs, it.maxSteps);
+      return { correct: j.ok, score: j.ok ? 1 : 0, detail: j.ok ? 'a valid ladder' : `not yet: ${j.reason}` };
+    }
     case 'expression': {
       const it = p.interaction;
       if (a.type !== 'expression' || it.type !== 'expression') return result(false);
@@ -206,6 +213,8 @@ export function correctResponse(p: Puzzle): PlayerResponse {
       return { type: 'mapping', map: { ...a.solution } };
     case 'expression':
       return { type: 'expression', text: a.example };
+    case 'ladder':
+      return { type: 'ladder', rungs: a.example.slice(1, -1) };
   }
 }
 
@@ -260,6 +269,11 @@ export function wrongResponse(p: Puzzle): PlayerResponse | null {
       const i = it.givens.findIndex((g) => g === null);
       cells[i] = it.symbols.find((x) => x !== a.solution[i]) ?? null;
       return { type: 'grid-entry', cells };
+    }
+    case 'ladder': {
+      // the right ladder with its last rung left out: the final step changes two or more letters
+      if (a.example.length < 4) return null;
+      return { type: 'ladder', rungs: a.example.slice(1, -2) };
     }
     case 'expression': {
       // every number added up (or, if that happens to hit the target, multiplied)

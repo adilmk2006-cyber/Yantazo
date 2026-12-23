@@ -3,6 +3,7 @@
  * `validatePuzzle` before it can be shown; generator-specific verifiers
  * re-derive the answer independently from the hidden rule data.
  */
+import { judgeLadder } from './codes/ladder';
 import { judge } from './curios/make24';
 import type { GeneratorDef } from './generator';
 import type { Puzzle } from './types';
@@ -196,6 +197,19 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
       for (let r = 0; r < it.rows; r++) if (runs(ans.solution.slice(r * it.cols, (r + 1) * it.cols)).join() !== it.rowClues[r].join()) fail(`row ${r + 1} clue does not describe the picture`);
       for (let c = 0; c < it.cols; c++) if (runs(Array.from({ length: it.rows }, (_, r) => ans.solution[r * it.cols + c])).join() !== it.colClues[c].join()) fail(`column ${c + 1} clue does not describe the picture`);
       if (!ans.solution.some(Boolean)) fail('an empty picture');
+      break;
+    }
+    case 'ladder': {
+      if (ans.type !== 'ladder') {
+        fail('ladder interaction needs a ladder answer');
+        break;
+      }
+      if (it.from.length !== it.to.length) fail('the two ends differ in length');
+      if (ans.example[0] !== it.from || ans.example[ans.example.length - 1] !== it.to) fail('the example does not run from end to end');
+      const j = judgeLadder(it.from, it.to, ans.example.slice(1, -1), it.maxSteps);
+      if (!j.ok) fail(`the example is not a valid ladder: ${j.reason}`);
+      const mid = ans.example.slice(1, -1);
+      if (mid.length && mid.every((w) => new RegExp(`\\b${w}\\b`, 'i').test(hintText))) fail('the hints spell out the whole ladder');
       break;
     }
     case 'expression': {
