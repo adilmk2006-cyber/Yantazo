@@ -4409,3 +4409,90 @@ input.sb-in:focus-visible {
   stroke: var(--ink);
   stroke-width: 1.6;
 }
+
+/* ---------- payoff matrices (G2) ---------- */
+.viz-payoff {
+  margin: 0;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.pf-table {
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.pf-key {
+  caption-side: bottom;
+  text-align: left;
+  font-size: 0.82rem;
+  color: var(--muted);
+  padding-top: 6px;
+}
+.pf-table th {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  text-align: center;
+}
+.pf-table th[scope='row'] {
+  text-align: right;
+}
+.pf-corner {
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.pf-who-row,
+.pf-who-col {
+  display: block;
+}
+.pf-cell {
+  position: relative;
+  width: 74px;
+  height: 58px;
+  min-width: 64px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--panel-ink);
+}
+.pf-r {
+  position: absolute;
+  left: 9px;
+  bottom: 6px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.pf-c {
+  position: absolute;
+  right: 9px;
+  top: 5px;
+  font-size: 1.05rem;
+  font-style: italic;
+}
+.pf-cell.is-ring {
+  border: 4px double var(--ink);
+}
+.pf-stable {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+.pf-table .is-struck {
+  text-decoration: line-through;
+}
+.pf-cell.is-out {
+  opacity: 0.45;
+  background-image: repeating-linear-gradient(135deg, transparent 0 7px, var(--line-2) 7px 8px);
+}
+.pf-tag {
+  font-size: 0.7rem;
+  font-weight: 400;
+  text-decoration: none;
+  display: inline-block;
+}

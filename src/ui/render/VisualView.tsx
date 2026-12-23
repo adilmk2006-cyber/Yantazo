@@ -12,6 +12,7 @@ import { SumView } from './SumView';
 import { IconArrayView } from './IconArray';
 import { ClockFace } from './ClockFace';
 import { HeapsView } from './HeapsView';
+import { PayoffTable } from './PayoffTable';
 import { CalendarMonth } from './CalendarMonth';
 import { NumGridView } from './NumGrid';
 import { PixelsView } from './Pixels';
@@ -364,6 +365,8 @@ export function VisualView({ v, size = 'md', label }: { v: Visual; size?: Visual
       return <ClockFace v={v} label={label} />;
     case 'heaps':
       return <HeapsView v={v} label={label} />;
+    case 'payoff':
+      return <PayoffTable v={v} label={label} />;
     case 'calendar':
       return <CalendarMonth v={v} label={label} />;
     case 'text':

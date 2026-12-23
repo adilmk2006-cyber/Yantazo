@@ -180,6 +180,7 @@ export type Visual =
   | IconArrayVisual
   | ClockVisual
   | HeapsVisual
+  | PayoffVisual
   | CalendarVisual;
 
 /** An analogue clock face (W15). */
@@ -190,6 +191,22 @@ export interface HeapsVisual {
   skin: 'counters' | 'coins' | 'matchsticks' | 'stones';
   /** Counters just removed, drawn hollow and crossed (by shape, not colour). */
   taken?: number[];
+}
+
+/** A payoff matrix (G2): the row player picks a row, the column player a column; each box is [row payoff, column payoff]. */
+export interface PayoffVisual {
+  kind: 'payoff';
+  rowPlayer: string;
+  colPlayer: string;
+  rows: string[];
+  cols: string[];
+  pay: [number, number][][];
+  /** What the numbers are ("points", "profit in £100s"). */
+  unit: string;
+  /** Boxes ringed in the answer (stable outcomes), marked by a double border and the word "stable". */
+  ring?: [number, number][];
+  /** Strategies crossed out after elimination, marked by strike-through and the word "removed". */
+  struck?: { rows: number[]; cols: number[] };
 }
 
 export interface ClockVisual {

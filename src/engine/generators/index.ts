@@ -41,6 +41,7 @@ import { wingCalendar } from './wing/calendar';
 import { wingMake24 } from './wing/make24';
 import { wingLadder } from './wing/ladder';
 import { gameNim } from './games/nim';
+import { gameMatrix } from './games/matrix';
 import { wingSkyscrapers } from './wing/skyscrapers';
 import { wingSudoku } from './wing/sudoku';
 
@@ -99,4 +100,5 @@ export const GENERATORS: GeneratorDef[] = [
   wingMake24,
   wingLadder,
   gameNim,
+  gameMatrix,
 ];
