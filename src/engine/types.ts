@@ -224,6 +224,7 @@ export type Visual =
   | DuelVisual
   | HatsVisual
   | StackVisual
+  | LatticeVisual
   | CalendarVisual;
 
 /** An analogue clock face (W15). */
@@ -347,6 +348,16 @@ export interface DuelVisual {
   order: number[];
   /** In answers: each shooter's chance of surviving. */
   survive?: string[];
+}
+
+/** Line figures on a dot lattice (E5): square (points (i, j)) or triangular (axial (q, r)); `highlight` segments are drawn thick and dashed. */
+export interface LatticeVisual {
+  kind: 'lattice';
+  lattice: 'square' | 'tri';
+  /** Square: n × n points; triangular: a triangle of side n. */
+  n: number;
+  segments: [[number, number], [number, number]][];
+  highlight?: [[number, number], [number, number]][];
 }
 
 /** A stack of cubes (E4): heights[y][x] cubes on floor square x (left to right), y (back to front); drawn from the front-right corner. */

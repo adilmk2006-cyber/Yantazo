@@ -5121,3 +5121,27 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
   letter-spacing: 0.08em;
   fill: var(--muted);
 }
+
+/* ---------- embedded figures (E5) ---------- */
+.viz-lattice {
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.lt-dot {
+  fill: var(--muted);
+}
+.lt-seg {
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.lt-hl {
+  stroke: var(--accent, #4fd1ff);
+  stroke-width: 5;
+  stroke-dasharray: 4 3;
+  stroke-linecap: butt;
+  opacity: 0.9;
+}
