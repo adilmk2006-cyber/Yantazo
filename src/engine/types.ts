@@ -460,7 +460,16 @@ export type Interaction =
   | GridShadeInteraction
   | MappingInteraction
   | ExpressionInteraction
-  | LadderInteraction;
+  | LadderInteraction
+  | MovesInteraction;
+
+/** River crossings and the torch bridge (W20): a list of crossings; any list that keeps the rules and gets everyone across within the limit is right. */
+export interface MovesInteraction {
+  type: 'moves';
+  spec: import('./curios/river').RiverSpec;
+  /** Most crossings allowed (boats) or most minutes (torch). */
+  limit: number;
+}
 
 /** A word ladder (W17): type the words between `from` and `to`; any valid ladder of at most `maxSteps` steps is right. */
 export interface LadderInteraction {
@@ -592,7 +601,9 @@ export type Answer =
   /** One solution, for reveal; any valid expression is accepted. */
   | { type: 'expression'; example: string }
   /** One shortest ladder, both ends included, for reveal; any valid ladder is accepted. */
-  | { type: 'ladder'; example: string[] };
+  | { type: 'ladder'; example: string[] }
+  /** One best list of crossings (item ids per crossing), and its count or time. */
+  | { type: 'moves'; example: string[][]; best: number };
 
 export type PlayerResponse =
   | { type: 'choice'; id: string; viaFallback?: boolean }
@@ -612,7 +623,8 @@ export type PlayerResponse =
   | { type: 'mapping'; map: Record<string, string | null>; text?: string }
   | { type: 'expression'; text: string }
   /** The words typed between the two ends (blanks ignored). */
-  | { type: 'ladder'; rungs: string[] };
+  | { type: 'ladder'; rungs: string[] }
+  | { type: 'moves'; moves: string[][] };
 
 export interface Explanation {
   /** Human readable statement of the correct answer. */

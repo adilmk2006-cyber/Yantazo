@@ -4,6 +4,7 @@
  * with a small typo tolerance. Anything the system cannot judge reliably is
  * handed back to the player for self-comparison instead of being guessed.
  */
+import { judgeMoves } from './curios/river';
 import { judgeLadder } from './codes/ladder';
 import { judge } from './curios/make24';
 import type { CheckResult, PlayerResponse, Puzzle } from './types';
@@ -146,6 +147,12 @@ export function checkResponse(p: Puzzle, r: PlayerResponse): CheckResult {
       const right = open.filter((i) => r.cells[i] === a.solution[i]).length;
       return { correct: right === open.length, score: open.length ? right / open.length : 1, detail: `${right} of ${open.length} cells correct` };
     }
+    case 'moves': {
+      const it = p.interaction;
+      if (a.type !== 'moves' || it.type !== 'moves') return result(false);
+      const j = judgeMoves(it.spec, r.moves, it.limit);
+      return { correct: j.ok, score: j.ok ? 1 : 0, detail: j.ok ? 'everyone across' : `not yet: ${j.reason}` };
+    }
     case 'ladder': {
       const it = p.interaction;
       if (a.type !== 'ladder' || it.type !== 'ladder') return result(false);
@@ -215,6 +222,8 @@ export function correctResponse(p: Puzzle): PlayerResponse {
       return { type: 'expression', text: a.example };
     case 'ladder':
       return { type: 'ladder', rungs: a.example.slice(1, -1) };
+    case 'moves':
+      return { type: 'moves', moves: a.example.map((g) => g.slice()) };
   }
 }
 
@@ -270,6 +279,9 @@ export function wrongResponse(p: Puzzle): PlayerResponse | null {
       cells[i] = it.symbols.find((x) => x !== a.solution[i]) ?? null;
       return { type: 'grid-entry', cells };
     }
+    case 'moves':
+      // the best plan without its last crossing: someone is left behind
+      return { type: 'moves', moves: a.example.slice(0, -1).map((g) => g.slice()) };
     case 'ladder': {
       // the right ladder with its last rung left out: the final step changes two or more letters
       if (a.example.length < 4) return null;

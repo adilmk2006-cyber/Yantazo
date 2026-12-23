@@ -250,18 +250,31 @@ from the word above. Dictionary membership is only judged on submit, so the
 input never hints at which words exist. The result names the first broken
 rung ("ZZZZ is not in the word list", "COT → DOG changes 2 letters").
 
-### `moves` — river crossings, torch bridge (any valid answer)
+### `moves` — river crossings, torch bridge (any valid answer) *(built, W20)*
 
 ```ts
-interaction: { type: 'moves'; puzzle: MovesSpec; limit: { moves?: number; time?: number } }
-answer:   { type: 'moves'; example: Move[]; best: number }
-response: { type: 'moves'; moves: Move[] }
+interaction: { type: 'moves'; spec: RiverSpec; limit: number }        // crossings, or minutes for the torch
+answer:   { type: 'moves'; example: string[][]; best: number }       // item ids per crossing
+response: { type: 'moves'; moves: string[][] }
 ```
 
-`MovesSpec` describes items, capacity, who can row, "X eats Y" rules or
-crossing times. The checker simulates the moves: valid when the goal is reached
-with no rule broken within the stated limit. The optimum (`best`) comes from a
-BFS/Dijkstra search, cross-checked in tests by an independent search.
+`RiverSpec` (`curios/river.ts`) has a kind — escort ("X harms Y" without the
+escort), outnumber, couples or torch — the items (who can row, crossing
+times, groups), the capacity and the clash list. The checker (`judgeMoves`)
+replays the moves: valid when everyone is across with no rule broken within
+the limit; it names the first broken rule. The optimum (`best`) comes from a
+Dijkstra/BFS search, re-checked in `verify()` by a level-by-level search (or
+repeated relaxation for the torch) and in tests by an independent model.
+`wrongResponse` drops the last crossing.
+
+UI (`ui/play/RiverInput.tsx`): the two banks as groups, the one with the boat
+or lantern marked with a double border and in words; a toggle button
+(`aria-pressed`) per person or thing on that bank; "Cross the river/bridge
+(names)" (disabled with the reason spoken when the boat rule is broken),
+"Undo last crossing", a numbered list of crossings (→ / ←), and a polite live
+line with the count or minutes so far, the reason when a crossing breaks a
+bank rule, or "Everyone is across" — all rules are stated, so this gives
+nothing away. Banks stack on narrow screens.
 
 ### `groups` — word grouping (conditional), card sorting
 

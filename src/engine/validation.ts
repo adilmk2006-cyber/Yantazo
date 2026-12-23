@@ -3,6 +3,7 @@
  * `validatePuzzle` before it can be shown; generator-specific verifiers
  * re-derive the answer independently from the hidden rule data.
  */
+import { judgeMoves } from './curios/river';
 import { judgeLadder } from './codes/ladder';
 import { judge } from './curios/make24';
 import type { GeneratorDef } from './generator';
@@ -197,6 +198,17 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
       for (let r = 0; r < it.rows; r++) if (runs(ans.solution.slice(r * it.cols, (r + 1) * it.cols)).join() !== it.rowClues[r].join()) fail(`row ${r + 1} clue does not describe the picture`);
       for (let c = 0; c < it.cols; c++) if (runs(Array.from({ length: it.rows }, (_, r) => ans.solution[r * it.cols + c])).join() !== it.colClues[c].join()) fail(`column ${c + 1} clue does not describe the picture`);
       if (!ans.solution.some(Boolean)) fail('an empty picture');
+      break;
+    }
+    case 'moves': {
+      if (ans.type !== 'moves') {
+        fail('moves interaction needs a moves answer');
+        break;
+      }
+      const j = judgeMoves(it.spec, ans.example, it.limit);
+      if (!j.ok) fail(`the example plan fails: ${j.reason}`);
+      if (j.total !== ans.best) fail('the example plan is not the best one');
+      if (it.limit < ans.best) fail('the limit is below the best possible');
       break;
     }
     case 'ladder': {

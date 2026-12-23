@@ -322,6 +322,20 @@ function play(p: Puzzle, viaFallback = false) {
       methods.set(`${p.generator} ${p.interaction.type}`, 'picture shaded by keyboard from the solution picture');
       break;
     }
+    case 'moves': {
+      // Play the plan from the explanation with the on-screen buttons: pick who goes, then cross.
+      if (it.type !== 'moves') throw new Error('bad interaction');
+      const m = /^One way in (\d+) (?:crossings|minutes): (.+)\.$/.exec(p.explanation.answer);
+      if (!m) throw new Error(`${p.id}: no plan in the explanation`);
+      const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      for (const group of m[2].split('; ')) {
+        for (const name of group.split(' and ')) fireEvent.click(within(area).getByRole('button', { name: new RegExp(`^${esc(name)}( \\(\\d+ min\\))?$`) }));
+        fireEvent.click(within(area).getByRole('button', { name: /^Cross the (river|bridge)/ }));
+      }
+      expect(within(area).getByText(/^Everyone is across/)).toBeTruthy();
+      methods.set(`${p.generator} ${p.interaction.type}`, 'plan from the explanation played with the on-screen buttons');
+      break;
+    }
     case 'ladder': {
       // Type each rung of the example ladder from the explanation into its box.
       if (it.type !== 'ladder') throw new Error('bad interaction');

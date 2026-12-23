@@ -19,6 +19,8 @@ import { SuspectGridInput } from './SuspectGrid';
 import { SumBench } from './SumBench';
 import { ExpressionInput } from './ExpressionInput';
 import { LadderInput } from './LadderInput';
+import { RiverInput } from './RiverInput';
+import { judgeMoves } from '../../engine/curios/river';
 import { ScaleSandbox } from './ScaleSandbox';
 import { judgeLadder } from '../../engine/codes/ladder';
 import { judge } from '../../engine/curios/make24';
@@ -70,6 +72,8 @@ function isComplete(p: Puzzle, r: PlayerResponse | null): boolean {
       return !!r.text.trim();
     case 'ladder':
       return r.rungs.some((x) => x.trim());
+    case 'moves':
+      return r.moves.length > 0;
     case 'mapping': {
       // a typed message, or a full table
       if (r.text?.trim()) return true;
@@ -433,6 +437,8 @@ export function AnswerInput({ puzzle, value, onChange, disabled, hintsEnabled = 
     case 'grid-shade':
       if (it.people) return <SuspectGridInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
       return <GridShadeInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
+    case 'moves':
+      return <RiverInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'ladder':
       return <LadderInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'expression':
@@ -522,6 +528,12 @@ function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
       if (!wrong.length) return `the grid below — all ${open} cells you filled are right.`;
       const names = wrong.map((i) => gridCellName(i, it.cols));
       return `the grid below — ${wrong.length} of ${open} cells are wrong or empty (${names.length > 8 ? `${names.slice(0, 8).join(', ')} …` : names.join(', ')}), each marked with a cross.`;
+    }
+    case 'moves': {
+      if (it.type !== 'moves') return null;
+      const j = judgeMoves(it.spec, r.moves, it.limit);
+      const nm = (id: string) => it.spec.items.find((x) => x.id === id)?.name ?? id;
+      return `${r.moves.map((g, k) => `${k % 2 ? '←' : '→'} ${g.map(nm).join(' and ')}`).join('; ')}${j.ok ? ` — everyone across in ${j.total} ${it.spec.kind === 'torch' ? 'minutes' : 'crossings'}.` : ` — ${j.reason}.`}`;
     }
     case 'ladder': {
       if (it.type !== 'ladder') return null;
