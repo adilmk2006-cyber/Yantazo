@@ -13,6 +13,7 @@ import { IconArrayView } from './IconArray';
 import { ClockFace } from './ClockFace';
 import { HeapsView } from './HeapsView';
 import { PayoffTable } from './PayoffTable';
+import { GameTree } from './GameTree';
 import { CalendarMonth } from './CalendarMonth';
 import { NumGridView } from './NumGrid';
 import { PixelsView } from './Pixels';
@@ -367,6 +368,8 @@ export function VisualView({ v, size = 'md', label }: { v: Visual; size?: Visual
       return <HeapsView v={v} label={label} />;
     case 'payoff':
       return <PayoffTable v={v} label={label} />;
+    case 'game-tree':
+      return <GameTree v={v} label={label} />;
     case 'calendar':
       return <CalendarMonth v={v} label={label} />;
     case 'text':

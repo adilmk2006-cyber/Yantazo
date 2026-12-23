@@ -1,5 +1,5 @@
 /** Screen-reader descriptions of the Games room pictures. */
-import type { HeapsVisual, PayoffVisual } from '../types';
+import type { GameTreeNodeV, GameTreeVisual, HeapsVisual, PayoffVisual } from '../types';
 import { LETTERS, SKINS } from './nim';
 
 export function describeHeaps(v: HeapsVisual): string {
@@ -17,4 +17,13 @@ export function describePayoff(v: PayoffVisual): string {
   const boxes = v.rows.flatMap((rn, r) => v.cols.map((cn, c) => `${rn} with ${cn}: ${v.rowPlayer} ${v.pay[r][c][0]}, ${v.colPlayer} ${v.pay[r][c][1]}${ring.has(`${r},${c}`) ? ' (stable)' : ''}`));
   const struck = v.struck && (v.struck.rows.length || v.struck.cols.length) ? ` Removed: ${[...v.struck.rows.map((r) => v.rows[r]), ...v.struck.cols.map((c) => v.cols[c])].join(', ')}.` : '';
   return `Payoff table in ${v.unit}: ${v.rowPlayer} picks a row (${v.rows.join(' or ')}), ${v.colPlayer} picks a column (${v.cols.join(' or ')}). ${boxes.join('; ')}.${struck}`;
+}
+
+export function describeTree(v: GameTreeVisual): string {
+  const go = (n: GameTreeNodeV): string => {
+    if (n.payoff) return `${v.players[0]} ${n.payoff[0]}, ${v.players[1]} ${n.payoff[1]}`;
+    const pick = v.chosen?.[n.id];
+    return `${v.players[n.player!]} chooses: ${n.moves!.map((m, i) => `${m.action}${pick === i ? ' (chosen)' : ''} → ${go(m.to)}`).join('; or ')}`;
+  };
+  return `Game tree. ${go(v.root)}.`;
 }

@@ -181,6 +181,7 @@ export type Visual =
   | ClockVisual
   | HeapsVisual
   | PayoffVisual
+  | GameTreeVisual
   | CalendarVisual;
 
 /** An analogue clock face (W15). */
@@ -207,6 +208,26 @@ export interface PayoffVisual {
   ring?: [number, number][];
   /** Strategies crossed out after elimination, marked by strike-through and the word "removed". */
   struck?: { rows: number[]; cols: number[] };
+}
+
+export interface GameTreeNodeV {
+  id: string;
+  /** 0 = first player, 1 = second player (decision nodes only). */
+  player?: 0 | 1;
+  moves?: { action: string; to: GameTreeNodeV }[];
+  /** Leaves: [first player's payoff, second player's payoff]. */
+  payoff?: [number, number];
+}
+
+/** A small game tree (G3): decision nodes with the mover's name, moves labelled, payoffs at the leaves. */
+export interface GameTreeVisual {
+  kind: 'game-tree';
+  players: [string, string];
+  root: GameTreeNodeV;
+  /** Centipede games are drawn along one line; other trees layer by depth. */
+  layout?: 'line' | 'layers';
+  /** In the answer: the move chosen at each decision node (node id → move index), drawn heavier, doubled and ticked. */
+  chosen?: Record<string, number>;
 }
 
 export interface ClockVisual {
@@ -590,6 +611,8 @@ export interface Explanation {
   rule: string;
   /** Step-by-step demonstration. */
   steps: string[];
+  /** A worked table shown with the steps (e.g. backward induction, one row per stage). */
+  table?: { headers: string[]; rows: string[][]; caption?: string };
   /** Why plausible alternatives fail. */
   alternatives: { label: string; reason: string; choiceId?: string }[];
   skills: Skill[];

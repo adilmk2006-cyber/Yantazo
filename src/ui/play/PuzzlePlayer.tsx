@@ -655,6 +655,7 @@ function ResultPanel({
             <VisualView v={ex.answerVisual} size="md" />
           </div>
         )}
+        {ex.table && <Blocks blocks={[{ type: 'table', headers: ex.table.headers, rows: ex.table.rows, caption: ex.table.caption, rowHeaders: true }]} />}
         {yourGrid && (
           <div className="grid-compare">
             <figure>
