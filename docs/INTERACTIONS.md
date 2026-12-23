@@ -318,7 +318,7 @@ aria-label generator in the engine (like `describeGlyph`) so labels are tested.
 | `clock` *(built)* | an analogue face at a time (whole minutes after 12:00; the hour hand between the numbers), optionally seen in a mirror (the whole face reflected, numbers and hands), optionally with the smaller angle between the hands shaded; described by `describeClock` ("A clock seen in a mirror: … the hands appear to show 2:35.") | W15 |
 | `calendar` *(built)* | a month grid, Monday first (year, month, weekday of the 1st, length), with marked days ringed and bold — never colour alone — and their reason in a key; described by `describeCalendar` ("January 2033: 31 days, starting on a Saturday. Sunday: the 2nd, 9th, …") | W15 |
 | `venn` | 2–3 sets, region labels, highlighted region | W24 |
-| `illusion` | Müller-Lyer, Ebbinghaus, Ponzo, Delboeuf, vertical–horizontal; optional post-answer ruler overlay | W23 |
+| `illusion` *(built)* | `ui/render/IllusionView.tsx`: Müller-Lyer, Ebbinghaus, Ponzo, Delboeuf and vertical–horizontal, drawn exactly from the stored sizes on a light card; the two compared parts carry `data-part` and `data-size` so tests measure the drawing itself. With `measure`, a ruler with ticks every 10 units and the size written on it appears under each part, sliding in unless motion is reduced (OS setting or the app's own); described by `describeIllusion` (and the measurements, once shown) | W23 |
 | `cards` | face values (Wason cards, playing cards) | W5, W6 |
 | `dice` | faces showing, optional highlight | W5 |
 | `doors` | n doors (also boxes, envelopes skins), opened/closed, revealed content | W5 |

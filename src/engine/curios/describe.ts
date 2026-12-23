@@ -99,3 +99,15 @@ export function describeBoard(v: import('../types').BoardVisual): string {
   const total = v.rows * v.cols - v.removed.length;
   return `A ${v.cols} by ${v.rows} chequered board, columns A to ${'ABCDEFGHIJ'[v.cols - 1]} and rows 1 to ${v.rows} from the bottom. Removed: ${v.removed.length ? v.removed.map(name).join(', ') : 'none'}. ${shadedCount} shaded and ${total - shadedCount} white squares remain.${v.dominoes ? ` Dominoes: ${v.dominoes.map(([a, b]) => `${name(a)}–${name(b)}`).join(', ')}.` : ''}${v.marked?.length ? ` ${v.markLabel ?? 'Marked'}: ${v.marked.map(name).join(', ')}.` : ''}`;
 }
+
+export function describeIllusion(v: import('../types').IllusionVisual): string {
+  const what: Record<typeof v.type, string> = {
+    'muller-lyer': 'Two horizontal lines: line A has arrowheads pointing inwards at both ends, line B has fins pointing outwards.',
+    ebbinghaus: 'Two circles: circle A is surrounded by large circles, circle B by small circles.',
+    ponzo: 'Two converging rails, like a railway going into the distance, with two horizontal bars across them: bar A near the top where the rails are close, bar B near the bottom.',
+    delboeuf: 'Two dots, each inside a ring: dot A sits in a ring that fits it closely, dot B in a much wider ring.',
+    'vertical-horizontal': 'An upside-down T: line A lies flat, line B stands up from its middle.',
+  };
+  const unit = v.type === 'ebbinghaus' || v.type === 'delboeuf' ? 'diameter' : 'length';
+  return `${what[v.type]}${v.measure ? ` Measured: A has ${unit} ${(v.type === 'ebbinghaus' || v.type === 'delboeuf' ? 2 : 1) * v.a}, B has ${unit} ${(v.type === 'ebbinghaus' || v.type === 'delboeuf' ? 2 : 1) * v.b}.` : ''}`;
+}

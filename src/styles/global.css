@@ -4804,3 +4804,83 @@ input.sb-in:focus-visible {
   font-size: 9px;
   fill: var(--muted);
 }
+
+/* ---------- illusions with rulers (W23) ---------- */
+.viz-illusion {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  display: block;
+  background: #f4f1e8;
+  border-radius: 10px;
+}
+.il-shape line,
+.il-shape path {
+  stroke: #111827;
+  stroke-width: 2.4;
+  fill: none;
+  stroke-linecap: round;
+}
+.il-shape .il-bar {
+  stroke-width: 4;
+}
+.il-target {
+  fill: #33415c;
+  stroke: none;
+}
+.il-context {
+  fill: #9aa6bf;
+}
+.il-ring {
+  fill: none;
+  stroke: #111827;
+  stroke-width: 2;
+}
+.il-context-lines line {
+  stroke: #6b7280;
+  stroke-width: 2;
+}
+.il-context-lines .il-sleeper {
+  stroke-width: 1.2;
+}
+.il-tag {
+  font-size: 13px;
+  font-weight: 700;
+  fill: #111827;
+  stroke: none;
+}
+.il-ruler rect {
+  fill: #fde68a;
+  stroke: #92400e;
+  stroke-width: 0.8;
+}
+.il-ruler line {
+  stroke: #92400e;
+  stroke-width: 0.8;
+}
+.il-ruler text {
+  font-size: 10px;
+  font-weight: 700;
+  fill: #111827;
+}
+.viz-illusion.is-measured .il-rulers {
+  animation: il-slide 0.9s ease-out both;
+}
+@keyframes il-slide {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) .viz-illusion.is-measured .il-rulers {
+    animation: none;
+  }
+}
+html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
+  animation: none;
+}

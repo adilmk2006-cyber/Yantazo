@@ -185,6 +185,7 @@ export type Visual =
   | ScaleVisual
   | GearsVisual
   | BoardVisual
+  | IllusionVisual
   | CalendarVisual;
 
 /** An analogue clock face (W15). */
@@ -265,6 +266,21 @@ export interface BoardVisual {
   /** Squares outlined and listed in words (a bottleneck, or the options to remove). */
   marked?: number[];
   markLabel?: string;
+}
+
+/**
+ * A size illusion (W23), drawn exactly from its geometry: `a` and `b` are the
+ * true lengths (or radii) of the two parts compared. With `measure`, rulers
+ * show the true sizes (in drawing units).
+ */
+export interface IllusionVisual {
+  kind: 'illusion';
+  type: 'muller-lyer' | 'ebbinghaus' | 'ponzo' | 'delboeuf' | 'vertical-horizontal';
+  a: number;
+  b: number;
+  /** The context: fin length (Müller-Lyer), surrounding circle radii (Ebbinghaus), ring radii (Delboeuf). */
+  context: number[];
+  measure?: boolean;
 }
 
 export interface ClockVisual {

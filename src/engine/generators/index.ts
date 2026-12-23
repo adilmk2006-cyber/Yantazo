@@ -45,6 +45,7 @@ import { wingCoins } from './wing/coins';
 import { wingRiver } from './wing/river';
 import { wingGears } from './wing/gears';
 import { wingDominoes } from './wing/dominoes';
+import { wingIllusion } from './wing/illusion';
 import { gameNim } from './games/nim';
 import { gameMatrix } from './games/matrix';
 import { gamePirates } from './games/pirates';
@@ -113,4 +114,5 @@ export const GENERATORS: GeneratorDef[] = [
   wingRiver,
   wingGears,
   wingDominoes,
+  wingIllusion,
 ];
