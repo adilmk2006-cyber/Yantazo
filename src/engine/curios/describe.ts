@@ -92,3 +92,10 @@ export function describeGears(v: import('../types').GearsVisual): string {
   const links = v.links.map((l) => `${v.gears[l.a].name} ${word[l.kind]} ${v.gears[l.b].name}`);
   return `Gears: ${parts.join('; ')}. ${links.join('; ')}.`;
 }
+
+export function describeBoard(v: import('../types').BoardVisual): string {
+  const name = (i: number) => `${'ABCDEFGHIJ'[i % v.cols]}${v.rows - Math.floor(i / v.cols)}`;
+  const shadedCount = Array.from({ length: v.rows * v.cols }, (_, i) => i).filter((i) => !v.removed.includes(i) && (Math.floor(i / v.cols) + (i % v.cols)) % 2 === 1).length;
+  const total = v.rows * v.cols - v.removed.length;
+  return `A ${v.cols} by ${v.rows} chequered board, columns A to ${'ABCDEFGHIJ'[v.cols - 1]} and rows 1 to ${v.rows} from the bottom. Removed: ${v.removed.length ? v.removed.map(name).join(', ') : 'none'}. ${shadedCount} shaded and ${total - shadedCount} white squares remain.${v.dominoes ? ` Dominoes: ${v.dominoes.map(([a, b]) => `${name(a)}–${name(b)}`).join(', ')}.` : ''}${v.marked?.length ? ` ${v.markLabel ?? 'Marked'}: ${v.marked.map(name).join(', ')}.` : ''}`;
+}

@@ -184,6 +184,7 @@ export type Visual =
   | GameTreeVisual
   | ScaleVisual
   | GearsVisual
+  | BoardVisual
   | CalendarVisual;
 
 /** An analogue clock face (W15). */
@@ -251,6 +252,19 @@ export interface GearsVisual {
   turns: ('cw' | 'acw' | 'jam' | null)[];
   /** Speeds written beside gears in answers ("40 turns a minute"). */
   speeds?: (string | null)[];
+}
+
+/** A chequered board with removed squares (W22); answers can show dominoes or mark a bottleneck. */
+export interface BoardVisual {
+  kind: 'board';
+  rows: number;
+  cols: number;
+  removed: number[];
+  /** Dominoes as pairs of squares (answers). */
+  dominoes?: [number, number][];
+  /** Squares outlined and listed in words (a bottleneck, or the options to remove). */
+  marked?: number[];
+  markLabel?: string;
 }
 
 export interface ClockVisual {

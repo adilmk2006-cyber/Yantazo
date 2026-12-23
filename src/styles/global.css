@@ -4761,3 +4761,46 @@ input.sb-in:focus-visible {
 .gr-crossed line {
   stroke-dasharray: 5 2;
 }
+
+/* ---------- domino boards (W22) ---------- */
+.viz-board {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.bd-sq rect:first-child {
+  fill: #e9e4d6;
+  stroke: #8a8577;
+  stroke-width: 0.6;
+}
+.bd-sq.is-dark rect:first-child {
+  fill: #7d8aa6;
+}
+.bd-hatch-line {
+  stroke: #3d4760;
+  stroke-width: 1.2;
+}
+.bd-hole rect {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-dasharray: 2 2;
+}
+.bd-hole path {
+  stroke: var(--muted);
+  stroke-width: 1.4;
+}
+.bd-domino {
+  fill: none;
+  stroke: #111827;
+  stroke-width: 2.6;
+}
+.bd-mark {
+  fill: none;
+  stroke: #111827;
+  stroke-width: 3;
+  stroke-dasharray: 4 2;
+}
+.bd-coord {
+  font-size: 9px;
+  fill: var(--muted);
+}
