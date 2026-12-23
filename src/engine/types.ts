@@ -223,6 +223,7 @@ export type Visual =
   | VennVisual
   | DuelVisual
   | HatsVisual
+  | StackVisual
   | CalendarVisual;
 
 /** An analogue clock face (W15). */
@@ -346,6 +347,12 @@ export interface DuelVisual {
   order: number[];
   /** In answers: each shooter's chance of surviving. */
   survive?: string[];
+}
+
+/** A stack of cubes (E4): heights[y][x] cubes on floor square x (left to right), y (back to front); drawn from the front-right corner. */
+export interface StackVisual {
+  kind: 'stack';
+  heights: number[][];
 }
 
 /** Hat puzzles (G6): people in a line (back first, facing the front) or a circle; hats shown by colour, letter and pattern, or hidden. */

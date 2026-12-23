@@ -5088,3 +5088,36 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
 .net-mark {
   fill: var(--ink);
 }
+
+/* ---------- cube stacks (E4) ---------- */
+.viz-stack {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.st-floor {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 0.8;
+}
+.st-cube polygon {
+  stroke: var(--bg, #0a0f1e);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+.st-top {
+  fill: #e8edf7;
+}
+.st-east {
+  fill: #8a97b4;
+}
+.st-south {
+  fill: #b8c3da;
+}
+.st-label {
+  font-size: 5.5px;
+  letter-spacing: 0.08em;
+  fill: var(--muted);
+}
