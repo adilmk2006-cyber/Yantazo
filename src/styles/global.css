@@ -4361,3 +4361,51 @@ input.sb-in:focus-visible {
   font-family: var(--mono, ui-monospace, monospace);
   letter-spacing: 0.12em;
 }
+
+/* ---------- take-away heaps (G1) ---------- */
+.viz-heaps {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.hp-label {
+  font-weight: 700;
+  font-size: 15px;
+  fill: var(--ink);
+}
+.hp-empty {
+  font-size: 12px;
+  fill: var(--muted);
+  font-style: italic;
+}
+.hp-item circle,
+.hp-item ellipse,
+.hp-item rect {
+  fill: var(--sky, #8cc8ff);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.hp-coins .hp-rim {
+  fill: none;
+  stroke-dasharray: 2 2;
+}
+.hp-stones ellipse {
+  fill: var(--muted);
+}
+.hp-matchsticks rect {
+  fill: #e8c78a;
+}
+.hp-matchsticks .hp-head {
+  fill: #d9534f;
+}
+.hp-item.is-gone circle,
+.hp-item.is-gone ellipse,
+.hp-item.is-gone rect {
+  fill: none;
+  stroke-dasharray: 3 2;
+  opacity: 0.7;
+}
+.hp-cross {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}

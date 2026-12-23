@@ -317,7 +317,7 @@ aria-label generator in the engine (like `describeGlyph`) so labels are tested.
 | `river` | two banks, boat, tokens | W20 |
 | `icon-array` *(built)* | one icon per individual, up to 1,000, as a letter string in drawing order (H true alarm, M miss, F false alarm, Q quiet) with a column count; shape says alarm or not (triangle / circle), fill says real or not (filled / hollow), colour repeats both; a legend with counts; an optional caption when the icons are not the whole group; described by `describeIconArray` ("100 bags, one icon each: 13 forbidden item, beeped (true alarm); …") | W13 |
 | `lattice-figure` | segments on a square or triangular lattice | E5 |
-| `heaps` | Nim piles of counters, coins, matches | G1, G7 |
+| `heaps` *(built)* | one row per heap, lettered A–D with its count, drawn as counters, coins (dashed rim), matchsticks or stones; counters just taken are hollow and crossed (shape, not colour); described by `describeHeaps` ("3 bowls — bowl A: 3 stones; bowl B: 7 stones; …") | G1, G7 |
 | `payoff` | 2×2 or 3×3 matrix, row/column players, split payoffs | G2 |
 | `game-tree` | small extensive-form tree, players at nodes, payoffs at leaves | G3 |
 | `duel` | three shooters with hit chances | G4 |

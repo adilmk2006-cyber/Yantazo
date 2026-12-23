@@ -179,9 +179,19 @@ export type Visual =
   | SumVisual
   | IconArrayVisual
   | ClockVisual
+  | HeapsVisual
   | CalendarVisual;
 
 /** An analogue clock face (W15). */
+/** Heaps of counters for take-away games (G1): one row per heap, labelled A, B, …; `taken` greys out counters just removed. */
+export interface HeapsVisual {
+  kind: 'heaps';
+  heaps: number[];
+  skin: 'counters' | 'coins' | 'matchsticks' | 'stones';
+  /** Counters just removed, drawn hollow and crossed (by shape, not colour). */
+  taken?: number[];
+}
+
 export interface ClockVisual {
   kind: 'clock';
   /** The real time, in minutes after 12:00 (whole minutes). */
