@@ -7,6 +7,7 @@ import { lateralThinking } from './lateral';
 import { logicGrid } from './logic/grid';
 import { logicImplication } from './logic/implication';
 import { logicSyllogism } from './logic/syllogism';
+import { logicTwist } from './logic/twist';
 import { logicTruth } from './logic/truth';
 import { logicOrder, logicSchedule, logicSeating } from './logic/positional';
 import { obsChange, obsDifference, obsLocation, obsProperties, obsRecall, obsRecords } from './observation';
@@ -74,6 +75,7 @@ export const GENERATORS: GeneratorDef[] = [
   logicTruth,
   logicImplication,
   logicSyllogism,
+  logicTwist,
   spatialRotation,
   spatialFolding,
   spatialCube,

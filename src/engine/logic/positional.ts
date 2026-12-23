@@ -12,7 +12,7 @@ import { DAYS, pickNames } from './names';
 
 export type Geometry = 'line' | 'circle' | 'week';
 
-interface ThemeText {
+export interface ThemeText {
   id: string;
   geometry: Geometry;
   intro(names: string[], n: number, m: number): string;
@@ -210,7 +210,7 @@ export function makeConstraint(spec: ClueSpec, theme: ThemeText, names: string[]
 
 type ClueMaker = { kind: string; weight: number[]; make: () => ClueSpec[] };
 
-function clueFactory(theme: ThemeText, n: number, pos: number[], m: number): ClueMaker[] {
+export function clueFactory(theme: ThemeText, n: number, pos: number[], m: number): ClueMaker[] {
   const items = range(n);
   const pairs: [number, number][] = [];
   for (const a of items) for (const b of items) if (a !== b) pairs.push([a, b]);
@@ -259,11 +259,14 @@ function clueFactory(theme: ThemeText, n: number, pos: number[], m: number): Clu
   return makers;
 }
 
+/** The line themes (queue, tower, race, lockers). */
+export const LINE_THEME_IDS = LINE_THEMES.map((t) => t.id);
+
 export function themeById(id: string): ThemeText {
   return [...LINE_THEMES, CIRCLE_THEME, WEEK_THEME].find((t) => t.id === id)!;
 }
 
-function buildCsp(theme: ThemeText, names: string[], m: number, clues: Clue[]): Csp {
+export function buildCsp(theme: ThemeText, names: string[], m: number, clues: Clue[]): Csp {
   return {
     vars: names.map((name) => ({ name, domain: range(m) })),
     constraints: clues.map((c, i) => ({ ...c.constraint, clue: i + 1 })),
