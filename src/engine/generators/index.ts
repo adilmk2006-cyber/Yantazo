@@ -51,6 +51,7 @@ import { gameNim } from './games/nim';
 import { gameMatrix } from './games/matrix';
 import { gamePirates } from './games/pirates';
 import { gameTruel } from './games/truel';
+import { gameKnowledge } from './games/knowledge';
 import { wingSkyscrapers } from './wing/skyscrapers';
 import { wingSudoku } from './wing/sudoku';
 
@@ -119,4 +120,5 @@ export const GENERATORS: GeneratorDef[] = [
   wingIllusion,
   wingVenn,
   gameTruel,
+  gameKnowledge,
 ];
