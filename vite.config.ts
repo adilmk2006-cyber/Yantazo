@@ -65,9 +65,11 @@ export default defineConfig(({ mode }) =>
           // authored text (riddles, scenarios, pictures, the dictionary) apart from the engine code
           if (id.includes('/src/engine/content/')) return 'content';
           // the helpers everything shares, so the two engine chunks below never import each other
-          if (/\/src\/engine\/(util|rng|generator|wording|types)\.ts$/.test(id)) return 'engine-base';
+          if (/\/src\/engine\/(util|rng|generator|wording|types|chance\/frac)\.ts$/.test(id)) return 'engine-base';
+          // the Games & Strategy room's generators and solvers
+          if (/\/src\/engine\/(generators\/games|games)\//.test(id)) return 'games';
           // the Curiosity Wing's generators and solvers
-          if (/\/src\/engine\/(generators\/wing|generators\/games|grids|codes|chance|curios|games)\//.test(id)) return 'wing';
+          if (/\/src\/engine\/(generators\/wing|grids|codes|chance|curios)\//.test(id)) return 'wing';
           if (id.includes('/src/engine/')) return 'engine';
           return undefined;
         },

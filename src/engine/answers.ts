@@ -5,6 +5,7 @@
  * handed back to the player for self-comparison instead of being guessed.
  */
 import { judgeMoves } from './curios/river';
+import { judgePlay, losingFirstMove } from './games/play';
 import { judgeLadder } from './codes/ladder';
 import { judge } from './curios/make24';
 import type { CheckResult, PlayerResponse, Puzzle } from './types';
@@ -153,6 +154,13 @@ export function checkResponse(p: Puzzle, r: PlayerResponse): CheckResult {
       const j = judgeMoves(it.spec, r.moves, it.limit);
       return { correct: j.ok, score: j.ok ? 1 : 0, detail: j.ok ? 'everyone across' : `not yet: ${j.reason}` };
     }
+    case 'game-play': {
+      const it = p.interaction;
+      if (a.type !== 'game-play' || it.type !== 'game-play') return result(false);
+      const j = judgePlay(it.spec, r.moves, it.limit);
+      const score = j.yours ? j.good / j.yours : 0;
+      return { correct: j.ok, score, detail: `${j.ok ? 'you won' : `not won: ${j.reason}`} — ${j.good} of ${j.yours} moves left the computer a losing position` };
+    }
     case 'ladder': {
       const it = p.interaction;
       if (a.type !== 'ladder' || it.type !== 'ladder') return result(false);
@@ -224,6 +232,8 @@ export function correctResponse(p: Puzzle): PlayerResponse {
       return { type: 'ladder', rungs: a.example.slice(1, -1) };
     case 'moves':
       return { type: 'moves', moves: a.example.map((g) => g.slice()) };
+    case 'game-play':
+      return { type: 'game-play', moves: a.line.map((m) => [m[0], m[1]]) };
   }
 }
 
@@ -282,6 +292,13 @@ export function wrongResponse(p: Puzzle): PlayerResponse | null {
     case 'moves':
       // the best plan without its last crossing: someone is left behind
       return { type: 'moves', moves: a.example.slice(0, -1).map((g) => g.slice()) };
+    case 'game-play': {
+      // a first move that hands the computer a winning position (the generator makes sure one exists)
+      const it = p.interaction;
+      if (it.type !== 'game-play') return null;
+      const bad = losingFirstMove(it.spec);
+      return bad ? { type: 'game-play', moves: [bad] } : null;
+    }
     case 'ladder': {
       // the right ladder with its last rung left out: the final step changes two or more letters
       if (a.example.length < 4) return null;

@@ -336,6 +336,21 @@ function play(p: Puzzle, viaFallback = false) {
       methods.set(`${p.generator} ${p.interaction.type}`, 'plan from the explanation played with the on-screen buttons');
       break;
     }
+    case 'game-play': {
+      // Play your moves from the perfect game in the explanation: heap and amount by radio button, then "Make move".
+      if (it.type !== 'game-play') throw new Error('bad interaction');
+      const m = /^Win like this: (.+) — (?:making \d+|taking the last \w+)\.$/.exec(p.explanation.answer);
+      if (!m) throw new Error(`${p.id}: no game in the explanation`);
+      for (const seg of m[1].split('; ').filter((x) => x.startsWith('you '))) {
+        const mv = /^you (take|add) (\d+)(?: from heap ([A-D]))?$/.exec(seg)!;
+        if (mv[3]) fireEvent.click(within(area).getByRole('radio', { name: new RegExp(`^Heap ${mv[3]} `) }));
+        fireEvent.click(within(area).getByRole('radio', { name: new RegExp(`^${mv[1] === 'add' ? 'Add' : 'Take'} ${mv[2]}$`) }));
+        fireEvent.click(within(area).getByRole('button', { name: /^Make move/ }));
+      }
+      expect(within(area).getByText(/You win!$/)).toBeTruthy();
+      methods.set(`${p.generator} ${p.interaction.type}`, 'your moves from the perfect game in the explanation, played with the radio buttons');
+      break;
+    }
     case 'ladder': {
       // Type each rung of the example ladder from the explanation into its box.
       if (it.type !== 'ladder') throw new Error('bad interaction');

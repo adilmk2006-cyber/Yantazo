@@ -559,7 +559,15 @@ export type Interaction =
   | MappingInteraction
   | ExpressionInteraction
   | LadderInteraction
-  | MovesInteraction;
+  | MovesInteraction
+  | GamePlayInteraction;
+
+/** Play a take-away game against the computer (G7): you move first from a winning position; the computer replies perfectly. Win within `limit` of your moves. */
+export interface GamePlayInteraction {
+  type: 'game-play';
+  spec: import('./games/play').PlaySpec;
+  limit: number;
+}
 
 /** River crossings and the torch bridge (W20): a list of crossings; any list that keeps the rules and gets everyone across within the limit is right. */
 export interface MovesInteraction {
@@ -701,7 +709,9 @@ export type Answer =
   /** One shortest ladder, both ends included, for reveal; any valid ladder is accepted. */
   | { type: 'ladder'; example: string[] }
   /** One best list of crossings (item ids per crossing), and its count or time. */
-  | { type: 'moves'; example: string[][]; best: number };
+  | { type: 'moves'; example: string[][]; best: number }
+  /** Your moves in one perfect game, [heap, amount] each; any winning game is accepted. */
+  | { type: 'game-play'; line: [number, number][] };
 
 export type PlayerResponse =
   | { type: 'choice'; id: string; viaFallback?: boolean }
@@ -722,7 +732,9 @@ export type PlayerResponse =
   | { type: 'expression'; text: string }
   /** The words typed between the two ends (blanks ignored). */
   | { type: 'ladder'; rungs: string[] }
-  | { type: 'moves'; moves: string[][] };
+  | { type: 'moves'; moves: string[][] }
+  /** Your moves, [heap, amount] each; the computer's replies follow from them. */
+  | { type: 'game-play'; moves: [number, number][] };
 
 export interface Explanation {
   /** Human readable statement of the correct answer. */

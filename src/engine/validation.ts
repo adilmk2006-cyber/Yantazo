@@ -5,6 +5,7 @@
  */
 import { SKILLS } from './types';
 import { judgeMoves } from './curios/river';
+import { judgePlay, longestWin, losingFirstMove, wins } from './games/play';
 import { judgeLadder } from './codes/ladder';
 import { judge } from './curios/make24';
 import type { GeneratorDef } from './generator';
@@ -211,6 +212,19 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
       if (!j.ok) fail(`the example plan fails: ${j.reason}`);
       if (j.total !== ans.best) fail('the example plan is not the best one');
       if (it.limit < ans.best) fail('the limit is below the best possible');
+      break;
+    }
+    case 'game-play': {
+      if (ans.type !== 'game-play') {
+        fail('game-play interaction needs a game-play answer');
+        break;
+      }
+      if (!wins(it.spec, it.spec.heaps)) fail('you do not start from a winning position');
+      const j = judgePlay(it.spec, ans.line, it.limit);
+      if (!j.ok) fail(`the example game is not a win: ${j.reason}`);
+      if (j.good !== j.yours) fail('the example game has a move that is not winning');
+      if (it.limit < longestWin(it.spec)) fail('the move limit is shorter than some perfect games');
+      if (!losingFirstMove(it.spec)) fail('every first move wins');
       break;
     }
     case 'ladder': {

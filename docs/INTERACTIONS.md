@@ -286,19 +286,27 @@ response: { type: 'groups'; assignment: (number | null)[] }   // item → group 
 
 Order-insensitive partition equality; `score` = correct groups ÷ groups.
 
-### `game-play` — play to win against perfect play (G7)
+### `game-play` — play to win against perfect play *(built, G7)*
 
 ```ts
-interaction: { type: 'game-play'; game: GameSpec; start: GameState; moveLimit: number }
-answer:   { type: 'game-play'; line: Move[] }           // a perfect line, for the explanation
-response: { type: 'game-play'; transcript: { by: 'player' | 'computer'; move: Move }[] }
+interaction: { type: 'game-play'; spec: PlaySpec; limit: number }   // games/play.ts: nim | pile | race
+answer:   { type: 'game-play'; line: [heap, amount][] }   // your moves in one perfect game, for reveal
+response: { type: 'game-play'; moves: [heap, amount][] }  // your moves only
 ```
 
-The engine plays perfectly from a solved table with deterministic tie-breaks.
-The checker replays the transcript: every player move must be legal, every
-computer move must be the engine's reply, and the player must reach the won
-position within `moveLimit`. `score` = player moves that kept a winning
-position ÷ player moves.
+Built differently from the design above: the response holds only your
+moves. The computer's replies are a fixed function of the position (a
+winning move when it has one — lowest heap, smallest amount — otherwise the
+smallest amount from the largest heap), so `judgePlay` replays your moves
+and regenerates the replies; nothing the computer "did" can be forged.
+Every move must be legal; you are right when you make the last move within
+`limit` (the longest any perfect game can take, so it never binds on
+perfect play). `score` = your moves that left the computer a losing
+position ÷ your moves. Input (`ui/play/GamePlayInput.tsx`): the heaps (or
+a running-total track for races), a "Choose a heap" radio group (Nim only),
+a "How many to take / add" radio group and a "Make move" button; the
+computer's reply is announced in a polite live region and listed; moves
+cannot be taken back. Complete when the game is over.
 
 ## Visual kinds (F3)
 

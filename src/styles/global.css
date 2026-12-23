@@ -4998,3 +4998,67 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
   font-size: 10px;
   fill: var(--muted);
 }
+
+/* ---------- play against the computer (G7) ---------- */
+.gp-controls {
+  margin: 10px 0 4px;
+}
+.gp-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  padding: 6px 10px 8px;
+  margin: 0 0 8px;
+}
+.gp-pick legend {
+  font-size: 0.85rem;
+  color: var(--muted);
+  padding: 0 4px;
+}
+.gp-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.gp-opt.is-picked {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.gp-status {
+  font-size: 0.95rem;
+  margin: 6px 0;
+}
+.gp-log {
+  font-size: 0.88rem;
+  margin: 4px 0;
+}
+.gp-total {
+  margin: 4px 0 6px;
+}
+.gp-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.gp-cell {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  border: 1px solid var(--line-2);
+  border-radius: 5px;
+  color: var(--muted);
+}
+.gp-cell.is-filled {
+  background: var(--accent-soft, rgba(80, 200, 255, 0.25));
+  color: var(--ink);
+  font-weight: 700;
+  border-style: solid;
+  border-width: 2px;
+}

@@ -20,6 +20,8 @@ import { SumBench } from './SumBench';
 import { ExpressionInput } from './ExpressionInput';
 import { LadderInput } from './LadderInput';
 import { RiverInput } from './RiverInput';
+import { GamePlayInput } from './GamePlayInput';
+import { judgePlay, moveText } from '../../engine/games/play';
 import { judgeMoves } from '../../engine/curios/river';
 import { ScaleSandbox } from './ScaleSandbox';
 import { judgeLadder } from '../../engine/codes/ladder';
@@ -74,6 +76,8 @@ function isComplete(p: Puzzle, r: PlayerResponse | null): boolean {
       return r.rungs.some((x) => x.trim());
     case 'moves':
       return r.moves.length > 0;
+    case 'game-play':
+      return p.interaction.type === 'game-play' && judgePlay(p.interaction.spec, r.moves, p.interaction.limit).over;
     case 'mapping': {
       // a typed message, or a full table
       if (r.text?.trim()) return true;
@@ -439,6 +443,8 @@ export function AnswerInput({ puzzle, value, onChange, disabled, hintsEnabled = 
       return <GridShadeInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
     case 'moves':
       return <RiverInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
+    case 'game-play':
+      return <GamePlayInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'ladder':
       return <LadderInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'expression':
@@ -534,6 +540,12 @@ function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
       const j = judgeMoves(it.spec, r.moves, it.limit);
       const nm = (id: string) => it.spec.items.find((x) => x.id === id)?.name ?? id;
       return `${r.moves.map((g, k) => `${k % 2 ? '←' : '→'} ${g.map(nm).join(' and ')}`).join('; ')}${j.ok ? ` — everyone across in ${j.total} ${it.spec.kind === 'torch' ? 'minutes' : 'crossings'}.` : ` — ${j.reason}.`}`;
+    }
+    case 'game-play': {
+      if (it.type !== 'game-play') return null;
+      const j = judgePlay(it.spec, r.moves, it.limit);
+      const line = j.steps.map((s) => moveText(it.spec, s.move, s.by)).join('; ');
+      return `${line.charAt(0).toUpperCase() + line.slice(1)} — ${j.ok ? 'you won' : j.reason}; ${j.good} of ${j.yours} of your moves left the computer a losing position.`;
     }
     case 'ladder': {
       if (it.type !== 'ladder') return null;
