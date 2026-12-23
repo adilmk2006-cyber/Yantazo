@@ -4960,3 +4960,41 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
 .du-survive {
   font-weight: 700;
 }
+
+/* ---------- hat puzzles (G6) ---------- */
+.viz-hats {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  display: block;
+}
+.ht-head,
+.ht-body {
+  fill: var(--panel-2, #18213a);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.ht-hat {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.ht-hat.is-hidden {
+  stroke-dasharray: 3 2;
+}
+.ht-letter {
+  font-size: 12px;
+  font-weight: 800;
+  fill: #111827;
+  paint-order: stroke;
+  stroke: #f4f1e8;
+  stroke-width: 3px;
+}
+.ht-name {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.ht-facing {
+  font-size: 10px;
+  fill: var(--muted);
+}

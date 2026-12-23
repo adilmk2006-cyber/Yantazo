@@ -20,6 +20,7 @@ import { BoardView } from './BoardView';
 import { IllusionView } from './IllusionView';
 import { VennView } from './VennView';
 import { DuelView } from './DuelView';
+import { HatsView } from './HatsView';
 import { CalendarMonth } from './CalendarMonth';
 import { NumGridView } from './NumGrid';
 import { PixelsView } from './Pixels';
@@ -388,6 +389,8 @@ export function VisualView({ v, size = 'md', label }: { v: Visual; size?: Visual
       return <VennView v={v} label={label} />;
     case 'duel':
       return <DuelView v={v} label={label} />;
+    case 'hats':
+      return <HatsView v={v} label={label} />;
     case 'calendar':
       return <CalendarMonth v={v} label={label} />;
     case 'text':

@@ -1,5 +1,5 @@
 /** Screen-reader descriptions of the Games room pictures. */
-import type { DuelVisual, GameTreeNodeV, GameTreeVisual, HeapsVisual, PayoffVisual } from '../types';
+import type { DuelVisual, HatsVisual, GameTreeNodeV, GameTreeVisual, HeapsVisual, PayoffVisual } from '../types';
 import { LETTERS, SKINS } from './nim';
 
 export function describeHeaps(v: HeapsVisual): string {
@@ -32,4 +32,10 @@ export function describeDuel(v: DuelVisual): string {
   const ord = ['first', 'second', 'third'];
   const parts = v.shooters.map((x, i) => `${x.name} hits ${x.chance} of the time and fires ${ord[v.order.indexOf(i)]}${v.survive ? `; survives with chance ${v.survive[i]}` : ''}`);
   return `Three shooters at the corners of a triangle: ${parts.join('; ')}.`;
+}
+
+export function describeHats(v: HatsVisual): string {
+  const hat = (h: number | null) => (h === null ? 'a hidden hat' : `a ${v.colours[h].name} hat`);
+  const ppl = v.people.map((p) => `${p.name} (${hat(p.hat)})`);
+  return v.layout === 'line' ? `People in a line, from the back to the front: ${ppl.join(', ')}. Each faces the front and sees everyone ahead.` : `People in a circle: ${ppl.join(', ')}. Each sees everyone else.`;
 }

@@ -207,6 +207,7 @@ export type Visual =
   | IllusionVisual
   | VennVisual
   | DuelVisual
+  | HatsVisual
   | CalendarVisual;
 
 /** An analogue clock face (W15). */
@@ -328,6 +329,14 @@ export interface DuelVisual {
   order: number[];
   /** In answers: each shooter's chance of surviving. */
   survive?: string[];
+}
+
+/** Hat puzzles (G6): people in a line (back first, facing the front) or a circle; hats shown by colour, letter and pattern, or hidden. */
+export interface HatsVisual {
+  kind: 'hats';
+  layout: 'line' | 'circle';
+  people: { name: string; hat: number | null }[];
+  colours: { name: string; letter: string }[];
 }
 
 export interface ClockVisual {
