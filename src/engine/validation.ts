@@ -3,6 +3,7 @@
  * `validatePuzzle` before it can be shown; generator-specific verifiers
  * re-derive the answer independently from the hidden rule data.
  */
+import { judge } from './curios/make24';
 import type { GeneratorDef } from './generator';
 import type { Puzzle } from './types';
 
@@ -195,6 +196,18 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
       for (let r = 0; r < it.rows; r++) if (runs(ans.solution.slice(r * it.cols, (r + 1) * it.cols)).join() !== it.rowClues[r].join()) fail(`row ${r + 1} clue does not describe the picture`);
       for (let c = 0; c < it.cols; c++) if (runs(Array.from({ length: it.rows }, (_, r) => ans.solution[r * it.cols + c])).join() !== it.colClues[c].join()) fail(`column ${c + 1} clue does not describe the picture`);
       if (!ans.solution.some(Boolean)) fail('an empty picture');
+      break;
+    }
+    case 'expression': {
+      if (ans.type !== 'expression') {
+        fail('expression interaction needs an expression answer');
+        break;
+      }
+      if (it.numbers.length < 3 || it.numbers.length > 6) fail('three to six numbers');
+      if (!it.operators.length) fail('no operators allowed');
+      const j = judge(ans.example, it.numbers, it.target, it.operators);
+      if (!j.ok) fail(`the example is not a solution: ${j.reason}`);
+      if (hintText.replace(/\s+/g, '').includes(ans.example.replace(/\s+/g, ''))) fail('a hint spells out the solution');
       break;
     }
     case 'mapping': {

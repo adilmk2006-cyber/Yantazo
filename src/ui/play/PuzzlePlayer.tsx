@@ -17,6 +17,8 @@ import { GridEntryInput } from './GridEntry';
 import { GridShadeInput } from './GridShade';
 import { SuspectGridInput } from './SuspectGrid';
 import { SumBench } from './SumBench';
+import { ExpressionInput } from './ExpressionInput';
+import { judge } from '../../engine/curios/make24';
 import { CipherBench } from './CipherBench';
 import { symbolName } from '../../engine/codes/describe';
 import { gridCellName, gridEntryVisual, gridWrongCells } from '../../engine/grids/entry';
@@ -61,6 +63,8 @@ function isComplete(p: Puzzle, r: PlayerResponse | null): boolean {
       // a suspect grid needs everyone marked; in a picture, undecided cells count as empty
       if (p.interaction.type === 'grid-shade' && p.interaction.people) return r.cells.every((m) => m !== null);
       return r.cells.some((m) => m === 'on');
+    case 'expression':
+      return !!r.text.trim();
     case 'mapping': {
       // a typed message, or a full table
       if (r.text?.trim()) return true;
@@ -424,6 +428,8 @@ export function AnswerInput({ puzzle, value, onChange, disabled, hintsEnabled = 
     case 'grid-shade':
       if (it.people) return <SuspectGridInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
       return <GridShadeInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
+    case 'expression':
+      return <ExpressionInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'mapping':
       if (it.sum) return <SumBench interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
       return <CipherBench interaction={it} value={value} onChange={onChange} disabled={disabled} />;
@@ -509,6 +515,12 @@ function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
       if (!wrong.length) return `the grid below — all ${open} cells you filled are right.`;
       const names = wrong.map((i) => gridCellName(i, it.cols));
       return `the grid below — ${wrong.length} of ${open} cells are wrong or empty (${names.length > 8 ? `${names.slice(0, 8).join(', ')} …` : names.join(', ')}), each marked with a cross.`;
+    }
+    case 'expression': {
+      if (it.type !== 'expression') return null;
+      const j = judge(r.text, it.numbers, it.target, it.operators);
+      const v = j.value ? (j.value.d === 1 ? String(j.value.n) : `${j.value.n}/${j.value.d}`) : null;
+      return `“${r.text.trim()}”${j.ok ? ` = ${it.target}` : ` — ${j.reason}${v && !/makes/.test(j.reason) ? ` (it makes ${v})` : ''}`}`;
     }
     case 'mapping': {
       if (r.text?.trim()) return `“${r.text.trim()}”`;

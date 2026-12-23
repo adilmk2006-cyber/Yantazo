@@ -4,6 +4,7 @@
  * with a small typo tolerance. Anything the system cannot judge reliably is
  * handed back to the player for self-comparison instead of being guessed.
  */
+import { judge } from './curios/make24';
 import type { CheckResult, PlayerResponse, Puzzle } from './types';
 
 const STOP_WORDS = new Set(['a', 'an', 'the', 'it', 'its', 'is', 'my', 'your', 'answer', 'i', 'am', 'was', 'of', 'some']);
@@ -144,6 +145,12 @@ export function checkResponse(p: Puzzle, r: PlayerResponse): CheckResult {
       const right = open.filter((i) => r.cells[i] === a.solution[i]).length;
       return { correct: right === open.length, score: open.length ? right / open.length : 1, detail: `${right} of ${open.length} cells correct` };
     }
+    case 'expression': {
+      const it = p.interaction;
+      if (a.type !== 'expression' || it.type !== 'expression') return result(false);
+      const j = judge(r.text, it.numbers, it.target, it.operators);
+      return { correct: j.ok, score: j.ok ? 1 : 0, detail: j.ok ? `makes ${it.target}` : `not yet: ${j.reason}` };
+    }
     case 'mapping': {
       if (a.type !== 'mapping' || p.interaction.type !== 'mapping') return result(false);
       const given = p.interaction.given ?? {};
@@ -197,6 +204,8 @@ export function correctResponse(p: Puzzle): PlayerResponse {
       return { type: 'grid-shade', cells: a.solution.map((on) => (on ? 'on' : 'off')) };
     case 'mapping':
       return { type: 'mapping', map: { ...a.solution } };
+    case 'expression':
+      return { type: 'expression', text: a.example };
   }
 }
 
@@ -251,6 +260,16 @@ export function wrongResponse(p: Puzzle): PlayerResponse | null {
       const i = it.givens.findIndex((g) => g === null);
       cells[i] = it.symbols.find((x) => x !== a.solution[i]) ?? null;
       return { type: 'grid-entry', cells };
+    }
+    case 'expression': {
+      // every number added up (or, if that happens to hit the target, multiplied)
+      const it = p.interaction;
+      if (it.type !== 'expression') return null;
+      for (const sep of [' + ', ' × ', ' − ']) {
+        const text = it.numbers.join(sep);
+        if (!judge(text, it.numbers, it.target, ['+', '−', '×', '÷']).ok) return { type: 'expression', text };
+      }
+      return null;
     }
     case 'mapping': {
       // the right table with one open symbol given a wrong value

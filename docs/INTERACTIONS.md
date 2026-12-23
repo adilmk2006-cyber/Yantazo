@@ -204,17 +204,28 @@ message, and that the workbench shows only listed symbols.
   struck through and crossed (and named in its description), beside the
   solution.
 
-### `expression` — make-24 and friends (any valid answer)
+### `expression` — make-24 and friends (any valid answer) *(built, W16)*
 
 ```ts
-interaction: { type: 'expression'; numbers: number[]; operators: ('+' | '-' | '×' | '÷')[]; target: number; parentheses: boolean }
+interaction: { type: 'expression'; numbers: number[]; operators: ('+' | '−' | '×' | '÷')[]; target: number }
 answer:   { type: 'expression'; example: string }   // one solution, for reveal
 response: { type: 'expression'; text: string }
 ```
 
-Parsed and evaluated with **exact rationals** by a small parser (no `eval`).
-Correct when every number is used exactly once, only allowed operators appear,
-no division by zero occurs, and the value equals the target exactly.
+Parsed and evaluated with **exact rationals** by a small parser (no `eval`;
+`curios/make24.ts` `parse`/`judge`). Correct when every number is used exactly
+once, only allowed operators appear, no division by zero occurs, and the value
+equals the target exactly. Brackets are always allowed (the `parentheses` flag
+of the first design was dropped: no puzzle forbids them). `*`, `x`, `/` and `-`
+are read as × ÷ −; a leading minus is refused (numbers are used as given).
+
+UI (`ui/play/ExpressionInput.tsx`): a text box plus keys for each distinct
+number (struck through when used up, a ×2 badge for repeats), the allowed
+signs, brackets, delete and clear. A polite live line says what the typed
+calculation makes so far and which numbers are left — judged from what is
+typed only, so it never reveals a solution. A wrong submission names the
+reason ("it makes 22, not 24", "÷ is not allowed in this puzzle", "it must use
+… each once").
 
 ### `moves` — river crossings, torch bridge (any valid answer)
 

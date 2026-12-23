@@ -322,6 +322,19 @@ function play(p: Puzzle, viaFallback = false) {
       methods.set(`${p.generator} ${p.interaction.type}`, 'picture shaded by keyboard from the solution picture');
       break;
     }
+    case 'expression': {
+      // Build the calculation from the explanation with the on-screen keys (numbers, signs and brackets).
+      if (it.type !== 'expression') throw new Error('bad interaction');
+      const m = /^One way: (.+) = (-?\d+)\.$/.exec(p.explanation.answer);
+      if (!m) throw new Error(`${p.id}: no calculation in the explanation`);
+      expect(Number(m[2])).toBe(it.target);
+      const keys = within(area).getByRole('group', { name: 'Build the calculation' });
+      const names: Record<string, RegExp> = { '+': /^Add plus$/, '−': /^Add minus$/, '×': /^Add times$/, '÷': /^Add divided by$/, '(': /^Open a bracket$/, ')': /^Close a bracket$/ };
+      for (const tok of m[1].match(/\d+|\S/g)!) fireEvent.click(within(keys).getByRole('button', { name: names[tok] ?? new RegExp(`^Add ${tok}( |$)`) }));
+      expect(within(area).getByText(new RegExp(`^That makes ${it.target}\\.$`))).toBeTruthy();
+      methods.set(`${p.generator} ${p.interaction.type}`, 'calculation built with the on-screen keys from the explanation');
+      break;
+    }
     case 'mapping': {
       if (it.type === 'mapping' && it.sum) {
         // A letter sum: type each letter's digit by keyboard from the solution picture of the sum.

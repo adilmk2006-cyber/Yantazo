@@ -399,7 +399,16 @@ export type Interaction =
   | { type: 'open'; placeholder?: string }
   | GridEntryInteraction
   | GridShadeInteraction
-  | MappingInteraction;
+  | MappingInteraction
+  | ExpressionInteraction;
+
+/** Build an expression from given numbers (W16 make-24); any valid expression reaching the target is right. */
+export interface ExpressionInteraction {
+  type: 'expression';
+  numbers: number[];
+  operators: ('+' | '−' | '×' | '÷')[];
+  target: number;
+}
 
 /**
  * Map symbols to values (cipher letters → plain letters, key positions → key
@@ -511,7 +520,9 @@ export type Answer =
   | { type: 'self'; model: string; keyPoints: string[] }
   | { type: 'grid-entry'; solution: string[] }
   | { type: 'grid-shade'; solution: boolean[] }
-  | { type: 'mapping'; solution: Record<string, string>; text?: { canonical: string; accepted: string[] } };
+  | { type: 'mapping'; solution: Record<string, string>; text?: { canonical: string; accepted: string[] } }
+  /** One solution, for reveal; any valid expression is accepted. */
+  | { type: 'expression'; example: string };
 
 export type PlayerResponse =
   | { type: 'choice'; id: string; viaFallback?: boolean }
@@ -528,7 +539,8 @@ export type PlayerResponse =
   /** 'on' = shaded, 'off' = marked empty, null = undecided (counts as empty). */
   | { type: 'grid-shade'; cells: ('on' | 'off' | null)[] }
   /** The table as filled in, and the plaintext if one was typed. */
-  | { type: 'mapping'; map: Record<string, string | null>; text?: string };
+  | { type: 'mapping'; map: Record<string, string | null>; text?: string }
+  | { type: 'expression'; text: string };
 
 export interface Explanation {
   /** Human readable statement of the correct answer. */
