@@ -79,3 +79,9 @@ export function describeCalendar(v: CalendarVisual): string {
   const marked = [...groups].map(([label, ds]) => `${label.charAt(0).toUpperCase() + label.slice(1)}: the ${ds.map(ord).join(', ').replace(/, ([^,]+)$/, ' and $1')}.`);
   return `${MONTHS[v.month - 1]} ${v.year}: ${v.days} days, starting on a ${WEEKDAYS[v.first]}.${marked.length ? ` ${marked.join(' ')}` : ''}`;
 }
+
+export function describeScale(v: import('../types').ScaleVisual): string {
+  const side = (cs: number[]) => (cs.length ? `coin${cs.length === 1 ? '' : 's'} ${cs.join(', ')}` : 'nothing');
+  const tilt = v.tilt === 'level' ? 'the pans balance' : v.tilt === 'left' ? 'the left pan goes down' : 'the right pan goes down';
+  return `${v.title ? `${v.title}: ` : ''}${side(v.left)} on the left, ${side(v.right)} on the right — ${tilt}.`;
+}

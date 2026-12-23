@@ -310,7 +310,7 @@ aria-label generator in the engine (like `describeGlyph`) so labels are tested.
 | `dice` | faces showing, optional highlight | W5 |
 | `doors` | n doors (also boxes, envelopes skins), opened/closed, revealed content | W5 |
 | `coins` | sequences of heads/tails, or coin rows | W5, W19 |
-| `scale` | left and right pans with items, tilt state | W19 |
+| `scale` *(built)* | `ui/render/ScaleView.tsx`: a balance with numbered coins on each pan, the beam tipped towards the heavier pan, and the result written underneath ("Left pan down", "Balanced") so it never depends on the drawing; described by `describeScale`. The result view can add a sandbox (`explanation.sandbox`, `ui/play/ScaleSandbox.tsx`): coin buttons cycle off → left → right (each labelled "Coin 3: on the left pan"), selects choose the fake and heavier/lighter, and the outcome is announced politely | W19 |
 | `gears` | toothed outlines, axles, open/crossed belts, direction arrows | W21 |
 | `blocks` | isometric cube stacks with optional view arrows | E4 |
 | `views` | orthographic front/side/top grids | E4 |

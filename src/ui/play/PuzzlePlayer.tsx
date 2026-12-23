@@ -19,6 +19,7 @@ import { SuspectGridInput } from './SuspectGrid';
 import { SumBench } from './SumBench';
 import { ExpressionInput } from './ExpressionInput';
 import { LadderInput } from './LadderInput';
+import { ScaleSandbox } from './ScaleSandbox';
 import { judgeLadder } from '../../engine/codes/ladder';
 import { judge } from '../../engine/curios/make24';
 import { CipherBench } from './CipherBench';
@@ -655,6 +656,7 @@ function ResultPanel({
             <VisualView v={ex.answerVisual} size="md" />
           </div>
         )}
+        {ex.sandbox && <ScaleSandbox coins={ex.sandbox.coins} fake={ex.sandbox.fake} known={ex.sandbox.known} />}
         {ex.table && <Blocks blocks={[{ type: 'table', headers: ex.table.headers, rows: ex.table.rows, caption: ex.table.caption, rowHeaders: true }]} />}
         {yourGrid && (
           <div className="grid-compare">

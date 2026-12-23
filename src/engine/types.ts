@@ -182,6 +182,7 @@ export type Visual =
   | HeapsVisual
   | PayoffVisual
   | GameTreeVisual
+  | ScaleVisual
   | CalendarVisual;
 
 /** An analogue clock face (W15). */
@@ -228,6 +229,16 @@ export interface GameTreeVisual {
   layout?: 'line' | 'layers';
   /** In the answer: the move chosen at each decision node (node id → move index), drawn heavier, doubled and ticked. */
   chosen?: Record<string, number>;
+}
+
+/** A balance scale (W19): coins (by number) on each pan and which way it tips. */
+export interface ScaleVisual {
+  kind: 'scale';
+  left: number[];
+  right: number[];
+  tilt: 'left' | 'right' | 'level';
+  /** A heading such as "Weighing 1". */
+  title?: string;
 }
 
 export interface ClockVisual {
@@ -611,6 +622,8 @@ export interface Explanation {
   rule: string;
   /** Step-by-step demonstration. */
   steps: string[];
+  /** An interactive balance in the result (W19): put coins on the pans and choose the fake to see the outcome. */
+  sandbox?: { kind: 'scale'; coins: number; fake: { coin: number; heavy: boolean }; known?: 'heavy' | 'light' };
   /** A worked table shown with the steps (e.g. backward induction, one row per stage). */
   table?: { headers: string[]; rows: string[][]; caption?: string };
   /** Why plausible alternatives fail. */

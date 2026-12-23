@@ -4547,3 +4547,94 @@ input.sb-in:focus-visible {
   fill: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- balance scale and sandbox (W19) ---------- */
+.viz-scale {
+  margin: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 260px;
+  width: 100%;
+}
+.viz-scale svg {
+  width: 100%;
+  height: auto;
+}
+.viz-scale figcaption {
+  font-size: 0.85rem;
+  margin-top: 2px;
+}
+.sc-stand,
+.sc-beam {
+  fill: var(--line-2);
+}
+.sc-pivot {
+  fill: var(--ink);
+}
+.sc-string {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.sc-pan {
+  fill: var(--panel-2, #18213a);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.sc-coin circle {
+  fill: #e8c78a;
+  stroke: #5a4a2a;
+  stroke-width: 1;
+}
+.sc-coin text {
+  font-size: 8.5px;
+  font-weight: 700;
+  fill: #1a1408;
+}
+.scale-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.scale-sandbox {
+  border: 1px dashed var(--line-2);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 12px 0;
+}
+.scale-sandbox h4 {
+  margin: 0 0 4px;
+}
+.sb-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 8px 0;
+}
+.sb-coins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.sb-coin {
+  min-width: 44px;
+  min-height: 44px;
+  position: relative;
+  font-weight: 700;
+}
+.sb-coin.is-left,
+.sb-coin.is-right {
+  border-width: 2px;
+  border-style: solid;
+}
+.sb-where {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  font-size: 0.65rem;
+}
+.sb-result {
+  font-weight: 600;
+  margin: 4px 0 0;
+}
