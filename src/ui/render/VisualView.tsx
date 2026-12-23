@@ -1,6 +1,7 @@
 /** Renders every Visual kind as accessible inline SVG (no external images). */
 import { useId } from 'react';
 import type { CubeSymbol, Figure, Visual } from '../../engine/types';
+import { describeLetterCube, describeLetterNet } from '../../engine/spatial/cubeplus';
 import { DIGIT_SEGMENTS } from '../../engine/generators/riddle/matchsticks';
 import { GlyphShape, ShadeDefs, cubeSymbolShape, shapePath } from './shapes';
 import { describeGlyph } from '../../engine/visual/shapes';
@@ -135,25 +136,35 @@ function PaperView({ v, size }: { v: Extract<Visual, { kind: 'paper' }>; size: V
   );
 }
 
-function SymbolInBox({ s }: { s: CubeSymbol }) {
+function SymbolInBox({ s, letter, rot }: { s: CubeSymbol; letter?: string; rot?: number }) {
+  if (letter)
+    return (
+      <text x="0.5" y="0.5" transform={`rotate(${90 * (rot ?? 0)} 0.5 0.5)`} textAnchor="middle" dominantBaseline="central" fontSize="0.62" className="cube-letter" data-letter={letter} data-rot={rot ?? 0}>
+        {letter}
+      </text>
+    );
   return <path d={shapePath(cubeSymbolShape(s))} transform="translate(0.5 0.5) scale(0.3)" className="cube-symbol" fillRule="evenodd" vectorEffect="non-scaling-stroke" />;
 }
 
 const SYMBOL_LABEL: Record<CubeSymbol, string> = { circle: 'disc', ring: 'ring', cross: 'plus', xmark: 'cross', square: 'square', diamond: 'diamond', dots4: 'four dots', star4: 'star' };
 
 function CubeView({ v, size }: { v: Extract<Visual, { kind: 'cube' }>; size: VisualSize }) {
-  const faces: { m: string; pts: string; s: CubeSymbol; cls: string }[] = [
-    { m: 'matrix(35 -20 35 20 15 30)', pts: '50,10 85,30 50,50 15,30', s: v.top, cls: 'cube-top' },
-    { m: 'matrix(35 20 0 40 15 30)', pts: '15,30 50,50 50,90 15,70', s: v.left, cls: 'cube-left' },
-    { m: 'matrix(35 -20 0 40 50 50)', pts: '50,50 85,30 85,70 50,90', s: v.right, cls: 'cube-right' },
+  const faces: { m: string; pts: string; s: CubeSymbol; cls: string; side: 'top' | 'left' | 'right' }[] = [
+    { m: 'matrix(35 -20 35 20 15 30)', pts: '50,10 85,30 50,50 15,30', s: v.top, cls: 'cube-top', side: 'top' },
+    { m: 'matrix(35 20 0 40 15 30)', pts: '15,30 50,50 50,90 15,70', s: v.left, cls: 'cube-left', side: 'left' },
+    { m: 'matrix(35 -20 0 40 50 50)', pts: '50,50 85,30 85,70 50,90', s: v.right, cls: 'cube-right', side: 'right' },
   ];
+  const label =
+    v.letters && v.rot
+      ? describeLetterCube({ letters: v.letters, rot: v.rot })
+      : `Cube showing ${SYMBOL_LABEL[v.top]} on top, ${SYMBOL_LABEL[v.left]} on the left face and ${SYMBOL_LABEL[v.right]} on the right face`;
   return (
-    <svg viewBox="0 0 100 100" className={`viz viz-${size}`} role="img" aria-label={`Cube showing ${SYMBOL_LABEL[v.top]} on top, ${SYMBOL_LABEL[v.left]} on the left face and ${SYMBOL_LABEL[v.right]} on the right face`}>
+    <svg viewBox="0 0 100 100" className={`viz viz-${size}`} role="img" aria-label={label}>
       {faces.map((f) => (
-        <g key={f.cls}>
+        <g key={f.cls} data-side={f.side}>
           <polygon points={f.pts} className={`cube-face ${f.cls}`} />
           <g transform={f.m}>
-            <SymbolInBox s={f.s} />
+            <SymbolInBox s={f.s} letter={v.letters?.[f.side]} rot={v.rot?.[f.side]} />
           </g>
         </g>
       ))}
@@ -166,13 +177,27 @@ function NetView({ v, size }: { v: Extract<Visual, { kind: 'net' }>; size: Visua
   const maxX = Math.max(...v.cells.map((c) => c.x)) + 1;
   const maxY = Math.max(...v.cells.map((c) => c.y)) + 1;
   return (
-    <svg viewBox={`-2 -2 ${maxX * u + 4} ${maxY * u + 4}`} className={`viz viz-${size} viz-net`} role="img" aria-label={`Cube net with ${v.cells.map((c) => SYMBOL_LABEL[c.symbol]).join(', ')}`}>
+    <svg
+      viewBox={`-2 -2 ${maxX * u + 4} ${maxY * u + 4}`}
+      className={`viz viz-${size} viz-net`}
+      role="img"
+      aria-label={
+        v.blank
+          ? `An unlabelled shape of ${v.cells.length} squares${v.marked?.length ? `; ${v.marked.length} marked squares would land on the same face` : ''}`
+          : v.cells.some((c) => c.letter)
+            ? describeLetterNet(v.cells)
+            : `Cube net with ${v.cells.map((c) => SYMBOL_LABEL[c.symbol]).join(', ')}`
+      }
+    >
       {v.cells.map((c, i) => (
-        <g key={i}>
-          <rect x={c.x * u} y={c.y * u} width={u} height={u} className="net-cell" />
-          <g transform={`matrix(${u} 0 0 ${u} ${c.x * u} ${c.y * u})`}>
-            <SymbolInBox s={c.symbol} />
-          </g>
+        <g key={i} data-cell={i}>
+          <rect x={c.x * u} y={c.y * u} width={u} height={u} className={`net-cell${v.marked?.includes(i) ? ' is-marked' : ''}`} />
+          {v.marked?.includes(i) && <circle cx={c.x * u + u / 2} cy={c.y * u + u / 2} r={u * 0.2} className="net-mark" />}
+          {!v.blank && (
+            <g transform={`matrix(${u} 0 0 ${u} ${c.x * u} ${c.y * u})`}>
+              <SymbolInBox s={c.symbol} letter={c.letter} rot={c.rot} />
+            </g>
+          )}
         </g>
       ))}
     </svg>

@@ -5074,3 +5074,17 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
   font-weight: 800;
   fill: var(--ink);
 }
+
+/* ---------- letter cubes and marked nets (E3) ---------- */
+.cube-letter {
+  font-weight: 800;
+  fill: var(--ink);
+  font-family: system-ui, sans-serif;
+}
+.net-cell.is-marked {
+  stroke-width: 2.2;
+  stroke-dasharray: 3 2;
+}
+.net-mark {
+  fill: var(--ink);
+}

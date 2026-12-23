@@ -19,6 +19,7 @@ import { riddleSquares } from './riddle/squares';
 import { riddleAnagram, riddleLetters, riddleWhatAmI } from './riddle/words';
 import { spatialAssembly } from './spatial/assembly';
 import { spatialCube } from './spatial/cube';
+import { spatialCubePlus } from './spatial/cubeplus';
 import { spatialFolding } from './spatial/folding';
 import { spatialPath } from './spatial/path';
 import { spatialRotation } from './spatial/rotation';
@@ -79,6 +80,7 @@ export const GENERATORS: GeneratorDef[] = [
   spatialRotation,
   spatialFolding,
   spatialCube,
+  spatialCubePlus,
   spatialPath,
   spatialAssembly,
   obsRecall,

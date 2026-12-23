@@ -169,8 +169,23 @@ export type Visual =
       arrow?: [number, number, number, number];
       holes: PaperHole[];
     }
-  | { kind: 'cube'; top: CubeSymbol; left: CubeSymbol; right: CubeSymbol }
-  | { kind: 'net'; cells: { x: number; y: number; symbol: CubeSymbol }[] }
+  | {
+      kind: 'cube';
+      top: CubeSymbol;
+      left: CubeSymbol;
+      right: CubeSymbol;
+      /** E3: letters drawn instead of the symbols, each turned rot quarter turns clockwise in its face's box. */
+      letters?: { top: string; left: string; right: string };
+      rot?: { top: number; left: number; right: number };
+    }
+  | {
+      kind: 'net';
+      cells: { x: number; y: number; symbol: CubeSymbol; letter?: string; rot?: number }[];
+      /** E3: draw the squares only (no symbols). */
+      blank?: boolean;
+      /** E3: squares to mark (a dot pattern and the label "same face"). */
+      marked?: number[];
+    }
   | { kind: 'tokens'; tokens: string[]; style: 'letter' | 'symbol' }
   | { kind: 'matchsticks'; text: string; highlight?: { from?: [number, number]; to?: [number, number] } }
   | { kind: 'num-triangle'; corners: [string, string, string]; center: string }
