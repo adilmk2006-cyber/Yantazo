@@ -120,5 +120,10 @@ export function describeVenn(v: import('../types').VennVisual): string {
   const names = VENN_REGIONS[v.sets.length].map((r) => r.replace(/\b([ABC])\b/g, (m) => v.sets['ABC'.indexOf(m)]));
   const filled = v.counts ? names.map((n, i) => `${n}: ${v.counts![i] ?? '?'}`).join('; ') : '';
   const asked = v.askRegions?.length ? ` The question asks about ${v.askRegions.map((i) => names[i]).join(' and ')} together.` : v.ask !== undefined ? ` The question asks about the region “${names[v.ask]}”.` : '';
+  if (v.marks) {
+    const empty = names.filter((_, i) => v.marks![i] === 'empty');
+    const some = names.filter((_, i) => v.marks![i] === 'some');
+    return `A Venn diagram of ${v.sets.join(', ')}.${empty.length ? ` Ruled out (shaded): ${empty.join('; ')}.` : ' Nothing is ruled out.'}${some.length ? ` Someone must be in: ${some.join('; ')}.` : ''}`;
+  }
   return `A Venn diagram of ${v.sets.length} overlapping groups — ${v.sets.join(', ')} — inside a box for everyone asked.${filled ? ` ${filled}.` : ''}${asked}`;
 }

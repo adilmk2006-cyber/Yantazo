@@ -5062,3 +5062,15 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
   border-style: solid;
   border-width: 2px;
 }
+
+/* ---------- syllogism marks on Venn diagrams (E1) ---------- */
+.vn-hatch {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  opacity: 0.55;
+}
+.vn-cross {
+  font-size: 22px;
+  font-weight: 800;
+  fill: var(--ink);
+}

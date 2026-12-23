@@ -319,6 +319,8 @@ export interface VennVisual {
   ask?: number;
   /** Regions that make up the asked group when it spans several (e.g. "exactly one"). */
   askRegions?: number[];
+  /** Syllogism diagrams (E1): per region, 'empty' (hatched — ruled out) or 'some' (a cross — someone is there). */
+  marks?: ('empty' | 'some' | null)[];
 }
 
 /** A truel (G4): three shooters at the corners of a triangle with hit chances and their place in the firing order. */
