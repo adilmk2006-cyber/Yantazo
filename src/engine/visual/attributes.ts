@@ -531,6 +531,8 @@ export function ruleHintPhrase(kind: MatrixRuleKind | SeqRuleKind, label: string
       return `the ${label} switches back and forth`;
     case 'cycle3':
       return `the ${label} repeats in a cycle of three`;
+    case 'cycle4':
+      return `the ${label} repeats in a cycle of four`;
     case 'march':
       return `the ${label} move around the outer ring of the grid`;
   }
@@ -540,7 +542,7 @@ export function ruleHintPhrase(kind: MatrixRuleKind | SeqRuleKind, label: string
 /* Sequence rules                                                      */
 /* ------------------------------------------------------------------ */
 
-export type SeqRuleKind = 'constant' | 'progression' | 'alternate' | 'cycle3' | 'march';
+export type SeqRuleKind = 'constant' | 'progression' | 'alternate' | 'cycle3' | 'cycle4' | 'march';
 
 export interface SeqRule {
   attr: AttrName;
@@ -563,6 +565,7 @@ export function marchMask(mask: number, k: number): number {
 export function seqRuleKinds(def: AttrDef): SeqRuleKind[] {
   if (def.setValued) return ['march', 'alternate'];
   const kinds: SeqRuleKind[] = ['alternate', 'cycle3'];
+  if (def.max - def.min + 1 >= 4) kinds.push('cycle4');
   if (def.ordinal) kinds.push('progression');
   return kinds;
 }
@@ -594,6 +597,12 @@ export function buildSeqRule(kind: SeqRuleKind, def: AttrDef, rng: Rng, length: 
       const three = rng.sample(domain, 3);
       if (three.length < 3) return null;
       for (let i = 0; i < length; i++) vals.push(three[i % 3]);
+      return { attr: def.name, kind, values: vals };
+    }
+    case 'cycle4': {
+      const four = rng.sample(domain, 4);
+      if (four.length < 4) return null;
+      for (let i = 0; i < length; i++) vals.push(four[i % 4]);
       return { attr: def.name, kind, values: vals };
     }
     case 'march': {
@@ -675,6 +684,11 @@ export function seqAlternatives(rule: SeqRule, missing: number, def: AttrDef, rn
       add(prev);
       add(v[(missing + 1) % v.length]);
       break;
+    case 'cycle4':
+      add(prev);
+      add(v[(missing + 1) % v.length]);
+      add(v[(missing + 2) % v.length]);
+      break;
     case 'march':
       add(marchMask(correct, rule.step ?? 1));
       add(marchMask(correct, -(rule.step ?? 1)));
@@ -699,6 +713,8 @@ export function describeSeqRule(rule: SeqRule, def: AttrDef): string {
       return `The ${L} alternates between ${def.describe(rule.values[0])} and ${def.describe(rule.values[1])}.`;
     case 'cycle3':
       return `The ${L} repeats in a cycle of three: ${listJoin(rule.values.slice(0, 3).map((x) => def.describe(x)))}, then again.`;
+    case 'cycle4':
+      return `The ${L} repeats in a cycle of four: ${listJoin(rule.values.slice(0, 4).map((x) => def.describe(x)))}, then again.`;
     case 'march':
       return `The filled positions travel ${Math.abs(rule.step ?? 1)} step${Math.abs(rule.step ?? 1) > 1 ? 's' : ''} ${(rule.step ?? 1) > 0 ? 'clockwise' : 'anticlockwise'} around the outer ring of the grid each panel.`;
   }
