@@ -4884,3 +4884,40 @@ input.sb-in:focus-visible {
 html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
   animation: none;
 }
+
+/* ---------- Venn diagrams (W24) ---------- */
+.viz-venn {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  display: block;
+}
+.vn-box {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+}
+.vn-set circle {
+  fill: rgba(140, 200, 255, 0.12);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.vn-label {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.vn-region text {
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.vn-region.is-ask text {
+  font-size: 18px;
+}
+.vn-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 2;
+}

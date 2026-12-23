@@ -111,3 +111,14 @@ export function describeIllusion(v: import('../types').IllusionVisual): string {
   const unit = v.type === 'ebbinghaus' || v.type === 'delboeuf' ? 'diameter' : 'length';
   return `${what[v.type]}${v.measure ? ` Measured: A has ${unit} ${(v.type === 'ebbinghaus' || v.type === 'delboeuf' ? 2 : 1) * v.a}, B has ${unit} ${(v.type === 'ebbinghaus' || v.type === 'delboeuf' ? 2 : 1) * v.b}.` : ''}`;
 }
+
+export const VENN_REGIONS: Record<number, string[]> = {
+  2: ['only A', 'only B', 'both', 'neither'],
+  3: ['only A', 'only B', 'only C', 'A and B only', 'A and C only', 'B and C only', 'all three', 'none'],
+};
+export function describeVenn(v: import('../types').VennVisual): string {
+  const names = VENN_REGIONS[v.sets.length].map((r) => r.replace(/\b([ABC])\b/g, (m) => v.sets['ABC'.indexOf(m)]));
+  const filled = v.counts ? names.map((n, i) => `${n}: ${v.counts![i] ?? '?'}`).join('; ') : '';
+  const asked = v.askRegions?.length ? ` The question asks about ${v.askRegions.map((i) => names[i]).join(' and ')} together.` : v.ask !== undefined ? ` The question asks about the region “${names[v.ask]}”.` : '';
+  return `A Venn diagram of ${v.sets.length} overlapping groups — ${v.sets.join(', ')} — inside a box for everyone asked.${filled ? ` ${filled}.` : ''}${asked}`;
+}

@@ -186,6 +186,7 @@ export type Visual =
   | GearsVisual
   | BoardVisual
   | IllusionVisual
+  | VennVisual
   | CalendarVisual;
 
 /** An analogue clock face (W15). */
@@ -281,6 +282,22 @@ export interface IllusionVisual {
   /** The context: fin length (Müller-Lyer), surrounding circle radii (Ebbinghaus), ring radii (Delboeuf). */
   context: number[];
   measure?: boolean;
+}
+
+/**
+ * A Venn diagram (W24) of 2 or 3 groups inside a box (everyone surveyed).
+ * Regions, in order — two groups: only A, only B, both, neither; three: only
+ * A, only B, only C, A and B only, A and C only, B and C only, all three,
+ * none. `counts` fills regions with numbers (null = blank); `ask` marks one
+ * region with "?".
+ */
+export interface VennVisual {
+  kind: 'venn';
+  sets: string[];
+  counts?: (number | null)[];
+  ask?: number;
+  /** Regions that make up the asked group when it spans several (e.g. "exactly one"). */
+  askRegions?: number[];
 }
 
 export interface ClockVisual {
