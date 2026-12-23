@@ -85,3 +85,10 @@ export function describeScale(v: import('../types').ScaleVisual): string {
   const tilt = v.tilt === 'level' ? 'the pans balance' : v.tilt === 'left' ? 'the left pan goes down' : 'the right pan goes down';
   return `${v.title ? `${v.title}: ` : ''}${side(v.left)} on the left, ${side(v.right)} on the right — ${tilt}.`;
 }
+
+export function describeGears(v: import('../types').GearsVisual): string {
+  const word = { mesh: 'meshes with', open: 'is joined by an open belt to', crossed: 'is joined by a crossed belt to', axle: 'shares an axle with' } as const;
+  const parts = v.gears.map((g, i) => `gear ${g.name} has ${g.teeth} teeth${v.turns[i] ? ` and turns ${v.turns[i] === 'cw' ? 'clockwise' : v.turns[i] === 'acw' ? 'anticlockwise' : 'nowhere — it jams'}` : ''}${v.speeds?.[i] ? ` at ${v.speeds[i]}` : ''}`);
+  const links = v.links.map((l) => `${v.gears[l.a].name} ${word[l.kind]} ${v.gears[l.b].name}`);
+  return `Gears: ${parts.join('; ')}. ${links.join('; ')}.`;
+}

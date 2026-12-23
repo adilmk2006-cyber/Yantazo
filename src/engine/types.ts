@@ -183,6 +183,7 @@ export type Visual =
   | PayoffVisual
   | GameTreeVisual
   | ScaleVisual
+  | GearsVisual
   | CalendarVisual;
 
 /** An analogue clock face (W15). */
@@ -239,6 +240,17 @@ export interface ScaleVisual {
   tilt: 'left' | 'right' | 'level';
   /** A heading such as "Weighing 1". */
   title?: string;
+}
+
+/** Gears and belts (W21): toothed wheels at positions, joined by meshing, belts or a shared axle. */
+export interface GearsVisual {
+  kind: 'gears';
+  gears: { name: string; teeth: number; x: number; y: number; r: number }[];
+  links: { a: number; b: number; kind: 'mesh' | 'open' | 'crossed' | 'axle' }[];
+  /** The driving gear's direction (gear 0) and, in answers, every gear's: 'cw', 'acw', or 'jam'. */
+  turns: ('cw' | 'acw' | 'jam' | null)[];
+  /** Speeds written beside gears in answers ("40 turns a minute"). */
+  speeds?: (string | null)[];
 }
 
 export interface ClockVisual {

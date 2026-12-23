@@ -15,6 +15,7 @@ import { HeapsView } from './HeapsView';
 import { PayoffTable } from './PayoffTable';
 import { GameTree } from './GameTree';
 import { ScaleView } from './ScaleView';
+import { GearsView } from './GearsView';
 import { CalendarMonth } from './CalendarMonth';
 import { NumGridView } from './NumGrid';
 import { PixelsView } from './Pixels';
@@ -373,6 +374,8 @@ export function VisualView({ v, size = 'md', label }: { v: Visual; size?: Visual
       return <GameTree v={v} label={label} />;
     case 'scale':
       return <ScaleView v={v} label={label} />;
+    case 'gears':
+      return <GearsView v={v} label={label} />;
     case 'calendar':
       return <CalendarMonth v={v} label={label} />;
     case 'text':

@@ -4712,3 +4712,52 @@ input.sb-in:focus-visible {
     border-bottom: 2px dashed var(--line-2);
   }
 }
+
+/* ---------- gears and belts (W21) ---------- */
+.viz-gears {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.gr-body {
+  fill: var(--panel-2, #18213a);
+  stroke: var(--ink);
+  stroke-width: 1.1;
+}
+.gr-gear.is-top .gr-body {
+  fill: var(--panel-ink);
+  stroke-dasharray: 2 1.5;
+}
+.gr-gear.is-jam .gr-body {
+  stroke-dasharray: 4 3;
+  stroke-width: 2;
+}
+.gr-hub {
+  fill: var(--ink);
+}
+.gr-arrow {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.gr-name {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.gr-teeth,
+.gr-word {
+  font-size: 8.5px;
+  fill: var(--muted);
+}
+.gr-word {
+  font-weight: 700;
+  fill: var(--ink);
+}
+.gr-belt line {
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+.gr-crossed line {
+  stroke-dasharray: 5 2;
+}
