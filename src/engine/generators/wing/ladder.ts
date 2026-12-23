@@ -152,7 +152,7 @@ export const wingLadder: GeneratorDef = {
               ladders.length === 1 ? `This is the only ${d}-step ladder.` : `There are ${ladders.length} different ${d}-step ladders; any of them${slack ? `, or a ${d + 1}-step one,` : ''} is right.`,
             ],
             alternatives: [],
-            skills: ['verbal reasoning', 'working memory', 'planning'] as Skill[],
+            skills: ['verbal reasoning', 'working memory', 'constraint satisfaction'] as Skill[],
           },
           metrics: { rules: 3, steps: d, choices: 0 },
           fingerprint: {
@@ -242,7 +242,7 @@ export const wingLadder: GeneratorDef = {
             `${ladders.length === 2 ? 'Both have' : 'Each of them has'} ${up(ans)} after step ${i}${ladders.length > shown.length ? ' (some pass through words the puzzle does not show, but still through ' + up(ans) + ')' : ''}.`,
           ],
           alternatives: built.alternatives,
-          skills: ['verbal reasoning', 'deduction', 'planning'] as Skill[],
+          skills: ['verbal reasoning', 'deduction', 'constraint satisfaction'] as Skill[],
         },
         metrics: { rules: 2, steps: d, choices: 4 },
         fingerprint: {

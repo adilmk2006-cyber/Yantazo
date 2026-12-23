@@ -278,7 +278,7 @@ export const gameMatrix: GeneratorDef = {
     const setting = shape === 'random' && t.neutral ? t.neutral : t.setting;
     const title = variant(w, ['Payoff table', 'Choose at once', 'Two players, one table']);
     const ne = stable(g);
-    const skills = ['strategic thinking', 'deduction', 'perspective taking'] as Skill[];
+    const skills = ['abstract reasoning', 'deduction', 'hypothesis testing'] as Skill[];
     const hidden: MatrixHidden = { question, game: g };
     const fpBase = `matrix|${question}|${size}x${size}|${shape}`;
 
@@ -580,7 +580,7 @@ export const gameMatrix: GeneratorDef = {
           `(Likewise ${t.colP} chooses ${lc(g.cols[0])} ${fracText(q)} of the time, which keeps ${t.rowP} indifferent.)`,
         ],
         alternatives: built.alternatives,
-        skills: ['strategic thinking', 'numerical reasoning', 'probability'] as Skill[],
+        skills: ['abstract reasoning', 'numerical reasoning', 'hypothesis testing'] as Skill[],
       },
       metrics: { rules: 2, steps: 7, choices: 4 },
       fingerprint: { structure: `${fpBase}|${t.key}|${p.d <= 4 ? 'simple' : 'fiddly'}`, features: [`theme:${t.key}`], detail: JSON.stringify(pay) },

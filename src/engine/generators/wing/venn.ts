@@ -281,7 +281,7 @@ export const wingVenn: GeneratorDef = {
         rule: 'Inclusion–exclusion: add the groups, take away what was counted twice, add back what was taken away too often.',
         steps,
         alternatives: built.alternatives,
-        skills: ['numerical reasoning', 'set reasoning', 'deduction'] as Skill[],
+        skills: ['numerical reasoning', 'deduction', 'hypothesis testing'] as Skill[],
         answerVisual,
       },
       metrics: { rules: lines.length, steps: 3, choices: 4 },

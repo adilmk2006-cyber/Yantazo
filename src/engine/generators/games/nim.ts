@@ -194,7 +194,7 @@ export const gameNim: GeneratorDef = {
     // a single small pile (take 1 to 2 or 3) only has two or three moves in all
     if (badPick.length < Math.min(3, moves(g, heaps).length - 1) || badPick.length < 2) reject('too few losing moves to offer');
     const goodLines = (ms: Move[]) => ms.map((m) => `${moveText(m, s, n)} → ${heapsText(apply(heaps, m))}: ${whyLost(g, apply(heaps, m), s)}.`);
-    const skills = ['strategic thinking', 'deduction', 'numerical reasoning'] as Skill[];
+    const skills = ['abstract reasoning', 'deduction', 'numerical reasoning'] as Skill[];
     const fp = (extra: string) => ({
       structure: `nim|${g.variant}|${question}|h${n}|${first ? 'first' : 'second'}|${extra}`,
       features: [`heaps:${[...heaps].sort((a, b) => a - b).join(',')}`, `variant:${g.variant}`],

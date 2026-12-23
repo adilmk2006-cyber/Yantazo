@@ -50,6 +50,7 @@ import { wingVenn } from './wing/venn';
 import { gameNim } from './games/nim';
 import { gameMatrix } from './games/matrix';
 import { gamePirates } from './games/pirates';
+import { gameTruel } from './games/truel';
 import { wingSkyscrapers } from './wing/skyscrapers';
 import { wingSudoku } from './wing/sudoku';
 
@@ -117,4 +118,5 @@ export const GENERATORS: GeneratorDef[] = [
   wingDominoes,
   wingIllusion,
   wingVenn,
+  gameTruel,
 ];

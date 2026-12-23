@@ -245,7 +245,7 @@ export const wingRiver: GeneratorDef = {
     const idsOf = (g: number[]) => g.map((i) => spec.items[i].id);
     const example = sol.moves.map(idsOf);
     const steps = stateLines(spec, sol.moves);
-    const skills = ['planning', 'working memory', 'constraint satisfaction'] as Skill[];
+    const skills = ['constraint satisfaction', 'working memory', 'hypothesis testing'] as Skill[];
     const who = torch
       ? `${spec.items.length} explorers with one lantern must cross a rickety bridge at night`
       : spec.kind === 'escort'

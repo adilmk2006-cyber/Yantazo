@@ -107,7 +107,7 @@ export const wingGears: GeneratorDef = {
       items: [...linkLines, `Gear A turns clockwise${question === 'speed' || question === 'fastest' ? ` at ${rpm} turns a minute` : ''}.`],
     };
     const display = { blocks: [{ type: 'visual' as const, visual }, rules] };
-    const skills = ['spatial reasoning', 'numerical reasoning', 'deduction'] as Skill[];
+    const skills = ['spatial visualisation', 'numerical reasoning', 'deduction'] as Skill[];
     const hidden: GearsHidden = { question, m, rpm, target: last };
     const count = (k: LinkKind) => m!.links.filter((l) => l.kind === k).length;
     const fp = (extra: string) => ({

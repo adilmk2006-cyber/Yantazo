@@ -68,7 +68,7 @@ export const wingDominoes: GeneratorDef = {
   generate({ rng, difficulty }) {
     const w = wording(rng);
     const title = variant(w, ['Cover the board', 'Dominoes', 'Every square covered']);
-    const skills = ['spatial reasoning', 'deduction', 'invariants'] as Skill[];
+    const skills = ['spatial visualisation', 'deduction', 'abstract reasoning'] as Skill[];
     const mode: 'verdict' | 'remove' = difficulty === 4 && rng.chance(0.45) ? 'remove' : 'verdict';
     const rules = {
       type: 'list' as const,

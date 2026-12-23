@@ -71,7 +71,7 @@ export const wingCoins: GeneratorDef = {
           : difficulty === 3
             ? rng.pick(['results', 'first', 'fewest'])
             : rng.pick(['first', 'first', 'results']);
-    const skills = ['deduction', 'hypothesis testing', 'planning'] as Skill[];
+    const skills = ['deduction', 'hypothesis testing', 'constraint satisfaction'] as Skill[];
     const story = variant(w, [
       (n: number) => `A jeweller has ${n} gold coins that look the same, numbered 1 to ${n}. One is a fake`,
       (n: number) => `A collector has ${n} identical-looking coins, numbered 1 to ${n}. One of them is counterfeit`,

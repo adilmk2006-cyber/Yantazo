@@ -4921,3 +4921,42 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
   stroke-width: 1.6;
   stroke-dasharray: 3 2;
 }
+
+/* ---------- truels (G4) ---------- */
+.viz-duel {
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  display: block;
+}
+.du-tri {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-dasharray: 4 3;
+}
+.du-shooter > circle:first-child {
+  fill: var(--panel-2, #18213a);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.du-name {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.du-badge {
+  fill: var(--ink);
+}
+.du-place {
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--panel, #0f1629);
+}
+.du-chance,
+.du-survive {
+  font-size: 11px;
+  fill: var(--ink);
+}
+.du-survive {
+  font-weight: 700;
+}

@@ -56,6 +56,25 @@ export type Skill =
   | 'observation'
   | 'hypothesis testing';
 
+/** Every skill, for checks at run time (the explanation's skills must come from here). */
+export const SKILLS: readonly Skill[] = [
+  'pattern recognition',
+  'abstract reasoning',
+  'fluid reasoning',
+  'rule induction',
+  'deduction',
+  'constraint satisfaction',
+  'spatial visualisation',
+  'mental rotation',
+  'lateral thinking',
+  'verbal reasoning',
+  'numerical reasoning',
+  'working memory',
+  'visual attention',
+  'observation',
+  'hypothesis testing',
+];
+
 /* ------------------------------------------------------------------ */
 /* Visual primitives                                                   */
 /* ------------------------------------------------------------------ */
@@ -187,6 +206,7 @@ export type Visual =
   | BoardVisual
   | IllusionVisual
   | VennVisual
+  | DuelVisual
   | CalendarVisual;
 
 /** An analogue clock face (W15). */
@@ -298,6 +318,16 @@ export interface VennVisual {
   ask?: number;
   /** Regions that make up the asked group when it spans several (e.g. "exactly one"). */
   askRegions?: number[];
+}
+
+/** A truel (G4): three shooters at the corners of a triangle with hit chances and their place in the firing order. */
+export interface DuelVisual {
+  kind: 'duel';
+  shooters: { name: string; chance: string }[];
+  /** Firing order: indices into shooters. */
+  order: number[];
+  /** In answers: each shooter's chance of surviving. */
+  survive?: string[];
 }
 
 export interface ClockVisual {

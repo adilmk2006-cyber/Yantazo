@@ -113,7 +113,7 @@ export const gamePirates: GeneratorDef = {
     const w = wording(rng);
     const title = variant(w, ['Work backwards', 'Perfectly rational', 'From the end']);
     const kind = difficulty === 1 ? rng.pick(['pirates', 'pirates', 'ultimatum']) : difficulty === 2 ? rng.pick(['pirates', 'pirates', 'entry']) : rng.pick(['pirates', 'pirates', 'centipede']);
-    const skills = ['strategic thinking', 'deduction', 'perspective taking'] as Skill[];
+    const skills = ['abstract reasoning', 'deduction', 'hypothesis testing'] as Skill[];
 
     if (kind === 'pirates') {
       // redraw a few times: with few coins and a strict majority, equal-price choices are common

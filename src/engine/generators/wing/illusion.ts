@@ -129,7 +129,7 @@ export const wingIllusion: GeneratorDef = {
             : `${right} is ${Math.round((Math.abs(sa - sb) / Math.min(sa, sb)) * 100)}% ${longer}${LOOKS_BIGGER[kind] === right ? ', and the illusion makes it look even more so' : ' — even though the surroundings make it look smaller'}.`,
         ],
         alternatives: built.alternatives,
-        skills: ['visual attention', 'critical thinking', 'measurement'] as Skill[],
+        skills: ['visual attention', 'hypothesis testing', 'observation'] as Skill[],
         answerVisual: { ...visual, measure: true },
       },
       metrics: { rules: 1, steps: 2, choices: 3 },

@@ -3,6 +3,7 @@
  * `validatePuzzle` before it can be shown; generator-specific verifiers
  * re-derive the answer independently from the hidden rule data.
  */
+import { SKILLS } from './types';
 import { judgeMoves } from './curios/river';
 import { judgeLadder } from './codes/ladder';
 import { judge } from './curios/make24';
@@ -28,6 +29,7 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
   if (!p.explanation.rule.trim()) fail('explanation is missing the governing rule');
   if (p.explanation.steps.length === 0) fail('explanation needs at least one step');
   if (p.explanation.skills.length === 0) fail('explanation needs at least one skill');
+  for (const sk of p.explanation.skills) if (!SKILLS.includes(sk)) fail(`unknown skill "${sk}"`);
   if (!p.fingerprint.structure || !p.fingerprint.key) fail('missing fingerprint');
   if (p.metrics.rules < 1 || p.metrics.steps < 1) fail('implausible difficulty metrics');
   if (p.display.blocks.length === 0 && !p.display.memorize) fail('nothing to display');

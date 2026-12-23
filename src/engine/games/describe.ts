@@ -1,5 +1,5 @@
 /** Screen-reader descriptions of the Games room pictures. */
-import type { GameTreeNodeV, GameTreeVisual, HeapsVisual, PayoffVisual } from '../types';
+import type { DuelVisual, GameTreeNodeV, GameTreeVisual, HeapsVisual, PayoffVisual } from '../types';
 import { LETTERS, SKINS } from './nim';
 
 export function describeHeaps(v: HeapsVisual): string {
@@ -26,4 +26,10 @@ export function describeTree(v: GameTreeVisual): string {
     return `${v.players[n.player!]} chooses: ${n.moves!.map((m, i) => `${m.action}${pick === i ? ' (chosen)' : ''} → ${go(m.to)}`).join('; or ')}`;
   };
   return `Game tree. ${go(v.root)}.`;
+}
+
+export function describeDuel(v: DuelVisual): string {
+  const ord = ['first', 'second', 'third'];
+  const parts = v.shooters.map((x, i) => `${x.name} hits ${x.chance} of the time and fires ${ord[v.order.indexOf(i)]}${v.survive ? `; survives with chance ${v.survive[i]}` : ''}`);
+  return `Three shooters at the corners of a triangle: ${parts.join('; ')}.`;
 }
