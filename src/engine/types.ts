@@ -142,6 +142,8 @@ export interface CellLayer {
 export interface PaperHole {
   x: number;
   y: number;
+  /** E7: a whole square cut out (snipped), centred at (x, y); otherwise a round punched hole. */
+  shape?: 'square';
 }
 
 export type Visual =

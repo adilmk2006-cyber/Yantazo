@@ -217,7 +217,48 @@ describe('spatial.folding, unfolded geometrically from the diagrams', () => {
   it('arrows match the fold text, and the unfolded holes match exactly one option', () => {
     const puzzles = samplePuzzles('spatial.folding');
     expect(puzzles.length).toBeGreaterThan(100);
+    const modes = new Set<string>();
     for (const p of puzzles) {
+      if (p.interaction.type !== 'choice' || p.answer.type !== 'choice') throw new Error('unexpected shape');
+      const holeKeys = (v: { holes: { x: number; y: number }[] }) => v.holes.map((h) => `${h.x},${h.y}`).sort().join(' ');
+      const unfoldAcross = (holes: Set<string>, lines: Line[]) => {
+        for (const line of [...lines].reverse()) {
+          const next = new Set(holes);
+          for (const key of holes) {
+            const [x, y] = key.split(',').map(Number);
+            next.add(reflect([x, y], line).join(','));
+          }
+          holes = next;
+        }
+        return [...holes].sort().join(' ');
+      };
+      if (/Which folding and punch made it\?/.test(p.prompt)) {
+        // reverse: rebuild each option's fold lines from its words by halving the paper, unfold its punch, compare
+        modes.add('reverse');
+        const sheet = p.display.blocks[0];
+        if (sheet.type !== 'visual' || sheet.visual.kind !== 'paper') throw new Error('sheet missing');
+        const n = sheet.visual.n;
+        const target = holeKeys(sheet.visual);
+        const good = p.interaction.choices.filter((c) => {
+          const [foldPart, punchPart] = c.text!.replace(/\.$/, '').split('; punch at ');
+          let [x0, y0, w, h] = [0, 0, n, n];
+          const lines: Line[] = [];
+          for (const step of foldPart.replace(/^Fold the /, '').split(', then the ')) {
+            if (step === 'left half over the right') (lines.push([x0 + w / 2, y0, x0 + w / 2, y0 + h]), (x0 += w / 2), (w /= 2));
+            else if (step === 'right half over the left') (lines.push([x0 + w / 2, y0, x0 + w / 2, y0 + h]), (w /= 2));
+            else if (step === 'top half down') (lines.push([x0, y0 + h / 2, x0 + w, y0 + h / 2]), (y0 += h / 2), (h /= 2));
+            else if (step === 'bottom half up') (lines.push([x0, y0 + h / 2, x0 + w, y0 + h / 2]), (h /= 2));
+            else if (step === 'bottom-left triangle up over the top-right') lines.push([x0, y0, x0 + w, y0 + h]);
+            else if (step === 'top-left triangle down over the bottom-right') lines.push([x0 + w, y0, x0, y0 + h]);
+            else throw new Error(`unparsed fold "${step}"`);
+          }
+          const punches = punchPart.split(' and ').map((name) => `${name.charCodeAt(0) - 65 + 0.5},${Number(name.slice(1)) - 1 + 0.5}`);
+          expect(new Set(punches).size, `${p.id}: two punches in one place`).toBe(punches.length);
+          return unfoldAcross(new Set(punches), lines) === target;
+        });
+        expect(good.map((c) => c.id), p.id).toEqual([p.answer.correct]);
+        continue;
+      }
       const gallery = p.display.blocks[0];
       if (gallery.type !== 'gallery') throw new Error('unexpected display');
       const visuals = gallery.items.map((i) => i.visual);
@@ -241,21 +282,22 @@ describe('spatial.folding, unfolded geometrically from the diagrams', () => {
       if (punched.kind !== 'paper') throw new Error('punch diagram missing');
       // holes are punched away from every fold line
       for (const h of punched.holes) for (const l of lines) expect(side([h.x, h.y], l)).not.toBe(0);
-      // unfold in reverse: every hole gains a mirror partner across each fold line
-      let holes = new Set(punched.holes.map((h) => `${h.x},${h.y}`));
-      for (const line of [...lines].reverse()) {
-        const next = new Set(holes);
-        for (const key of holes) {
-          const [x, y] = key.split(',').map(Number);
-          next.add(reflect([x, y], line).join(','));
-        }
-        holes = next;
+      const start = new Set(punched.holes.map((h) => `${h.x},${h.y}`));
+      if (/only the last fold|the last fold — and only that one|open just the last fold/.test(p.prompt)) {
+        // partial: only the last fold is opened
+        modes.add('partial');
+        const want = unfoldAcross(start, lines.slice(-1));
+        const good = p.interaction.choices.filter((c) => c.visual?.kind === 'paper' && c.visual.ghost && holeKeys(c.visual) === want);
+        expect(good.map((c) => c.id), p.id).toEqual([p.answer.correct]);
+        continue;
       }
-      const want = [...holes].sort().join(' ');
-      if (p.interaction.type !== 'choice' || p.answer.type !== 'choice') throw new Error('unexpected shape');
-      const good = p.interaction.choices.filter((c) => c.visual?.kind === 'paper' && c.visual.holes.map((h) => `${h.x},${h.y}`).sort().join(' ') === want);
+      modes.add(punched.holes.some((h) => (h as { shape?: string }).shape === 'square') ? 'cut' : 'punch');
+      // unfold in reverse: every hole gains a mirror partner across each fold line
+      const want = unfoldAcross(start, lines);
+      const good = p.interaction.choices.filter((c) => c.visual?.kind === 'paper' && holeKeys(c.visual) === want);
       expect(good.map((c) => c.id), p.id).toEqual([p.answer.correct]);
     }
+    expect([...modes].sort()).toEqual(['cut', 'partial', 'punch', 'reverse']);
   });
 });
 
@@ -267,7 +309,7 @@ describe('answer visuals agree with the marked option', () => {
   it.each(['spatial.rotation', 'spatial.folding'])('%s', (id) => {
     for (const p of samplePuzzles(id, 15, 'av')) {
       const c = correctChoice(p as Puzzle);
-      expect(JSON.stringify(p.explanation.answerVisual)).toBe(JSON.stringify(c.visual));
+      if (c.visual) expect(JSON.stringify(p.explanation.answerVisual)).toBe(JSON.stringify(c.visual)); // reverse folding questions have text options
     }
   });
 });

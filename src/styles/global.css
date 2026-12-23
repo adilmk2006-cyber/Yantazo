@@ -5145,3 +5145,11 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
   stroke-linecap: butt;
   opacity: 0.9;
 }
+
+/* ---------- snipped squares (E7) ---------- */
+.paper-cut {
+  fill: var(--bg, #0a0f1e);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 2;
+}

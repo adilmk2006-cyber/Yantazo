@@ -116,6 +116,18 @@ function CellsView({ v, size }: { v: Extract<Visual, { kind: 'cells' }>; size: V
   );
 }
 
+/** "Paper with 2 holes (B1, C3) and 2 squares cut out (A1, D4), with a fold line": positions by column letter and row number. */
+export function describePaper(v: Extract<Visual, { kind: 'paper' }>): string {
+  const at = (h: { x: number; y: number }) => `${String.fromCharCode(65 + Math.floor(h.x))}${Math.floor(h.y) + 1}`;
+  const round = v.holes.filter((h) => h.shape !== 'square');
+  const cut = v.holes.filter((h) => h.shape === 'square');
+  const parts = [
+    round.length ? `${round.length} hole${round.length > 1 ? 's' : ''} (${round.map(at).join(', ')})` : '',
+    cut.length ? `${cut.length} square${cut.length > 1 ? 's' : ''} cut out (${cut.map(at).join(', ')})` : '',
+  ].filter(Boolean);
+  return `Paper${parts.length ? ` with ${parts.join(' and ')}` : ''}${v.foldLine ? ', with a fold line' : ''}`;
+}
+
 function PaperView({ v, size }: { v: Extract<Visual, { kind: 'paper' }>; size: VisualSize }) {
   const u = 22;
   const pad = 8;
@@ -123,7 +135,7 @@ function PaperView({ v, size }: { v: Extract<Visual, { kind: 'paper' }>; size: V
   const P = (x: number) => pad + x * u;
   const markerId = `arrow-${useSvgId()}`;
   return (
-    <svg viewBox={`0 0 ${S} ${S}`} className={`viz viz-${size}`} role="img" aria-label={`Paper ${v.holes.length ? `with ${v.holes.length} hole${v.holes.length > 1 ? 's' : ''}` : ''}${v.foldLine ? ', with a fold line' : ''}`}>
+    <svg viewBox={`0 0 ${S} ${S}`} className={`viz viz-${size}`} role="img" aria-label={describePaper(v)}>
       <defs>
         <marker id={markerId} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
           <path d="M0,0L10,5L0,10Z" className="paper-arrowhead" />
@@ -133,9 +145,13 @@ function PaperView({ v, size }: { v: Extract<Visual, { kind: 'paper' }>; size: V
       <polygon points={v.region.map(([x, y]) => `${P(x)},${P(y)}`).join(' ')} className="paper" />
       {v.foldLine && <line x1={P(v.foldLine[0])} y1={P(v.foldLine[1])} x2={P(v.foldLine[2])} y2={P(v.foldLine[3])} className="paper-fold" />}
       {v.arrow && <line x1={P(v.arrow[0])} y1={P(v.arrow[1])} x2={P(v.arrow[2])} y2={P(v.arrow[3])} className="paper-arrow" markerEnd={`url(#${markerId})`} />}
-      {v.holes.map((h, i) => (
-        <circle key={i} cx={P(h.x)} cy={P(h.y)} r={u * 0.22} className="paper-hole" />
-      ))}
+      {v.holes.map((h, i) =>
+        h.shape === 'square' ? (
+          <rect key={i} x={P(h.x - 0.5)} y={P(h.y - 0.5)} width={u} height={u} className="paper-cut" data-cut />
+        ) : (
+          <circle key={i} cx={P(h.x)} cy={P(h.y)} r={u * 0.22} className="paper-hole" />
+        ),
+      )}
     </svg>
   );
 }
