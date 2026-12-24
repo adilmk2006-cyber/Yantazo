@@ -14,7 +14,7 @@ import { randomSeed } from '../engine/rng';
 import { historyEntryFor, pushHistory } from '../engine/diversity';
 import type { Puzzle, PuzzleRef } from '../engine/types';
 import type { AchievementDef, AttemptRecord, Profile, RecordResult } from '../state/progress';
-import { checkAchievements, dayNumber, recordAttempt, recordDailyCompletion } from '../state/progress';
+import { checkAchievements, dayNumber, recordAttempt, recordDailyCompletion, rollProfile } from '../state/progress';
 import type { SliceKey, Slices } from '../state/slices';
 import { SLICES, SLICE_KEYS } from '../state/slices';
 import { clearAll, lastStorageError, load, onQuotaPressure, save, storageIsPersistent } from '../state/storage';
@@ -65,6 +65,7 @@ interface GameState {
   meta: AppMeta;
   /** Notes that a backup was exported, or that the reminder was dismissed. */
   noteBackup(kind: 'saved' | 'dismissed'): void;
+  setMeta(m: Partial<AppMeta>): void;
   toasts: Toast[];
   pushToast(t: Omit<Toast, 'id'>): void;
   dismissToast(id: number): void;
@@ -107,7 +108,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [cases, setCases] = usePersisted('cases', onFail);
   const [deckState, setDeckState] = usePersisted('decks', onFail);
   const [heists, setHeists] = usePersisted('heists', onFail);
-  const [meta, setMeta] = usePersisted('meta', onFail);
+  const [meta, setMetaState] = usePersisted('meta', onFail);
   const heistsRef = useRef(heists);
   heistsRef.current = heists;
   const deckRef = useRef(deckState);
@@ -308,7 +309,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     cases: [cases, setCases],
     decks: [deckState, setDeckState],
     heists: [heists, setHeists],
-    meta: [meta, setMeta],
+    meta: [meta, setMetaState],
   };
   const allRef = useRef(all);
   allRef.current = all;
@@ -341,7 +342,26 @@ export function GameProvider({ children }: { children: ReactNode }) {
     for (const k of SLICE_KEYS) out[k] = allRef.current[k][0];
     return out as unknown as Slices;
   }, []);
-  const noteBackup = useCallback((kind: 'saved' | 'dismissed') => setMeta((m) => ({ ...m, [kind === 'saved' ? 'backupDay' : 'reminderDay']: dayNumber() })), [setMeta]);
+  const setMeta = useCallback((m: Partial<AppMeta>) => setMetaState((prev) => ({ ...prev, ...m })), [setMetaState]);
+  const noteBackup = useCallback((kind: 'saved' | 'dismissed') => setMeta({ [kind === 'saved' ? 'backupDay' : 'reminderDay']: dayNumber() }), [setMeta]);
+
+  // On each visit, and when the page comes back to the front on a later day: save the weeks and months that have finished.
+  useEffect(() => {
+    let last = -1;
+    const visit = () => {
+      const today = dayNumber();
+      if (today === last || document.visibilityState === 'hidden') return;
+      last = today;
+      const p = rollProfile(profileRef.current);
+      // a profile moved over today is stored at once, so the date in its "estimated" note stays put
+      if (p === profileRef.current && p.estimatedBefore !== today) return;
+      profileRef.current = p;
+      setProfile({ ...p });
+    };
+    visit();
+    document.addEventListener('visibilitychange', visit);
+    return () => document.removeEventListener('visibilitychange', visit);
+  }, [setProfile]);
 
   const value = useMemo<GameState>(
     () => ({
@@ -374,6 +394,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       replaceAll,
       meta,
       noteBackup,
+      setMeta,
       toasts,
       pushToast,
       dismissToast,
@@ -410,6 +431,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       replaceAll,
       meta,
       noteBackup,
+      setMeta,
       toasts,
       pushToast,
       dismissToast,

@@ -26,41 +26,18 @@ import type { HeistTheme } from '../engine/content/heistThemes';
 import { HEIST_THEMES } from '../engine/content/heistThemes';
 import type { MetaDef, MetaType } from '../engine/heist/meta';
 import { buildMeta, fragmentTexts } from '../engine/heist/meta';
+import { dayNumber, isWeekId, weekIdOfDay, weekStart } from './dates';
+
+export { isWeekId } from './dates';
 
 /* ---------------- weeks ---------------- */
 
-const DAY = 86_400_000;
-const utcDay = (y: number, m: number, d: number) => Math.round(Date.UTC(y, m, d) / DAY);
-
 /** ISO week of a moment's local calendar date, e.g. "2027-W03". */
-export function isoWeekId(now: Date): string {
-  const day = utcDay(now.getFullYear(), now.getMonth(), now.getDate());
-  const dow = (new Date(day * DAY).getUTCDay() + 6) % 7; // Monday = 0
-  const thursday = day - dow + 3;
-  const year = new Date(thursday * DAY).getUTCFullYear();
-  const jan4 = utcDay(year, 0, 4);
-  const week1Monday = jan4 - ((new Date(jan4 * DAY).getUTCDay() + 6) % 7);
-  const week = Math.floor((thursday - 3 - week1Monday) / 7) + 1;
-  return `${year}-W${String(week).padStart(2, '0')}`;
-}
-
-export const isWeekId = (id: string) => /^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/.test(id);
-
-/** Day number (days since 1970-01-01) of the week's Monday. */
-export function weekMonday(id: string): number {
-  const [y, w] = id.split('-W').map(Number);
-  const jan4 = utcDay(y, 0, 4);
-  return jan4 - ((new Date(jan4 * DAY).getUTCDay() + 6) % 7) + 7 * (w - 1);
-}
-const MONDAY_2000 = utcDay(2000, 0, 3);
+export const isoWeekId = (now: Date) => weekIdOfDay(dayNumber(now));
 /** Weeks since the week of Monday 2000-01-03. */
-export const weekIndex = (id: string) => Math.round((weekMonday(id) - MONDAY_2000) / 7);
-const weekFromMonday = (monday: number) => {
-  const d = new Date(monday * DAY);
-  return isoWeekId(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-};
-export const nextWeekId = (id: string) => weekFromMonday(weekMonday(id) + 7);
-export const prevWeekId = (id: string) => weekFromMonday(weekMonday(id) - 7);
+export const weekIndex = (id: string) => Math.round((weekStart(id) - weekStart('2000-W01')) / 7);
+export const nextWeekId = (id: string) => weekIdOfDay(weekStart(id) + 7);
+export const prevWeekId = (id: string) => weekIdOfDay(weekStart(id) - 7);
 
 /** Milliseconds left in the local week that contains `now` (until Monday 00:00). */
 export function timeLeftInWeek(now: Date): number {

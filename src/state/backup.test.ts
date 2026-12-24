@@ -151,7 +151,7 @@ describe('backup files', () => {
     expect(r.missing).toContain('meta');
     expect(r.data.settings.backupReminder).toBe(true);
     expect(r.data.settings.textSize).toBe('large');
-    expect(r.data.meta).toEqual({ backupDay: null, reminderDay: null });
+    expect(r.data.meta).toEqual({ backupDay: null, reminderDay: null, recapWeek: null, recapMonth: null });
     expect(JSON.stringify(r.data.profile)).toBe(JSON.stringify(old.profile));
   });
 
@@ -175,7 +175,7 @@ describe('backup files', () => {
     expect(r.date).toBeNull();
     expect(r.checksumOk).toBe(false);
     expect(r.data.profile).toMatchObject({ xp: 300, totalSolved: 12, heist: { opened: 0 }, daily: { best: 4 } });
-    expect(r.data.profile.categories.logic).toMatchObject({ attempts: 14, correct: 12, level: 2, tiered: [] });
+    expect(r.data.profile.categories.logic).toMatchObject({ attempts: 14, correct: 12, level: 2, log: { buckets: [], weeks: [] } });
     expect(r.data.profile.categories.grids.attempts).toBe(0);
   });
 });

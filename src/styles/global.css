@@ -5340,10 +5340,12 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
   stroke: var(--line, color-mix(in srgb, var(--line-2) 35%, transparent));
   stroke-width: 1;
 }
-.pp-spoke-empty {
+.pp-spoke-few,
+.pp-spoke-unknown {
   stroke: var(--muted);
-  stroke-dasharray: 3 4;
-  stroke-width: 1.4;
+  stroke-dasharray: 0.1 5;
+  stroke-width: 2.4;
+  stroke-linecap: round;
 }
 .pp-series {
   fill: none;
@@ -5351,26 +5353,40 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-.pp-all {
-  stroke: var(--cyan, var(--cyan));
+.pp-main {
+  stroke: var(--chart-main);
 }
-.pp-all.is-closed {
-  fill: var(--cyan, var(--cyan));
+.pp-area {
+  fill: var(--chart-main);
   fill-opacity: 0.16;
 }
-.pp-recent {
-  stroke: var(--amber, var(--amber));
+.pp-compare {
+  stroke: var(--chart-compare);
   stroke-dasharray: 7 5;
 }
-.pp-mark-all {
-  fill: var(--cyan, var(--cyan));
-  stroke: var(--bg, var(--bg));
+.pp-mark-main {
+  fill: var(--chart-main);
+  stroke: var(--bg);
   stroke-width: 1.2;
 }
-.pp-mark-recent {
-  fill: var(--amber, var(--amber));
-  stroke: var(--bg, var(--bg));
-  stroke-width: 1.2;
+.pp-mark-compare {
+  fill: var(--bg);
+  stroke: var(--chart-compare);
+  stroke-width: 2;
+}
+.pp-blind path {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.pp-blind circle {
+  fill: var(--ink-2);
+}
+.pp-blind .pp-blind-disc {
+  fill: var(--bg);
+  stroke: var(--line-2);
+  stroke-width: 1;
 }
 .pp-label {
   fill: var(--ink);
@@ -5384,10 +5400,11 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
   text-decoration: underline;
 }
 .pp-animate .pp-series,
+.pp-animate .pp-area,
 .pp-animate .pp-mark {
   transform-box: view-box;
   transform-origin: 180px 160px;
-  animation: pp-grow 0.6s ease-out both;
+  animation: pp-grow 0.36s ease-out both;
 }
 @keyframes pp-grow {
   from {
@@ -5401,11 +5418,13 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
 }
 @media (prefers-reduced-motion: reduce) {
   .pp-animate .pp-series,
+  .pp-animate .pp-area,
   .pp-animate .pp-mark {
     animation: none;
   }
 }
 [data-motion='reduced'] .pp-animate .pp-series,
+[data-motion='reduced'] .pp-animate .pp-area,
 [data-motion='reduced'] .pp-animate .pp-mark {
   animation: none;
 }
@@ -5467,9 +5486,65 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
   height: 12px;
   overflow: visible;
 }
-.pp-summary {
-  margin: 0.75rem 0 0.25rem;
+.pp-legend svg.pp-legend-blind {
+  width: 20px;
+  height: 20px;
+}
+.pp-period {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.pp-range {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  max-width: 22rem;
+  margin: 0;
   text-align: center;
+}
+@media (max-width: 640px) {
+  .pp-period {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .pp-range {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: none;
+  }
+}
+.pp-period .btn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+.pp-note {
+  margin: var(--space-2) 0 0;
+  text-align: center;
+}
+.pp-facts {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 34rem;
+  margin: var(--space-3) auto 0;
+}
+.pp-facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);
+  gap: var(--space-2);
+}
+@media (max-width: 640px) {
+  .pp-facts > div {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+.pp-facts dt {
+  color: var(--muted);
+}
+.pp-facts dd {
+  margin: 0;
 }
 .pp-how {
   margin-top: 0.5rem;

@@ -113,7 +113,7 @@ export function readBackup(text: string): BackupResult {
 export const TOO_BIG = `This file is larger than ${MAX_BACKUP_BYTES / 1024 / 1024} MB, so it is not a MINDVAULT backup.`;
 
 /** True when 30 days have passed since the player started, last backed up or last dismissed the reminder. */
-export function backupDue(d: { settings: { backupReminder: boolean }; profile: Slices['profile']; meta: AppMeta }, now: Date = new Date()): boolean {
+export function backupDue(d: { settings: { backupReminder: boolean }; profile: Slices['profile']; meta: Pick<AppMeta, 'backupDay' | 'reminderDay'> }, now: Date = new Date()): boolean {
   if (!d.settings.backupReminder) return false;
   const played = d.profile.xp > 0 || d.profile.mysteriesSolved > 0 || Object.values(d.profile.categories).some((c) => c.attempts > 0);
   if (!played) return false;

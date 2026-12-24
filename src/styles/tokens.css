@@ -95,6 +95,10 @@
   --ease: cubic-bezier(0.2, 0, 0, 1);
 
   /* ---- puzzle visuals (Phase 6b): one stroke scale in screen pixels, whatever size a diagram is drawn at ---- */
+  /* charts: the main shape and what it is compared with */
+  --chart-main: var(--cyan);
+  --chart-compare: var(--amber);
+
   --viz-stroke-thin: 1px;
   --viz-stroke: 1.75px;
   --viz-stroke-bold: 2.75px;

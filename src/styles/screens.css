@@ -897,3 +897,41 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+
+/* ---------- week and month recaps (Phase 9.3) ---------- */
+.recaps {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+@media (min-width: 1000px) {
+  .recaps:has(> :nth-child(2)) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.recap-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+.recap-chart {
+  flex: 1 1 260px;
+  max-width: 330px;
+}
+.recap-body .pp-facts {
+  flex: 1 1 260px;
+  margin: 0;
+}
+.recap-card .reminder-actions {
+  margin-top: var(--space-3);
+}
+.copy-box {
+  width: 100%;
+  font: inherit;
+  padding: var(--space-2);
+  color: var(--ink);
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-1);
+}

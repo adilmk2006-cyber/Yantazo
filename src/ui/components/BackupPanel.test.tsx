@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import App from '../../App';
 import { makeBackup, readBackup } from '../../state/backup';
 import type { AttemptRecord } from '../../state/progress';
-import { emptyProfile, recordAttempt } from '../../state/progress';
+import { emptyProfile, recordAttempt, rollProfile } from '../../state/progress';
 import type { Slices } from '../../state/slices';
 import { SLICE_KEYS, cleanSlices } from '../../state/slices';
 import type { KeyValueStore } from '../../state/storage';
@@ -102,7 +102,8 @@ describe('exporting', () => {
     expect(names).toHaveLength(1);
     expect(names[0]).toMatch(/^mindvault-backup-\d{4}-\d{2}-\d{2}\.json$/);
     const r = readBackup(await readBlob(blobs[0]));
-    expect(r.ok && r.checksumOk && r.data.profile).toEqual(state.profile);
+    // opening the app saves the weeks and months that have finished, so the file has those too
+    expect(r.ok && r.checksumOk && r.data.profile).toEqual(rollProfile(state.profile));
     expect(await screen.findByText('Backup file created')).toBeTruthy();
   });
 });

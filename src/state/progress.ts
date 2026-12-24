@@ -7,6 +7,11 @@
 import type { Category, Difficulty, PuzzleRef } from '../engine/types';
 import { ALL_CATEGORIES, CATEGORIES, WING_CATEGORIES } from '../engine/types';
 import { int, isObj, num, record } from './clean';
+import { dayNumber } from './dates';
+import type { PracticeLog } from './practiceLog';
+import { addToLog, emptyLog, migrateLog, points, rollLog, sanitizeLog } from './practiceLog';
+
+export { dayNumber } from './dates';
 
 export type Outcome = 'correct' | 'incorrect' | 'revealed' | 'skipped';
 
@@ -34,15 +39,6 @@ export interface Tally {
   correct: number;
 }
 
-/** One first attempt for the practice profile (Phase 5): its tier, its score and the local day it was played. */
-export interface TierPoint {
-  d: Difficulty;
-  /** adaptiveScore of the attempt, 0..1. */
-  s: number;
-  /** Days since 2000-01-01, from the attempt's local date. */
-  day: number;
-}
-
 export interface CategoryStats {
   attempts: number;
   correct: number;
@@ -65,8 +61,8 @@ export interface CategoryStats {
   /** adaptive difficulty state */
   level: Difficulty;
   window: number[];
-  /** First attempts for the practice profile, newest last (at most TIERED_LIMIT). */
-  tiered: TierPoint[];
+  /** Phase 9.3: first attempts by day, week and month for the practice profile. */
+  log: PracticeLog;
 }
 
 export interface Profile {
@@ -84,6 +80,8 @@ export interface Profile {
   saved: number;
   /** Vault Heist counters (Phase 5B); the final-lock bonuses are logged as their own entries. */
   heist: HeistStats;
+  /** Phase 9.3: the day a profile from before the practice log was moved over; its earlier all-time history is estimated. */
+  estimatedBefore: number | null;
 }
 
 export interface HeistStats {
@@ -97,17 +95,6 @@ export const emptyHeistStats = (): HeistStats => ({ opened: 0, clean: 0, masterT
 
 const RECENT_LIMIT = 20;
 const WINDOW = 6;
-export const TIERED_LIMIT = 40;
-
-/** Days since 2000-01-01 for a moment's local calendar date. */
-export function dayNumber(now: Date = new Date()): number {
-  return Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2000, 0, 1)) / 86_400_000);
-}
-
-const validTierPoint = (x: unknown): x is TierPoint => {
-  const t = x as TierPoint;
-  return !!t && typeof t === 'object' && [1, 2, 3, 4].includes(t.d) && typeof t.s === 'number' && t.s >= 0 && t.s <= 1 && Number.isInteger(t.day) && t.day >= 0;
-};
 
 function emptyTally(): Tally {
   return { attempts: 0, correct: 0 };
@@ -135,7 +122,7 @@ export function emptyStats(level: Difficulty = 1): CategoryStats {
     practice: emptyTally(),
     level,
     window: [],
-    tiered: [],
+    log: emptyLog(),
   };
 }
 
@@ -156,11 +143,12 @@ export function emptyProfile(now = Date.now()): Profile {
     mysteriesPerfect: 0,
     saved: 0,
     heist: emptyHeistStats(),
+    estimatedBefore: null,
   };
 }
 
-/** Repairs a profile loaded from storage (missing fields, old shapes). */
-export function sanitizeProfile(raw: unknown): Profile | null {
+/** Repairs a profile loaded from storage (missing fields, old shapes). `now` dates the one-time move to the practice log. */
+export function sanitizeProfile(raw: unknown, now: Date = new Date()): Profile | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const base = emptyProfile();
   const r = raw as Record<string, unknown>;
@@ -168,7 +156,15 @@ export function sanitizeProfile(raw: unknown): Profile | null {
   out.createdAt = num(r.createdAt, base.createdAt);
   out.xp = num(r.xp);
   const cats = isObj(r.categories) ? r.categories : {};
-  for (const c of ALL_CATEGORIES) if (isObj(cats[c])) out.categories[c] = sanitizeStats(cats[c] as Record<string, unknown>);
+  const today = dayNumber(now);
+  const hasDay = Number.isInteger(r.estimatedBefore) && (r.estimatedBefore as number) >= 0;
+  out.estimatedBefore = hasDay ? (r.estimatedBefore as number) : null;
+  for (const c of ALL_CATEGORIES) {
+    const s = cats[c];
+    if (!isObj(s)) continue;
+    out.categories[c] = sanitizeStats(s, today);
+    if (!hasDay && sanitizeLog(s.log) === null && out.categories[c].log.total.n > 0) out.estimatedBefore = today;
+  }
   const streak = isObj(r.streak) ? r.streak : {};
   out.streak = { current: int(streak.current), best: int(streak.best) };
   out.achievements = record(r.achievements, 200, (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null));
@@ -201,12 +197,14 @@ export function sanitizeProfile(raw: unknown): Profile | null {
 
 const tally = (x: unknown): Tally => (isObj(x) ? { attempts: int(x.attempts), correct: int(x.correct) } : emptyTally());
 
-function sanitizeStats(s: Record<string, unknown>): CategoryStats {
+function sanitizeStats(s: Record<string, unknown>, today: number): CategoryStats {
   const tiers = isObj(s.byDifficulty) ? s.byDifficulty : {};
   const nums = (x: unknown, limit: number) => (Array.isArray(x) ? x.filter((v): v is number => typeof v === 'number' && Number.isFinite(v)).slice(-limit) : []);
   const tier = (x: unknown): x is Difficulty => [1, 2, 3, 4].includes(x as number);
+  const attempts = int(s.attempts);
+  const byDifficulty = { 1: tally(tiers[1]), 2: tally(tiers[2]), 3: tally(tiers[3]), 4: tally(tiers[4]) };
   return {
-    attempts: int(s.attempts),
+    attempts,
     correct: int(s.correct),
     partialScore: num(s.partialScore),
     hintsUsed: int(s.hintsUsed),
@@ -215,7 +213,7 @@ function sanitizeStats(s: Record<string, unknown>): CategoryStats {
     answeredTimeMs: num(s.answeredTimeMs),
     answered: int(s.answered),
     fastestCorrectMs: typeof s.fastestCorrectMs === 'number' && Number.isFinite(s.fastestCorrectMs) && s.fastestCorrectMs >= 0 ? s.fastestCorrectMs : null,
-    byDifficulty: { 1: tally(tiers[1]), 2: tally(tiers[2]), 3: tally(tiers[3]), 4: tally(tiers[4]) },
+    byDifficulty,
     families: record(s.families, 200, (v) => (isObj(v) ? tally(v) : null)),
     recent: nums(s.recent, RECENT_LIMIT),
     currentStreak: int(s.currentStreak),
@@ -226,11 +224,8 @@ function sanitizeStats(s: Record<string, unknown>): CategoryStats {
     practice: tally(s.practice),
     level: tier(s.level) ? s.level : 1,
     window: nums(s.window, WINDOW),
-    // Phase 5: profiles saved before the practice profile have no list yet
-    tiered: (Array.isArray(s.tiered) ? s.tiered : [])
-      .filter(validTierPoint)
-      .map((t) => ({ d: t.d, s: t.s, day: t.day }))
-      .slice(-TIERED_LIMIT),
+    // profiles saved by Phases 5 to 8 have `tiered` (the latest 40 attempts) instead of a log
+    log: sanitizeLog(s.log) ?? migrateLog({ attempts, byDifficulty, tiered: s.tiered }, today),
   };
 }
 
@@ -353,6 +348,24 @@ export interface RecordResult {
   adaptive: AdaptiveChange | null;
 }
 
+/** The local day the player started. */
+export const startDay = (p: Profile) => Math.max(0, dayNumber(new Date(p.createdAt)));
+
+/** On each visit: saves the finished weeks and months of every category. Returns the same profile when there was nothing to save. */
+export function rollProfile(p: Profile, now: Date = new Date()): Profile {
+  const start = startDay(p);
+  const today = dayNumber(now);
+  const categories = { ...p.categories };
+  let changed = false;
+  for (const c of ALL_CATEGORIES) {
+    const log = rollLog(categories[c].log, start, today);
+    if (log === categories[c].log) continue;
+    categories[c] = { ...categories[c], log };
+    changed = true;
+  }
+  return changed ? { ...p, categories } : p;
+}
+
 /** Applies one attempt. Returns a new profile object (input is not mutated). `now` dates the attempt for the practice profile. */
 export function recordAttempt(prev: Profile, rec: AttemptRecord, now: Date = new Date()): RecordResult {
   const p: Profile = structuredCloneSafe(prev);
@@ -373,7 +386,7 @@ export function recordAttempt(prev: Profile, rec: AttemptRecord, now: Date = new
     s.attempts++;
     s.hintsUsed += rec.hintsUsed;
     s.byDifficulty[rec.difficulty].attempts++;
-    s.tiered = [...s.tiered, { d: rec.difficulty, s: adaptiveScore(rec), day: dayNumber(now) }].slice(-TIERED_LIMIT);
+    s.log = addToLog(s.log, startDay(p), dayNumber(now), points(adaptiveScore(rec), rec.difficulty), rec.outcome === 'correct');
     const fam = (s.families[rec.family] ??= emptyTally());
     fam.attempts++;
     if (rec.selfAssessed) s.selfAssessed++;

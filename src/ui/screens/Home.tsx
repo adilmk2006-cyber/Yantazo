@@ -8,6 +8,7 @@ import { href, navigate } from '../router';
 import { Icon } from '../components/Icon';
 import { DailyPips } from '../components/DailyPips';
 import { BackupReminder } from '../components/BackupPanel';
+import { RecapCards } from '../components/RecapCards';
 import type { PipState } from '../components/DailyPips';
 import { VaultDial } from '../art/VaultDial';
 import { CategoryArt } from '../art/CategoryArt';
@@ -78,6 +79,7 @@ export function Home() {
       </section>
 
       <BackupReminder />
+      <RecapCards />
 
       <section className="home-row" aria-label="Today">
         <article className="card daily-card">

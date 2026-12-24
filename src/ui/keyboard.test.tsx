@@ -437,7 +437,7 @@ describe('keyboard-only: screens', () => {
   it('the practice-profile chart exposes its values to the keyboard', () => {
     const profile = emptyProfile(0);
     for (const c of ['logic', 'visual', 'fluid', 'spatial', 'riddle', 'lateral', 'observation'] as const) {
-      profile.categories[c] = { ...profile.categories[c], attempts: 8, correct: 5, tiered: Array.from({ length: 8 }, (_, i) => ({ d: ((i % 4) + 1) as 1 | 2 | 3 | 4, s: i % 2, day: 9000 + i })) };
+      profile.categories[c] = { ...profile.categories[c], attempts: 8, correct: 5, log: { ...profile.categories[c].log, total: { n: 8, w: 4 } } };
     }
     store.setItem('mindvault.v1.profile', JSON.stringify(profile));
     window.location.hash = '#/dashboard';

@@ -33,13 +33,21 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 6: done on improve/phase-6-redesign (from improve/phase-5b-heist) — the full visual redesign, 6a–6d, with a checkpoint after each (reports below). Nothing pushed or merged to main.
 - Phase 7: done on improve/phase-7-mysteries (from improve/phase-6-redesign; confirmed by the owner: "do everything one go", 2026-12-24) — verify-case, notebook, present evidence, floor plans, five new cases, new formats, and Checkpoint 7 (report below). Nothing pushed or merged to main.
 - Phase 8: done on improve/phase-8-release (from improve/phase-7-mysteries) — hardening, accessibility pass, README and the final report (below). Nothing pushed or merged to main.
-- Phase 9: in progress on improve/phase-9-features (from improve/phase-8-release) — player features: 9.1, 9.2 done.
+- Phase 9: in progress on improve/phase-9-features (from improve/phase-8-release) — player features: 9.1, 9.2, 9.3 done.
 - Phases 10–12: not started (new puzzles; show, sound and looks; optional extras).
 
 ## Baseline (Phase 9)
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
+- [done] 9.3 — practice profile by week, month and all time (PENDING-93).
+  - Data: `CategoryStats.log` replaces `tiered`: 62 daily buckets, all-time totals, the first 30 days, and 12 weekly and 12 monthly snapshots (`src/state/practiceLog.ts`). Every visit saves each finished week and month that the days fully cover, so a break loses nothing.
+  - One formula for all views, in `practiceProfile.ts`: the average of adaptive score × tier ÷ 4 over first attempts, × 100. Too few attempts, not played and never recorded are three different states, and none is drawn as 0.
+  - Old profiles move over once: totals from `byDifficulty` (labelled as estimated before that date), days from the kept 40 results. The first-30-days comparison is hidden when it was not recorded. Old saves and backups with `tiered` still load.
+  - Screen: Week, Month and All time tabs with date ranges, Previous and Next through saved periods, solid against dashed shapes with different markers, dotted spokes, and a crossed-out eye for blind spots. The shape moves in 360 ms, or at once with reduced motion.
+  - Home shows "Your week" and "Your month" until dismissed; the month has a Share button (names and values only). `meta` gained `recapWeek` and `recapMonth`.
+  - Dates and ISO weeks now live in `src/state/dates.ts`; `heist.ts` uses them.
+  - Tests: 29 for the data, 15 for the screen. Suite: 3038 passed, 2 skipped. Checked at 390 px, also with extra-large text and high contrast.
 - [done] 9.2 — keyboard shortcuts overlay (b28104e).
   - `src/ui/shortcuts.ts` defines every shortcut once (id, part of the screen, keys, description). `?` opens a dialog with the shortcuts of the parts now on the page plus the global ones; there are links in the footer and in Settings → Accessibility.
   - The number, shading and suspect grids, cipher boxes and wheel, letter sums, tabs, button groups, menus and dialogs now test keys with `hit(e, id)` from that list, and the three grids share one `gridMove`. No key changed.

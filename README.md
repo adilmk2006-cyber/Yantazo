@@ -102,7 +102,7 @@ The week's puzzles and lock are stored the first time you open the heist, so upd
 
 ### Your progress
 
-A Progress screen with a level ring, personal bests, accuracy by category and tier as small multiples, solving times kept apart from accuracy, the families you practise most, and a badge per achievement. The **practice profile** is a radar chart of your recent tiered results per category, all-time against the last 30 days, with the same numbers in a table for screen readers.
+A Progress screen with a level ring, personal bests, accuracy by category and tier as small multiples, solving times kept apart from accuracy, the families you practise most, and a badge per achievement. The **practice profile** is a radar chart of your first attempts per category: this week, this month or all time, each against the period before (or your first 30 days). You can step back through the last 12 weeks and months, categories you have not played are marked as blind spots, and the same numbers are in a table for screen readers. Home looks back on each finished week and month.
 
 **Difficulty tiers:** Initiate, Analyst, Investigator, Mastermind. Each tier changes rule count, number of distractors, depth of the deduction chain, grid size and exposure time, calibrated per family.
 

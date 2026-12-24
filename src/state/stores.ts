@@ -11,6 +11,7 @@ import type { Outcome } from './progress';
 import { isObject } from './storage';
 import type { DeckState } from '../engine/wording';
 import { int, num, record, str, strings } from './clean';
+import { isMonthId, isWeekId } from './dates';
 
 export const LIMITS = {
   recentPuzzles: 100,
@@ -356,11 +357,15 @@ export interface AppMeta {
   backupDay: number | null;
   /** dayNumber() on which the backup reminder was last dismissed, or null. */
   reminderDay: number | null;
+  /** The newest week and month whose recap was dismissed ("2027-W03", "2027-01"). */
+  recapWeek: string | null;
+  recapMonth: string | null;
 }
-export const emptyMeta = (): AppMeta => ({ backupDay: null, reminderDay: null });
+export const emptyMeta = (): AppMeta => ({ backupDay: null, reminderDay: null, recapWeek: null, recapMonth: null });
 
 export function sanitizeMeta(raw: unknown): AppMeta | null {
   if (!isObject(raw)) return null;
   const day = (x: unknown) => (Number.isInteger(x) && (x as number) >= 0 && (x as number) < 100_000 ? (x as number) : null);
-  return { backupDay: day(raw.backupDay), reminderDay: day(raw.reminderDay) };
+  const id = (x: unknown, ok: (s: string) => boolean) => (typeof x === 'string' && ok(x) ? x : null);
+  return { backupDay: day(raw.backupDay), reminderDay: day(raw.reminderDay), recapWeek: id(raw.recapWeek, isWeekId), recapMonth: id(raw.recapMonth, isMonthId) };
 }
