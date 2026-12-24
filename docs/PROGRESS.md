@@ -40,7 +40,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
-- [done] 9.6 — mistake review deck (PENDING-96).
+- [done] 9.6 — mistake review deck (6b0c558).
   - `src/state/review.ts`: a wrong or revealed first attempt adds one item (generator, structure, category, tier, due day, step). Due after 1, 3, 7 and 14 days, counted from the day it was reviewed. Passing the last step marks it mastered.
   - Skips, replays, observation practice, practice heists and the reviews themselves add nothing. The same kind missed twice is one item that starts over. At 60 items the one due longest is dropped.
   - The review puzzle is always new: up to 40 valid candidates are compared for the same structure with different details, otherwise "a similar puzzle" from the same generator. Measured over every generator and tier (1152 reviews): 83% had the same structure, none came up empty, the slowest took 1.5 s. A retired generator's item is dropped.
