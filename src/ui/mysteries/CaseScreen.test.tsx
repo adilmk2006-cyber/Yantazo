@@ -40,11 +40,14 @@ beforeEach(() => {
   window.scrollTo = () => {};
 });
 afterEach(() => cleanup());
+/** Opens a route and waits for its (lazily loaded) screen to render, however busy the machine is. */
 const open = async (hash: string) => {
   window.location.hash = hash;
   render(<App />);
+  await screen.findByRole('heading', { level: 1, name: hash === '#/mysteries' ? /Murder mysteries/ : /./ }, { timeout: 10000 });
+  if (hash !== '#/mysteries') await screen.findByRole('tab', { name: /Briefing/ }, { timeout: 10000 });
   await act(async () => {
-    await new Promise((r) => setTimeout(r, 30));
+    await new Promise((r) => setTimeout(r, 10));
   });
 };
 const tab = (name: RegExp) => fireEvent.click(screen.getByRole('tab', { name }));
@@ -69,7 +72,6 @@ describe('the case archive', () => {
       expect(document.body.textContent).not.toContain(culprit.name);
       cleanup();
       await open(`#/mysteries/${c.id}`);
-      await screen.findByRole('tab', { name: /Briefing/ }, { timeout: 5000 });
       const method = c.methods.find((m) => m.id === c.truth.method)!.text;
       for (const t of [/Briefing/, /Suspects/, /Evidence/, /Board/, /Timeline/, /Accuse/]) {
         tab(t);

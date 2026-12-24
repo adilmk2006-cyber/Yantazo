@@ -119,6 +119,23 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 ## Checkpoint reports (newest first)
 
 ```
+PHASE 6 CHECKPOINT (6d, and the phase as a whole) — FULL VISUAL REDESIGN
+Branch: improve/phase-6-redesign (from improve/phase-5b-heist; nothing pushed or merged to main)   Commits: 2e4e1b0 (6a), c161a70 (6b), a803c57 (6c), 5791453 (6d); each followed by a docs commit (88825ea 94911b8 7ed248c bfc3d89) + this one
+npm test:            2898/2900, 2 skipped, 0 failed
+MV_SEEDS=200 sweep:  pass (9536/9538, 2 skipped: probe and the VARIETY report). The first 6d sweep run had 1 failure — a test race, not a product bug: under the sweep's CPU load the lazily loaded mystery screens took longer than a fixed 20 ms wait in the new archive test; the test now waits for the screen's heading and tabs, and the re-run is clean
+npm run typecheck:   clean
+npm run build:       ok (no warnings)
+npm run build:single: ok, mindvault.html = 820 KB (839,516 bytes; limit 1.6 MB; Phase 6 added 62 KB). From file:// with both decompressors: the heist pages, Home, the archive and every case tab work with no page errors
+New/changed generators: none in the whole phase (presentation only). Files outside the UI touched, with reasons: state/daily.ts exports its tier ramp (read-only, for the pips); the path grid's cell corners in VisualView (corner rule, snapshot accepted on purpose)
+Version bumps: none
+Storage changes: none
+Token rule: every colour in every stylesheet now comes from tokens.css (the last 143 hex and 57 rgba literals were moved in 6d); motion ≤ 400 ms except the one-off moments (daily complete 0.9 s, verdict stamp 0.9 s, vault opening 1.2 s, hint reveal and tick draw under 0.4 s) and the slow vault-dial turn the brief asks for — all still with reduced motion
+Dropped or deferred: nothing
+Screenshots taken (390 / 768 / 1280 px, checked by eye and by script for sideways scroll, controls under 40 px and page errors): 6a — Home, Endless and Wing setup, the More menu on each layout, the player solving / wrong / right, the session summary; 6b — the visual gallery before and after, the player with diagrams; 6c — case list, briefing, suspects, evidence room, board (and stacked on a phone), timeline full and across midnight, accusation, dialog, verdict, completion; 6d — Progress, Daily, History (and empty), Settings, heist landing and map, the word lock, the opened vault
+Open questions for the owner: none new
+```
+
+```
 PHASE 6c CHECKPOINT — MURDER MYSTERIES: THE DETECTIVE ARCHIVE
 Branch: improve/phase-6-redesign   Commits: a803c57 (6c) + 7ed248c (docs) + this one
 npm test:            2892/2894, 2 skipped, 0 failed
