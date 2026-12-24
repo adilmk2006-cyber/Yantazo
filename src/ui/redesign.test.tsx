@@ -109,6 +109,9 @@ describe('main navigation', () => {
     expect(within(nav).getByRole('link', { name: /Heist/ }).getAttribute('aria-current')).toBe('page');
     fireEvent.click(within(nav).getByRole('button', { name: 'More' }));
     for (const name of [/Progress/, /History/, /Settings/]) expect(within(nav).getByRole('link', { name })).toBeTruthy();
+    // room for the bar comes after the footer, or its last line could never be tapped
+    const spacer = document.querySelector('.tabbar-spacer')!;
+    expect(document.querySelector('.footer')!.compareDocumentPosition(spacer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 

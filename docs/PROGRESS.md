@@ -33,13 +33,14 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 6: done on improve/phase-6-redesign (from improve/phase-5b-heist) — the full visual redesign, 6a–6d, with a checkpoint after each (reports below). Nothing pushed or merged to main.
 - Phase 7: done on improve/phase-7-mysteries (from improve/phase-6-redesign; confirmed by the owner: "do everything one go", 2026-12-24) — verify-case, notebook, present evidence, floor plans, five new cases, new formats, and Checkpoint 7 (report below). Nothing pushed or merged to main.
 - Phase 8: done on improve/phase-8-release (from improve/phase-7-mysteries) — hardening, accessibility pass, README and the final report (below). Nothing pushed or merged to main.
-- Phase 9: in progress on improve/phase-9-features (from improve/phase-8-release) — player features: 9.1–9.7 done.
+- Phase 9: done on improve/phase-9-features (from improve/phase-8-release) — player features 9.1–9.7 and Checkpoint 9 (report below). Pushed to its own branch; nothing merged to main.
 - Phases 10–12: not started (new puzzles; show, sound and looks; optional extras).
 
 ## Baseline (Phase 9)
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
+- [done] Checkpoint 9 fix — the footer on phones (PENDING-C9). At the bottom of a page the tab bar covered the "Keyboard shortcuts" link, so it could not be tapped. The spacer for the bar now comes after the footer, and a test keeps it there. Measured on five screens at 390 px, normal and extra-large text: the link now ends at least 37 px above the bar.
 - [done] 9.7 — first-time tour (d8d6a6f).
   - Home offers "Take a 1-minute tour?" when the game is first opened with no recorded activity. The offer waits until the tour is finished or skipped, then never returns. It is a card on Home only, so it never covers a shared puzzle or a challenge, and it is still there afterwards. Settings has "Replay tutorial".
   - Five short pages (what MINDVAULT is, where to play, getting stuck, XP, Settings), then one fixed easy puzzle. A guide box points in turn at the question, the options, the hints and the explanation.
@@ -185,6 +186,26 @@ Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skip
 - [done] phase0.baseline — numbers and audit recorded
 
 ## Checkpoint reports (newest first)
+
+```
+PHASE 9 CHECKPOINT — PLAYER FEATURES
+Branch: improve/phase-9-features (from improve/phase-8-release; pushed to its own branch, nothing merged to main)   Commits: 437eac6 (9.1), b28104e (9.2), 0f93992 (9.3), 8301a5a (9.4), 2ac1299 (9.5), 6b0c558 (9.6), d8d6a6f (9.7), PENDING-C9 (footer fix)
+npm test:            3117/3119, 2 skipped, 0 failed (2982/2984 before the phase)
+MV_SEEDS=200 sweep:  not run in this phase: no generator changed. It runs at the end of Phase 10 and at the final report
+npm run typecheck:   clean
+npm run build:       ok (no warnings)
+npm run build:single: ok, mindvault.html = 890 KB (911,488 bytes, up from 874,494; limit 1.6 MB)
+Offline / file://:   the packed file, with every network request blocked: a puzzle of all 18 answer types (with and without the browser's own unpacking), backup, restore, the three profile views, the review section, the shortcuts list, the share picture (a 1200 × 630 PNG), a challenge link and the tour. 0 errors, 0 requests
+Older data:          progress made in the Phase 8 file opens in this one with settings, Daily, XP and profile intact. It was then exported, wiped and restored with the same content
+New saved data:      keys meta, challenges and review; practice-profile log and saved weeks and months; DailyRecord.detail; RecentPuzzle.mode 'heist'; settings backupReminder and reviewMistakes. Each has a cap, a sanitiser and a test that loads older data
+New modes:           shared, challenge, review. All earn normal XP; formulas unchanged
+New interactions:    none
+New screens:         #/p, #/challenge, #/review, #/tour, and the practice profile by week, month and all time
+Accessibility:       keyboard-only tour and shortcuts checked in a browser; the backup panel, shortcuts, profile, challenge, review and tour screens at 390 px, also with extra-large text and high contrast: no sideways scroll, no target under 40 px
+Found and fixed:     the footer's last link was under the tab bar on phones (there since Phase 6); a broken "%" in an address stopped the app from starting; the main script chunk had passed 500 kB
+Dropped or deferred: nothing
+Open questions for the owner: none new
+```
 
 ```
 FINAL REPORT — MINDVAULT IMPROVEMENT PROGRAMME (Phases 0–8)

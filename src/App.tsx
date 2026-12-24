@@ -162,13 +162,14 @@ function Shell() {
         ))}
       </div>
       {narrow && <TabBar tabs={sections} challenges={[DAILY, HEIST]} more={[PROGRESS, HISTORY, SETTINGS]} isActive={active} />}
-      {narrow && <div className="tabbar-spacer" aria-hidden="true" />}
       <footer className="footer">
         <p>MINDVAULT generates every endless puzzle locally from verified rule systems. Statistics are for practice and fun — they are not an IQ score or a validated measure of intelligence.</p>
         <button type="button" className="link-btn" onClick={() => setShortcutsOpen(true)}>
           Keyboard shortcuts
         </button>
       </footer>
+      {/* after the footer, so the bar at the bottom never covers its last line */}
+      {narrow && <div className="tabbar-spacer" aria-hidden="true" />}
       <ShortcutsDialog />
     </>
   );
