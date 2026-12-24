@@ -1,5 +1,5 @@
 # MINDVAULT improvement programme — progress
-Last updated: 2026-12-24 (Phase 5B, landing timing)
+Last updated: 2026-12-24 (Checkpoint 5B)
 
 ## Phase 0 audit (written before any change)
 1. `spatial.cube`: `foldNet()` rolls the cube on top of the paper, so the stamped faces are the print folded inward (mirror image of a real net). `verify()` reuses `foldNet`/`isValidView`, so it agrees with the bug → 1.1.
@@ -29,7 +29,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 3: complete — the Curiosity Wing. Tier A done (W1–W8 and the Wing UI; checkpoint report below). Tier B: W9, W10, W11, W12, W13, W14, W15, W16, W17, G1, G2, G3 done — Tier B complete (checkpoint report below). Tier C: W18, W19, W20, W21, W22, W23, W24 done; W25 dropped (see decisions); G4, G5, G6, G7 done — Tier C complete (checkpoint report below).
 - Phase 4: done on improve/phase-4-endless — Endless expansion E1–E11, the daily pool epoch, and Checkpoint 4 (variety compared with the Phase 2 baseline in docs/variety-phase4.md). Nothing pushed or merged to main.
 - Phase 5: done on improve/phase-5-profile (from improve/phase-4-endless) — the practice-profile radar chart and Checkpoint 5 (report below). Nothing pushed or merged to main.
-- Phase 5B: in progress on improve/phase-5b-heist (from improve/phase-5-profile) — Vault Heist. H1 (plan), H2 (final locks), H5 (themes), H3/H4 (rules, records, rewards), H6 (screens) and H7 (keyboard UI test) done; Checkpoint 5B next.
+- Phase 5B: done on improve/phase-5b-heist (from improve/phase-5-profile) — the weekly Vault Heist, H1–H7, and Checkpoint 5B (report below). Nothing pushed or merged to main.
 - Phase 6: not started — visual redesign.
 - Phase 7: not started — only on the owner's confirmation.
 - Phase 8: not started — hardening and release.
@@ -113,6 +113,28 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - [done] phase0.baseline — numbers and audit recorded
 
 ## Checkpoint reports (newest first)
+
+```
+PHASE 5B CHECKPOINT — VAULT HEIST
+Branch: improve/phase-5b-heist (from improve/phase-5-profile; nothing pushed or merged to main)   Commits: 6147e37 (H1/H2/H5 plan, locks, themes), 1a1c90b (H3/H4 rules, records, rewards), 5547967 (H6/H7 screens, keyboard test), f3cc954 (plan built only when a heist starts); each followed by a docs commit recording its hash (b9675b7 22b6c46 1360551 12a73be) + this one
+npm test:            2801/2803, 2 skipped, 0 failed
+MV_SEEDS=200 sweep:  pass (9439/9441, 2 skipped: probe and the VARIETY report)
+npm run typecheck:   clean
+npm run build:       ok (no warnings)
+npm run build:single: ok, mindvault.html = 782 KB (801,052 bytes; limit 1.6 MB; +24.5 KB for the heist). From file:// with every network request blocked, with the native decompressor and with the built-in fallback: the Heist landing page, starting this week's heist, the map, a door's puzzle and the Home card all work with no page errors
+New/changed generators: none. The heist plays existing Endless and Wing generators through stored refs; the final locks are new pure builders, not puzzle generators:
+  combination lock — 4–5 digits (base 10) or 4 shape symbols (base 6) — 1,296–10,000 codes with no fragments — rules checked: exactly one code fits every fragment, no fragment can be dropped
+  vault route      — 5–6 rooms (positional constraints, no "at place k" clues) — 120–720 orders with no fragments — confirmed by the positional CSP solver and by the independent check
+  word lock        — 5–7 letters, one per door — 120–5,040 arrangements with no fragments — exactly one dictionary word and one arrangement fits
+  verification: an independent checker (engine/__tests__/independent/heistMeta.test.ts) re-reads every fragment with its own semantics for 200 weeks and enumerates all codes / orders / arrangements; two mutations (a droppable clue, a near-count limit) are caught
+Heist plan over 200 weeks (2027-W01 on): 5 / 6 / 7 doors in 69 / 65 / 66 weeks; each of the 8 themes 25 times; locks 67 combination / 66 route / 67 word; consecutive weeks never share a theme or a lock type (tested over 300 weeks); a week's doors never share a category or a generator; every door and backup is code-checked (no open or self-assessed puzzles; tested); all 72 Endless + Wing generators appear. Plan build 111 ms median, 532 ms p95, 1.3 s max — once per heist, then stored; the landing page builds nothing
+Version bumps: none (no puzzle output changed). New pool epochs: HEIST_POOL_EPOCHS (one epoch from 2000-W01; a later epoch can add generators without moving earlier weeks; tested)
+Storage changes: mindvault.v1.heists — { weekly: HeistRecord[] (newest 12), practice: HeistRecord | null } with stage refs, backups, lock, fragments, per-door results, lock attempts and log, assisted / sealed / late — sanitizeHeists drops records with a broken stage list, results or lock and clamps counts; profile.heist { opened, clean, masterThief, bestStreak, bonusLog } filled with zeros for older profiles; attempt mode 'heist' — tests in state/heistPlay.test.ts (old, corrupt and over-long data; round trip; 12 + 1 kept) and the xpFor snapshot (720 outputs for every existing mode equal to the values taken before the change; heist = Endless)
+Rewards: stage XP through the unchanged xpFor (practice heists ×0.5); final-lock bonus 2 × BASE_XP[4] = 110 XP (55 practice) as its own log entry; achievements First Heist, Clean Job, Crew Regular, Master Thief (appended; none removed)
+Dropped or deferred: nothing
+Screenshots taken: none for the record yet (Phase 6); landing, map, door, final lock (word), opened vault and Home checked at 390 px and the map at 1200 px — no sideways scroll, no page errors
+Open questions for the owner: four logged under decisions — the sealed lock after three wrong attempts, the jammed door, the halved practice bonus, and backups that fall back to the door's own generator (9 % of backups); earlier decisions unchanged
+```
 
 ```
 PHASE 5 CHECKPOINT — PRACTICE PROFILE
