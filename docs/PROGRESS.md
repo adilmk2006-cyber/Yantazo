@@ -34,12 +34,14 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 7: done on improve/phase-7-mysteries (from improve/phase-6-redesign; confirmed by the owner: "do everything one go", 2026-12-24) — verify-case, notebook, present evidence, floor plans, five new cases, new formats, and Checkpoint 7 (report below). Nothing pushed or merged to main.
 - Phase 8: done on improve/phase-8-release (from improve/phase-7-mysteries) — hardening, accessibility pass, README and the final report (below). Nothing pushed or merged to main.
 - Phase 9: done on improve/phase-9-features (from improve/phase-8-release) — player features 9.1–9.7 and Checkpoint 9 (report below). Pushed to its own branch; nothing merged to main.
-- Phases 10–12: not started (new puzzles; show, sound and looks; optional extras).
+- Phase 10: in progress on improve/phase-10-puzzles (from improve/phase-9-features) — new puzzle families: 10.1 done.
+- Phases 11–12: not started (new puzzles; show, sound and looks; optional extras).
 
 ## Baseline (Phase 9)
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
+- [done] 10.1 Voting paradoxes, game.voting v1 (PENDING-101) — Games & Strategy. 3–5 candidates and 9–60 voters in blocs. Tier 1: most first choices, or one head-to-head. Tier 2: two-round runoff, instant runoff, ranked points, or "does anyone beat everyone?". Tier 3: is there a cycle; whose withdrawal changes the winner; which methods elect one candidate. Tier 4: which group gains from a false ranking, and which false ranking helps. New drawing ballots (rows of rankings, and rounds as bars marked "out" and "wins" in words). Ties that decide something are rejected. Tier 4 states a tie-break, and its answer must also hold with the tie-break reversed. Checked by a second counter that deals out paper ballots (in verify) and by an independent test that reads only the screen and tries every false ranking for every group: 800 puzzles at 200 seeds. Yield 100% at all four tiers, 300 distinct of 300, structures 8 / 18 / 32 / 35. The winner agrees with "most first choices" in about half of the tier 2 counts.
 - [done] Checkpoint 9 fix — the footer on phones (98700ad). At the bottom of a page the tab bar covered the "Keyboard shortcuts" link, so it could not be tapped. The spacer for the bar now comes after the footer, and a test keeps it there. Measured on five screens at 390 px, normal and extra-large text: the link now ends at least 37 px above the bar.
 - [done] 9.7 — first-time tour (d8d6a6f).
   - Home offers "Take a 1-minute tour?" when the game is first opened with no recorded activity. The offer waits until the tour is finished or skipped, then never returns. It is a card on Home only, so it never covers a shared puzzle or a challenge, and it is still there afterwards. Settings has "Replay tutorial".

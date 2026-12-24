@@ -60,6 +60,7 @@ import { gameTruel } from './games/truel';
 import { gameKnowledge } from './games/knowledge';
 import { gameHats } from './games/hats';
 import { gamePlay } from './games/play';
+import { gameVoting } from './games/voting';
 import { wingSkyscrapers } from './wing/skyscrapers';
 import { wingSudoku } from './wing/sudoku';
 
@@ -137,4 +138,5 @@ export const GENERATORS: GeneratorDef[] = [
   gameKnowledge,
   gameHats,
   gamePlay,
+  gameVoting,
 ];

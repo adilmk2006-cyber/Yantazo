@@ -1,5 +1,5 @@
 /** Screen-reader descriptions of the Games room pictures. */
-import type { DuelVisual, HatsVisual, GameTreeNodeV, GameTreeVisual, HeapsVisual, PayoffVisual } from '../types';
+import type { BallotsVisual, DuelVisual, HatsVisual, GameTreeNodeV, GameTreeVisual, HeapsVisual, PayoffVisual } from '../types';
 import { LETTERS, SKINS } from './nim';
 
 export function describeHeaps(v: HeapsVisual): string {
@@ -10,6 +10,17 @@ export function describeHeaps(v: HeapsVisual): string {
     return v.heaps.length === 1 ? `${n(h)}${gone}` : `${s.heap} ${LETTERS[i]}: ${n(h)}${gone}`;
   });
   return v.heaps.length === 1 ? `One ${s.heap} of ${parts[0]}.` : `${v.heaps.length} ${s.heap}s — ${parts.join('; ')}.`;
+}
+
+export function describeBallots(v: BallotsVisual): string {
+  const list = (xs: string[]) => xs.join('; ');
+  const blocs = v.blocs ? `Rankings, favourite first. ${list(v.blocs.map((b) => `${b.n} ${v.voters}: ${b.rank.map((c) => v.names[c]).join(', then ')}`))}.` : '';
+  const rounds = (v.rounds ?? []).map((r) => {
+    const votes = v.names.flatMap((n, i) => (r.votes[i] === null ? [] : [`${n} ${r.votes[i]}`]));
+    const out = r.out.length ? ` Out: ${r.out.map((c) => v.names[c]).join(', ')}.` : '';
+    return `${r.title}: ${votes.join(', ')}.${out}${r.win === undefined ? '' : ` ${v.names[r.win]} wins.`}`;
+  });
+  return [blocs, ...rounds].filter(Boolean).join(' ');
 }
 
 export function describePayoff(v: PayoffVisual): string {
@@ -37,5 +48,7 @@ export function describeDuel(v: DuelVisual): string {
 export function describeHats(v: HatsVisual): string {
   const hat = (h: number | null) => (h === null ? 'a hidden hat' : `a ${v.colours[h].name} hat`);
   const ppl = v.people.map((p) => `${p.name} (${hat(p.hat)})`);
-  return v.layout === 'line' ? `People in a line, from the back to the front: ${ppl.join(', ')}. Each faces the front and sees everyone ahead.` : `People in a circle: ${ppl.join(', ')}. Each sees everyone else.`;
+  return v.layout === 'line'
+    ? `People in a line, from the back to the front: ${ppl.join(', ')}. Each faces the front and sees everyone ahead.`
+    : `People in a circle: ${ppl.join(', ')}. Each sees everyone else.`;
 }

@@ -13,6 +13,7 @@ import { PersonsView } from './Persons';
 import { SumView } from './SumView';
 import { IconArrayView } from './IconArray';
 import { ClockFace } from './ClockFace';
+import { BallotsView } from './BallotsView';
 import { HeapsView } from './HeapsView';
 import { PayoffTable } from './PayoffTable';
 import { GameTree } from './GameTree';
@@ -443,6 +444,8 @@ export function VisualView({ v, size = 'md', label }: { v: Visual; size?: Visual
       return <IconArrayView v={v} label={label} />;
     case 'clock':
       return <ClockFace v={v} label={label} />;
+    case 'ballots':
+      return <BallotsView v={v} label={label} />;
     case 'heaps':
       return <HeapsView v={v} label={label} />;
     case 'payoff':

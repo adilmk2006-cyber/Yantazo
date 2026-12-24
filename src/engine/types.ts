@@ -147,6 +147,7 @@ export interface PaperHole {
 }
 
 export type Visual =
+  | BallotsVisual
   | { kind: 'figure'; figure: Figure }
   | {
       kind: 'cells';
@@ -231,6 +232,20 @@ export type Visual =
   | CalendarVisual;
 
 /** An analogue clock face (W15). */
+/**
+ * Rankings by blocs of voters (10.1), and counts of them as bars. The question
+ * shows `blocs`; the explanation shows `rounds`, one group of bars per round.
+ */
+export interface BallotsVisual {
+  kind: 'ballots';
+  names: string[];
+  /** Who votes: "pupils", "members". */
+  voters: string;
+  blocs?: { n: number; rank: number[] }[];
+  /** `votes` is null for a name that is not in the round; `out` leaves after it. */
+  rounds?: { title: string; votes: (number | null)[]; out: number[]; win?: number }[];
+}
+
 /** Heaps of counters for take-away games (G1): one row per heap, labelled A, B, …; `taken` greys out counters just removed. */
 export interface HeapsVisual {
   kind: 'heaps';

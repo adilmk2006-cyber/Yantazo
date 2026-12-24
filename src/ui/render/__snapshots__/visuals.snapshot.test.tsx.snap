@@ -797,6 +797,830 @@ exports[`visual regression: every block type > visual #1 (visual.embedded|d1|fix
 </div>"
 `;
 
+exports[`visual regression: every visual kind > ballots #1 (game.voting|d1|fixture-0) > ballots-1-md 1`] = `
+"<div class="viz-ballots" role="img" aria-label="Rankings, favourite first. 14 sailors: Emberholm, then Marrow Point, then Coralhaven, then Driftmoor; 6 sailors: Driftmoor, then Emberholm, then Coralhaven, then Marrow Point; 3 sailors: Driftmoor, then Coralhaven, then Emberholm, then Marrow Point; 2 sailors: Marrow Point, then Coralhaven, then Driftmoor, then Emberholm; 1 sailors: Marrow Point, then Driftmoor, then Coralhaven, then Emberholm.">
+<div class="bl-rows" aria-hidden="true">
+<div class="bl-row">
+<span class="bl-count">
+<strong>14</strong> sailors</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c2">Emberholm</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c3">Marrow Point</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Coralhaven</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c1">Driftmoor</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>6</strong> sailors</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c1">Driftmoor</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Emberholm</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Coralhaven</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c3">Marrow Point</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>3</strong> sailors</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c1">Driftmoor</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Coralhaven</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Emberholm</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c3">Marrow Point</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>2</strong> sailors</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c3">Marrow Point</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Coralhaven</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c1">Driftmoor</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Emberholm</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>1</strong> sailor</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c3">Marrow Point</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c1">Driftmoor</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Coralhaven</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Emberholm</span>
+</span>
+</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > ballots #1 (game.voting|d1|fixture-0) > ballots-1-sm 1`] = `
+"<div class="viz-ballots" role="img" aria-label="Rankings, favourite first. 14 sailors: Emberholm, then Marrow Point, then Coralhaven, then Driftmoor; 6 sailors: Driftmoor, then Emberholm, then Coralhaven, then Marrow Point; 3 sailors: Driftmoor, then Coralhaven, then Emberholm, then Marrow Point; 2 sailors: Marrow Point, then Coralhaven, then Driftmoor, then Emberholm; 1 sailors: Marrow Point, then Driftmoor, then Coralhaven, then Emberholm.">
+<div class="bl-rows" aria-hidden="true">
+<div class="bl-row">
+<span class="bl-count">
+<strong>14</strong> sailors</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c2">Emberholm</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c3">Marrow Point</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Coralhaven</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c1">Driftmoor</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>6</strong> sailors</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c1">Driftmoor</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Emberholm</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Coralhaven</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c3">Marrow Point</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>3</strong> sailors</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c1">Driftmoor</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Coralhaven</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Emberholm</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c3">Marrow Point</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>2</strong> sailors</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c3">Marrow Point</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Coralhaven</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c1">Driftmoor</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Emberholm</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>1</strong> sailor</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c3">Marrow Point</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c1">Driftmoor</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Coralhaven</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Emberholm</span>
+</span>
+</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > ballots #2 (game.voting|d1|fixture-0|answer) > ballots-2-md 1`] = `
+"<div class="viz-ballots" role="img" aria-label="First choices: Coralhaven 0, Driftmoor 9, Emberholm 14, Marrow Point 3. Emberholm wins.">
+<div class="bl-round" aria-hidden="true">
+<p class="bl-title">First choices</p>
+<div class="bl-bar">
+<span class="bl-bar-name">Coralhaven</span>
+<span class="bl-track">
+<span class="bl-fill bl-c0" style="width:0%">
+</span>
+</span>
+<span class="bl-votes">0</span>
+<span class="bl-mark">
+</span>
+</div>
+<div class="bl-bar">
+<span class="bl-bar-name">Driftmoor</span>
+<span class="bl-track">
+<span class="bl-fill bl-c1" style="width:64.28571428571429%">
+</span>
+</span>
+<span class="bl-votes">9</span>
+<span class="bl-mark">
+</span>
+</div>
+<div class="bl-bar is-win">
+<span class="bl-bar-name">Emberholm</span>
+<span class="bl-track">
+<span class="bl-fill bl-c2" style="width:100%">
+</span>
+</span>
+<span class="bl-votes">14</span>
+<span class="bl-mark">✓ wins</span>
+</div>
+<div class="bl-bar">
+<span class="bl-bar-name">Marrow Point</span>
+<span class="bl-track">
+<span class="bl-fill bl-c3" style="width:21.428571428571427%">
+</span>
+</span>
+<span class="bl-votes">3</span>
+<span class="bl-mark">
+</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > ballots #2 (game.voting|d1|fixture-0|answer) > ballots-2-sm 1`] = `
+"<div class="viz-ballots" role="img" aria-label="First choices: Coralhaven 0, Driftmoor 9, Emberholm 14, Marrow Point 3. Emberholm wins.">
+<div class="bl-round" aria-hidden="true">
+<p class="bl-title">First choices</p>
+<div class="bl-bar">
+<span class="bl-bar-name">Coralhaven</span>
+<span class="bl-track">
+<span class="bl-fill bl-c0" style="width:0%">
+</span>
+</span>
+<span class="bl-votes">0</span>
+<span class="bl-mark">
+</span>
+</div>
+<div class="bl-bar">
+<span class="bl-bar-name">Driftmoor</span>
+<span class="bl-track">
+<span class="bl-fill bl-c1" style="width:64.28571428571429%">
+</span>
+</span>
+<span class="bl-votes">9</span>
+<span class="bl-mark">
+</span>
+</div>
+<div class="bl-bar is-win">
+<span class="bl-bar-name">Emberholm</span>
+<span class="bl-track">
+<span class="bl-fill bl-c2" style="width:100%">
+</span>
+</span>
+<span class="bl-votes">14</span>
+<span class="bl-mark">✓ wins</span>
+</div>
+<div class="bl-bar">
+<span class="bl-bar-name">Marrow Point</span>
+<span class="bl-track">
+<span class="bl-fill bl-c3" style="width:21.428571428571427%">
+</span>
+</span>
+<span class="bl-votes">3</span>
+<span class="bl-mark">
+</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > ballots #3 (game.voting|d2|fixture-0) > ballots-3-md 1`] = `
+"<div class="viz-ballots" role="img" aria-label="Rankings, favourite first. 14 members: Milo, then Hana, then Ada, then Esme; 14 members: Ada, then Hana, then Milo, then Esme; 7 members: Esme, then Hana, then Ada, then Milo.">
+<div class="bl-rows" aria-hidden="true">
+<div class="bl-row">
+<span class="bl-count">
+<strong>14</strong> members</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c3">Milo</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Hana</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Ada</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c1">Esme</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>14</strong> members</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c0">Ada</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Hana</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c3">Milo</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c1">Esme</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>7</strong> members</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c1">Esme</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Hana</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Ada</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c3">Milo</span>
+</span>
+</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > ballots #3 (game.voting|d2|fixture-0) > ballots-3-sm 1`] = `
+"<div class="viz-ballots" role="img" aria-label="Rankings, favourite first. 14 members: Milo, then Hana, then Ada, then Esme; 14 members: Ada, then Hana, then Milo, then Esme; 7 members: Esme, then Hana, then Ada, then Milo.">
+<div class="bl-rows" aria-hidden="true">
+<div class="bl-row">
+<span class="bl-count">
+<strong>14</strong> members</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c3">Milo</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Hana</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Ada</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c1">Esme</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>14</strong> members</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c0">Ada</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Hana</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c3">Milo</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c1">Esme</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>7</strong> members</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c1">Esme</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Hana</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Ada</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c3">Milo</span>
+</span>
+</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > ballots #4 (game.voting|d2|fixture-0|answer) > ballots-4-md 1`] = `
+"<div class="viz-ballots" role="img" aria-label="Hana against Ada: Ada 14, Hana 21. Hana wins. Hana against Esme: Esme 7, Hana 28. Hana wins. Hana against Milo: Hana 21, Milo 14. Hana wins.">
+<div class="bl-round" aria-hidden="true">
+<p class="bl-title">Hana against Ada</p>
+<div class="bl-bar">
+<span class="bl-bar-name">Ada</span>
+<span class="bl-track">
+<span class="bl-fill bl-c0" style="width:50%">
+</span>
+</span>
+<span class="bl-votes">14</span>
+<span class="bl-mark">
+</span>
+</div>
+<div class="bl-bar is-win">
+<span class="bl-bar-name">Hana</span>
+<span class="bl-track">
+<span class="bl-fill bl-c2" style="width:75%">
+</span>
+</span>
+<span class="bl-votes">21</span>
+<span class="bl-mark">✓ wins</span>
+</div>
+</div>
+<div class="bl-round" aria-hidden="true">
+<p class="bl-title">Hana against Esme</p>
+<div class="bl-bar">
+<span class="bl-bar-name">Esme</span>
+<span class="bl-track">
+<span class="bl-fill bl-c1" style="width:25%">
+</span>
+</span>
+<span class="bl-votes">7</span>
+<span class="bl-mark">
+</span>
+</div>
+<div class="bl-bar is-win">
+<span class="bl-bar-name">Hana</span>
+<span class="bl-track">
+<span class="bl-fill bl-c2" style="width:100%">
+</span>
+</span>
+<span class="bl-votes">28</span>
+<span class="bl-mark">✓ wins</span>
+</div>
+</div>
+<div class="bl-round" aria-hidden="true">
+<p class="bl-title">Hana against Milo</p>
+<div class="bl-bar is-win">
+<span class="bl-bar-name">Hana</span>
+<span class="bl-track">
+<span class="bl-fill bl-c2" style="width:75%">
+</span>
+</span>
+<span class="bl-votes">21</span>
+<span class="bl-mark">✓ wins</span>
+</div>
+<div class="bl-bar">
+<span class="bl-bar-name">Milo</span>
+<span class="bl-track">
+<span class="bl-fill bl-c3" style="width:50%">
+</span>
+</span>
+<span class="bl-votes">14</span>
+<span class="bl-mark">
+</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > ballots #4 (game.voting|d2|fixture-0|answer) > ballots-4-sm 1`] = `
+"<div class="viz-ballots" role="img" aria-label="Hana against Ada: Ada 14, Hana 21. Hana wins. Hana against Esme: Esme 7, Hana 28. Hana wins. Hana against Milo: Hana 21, Milo 14. Hana wins.">
+<div class="bl-round" aria-hidden="true">
+<p class="bl-title">Hana against Ada</p>
+<div class="bl-bar">
+<span class="bl-bar-name">Ada</span>
+<span class="bl-track">
+<span class="bl-fill bl-c0" style="width:50%">
+</span>
+</span>
+<span class="bl-votes">14</span>
+<span class="bl-mark">
+</span>
+</div>
+<div class="bl-bar is-win">
+<span class="bl-bar-name">Hana</span>
+<span class="bl-track">
+<span class="bl-fill bl-c2" style="width:75%">
+</span>
+</span>
+<span class="bl-votes">21</span>
+<span class="bl-mark">✓ wins</span>
+</div>
+</div>
+<div class="bl-round" aria-hidden="true">
+<p class="bl-title">Hana against Esme</p>
+<div class="bl-bar">
+<span class="bl-bar-name">Esme</span>
+<span class="bl-track">
+<span class="bl-fill bl-c1" style="width:25%">
+</span>
+</span>
+<span class="bl-votes">7</span>
+<span class="bl-mark">
+</span>
+</div>
+<div class="bl-bar is-win">
+<span class="bl-bar-name">Hana</span>
+<span class="bl-track">
+<span class="bl-fill bl-c2" style="width:100%">
+</span>
+</span>
+<span class="bl-votes">28</span>
+<span class="bl-mark">✓ wins</span>
+</div>
+</div>
+<div class="bl-round" aria-hidden="true">
+<p class="bl-title">Hana against Milo</p>
+<div class="bl-bar is-win">
+<span class="bl-bar-name">Hana</span>
+<span class="bl-track">
+<span class="bl-fill bl-c2" style="width:75%">
+</span>
+</span>
+<span class="bl-votes">21</span>
+<span class="bl-mark">✓ wins</span>
+</div>
+<div class="bl-bar">
+<span class="bl-bar-name">Milo</span>
+<span class="bl-track">
+<span class="bl-fill bl-c3" style="width:50%">
+</span>
+</span>
+<span class="bl-votes">14</span>
+<span class="bl-mark">
+</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > ballots #5 (game.voting|d4|fixture-0) > ballots-5-md 1`] = `
+"<div class="viz-ballots" role="img" aria-label="Rankings, favourite first. 11 members: Hana, then Chidi, then Bram; 9 members: Chidi, then Bram, then Hana; 7 members: Chidi, then Hana, then Bram; 5 members: Bram, then Hana, then Chidi.">
+<div class="bl-rows" aria-hidden="true">
+<div class="bl-row">
+<span class="bl-count">
+<strong>11</strong> members</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c2">Hana</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c1">Chidi</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Bram</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>9</strong> members</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c1">Chidi</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Bram</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Hana</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>7</strong> members</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c1">Chidi</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Hana</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Bram</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>5</strong> members</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c0">Bram</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Hana</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c1">Chidi</span>
+</span>
+</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > ballots #5 (game.voting|d4|fixture-0) > ballots-5-sm 1`] = `
+"<div class="viz-ballots" role="img" aria-label="Rankings, favourite first. 11 members: Hana, then Chidi, then Bram; 9 members: Chidi, then Bram, then Hana; 7 members: Chidi, then Hana, then Bram; 5 members: Bram, then Hana, then Chidi.">
+<div class="bl-rows" aria-hidden="true">
+<div class="bl-row">
+<span class="bl-count">
+<strong>11</strong> members</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c2">Hana</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c1">Chidi</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Bram</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>9</strong> members</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c1">Chidi</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Bram</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Hana</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>7</strong> members</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c1">Chidi</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Hana</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c0">Bram</span>
+</span>
+</span>
+</div>
+<div class="bl-row">
+<span class="bl-count">
+<strong>5</strong> members</span>
+<span class="bl-rank">
+<span class="bl-step">
+<span class="bl-name bl-c0">Bram</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c2">Hana</span>
+</span>
+<span class="bl-step">
+<span class="bl-gt">&gt;</span>
+<span class="bl-name bl-c1">Chidi</span>
+</span>
+</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > ballots #6 (game.voting|d4|fixture-0|answer) > ballots-6-md 1`] = `
+"<div class="viz-ballots" role="img" aria-label="Points: Bram 30, Chidi 32, Hana 34. Hana wins.">
+<div class="bl-round" aria-hidden="true">
+<p class="bl-title">Points</p>
+<div class="bl-bar">
+<span class="bl-bar-name">Bram</span>
+<span class="bl-track">
+<span class="bl-fill bl-c0" style="width:88.23529411764706%">
+</span>
+</span>
+<span class="bl-votes">30</span>
+<span class="bl-mark">
+</span>
+</div>
+<div class="bl-bar">
+<span class="bl-bar-name">Chidi</span>
+<span class="bl-track">
+<span class="bl-fill bl-c1" style="width:94.11764705882354%">
+</span>
+</span>
+<span class="bl-votes">32</span>
+<span class="bl-mark">
+</span>
+</div>
+<div class="bl-bar is-win">
+<span class="bl-bar-name">Hana</span>
+<span class="bl-track">
+<span class="bl-fill bl-c2" style="width:100%">
+</span>
+</span>
+<span class="bl-votes">34</span>
+<span class="bl-mark">✓ wins</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > ballots #6 (game.voting|d4|fixture-0|answer) > ballots-6-sm 1`] = `
+"<div class="viz-ballots" role="img" aria-label="Points: Bram 30, Chidi 32, Hana 34. Hana wins.">
+<div class="bl-round" aria-hidden="true">
+<p class="bl-title">Points</p>
+<div class="bl-bar">
+<span class="bl-bar-name">Bram</span>
+<span class="bl-track">
+<span class="bl-fill bl-c0" style="width:88.23529411764706%">
+</span>
+</span>
+<span class="bl-votes">30</span>
+<span class="bl-mark">
+</span>
+</div>
+<div class="bl-bar">
+<span class="bl-bar-name">Chidi</span>
+<span class="bl-track">
+<span class="bl-fill bl-c1" style="width:94.11764705882354%">
+</span>
+</span>
+<span class="bl-votes">32</span>
+<span class="bl-mark">
+</span>
+</div>
+<div class="bl-bar is-win">
+<span class="bl-bar-name">Hana</span>
+<span class="bl-track">
+<span class="bl-fill bl-c2" style="width:100%">
+</span>
+</span>
+<span class="bl-votes">34</span>
+<span class="bl-mark">✓ wins</span>
+</div>
+</div>
+</div>"
+`;
+
 exports[`visual regression: every visual kind > board #1 (wing.dominoes|d1|fixture-0) > board-1-md 1`] = `
 "<svg class="viz-board" viewBox="0 0 162 162" role="img" aria-label="A 5 by 5 chequered board, columns A to E and rows 1 to 5 from the bottom. Removed: D1. 11 shaded and 13 white squares remain." style="max-width:259.2px">
 <defs>
