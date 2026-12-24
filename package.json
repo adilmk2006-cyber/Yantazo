@@ -2,7 +2,7 @@
   "name": "mindvault",
   "private": true,
   "version": "1.0.0",
-  "description": "MINDVAULT — an endless, locally generated reasoning and puzzle game with a curated murder-mystery campaign.",
+  "description": "MINDVAULT \u2014 an endless, locally generated reasoning and puzzle game with a curated murder-mystery campaign.",
   "type": "module",
   "engines": {
     "node": ">=20.19"
@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "verify:case": "node scripts/verify-case.mjs"
   },
   "dependencies": {
     "react": "^19.1.10",
