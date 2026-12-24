@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import type { AttemptRecord, Profile } from './progress';
-import { emptyProfile, levelFor, recordAttempt, recordDailyCompletion, sanitizeProfile, shiftDate, xpFor } from './progress';
+import { ACHIEVEMENTS, emptyProfile, levelFor, recordAttempt, recordDailyCompletion, sanitizeProfile, shiftDate, xpFor } from './progress';
 import type { KeyValueStore } from './storage';
 import { PREFIX, clearAll, lastStorageError, load, onQuotaPressure, save, setStorageBackend, usageBytes } from './storage';
 import { DEFAULT_SETTINGS, LIMITS, pushBounded, sanitizeCases, sanitizeHistory, sanitizeSettings } from './stores';
@@ -316,5 +316,13 @@ describe('Curiosity Wing categories', () => {
     expect(q.achievements['grand-tour']).toBeDefined();
     // Wing solves never count towards the Endless-only Explorer badge
     expect(q.achievements.explorer).toBeUndefined();
+  });
+
+  it('the mystery badge says how many cases it needs, and never claims to be the whole campaign', () => {
+    const badge = ACHIEVEMENTS.find((a) => a.id === 'chief-inspector')!;
+    expect(badge.description).toBe('Solve six murder mysteries.');
+    expect(badge.test({ ...emptyProfile(0), mysteriesSolved: 5 })).toBe(false);
+    expect(badge.test({ ...emptyProfile(0), mysteriesSolved: 6 })).toBe(true);
+    expect(ACHIEVEMENTS.filter((a) => /every murder mystery/i.test(a.description))).toEqual([]);
   });
 });

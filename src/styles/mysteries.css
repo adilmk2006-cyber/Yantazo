@@ -241,6 +241,9 @@
   gap: var(--space-2);
   align-items: center;
 }
+.case-tabs {
+  margin-top: var(--space-3);
+}
 .case-tabs .tab {
   display: inline-flex;
   align-items: center;
@@ -1211,12 +1214,21 @@
 .fp-time {
   max-width: 200px;
 }
+.fp-scroll {
+  overflow-x: auto;
+}
 .fp-svg {
   display: block;
   width: 100%;
   max-width: 760px;
   height: auto;
   margin: var(--space-3) 0;
+}
+/* on a phone the drawing keeps its real size and scrolls in its own box, so room names stay readable */
+@media (max-width: 767px) {
+  .fp-svg {
+    min-width: 520px;
+  }
 }
 .fp-room rect {
   fill: var(--panel-ink);

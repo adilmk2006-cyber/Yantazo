@@ -263,6 +263,7 @@ main {
   font-size: 1.05rem;
 }
 .link-btn {
+  min-height: 40px;
   background: none;
   border: none;
   color: var(--cyan);
@@ -276,8 +277,8 @@ main {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
   border: 1px solid var(--line);
   background: transparent;
@@ -705,6 +706,11 @@ main {
   border: 1px solid var(--line);
 }
 .seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
   padding: 6px 12px;
   border-radius: 9px;
   cursor: pointer;
@@ -2536,8 +2542,6 @@ textarea {
 .pin-card .icon-btn {
   color: var(--paper-ink);
   border-color: color-mix(in srgb, var(--shadow-ink) 20%, transparent);
-  width: 28px;
-  height: 28px;
   margin-left: auto;
 }
 .timeline {
@@ -3252,7 +3256,7 @@ main:focus-visible {
 }
 input.cb-in {
   width: 28px;
-  height: 34px;
+  height: 40px;
   min-height: 0;
   padding: 0;
   text-align: center;

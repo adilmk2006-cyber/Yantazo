@@ -287,7 +287,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'daily-3', name: 'Habit Forming', description: 'Complete daily challenges 3 days in a row.', test: (p) => p.daily.best >= 3 },
   { id: 'daily-7', name: 'Week of Wits', description: 'Complete daily challenges 7 days in a row.', test: (p) => p.daily.best >= 7 },
   { id: 'detective', name: 'Detective', description: 'Solve a murder mystery.', test: (p) => p.mysteriesSolved >= 1 },
-  { id: 'chief-inspector', name: 'Chief Inspector', description: 'Solve every murder mystery.', test: (p) => p.mysteriesSolved >= 6 },
+  { id: 'chief-inspector', name: 'Chief Inspector', description: 'Solve six murder mysteries.', test: (p) => p.mysteriesSolved >= 6 },
   { id: 'sharp-eye', name: 'Sharp Eye', description: 'Solve a mystery on your first accusation with method and key evidence right.', test: (p) => p.mysteriesPerfect >= 1 },
   { id: 'curator', name: 'Curator', description: 'Save 5 puzzles to replay later.', test: (p) => p.saved >= 5 },
   // Curiosity Wing (added in the improvement programme; never remove achievements)

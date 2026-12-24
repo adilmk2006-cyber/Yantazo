@@ -47,7 +47,7 @@ export function Notebook({ c, prog }: { c: MysteryCase; prog: CaseProgress }) {
           <span className="muted">not fixed yet — look for forensic evidence or a last sighting.</span>
         )}
       </p>
-      <div className="nb-scroll">
+      <div className="nb-scroll" tabIndex={0} role="group" aria-label="Notebook table (scrolls sideways on small screens)">
         <table className="nb-table">
           <thead>
             <tr>

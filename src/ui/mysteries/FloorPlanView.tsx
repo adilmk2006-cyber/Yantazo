@@ -64,42 +64,44 @@ export function FloorPlanView({ c, prog }: { c: MysteryCase; prog: CaseProgress 
           ))}
         </select>
       </label>
-      <svg
-        className="fp-svg"
-        viewBox={`-4 -4 ${plan.width + 8} ${plan.height + 8}`}
-        role="img"
-        aria-label={`Plan of ${c.setting}: ${plan.rooms.map((r) => r.name).join(', ')}. The scene is the ${plan.rooms.find((r) => r.id === plan.scene)?.name}.`}
-      >
-        {plan.rooms.map((r) => {
-          const here = shown.filter((p) => p.room === r.id);
-          return (
-            <g key={r.id} className={`fp-room${r.id === plan.scene ? ' is-scene' : ''}`}>
-              <rect x={r.x} y={r.y} width={r.w} height={r.h} />
-              <text x={r.x + 6} y={r.y + 14} className="fp-name">
-                {r.name}
-              </text>
-              {r.id === plan.scene && (
-                <text x={r.x + r.w - 6} y={r.y + 14} textAnchor="end" className="fp-scene">
-                  SCENE
+      <div className="fp-scroll" tabIndex={0} role="group" aria-label="Floor plan drawing (scrolls sideways on small screens)">
+        <svg
+          className="fp-svg"
+          viewBox={`-4 -4 ${plan.width + 8} ${plan.height + 8}`}
+          role="img"
+          aria-label={`Plan of ${c.setting}: ${plan.rooms.map((r) => r.name).join(', ')}. The scene is the ${plan.rooms.find((r) => r.id === plan.scene)?.name}.`}
+        >
+          {plan.rooms.map((r) => {
+            const here = shown.filter((p) => p.room === r.id);
+            return (
+              <g key={r.id} className={`fp-room${r.id === plan.scene ? ' is-scene' : ''}`}>
+                <rect x={r.x} y={r.y} width={r.w} height={r.h} />
+                <text x={r.x + 6} y={r.y + 14} className="fp-name">
+                  {r.name}
                 </text>
-              )}
-              {here.map((p, i) => {
-                const per = Math.max(1, Math.floor((r.w - 12) / 26));
-                const cx = r.x + 18 + (i % per) * 26;
-                const cy = r.y + 34 + Math.floor(i / per) * 26;
-                return (
-                  <g key={`${p.who}-${p.source}-${i}`} className={`fp-token is-${p.kind}`}>
-                    <circle cx={cx} cy={cy} r="10" />
-                    <text x={cx} y={cy + 3.5} textAnchor="middle">
-                      {initials(p.who)}
-                    </text>
-                  </g>
-                );
-              })}
-            </g>
-          );
-        })}
-      </svg>
+                {r.id === plan.scene && (
+                  <text x={r.x + r.w - 6} y={r.y + 14} textAnchor="end" className="fp-scene">
+                    SCENE
+                  </text>
+                )}
+                {here.map((p, i) => {
+                  const per = Math.max(1, Math.floor((r.w - 12) / 26));
+                  const cx = r.x + 18 + (i % per) * 26;
+                  const cy = r.y + 34 + Math.floor(i / per) * 26;
+                  return (
+                    <g key={`${p.who}-${p.source}-${i}`} className={`fp-token is-${p.kind}`}>
+                      <circle cx={cx} cy={cy} r="10" />
+                      <text x={cx} y={cy + 3.5} textAnchor="middle">
+                        {initials(p.who)}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })}
+        </svg>
+      </div>
       <h3>Who was where{at ? ` at ${at}` : ''}</h3>
       {shown.length === 0 ? (
         <p className="muted">{placements.length ? 'Nobody is placed at that moment by what you have found.' : 'Examine evidence and interview suspects to place people on the plan.'}</p>

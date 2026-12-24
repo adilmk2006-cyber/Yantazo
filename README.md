@@ -43,15 +43,15 @@ Offline play: in a production build, a service worker precaches every built file
 
 There are 72 generator families across twelve categories — 40 in Endless Reasoning and 32 in the Curiosity Wing.
 
-| Category             | Families                                                                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Visual patterns      | 3×3 matrices (Raven-style attribute rules), 2×2 visual analogies, visual sequences, odd one out                                      |
-| Fluid reasoning      | symbol transformation rules, number machines, rule induction (accepted/rejected cards), symbol equations                             |
-| Logic & deduction    | ordering, round-table seating, weekly schedules, logic grids, truth-tellers and liars, logical implication                           |
-| Spatial              | rotation & reflection, paper folding, cube nets, grid navigation, shape assembly                                                     |
-| Observation & memory | sequence recall, location memory, spot the difference, change detection, detail recall, comparing records                            |
-| Riddles & teasers    | number sequences, numerical teasers, matchstick equations, counting figures, "What am I?", letter riddles, anagrams, classic riddles |
-| Lateral thinking     | yes/no investigation scenarios, multiple-choice explanations, free-text explanations with self-comparison                            |
+| Category             | Families                                                                                                                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visual patterns      | 3×3 matrices (Raven-style attribute rules), 2×2 visual analogies, visual sequences, odd one out, hidden shapes                                                             |
+| Fluid reasoning      | symbol transformation rules, number machines, rule induction (accepted/rejected cards), symbol equations                                                                   |
+| Logic & deduction    | ordering, round-table seating, weekly schedules, logic grids, truth-tellers and liars, logical implication, syllogisms, logic twists (find the lie, the redundant clue, …) |
+| Spatial              | rotation & reflection, paper folding, cube nets, cubes in motion, block stacks, grid navigation, shape assembly                                                            |
+| Observation & memory | sequence recall, location memory, spot the difference, change detection, detail recall, comparing records, scene memory                                                    |
+| Riddles & teasers    | number sequences, numerical teasers, matchstick equations, counting figures, "What am I?", letter riddles, anagrams, classic riddles                                       |
+| Lateral thinking     | yes/no investigation scenarios, multiple-choice explanations, free-text explanations with self-comparison                                                                  |
 
 ### The Curiosity Wing
 
@@ -65,7 +65,7 @@ A second wing of five rooms, opened alongside Endless Reasoning. Its puzzles are
 | Curios & Mechanisms | one-stroke drawings and bridges, clocks, calendars, make 24, the counterfeit coin, river crossings, gears and belts, domino tilings, measured illusions, Venn regions |
 | Games & Strategy    | take-away games, payoff matrices, backward induction, truels, who-knows-what, hat puzzles, and "beat the computer" where you play the game out                        |
 
-Rooms open as you play; each has its own accent, illustration and room card.
+Every room is open from the start; each has its own accent, illustration and room card.
 
 **Puzzle contents.** Every puzzle has:
 
@@ -94,7 +94,7 @@ A weekly heist, generated from the ISO week:
 
 - five to seven doors, each a puzzle from a different category, in a rising difficulty ramp, mixing Endless and Wing rooms;
 - one of eight themes (museum, liner, clockwork, orbital station, tomb, observatory, mint, library), with its own map, door shapes and lines; consecutive weeks never share a theme or a lock;
-- a key fragment for every door you open, and a **final lock** — a combination dial, a route through rooms, or a word lock — whose clues are exactly those fragments. The lock is built so that the fragments together leave exactly one answer, every fragment is needed, and without them there are at least a thousand codes (or fifty candidates) to choose from;
+- a key fragment for every door you open, and a **final lock** — a combination dial, a route through rooms, or a word lock — whose clues are exactly those fragments. The lock is built so that the fragments together leave exactly one answer, every fragment is needed, and without them there are at least 1,296 codes (combination dial) or 120 arrangements (route and word locks) to choose from;
 - a wrong answer trips the alarm and a backup puzzle takes the door's place; revealing an answer earns the fragment but marks the heist assisted; three attempts at the final lock;
 - stage attempts earn ordinary XP, and opening the vault adds a flat bonus. A practice heist can be played at any time for half XP.
 
@@ -159,8 +159,8 @@ src/
     art/               original SVG illustrations (case covers, badges, category art)
     mysteries/         the case screens: board, notebook, floor plan, accusation
   styles/              design tokens, then one stylesheet per area
-  scripts/verify-case.mjs   the npm run verify:case command
 build/sw-template.js   service worker template (vite.config.ts fills in the file list)
+scripts/verify-case.mjs  the npm run verify:case command
 ```
 
 ### How a puzzle is made and checked
@@ -174,7 +174,8 @@ build/sw-template.js   service worker template (vite.config.ts fills in the file
    - Cube nets are checked by folding.
    - Matchstick equations enumerate every possible single move.
    - Grid classics (sudoku, skyscrapers, KenKen, kakuro, nonograms, magic squares) are re-solved by an exhaustive or constraint solver that must find exactly one solution.
-   - Chance puzzles are checked by enumerating the whole sample space, and the games by backward induction over the full game tree.
+   - Chance puzzles are checked by enumerating the whole sample space. The strategy games are solved over the whole game tree and checked a second way, for example against the theory of Nim or by trying every split of the coins.
+   - Syllogisms are checked with a second theory that never enumerates models; cube and block puzzles by a second fold and by brute force over stacks; hidden shapes by turning the target in screen coordinates.
    - Cipher, word-ladder and word-square puzzles are re-derived against the word list.
 4. **Shared check.** `validatePuzzle()` then enforces the general contract:
    - exactly one correct option, and a reason for every distractor;
@@ -199,8 +200,8 @@ build/sw-template.js   service worker template (vite.config.ts fills in the file
 - Shading is always encoded twice, as a pattern and a colour, and no state is shown by colour alone: selected, correct, wrong, locked and alarmed all differ in shape, border style or wording too.
 - Every interaction works from the keyboard, including the grids, the cipher bench, the investigation board and the heist's locks. Grids use roving focus with arrow keys, Home and End.
 - Screen-reader labels describe the visuals and options; charts also publish their numbers as a table.
-- Touch targets are at least 40 px, and no screen scrolls sideways at 390 px.
-- Animation is capped at 400 ms, apart from a few one-off moments (a completed day, a verdict stamp, the vault opening) which stay under 1.2 s. All of it stops under reduced motion.
+- No screen scrolls sideways at 390 px, and touch targets are at least 40 px, with two exceptions: the cells of large nonograms shrink to fit the phone (a "Bigger cells" button switches to 40 px cells that scroll in their own box), and the cipher bench's letter boxes are 28 px wide so that a word stays on one line.
+- Screen and control animations are 400 ms or less. A few one-off moments (a completed day, a verdict stamp, the illusion rulers, the vault opening) take up to 1.2 s, and the Home dial turns slowly in the background. All of it stops under reduced motion.
 - Optional settings: larger text (checked at 390 px), high contrast, reduced motion (which follows the system setting by default) and longer memorisation time.
 
 ## Testing
@@ -269,12 +270,13 @@ What the suites cover:
 
 ## Known limitations
 
-- **Lateral thinking and classic riddles draw on finite authored sets.** There are 22 scenarios plus two parametric families, and about 45 classic riddles, alongside generated word and number riddles. The anti-repetition history keeps repeats apart, but these categories will recycle sooner than the generated ones.
+- **Lateral thinking and classic riddles draw on finite authored sets.** There are 51 lateral scenarios plus two parametric families, and 94 classic riddles, alongside generated word and number riddles. They are dealt from shuffled decks. The anti-repetition history keeps repeats apart, but these categories will recycle sooner than the generated ones.
 - **Free-text answers are matched heuristically.** Matching uses normalisation, light stemming, small edit distances and negation checks against explicit accepted answers. When an answer isn't recognised, the game shows the accepted answers and lets you compare your own wording. Answers you count yourself are marked self-assessed. Open lateral explanations are always self-assessed against key points.
 - **Difficulty and adaptivity are design heuristics, not psychometric calibration.**
   - Tiers are set by generator parameters.
   - Adaptive play promotes when your average over the last six first attempts is at least 0.78, with at least five attempts.
   - It demotes when that average is 0.3 or below.
-- **Daily-challenge consistency.** The set is consistent for a given app version. A generator version bump changes it, and older saved references from that generator are reported as unavailable rather than silently altered.
+- **Daily-challenge consistency.** The set is the same for everyone on the same version of the game. Once you have opened a day, its five puzzles are stored and stay put; a later generator change can only affect days you have not opened. Older saved puzzles from a changed generator are shown as unavailable rather than silently altered.
+- **Three easy tiers repeat quickly.** In 300 puzzles, Initiate-tier counting figures give only 7 different puzzles, shape assembly 22 and classic riddles 34. The anti-repetition history spreads them out, but it cannot add more.
 - **The mysteries are a finite campaign by design.** Eleven cases, hand-written and verified; they do not regenerate.
 - **A heist's backup puzzles can reuse a door's own generator.** Backups are drawn first from generators the week uses nowhere else; where a category has none left at that tier, the backup comes from the door's own generator with a different seed (about 9% of backups).
