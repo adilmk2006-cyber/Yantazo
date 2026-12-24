@@ -1,5 +1,5 @@
 /** Screen-reader descriptions of the Games room pictures. */
-import type { BallotsVisual, DuelVisual, HatsVisual, GameTreeNodeV, GameTreeVisual, HeapsVisual, PayoffVisual } from '../types';
+import type { BallotsVisual, DuelVisual, HatsVisual, GameTreeNodeV, GameTreeVisual, HeapsVisual, PayoffVisual, RoadsVisual } from '../types';
 import { LETTERS, SKINS } from './nim';
 
 export function describeHeaps(v: HeapsVisual): string {
@@ -21,6 +21,14 @@ export function describeBallots(v: BallotsVisual): string {
     return `${r.title}: ${votes.join(', ')}.${out}${r.win === undefined ? '' : ` ${v.names[r.win]} wins.`}`;
   });
   return [blocs, ...rounds].filter(Boolean).join(' ');
+}
+
+export function describeRoads(v: RoadsVisual): string {
+  const one = v.roads.map((r) => {
+    const mark = r.state === 'new' ? 'new road ' : r.state === 'closed' ? 'closed road ' : '';
+    return `${mark}${v.nodes[r.a].label} to ${v.nodes[r.b].label}: ${r.label}${r.load ? `, ${r.load}` : ''}`;
+  });
+  return `One-way roads. ${one.join('; ')}.`;
 }
 
 export function describePayoff(v: PayoffVisual): string {

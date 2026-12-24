@@ -300,3 +300,64 @@
     height: 10px;
   }
 }
+
+/* ---------- roads (10.2) ---------- */
+.viz-roads {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+}
+.rd-line {
+  stroke: var(--ink-2);
+  stroke-width: var(--viz-stroke-bold);
+  vector-effect: non-scaling-stroke;
+}
+.rd-tip {
+  fill: var(--ink-2);
+}
+.is-new .rd-line,
+.is-closed .rd-line {
+  stroke: var(--viz-highlight);
+  stroke-dasharray: 7 5;
+}
+.is-new .rd-tip,
+.is-closed .rd-tip {
+  fill: var(--viz-highlight);
+}
+.rd-node {
+  fill: var(--panel-2);
+  stroke: var(--line-2);
+  stroke-width: var(--viz-stroke);
+  vector-effect: non-scaling-stroke;
+}
+.rd-node.is-end {
+  stroke: var(--viz-select);
+}
+.viz-roads text {
+  fill: var(--ink);
+  font-size: 12px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.viz-roads .rd-letter {
+  font-size: 15px;
+  font-weight: 700;
+}
+.viz-roads .rd-word {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.rd-tag rect {
+  fill: var(--bg);
+  stroke: var(--line-2);
+  stroke-width: var(--viz-stroke-thin);
+  vector-effect: non-scaling-stroke;
+}
+.rd-tag.is-new rect,
+.rd-tag.is-closed rect {
+  stroke: var(--viz-highlight);
+}
+.viz-roads .rd-load,
+.viz-roads .rd-state {
+  font-weight: 700;
+}

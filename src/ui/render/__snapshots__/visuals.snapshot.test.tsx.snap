@@ -12679,6 +12679,1066 @@ exports[`visual regression: every visual kind > pixels #2 (wing.nonogram|d2|fixt
 </svg>"
 `;
 
+exports[`visual regression: every visual kind > roads #1 (game.traffic|d1|fixture-0) > roads-1-md 1`] = `
+"<svg viewBox="0 0 360 220" class="viz viz-md viz-roads" role="img" aria-label="One-way roads. Start to A: 1 per boat; A to Port: 6 min; Start to B: 4 min; B to Port: 1 per boat.">
+<g class="rd-road">
+<line x1="40.924224739544535" y1="101.85951377843026" x2="154.54102838548286" y2="39.88671178973663" class="rd-line">
+</line>
+<path d="M162.4 35.6L157.2 44.7L151.9 35.1Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="194.92422473954454" y1="34.140486221569745" x2="308.5410283854829" y2="96.11328821026338" class="rd-line">
+</line>
+<path d="M316.4 100.4L305.9 100.9L311.2 91.3Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="40.924224739544535" y1="118.14048622156974" x2="154.54102838548286" y2="180.11328821026336" class="rd-line">
+</line>
+<path d="M162.4 184.4L151.9 184.9L157.2 175.3Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="194.92422473954454" y1="185.85951377843026" x2="308.5410283854829" y2="123.88671178973662" class="rd-line">
+</line>
+<path d="M316.4 119.6L311.2 128.7L305.9 119.1Z" class="rd-tip">
+</path>
+</g>
+<g>
+<circle cx="26" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="26" y="110" class="rd-word">Start</text>
+</g>
+<g>
+<circle cx="180" cy="26" r="17" class="rd-node">
+</circle>
+<text x="180" y="26" class="rd-letter">A</text>
+</g>
+<g>
+<circle cx="180" cy="194" r="17" class="rd-node">
+</circle>
+<text x="180" y="194" class="rd-letter">B</text>
+</g>
+<g>
+<circle cx="334" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="334" y="110" class="rd-word">Port</text>
+</g>
+<g class="rd-tag">
+<rect x="63.42" y="60.68000000000001" width="73" height="18" rx="5">
+</rect>
+<text x="99.92" y="69.68" class="">1 per boat</text>
+</g>
+<g class="rd-tag">
+<rect x="233.17000000000002" y="57.31999999999999" width="41.5" height="18" rx="5">
+</rect>
+<text x="253.92000000000002" y="66.32" class="">6 min</text>
+</g>
+<g class="rd-tag">
+<rect x="79.17" y="141.32" width="41.5" height="18" rx="5">
+</rect>
+<text x="99.92" y="150.32" class="">4 min</text>
+</g>
+<g class="rd-tag">
+<rect x="217.42000000000002" y="144.68" width="73" height="18" rx="5">
+</rect>
+<text x="253.92000000000002" y="153.68" class="">1 per boat</text>
+</g>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > roads #1 (game.traffic|d1|fixture-0) > roads-1-sm 1`] = `
+"<svg viewBox="0 0 360 220" class="viz viz-sm viz-roads" role="img" aria-label="One-way roads. Start to A: 1 per boat; A to Port: 6 min; Start to B: 4 min; B to Port: 1 per boat.">
+<g class="rd-road">
+<line x1="40.924224739544535" y1="101.85951377843026" x2="154.54102838548286" y2="39.88671178973663" class="rd-line">
+</line>
+<path d="M162.4 35.6L157.2 44.7L151.9 35.1Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="194.92422473954454" y1="34.140486221569745" x2="308.5410283854829" y2="96.11328821026338" class="rd-line">
+</line>
+<path d="M316.4 100.4L305.9 100.9L311.2 91.3Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="40.924224739544535" y1="118.14048622156974" x2="154.54102838548286" y2="180.11328821026336" class="rd-line">
+</line>
+<path d="M162.4 184.4L151.9 184.9L157.2 175.3Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="194.92422473954454" y1="185.85951377843026" x2="308.5410283854829" y2="123.88671178973662" class="rd-line">
+</line>
+<path d="M316.4 119.6L311.2 128.7L305.9 119.1Z" class="rd-tip">
+</path>
+</g>
+<g>
+<circle cx="26" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="26" y="110" class="rd-word">Start</text>
+</g>
+<g>
+<circle cx="180" cy="26" r="17" class="rd-node">
+</circle>
+<text x="180" y="26" class="rd-letter">A</text>
+</g>
+<g>
+<circle cx="180" cy="194" r="17" class="rd-node">
+</circle>
+<text x="180" y="194" class="rd-letter">B</text>
+</g>
+<g>
+<circle cx="334" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="334" y="110" class="rd-word">Port</text>
+</g>
+<g class="rd-tag">
+<rect x="63.42" y="60.68000000000001" width="73" height="18" rx="5">
+</rect>
+<text x="99.92" y="69.68" class="">1 per boat</text>
+</g>
+<g class="rd-tag">
+<rect x="233.17000000000002" y="57.31999999999999" width="41.5" height="18" rx="5">
+</rect>
+<text x="253.92000000000002" y="66.32" class="">6 min</text>
+</g>
+<g class="rd-tag">
+<rect x="79.17" y="141.32" width="41.5" height="18" rx="5">
+</rect>
+<text x="99.92" y="150.32" class="">4 min</text>
+</g>
+<g class="rd-tag">
+<rect x="217.42000000000002" y="144.68" width="73" height="18" rx="5">
+</rect>
+<text x="253.92000000000002" y="153.68" class="">1 per boat</text>
+</g>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > roads #2 (game.traffic|d1|fixture-0|answer) > roads-2-md 1`] = `
+"<svg viewBox="0 0 360 220" class="viz viz-md viz-roads" role="img" aria-label="One-way roads. Start to A: 1 per boat, 2 boats; A to Port: 6 min, 2 boats; Start to B: 4 min, 4 boats; B to Port: 1 per boat, 4 boats.">
+<g class="rd-road">
+<line x1="40.924224739544535" y1="101.85951377843026" x2="154.54102838548286" y2="39.88671178973663" class="rd-line">
+</line>
+<path d="M162.4 35.6L157.2 44.7L151.9 35.1Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="194.92422473954454" y1="34.140486221569745" x2="308.5410283854829" y2="96.11328821026338" class="rd-line">
+</line>
+<path d="M316.4 100.4L305.9 100.9L311.2 91.3Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="40.924224739544535" y1="118.14048622156974" x2="154.54102838548286" y2="180.11328821026336" class="rd-line">
+</line>
+<path d="M162.4 184.4L151.9 184.9L157.2 175.3Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="194.92422473954454" y1="185.85951377843026" x2="308.5410283854829" y2="123.88671178973662" class="rd-line">
+</line>
+<path d="M316.4 119.6L311.2 128.7L305.9 119.1Z" class="rd-tip">
+</path>
+</g>
+<g>
+<circle cx="26" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="26" y="110" class="rd-word">Start</text>
+</g>
+<g>
+<circle cx="180" cy="26" r="17" class="rd-node">
+</circle>
+<text x="180" y="26" class="rd-letter">A</text>
+</g>
+<g>
+<circle cx="180" cy="194" r="17" class="rd-node">
+</circle>
+<text x="180" y="194" class="rd-letter">B</text>
+</g>
+<g>
+<circle cx="334" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="334" y="110" class="rd-word">Port</text>
+</g>
+<g class="rd-tag">
+<rect x="63.42" y="54.18000000000001" width="73" height="31" rx="5">
+</rect>
+<text x="99.92" y="63.18000000000001" class="">1 per boat</text>
+<text x="99.92" y="76.18" class="rd-load">2 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="226.87" y="50.81999999999999" width="54.1" height="31" rx="5">
+</rect>
+<text x="253.92000000000002" y="59.81999999999999" class="">6 min</text>
+<text x="253.92000000000002" y="72.82" class="rd-load">2 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="72.87" y="134.82" width="54.1" height="31" rx="5">
+</rect>
+<text x="99.92" y="143.82" class="">4 min</text>
+<text x="99.92" y="156.82" class="rd-load">4 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="217.42000000000002" y="138.18" width="73" height="31" rx="5">
+</rect>
+<text x="253.92000000000002" y="147.18" class="">1 per boat</text>
+<text x="253.92000000000002" y="160.18" class="rd-load">4 boats</text>
+</g>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > roads #2 (game.traffic|d1|fixture-0|answer) > roads-2-sm 1`] = `
+"<svg viewBox="0 0 360 220" class="viz viz-sm viz-roads" role="img" aria-label="One-way roads. Start to A: 1 per boat, 2 boats; A to Port: 6 min, 2 boats; Start to B: 4 min, 4 boats; B to Port: 1 per boat, 4 boats.">
+<g class="rd-road">
+<line x1="40.924224739544535" y1="101.85951377843026" x2="154.54102838548286" y2="39.88671178973663" class="rd-line">
+</line>
+<path d="M162.4 35.6L157.2 44.7L151.9 35.1Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="194.92422473954454" y1="34.140486221569745" x2="308.5410283854829" y2="96.11328821026338" class="rd-line">
+</line>
+<path d="M316.4 100.4L305.9 100.9L311.2 91.3Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="40.924224739544535" y1="118.14048622156974" x2="154.54102838548286" y2="180.11328821026336" class="rd-line">
+</line>
+<path d="M162.4 184.4L151.9 184.9L157.2 175.3Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="194.92422473954454" y1="185.85951377843026" x2="308.5410283854829" y2="123.88671178973662" class="rd-line">
+</line>
+<path d="M316.4 119.6L311.2 128.7L305.9 119.1Z" class="rd-tip">
+</path>
+</g>
+<g>
+<circle cx="26" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="26" y="110" class="rd-word">Start</text>
+</g>
+<g>
+<circle cx="180" cy="26" r="17" class="rd-node">
+</circle>
+<text x="180" y="26" class="rd-letter">A</text>
+</g>
+<g>
+<circle cx="180" cy="194" r="17" class="rd-node">
+</circle>
+<text x="180" y="194" class="rd-letter">B</text>
+</g>
+<g>
+<circle cx="334" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="334" y="110" class="rd-word">Port</text>
+</g>
+<g class="rd-tag">
+<rect x="63.42" y="54.18000000000001" width="73" height="31" rx="5">
+</rect>
+<text x="99.92" y="63.18000000000001" class="">1 per boat</text>
+<text x="99.92" y="76.18" class="rd-load">2 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="226.87" y="50.81999999999999" width="54.1" height="31" rx="5">
+</rect>
+<text x="253.92000000000002" y="59.81999999999999" class="">6 min</text>
+<text x="253.92000000000002" y="72.82" class="rd-load">2 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="72.87" y="134.82" width="54.1" height="31" rx="5">
+</rect>
+<text x="99.92" y="143.82" class="">4 min</text>
+<text x="99.92" y="156.82" class="rd-load">4 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="217.42000000000002" y="138.18" width="73" height="31" rx="5">
+</rect>
+<text x="253.92000000000002" y="147.18" class="">1 per boat</text>
+<text x="253.92000000000002" y="160.18" class="rd-load">4 boats</text>
+</g>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > roads #3 (game.traffic|d2|fixture-0) > roads-3-md 1`] = `
+"<svg viewBox="0 0 360 220" class="viz viz-md viz-roads" role="img" aria-label="One-way roads. Start to A: 18 min; A to Inn: 2 per skier; Start to B: 20 min; B to Inn: 2 per skier; new road A to B: 6 min.">
+<g class="rd-road">
+<line x1="40.924224739544535" y1="101.85951377843026" x2="154.54102838548286" y2="39.88671178973663" class="rd-line">
+</line>
+<path d="M162.4 35.6L157.2 44.7L151.9 35.1Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="194.92422473954454" y1="34.140486221569745" x2="308.5410283854829" y2="96.11328821026338" class="rd-line">
+</line>
+<path d="M316.4 100.4L305.9 100.9L311.2 91.3Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="40.924224739544535" y1="118.14048622156974" x2="154.54102838548286" y2="180.11328821026336" class="rd-line">
+</line>
+<path d="M162.4 184.4L151.9 184.9L157.2 175.3Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="194.92422473954454" y1="185.85951377843026" x2="308.5410283854829" y2="123.88671178973662" class="rd-line">
+</line>
+<path d="M316.4 119.6L311.2 128.7L305.9 119.1Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road is-new">
+<line x1="180" y1="43" x2="180" y2="165" class="rd-line">
+</line>
+<path d="M180.0 174.0L174.5 165.0L185.5 165.0Z" class="rd-tip">
+</path>
+</g>
+<g>
+<circle cx="26" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="26" y="110" class="rd-word">Start</text>
+</g>
+<g>
+<circle cx="180" cy="26" r="17" class="rd-node">
+</circle>
+<text x="180" y="26" class="rd-letter">A</text>
+</g>
+<g>
+<circle cx="180" cy="194" r="17" class="rd-node">
+</circle>
+<text x="180" y="194" class="rd-letter">B</text>
+</g>
+<g>
+<circle cx="334" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="334" y="110" class="rd-word">Inn</text>
+</g>
+<g class="rd-tag">
+<rect x="76.02000000000001" y="60.68000000000001" width="47.8" height="18" rx="5">
+</rect>
+<text x="99.92" y="69.68" class="">18 min</text>
+</g>
+<g class="rd-tag">
+<rect x="214.27" y="57.31999999999999" width="79.3" height="18" rx="5">
+</rect>
+<text x="253.92000000000002" y="66.32" class="">2 per skier</text>
+</g>
+<g class="rd-tag">
+<rect x="76.02000000000001" y="141.32" width="47.8" height="18" rx="5">
+</rect>
+<text x="99.92" y="150.32" class="">20 min</text>
+</g>
+<g class="rd-tag">
+<rect x="214.27" y="144.68" width="79.3" height="18" rx="5">
+</rect>
+<text x="253.92000000000002" y="153.68" class="">2 per skier</text>
+</g>
+<g class="rd-tag is-new">
+<rect x="159.25" y="91.14" width="41.5" height="31" rx="5">
+</rect>
+<text x="180" y="100.14" class="rd-state">new</text>
+<text x="180" y="113.14" class="">6 min</text>
+</g>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > roads #3 (game.traffic|d2|fixture-0) > roads-3-sm 1`] = `
+"<svg viewBox="0 0 360 220" class="viz viz-sm viz-roads" role="img" aria-label="One-way roads. Start to A: 18 min; A to Inn: 2 per skier; Start to B: 20 min; B to Inn: 2 per skier; new road A to B: 6 min.">
+<g class="rd-road">
+<line x1="40.924224739544535" y1="101.85951377843026" x2="154.54102838548286" y2="39.88671178973663" class="rd-line">
+</line>
+<path d="M162.4 35.6L157.2 44.7L151.9 35.1Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="194.92422473954454" y1="34.140486221569745" x2="308.5410283854829" y2="96.11328821026338" class="rd-line">
+</line>
+<path d="M316.4 100.4L305.9 100.9L311.2 91.3Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="40.924224739544535" y1="118.14048622156974" x2="154.54102838548286" y2="180.11328821026336" class="rd-line">
+</line>
+<path d="M162.4 184.4L151.9 184.9L157.2 175.3Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="194.92422473954454" y1="185.85951377843026" x2="308.5410283854829" y2="123.88671178973662" class="rd-line">
+</line>
+<path d="M316.4 119.6L311.2 128.7L305.9 119.1Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road is-new">
+<line x1="180" y1="43" x2="180" y2="165" class="rd-line">
+</line>
+<path d="M180.0 174.0L174.5 165.0L185.5 165.0Z" class="rd-tip">
+</path>
+</g>
+<g>
+<circle cx="26" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="26" y="110" class="rd-word">Start</text>
+</g>
+<g>
+<circle cx="180" cy="26" r="17" class="rd-node">
+</circle>
+<text x="180" y="26" class="rd-letter">A</text>
+</g>
+<g>
+<circle cx="180" cy="194" r="17" class="rd-node">
+</circle>
+<text x="180" y="194" class="rd-letter">B</text>
+</g>
+<g>
+<circle cx="334" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="334" y="110" class="rd-word">Inn</text>
+</g>
+<g class="rd-tag">
+<rect x="76.02000000000001" y="60.68000000000001" width="47.8" height="18" rx="5">
+</rect>
+<text x="99.92" y="69.68" class="">18 min</text>
+</g>
+<g class="rd-tag">
+<rect x="214.27" y="57.31999999999999" width="79.3" height="18" rx="5">
+</rect>
+<text x="253.92000000000002" y="66.32" class="">2 per skier</text>
+</g>
+<g class="rd-tag">
+<rect x="76.02000000000001" y="141.32" width="47.8" height="18" rx="5">
+</rect>
+<text x="99.92" y="150.32" class="">20 min</text>
+</g>
+<g class="rd-tag">
+<rect x="214.27" y="144.68" width="79.3" height="18" rx="5">
+</rect>
+<text x="253.92000000000002" y="153.68" class="">2 per skier</text>
+</g>
+<g class="rd-tag is-new">
+<rect x="159.25" y="91.14" width="41.5" height="31" rx="5">
+</rect>
+<text x="180" y="100.14" class="rd-state">new</text>
+<text x="180" y="113.14" class="">6 min</text>
+</g>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > roads #4 (game.traffic|d2|fixture-0|answer) > roads-4-md 1`] = `
+"<svg viewBox="0 0 360 220" class="viz viz-md viz-roads" role="img" aria-label="One-way roads. Start to A: 18 min, 4 skiers; A to Inn: 2 per skier, 4 skiers; Start to B: 20 min, 3 skiers; B to Inn: 2 per skier, 3 skiers; new road A to B: 6 min, 0 skiers.">
+<g class="rd-road">
+<line x1="40.924224739544535" y1="101.85951377843026" x2="154.54102838548286" y2="39.88671178973663" class="rd-line">
+</line>
+<path d="M162.4 35.6L157.2 44.7L151.9 35.1Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="194.92422473954454" y1="34.140486221569745" x2="308.5410283854829" y2="96.11328821026338" class="rd-line">
+</line>
+<path d="M316.4 100.4L305.9 100.9L311.2 91.3Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="40.924224739544535" y1="118.14048622156974" x2="154.54102838548286" y2="180.11328821026336" class="rd-line">
+</line>
+<path d="M162.4 184.4L151.9 184.9L157.2 175.3Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="194.92422473954454" y1="185.85951377843026" x2="308.5410283854829" y2="123.88671178973662" class="rd-line">
+</line>
+<path d="M316.4 119.6L311.2 128.7L305.9 119.1Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road is-new">
+<line x1="180" y1="43" x2="180" y2="165" class="rd-line">
+</line>
+<path d="M180.0 174.0L174.5 165.0L185.5 165.0Z" class="rd-tip">
+</path>
+</g>
+<g>
+<circle cx="26" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="26" y="110" class="rd-word">Start</text>
+</g>
+<g>
+<circle cx="180" cy="26" r="17" class="rd-node">
+</circle>
+<text x="180" y="26" class="rd-letter">A</text>
+</g>
+<g>
+<circle cx="180" cy="194" r="17" class="rd-node">
+</circle>
+<text x="180" y="194" class="rd-letter">B</text>
+</g>
+<g>
+<circle cx="334" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="334" y="110" class="rd-word">Inn</text>
+</g>
+<g class="rd-tag">
+<rect x="69.72" y="54.18000000000001" width="60.4" height="31" rx="5">
+</rect>
+<text x="99.92" y="63.18000000000001" class="">18 min</text>
+<text x="99.92" y="76.18" class="rd-load">4 skiers</text>
+</g>
+<g class="rd-tag">
+<rect x="214.27" y="50.81999999999999" width="79.3" height="31" rx="5">
+</rect>
+<text x="253.92000000000002" y="59.81999999999999" class="">2 per skier</text>
+<text x="253.92000000000002" y="72.82" class="rd-load">4 skiers</text>
+</g>
+<g class="rd-tag">
+<rect x="69.72" y="134.82" width="60.4" height="31" rx="5">
+</rect>
+<text x="99.92" y="143.82" class="">20 min</text>
+<text x="99.92" y="156.82" class="rd-load">3 skiers</text>
+</g>
+<g class="rd-tag">
+<rect x="214.27" y="138.18" width="79.3" height="31" rx="5">
+</rect>
+<text x="253.92000000000002" y="147.18" class="">2 per skier</text>
+<text x="253.92000000000002" y="160.18" class="rd-load">3 skiers</text>
+</g>
+<g class="rd-tag is-new">
+<rect x="149.8" y="84.64" width="60.4" height="44" rx="5">
+</rect>
+<text x="180" y="93.64" class="rd-state">new</text>
+<text x="180" y="106.64" class="">6 min</text>
+<text x="180" y="119.64" class="rd-load">0 skiers</text>
+</g>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > roads #4 (game.traffic|d2|fixture-0|answer) > roads-4-sm 1`] = `
+"<svg viewBox="0 0 360 220" class="viz viz-sm viz-roads" role="img" aria-label="One-way roads. Start to A: 18 min, 4 skiers; A to Inn: 2 per skier, 4 skiers; Start to B: 20 min, 3 skiers; B to Inn: 2 per skier, 3 skiers; new road A to B: 6 min, 0 skiers.">
+<g class="rd-road">
+<line x1="40.924224739544535" y1="101.85951377843026" x2="154.54102838548286" y2="39.88671178973663" class="rd-line">
+</line>
+<path d="M162.4 35.6L157.2 44.7L151.9 35.1Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="194.92422473954454" y1="34.140486221569745" x2="308.5410283854829" y2="96.11328821026338" class="rd-line">
+</line>
+<path d="M316.4 100.4L305.9 100.9L311.2 91.3Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="40.924224739544535" y1="118.14048622156974" x2="154.54102838548286" y2="180.11328821026336" class="rd-line">
+</line>
+<path d="M162.4 184.4L151.9 184.9L157.2 175.3Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="194.92422473954454" y1="185.85951377843026" x2="308.5410283854829" y2="123.88671178973662" class="rd-line">
+</line>
+<path d="M316.4 119.6L311.2 128.7L305.9 119.1Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road is-new">
+<line x1="180" y1="43" x2="180" y2="165" class="rd-line">
+</line>
+<path d="M180.0 174.0L174.5 165.0L185.5 165.0Z" class="rd-tip">
+</path>
+</g>
+<g>
+<circle cx="26" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="26" y="110" class="rd-word">Start</text>
+</g>
+<g>
+<circle cx="180" cy="26" r="17" class="rd-node">
+</circle>
+<text x="180" y="26" class="rd-letter">A</text>
+</g>
+<g>
+<circle cx="180" cy="194" r="17" class="rd-node">
+</circle>
+<text x="180" y="194" class="rd-letter">B</text>
+</g>
+<g>
+<circle cx="334" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="334" y="110" class="rd-word">Inn</text>
+</g>
+<g class="rd-tag">
+<rect x="69.72" y="54.18000000000001" width="60.4" height="31" rx="5">
+</rect>
+<text x="99.92" y="63.18000000000001" class="">18 min</text>
+<text x="99.92" y="76.18" class="rd-load">4 skiers</text>
+</g>
+<g class="rd-tag">
+<rect x="214.27" y="50.81999999999999" width="79.3" height="31" rx="5">
+</rect>
+<text x="253.92000000000002" y="59.81999999999999" class="">2 per skier</text>
+<text x="253.92000000000002" y="72.82" class="rd-load">4 skiers</text>
+</g>
+<g class="rd-tag">
+<rect x="69.72" y="134.82" width="60.4" height="31" rx="5">
+</rect>
+<text x="99.92" y="143.82" class="">20 min</text>
+<text x="99.92" y="156.82" class="rd-load">3 skiers</text>
+</g>
+<g class="rd-tag">
+<rect x="214.27" y="138.18" width="79.3" height="31" rx="5">
+</rect>
+<text x="253.92000000000002" y="147.18" class="">2 per skier</text>
+<text x="253.92000000000002" y="160.18" class="rd-load">3 skiers</text>
+</g>
+<g class="rd-tag is-new">
+<rect x="149.8" y="84.64" width="60.4" height="44" rx="5">
+</rect>
+<text x="180" y="93.64" class="rd-state">new</text>
+<text x="180" y="106.64" class="">6 min</text>
+<text x="180" y="119.64" class="rd-load">0 skiers</text>
+</g>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > roads #5 (game.traffic|d4|fixture-0) > roads-5-md 1`] = `
+"<svg viewBox="0 0 360 220" class="viz viz-md viz-roads" role="img" aria-label="One-way roads. Start to A: 1 per boat; Start to B: 6 min; A to C: 1 per boat; B to C: 3 per boat; C to Port: 9 min; B to Port: 3 per boat; A to Port: 2 per boat.">
+<g class="rd-road">
+<line x1="38.55425339677814" y1="98.53742081163735" x2="96.58392067608435" y2="45.55381155661864" class="rd-line">
+</line>
+<path d="M103.2 39.5L100.3 49.6L92.9 41.5Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="38.55425339677814" y1="121.46257918836265" x2="96.58392067608435" y2="174.44618844338137" class="rd-line">
+</line>
+<path d="M103.2 180.5L92.9 178.5L100.3 170.4Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="131.41898769539753" y1="36.43699042975365" x2="203.10878569608656" y2="92.19572220806731" class="rd-line">
+</line>
+<path d="M210.2 97.7L199.7 96.5L206.5 87.9Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="131.41898769539753" y1="183.56300957024635" x2="203.10878569608656" y2="127.80427779193269" class="rd-line">
+</line>
+<path d="M210.2 122.3L206.5 132.1L199.7 123.5Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="243" y1="110" x2="305" y2="110" class="rd-line">
+</line>
+<path d="M314.0 110.0L305.0 115.5L305.0 104.5Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="133.84407941620202" y1="187.83841356036586" x2="306.9718645253024" y2="120.5109415734935" class="rd-line">
+</line>
+<path d="M315.4 117.2L309.0 125.6L305.0 115.4Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="133.84407941620202" y1="32.16158643963412" x2="306.9718645253024" y2="99.4890584265065" class="rd-line">
+</line>
+<path d="M315.4 102.8L305.0 104.6L309.0 94.4Z" class="rd-tip">
+</path>
+</g>
+<g>
+<circle cx="26" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="26" y="110" class="rd-word">Start</text>
+</g>
+<g>
+<circle cx="118" cy="26" r="17" class="rd-node">
+</circle>
+<text x="118" y="26" class="rd-letter">A</text>
+</g>
+<g>
+<circle cx="118" cy="194" r="17" class="rd-node">
+</circle>
+<text x="118" y="194" class="rd-letter">B</text>
+</g>
+<g>
+<circle cx="226" cy="110" r="17" class="rd-node">
+</circle>
+<text x="226" y="110" class="rd-letter">C</text>
+</g>
+<g>
+<circle cx="334" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="334" y="110" class="rd-word">Port</text>
+</g>
+<g class="rd-tag">
+<rect x="33.66" y="60.68000000000001" width="73" height="18" rx="5">
+</rect>
+<text x="70.16" y="69.68" class="">1 per boat</text>
+</g>
+<g class="rd-tag">
+<rect x="49.41" y="141.32" width="41.5" height="18" rx="5">
+</rect>
+<text x="70.16" y="150.32" class="">6 min</text>
+</g>
+<g class="rd-tag">
+<rect x="133.34" y="57.31999999999999" width="73" height="18" rx="5">
+</rect>
+<text x="169.84" y="66.32" class="">1 per boat</text>
+</g>
+<g class="rd-tag">
+<rect x="133.34" y="144.68" width="73" height="18" rx="5">
+</rect>
+<text x="169.84" y="153.68" class="">3 per boat</text>
+</g>
+<g class="rd-tag">
+<rect x="257.09" y="101" width="41.5" height="18" rx="5">
+</rect>
+<text x="277.84" y="110" class="">9 min</text>
+</g>
+<g class="rd-tag">
+<rect x="185.18" y="144.68" width="73" height="18" rx="5">
+</rect>
+<text x="221.68" y="153.68" class="">3 per boat</text>
+</g>
+<g class="rd-tag">
+<rect x="185.18" y="57.31999999999999" width="73" height="18" rx="5">
+</rect>
+<text x="221.68" y="66.32" class="">2 per boat</text>
+</g>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > roads #5 (game.traffic|d4|fixture-0) > roads-5-sm 1`] = `
+"<svg viewBox="0 0 360 220" class="viz viz-sm viz-roads" role="img" aria-label="One-way roads. Start to A: 1 per boat; Start to B: 6 min; A to C: 1 per boat; B to C: 3 per boat; C to Port: 9 min; B to Port: 3 per boat; A to Port: 2 per boat.">
+<g class="rd-road">
+<line x1="38.55425339677814" y1="98.53742081163735" x2="96.58392067608435" y2="45.55381155661864" class="rd-line">
+</line>
+<path d="M103.2 39.5L100.3 49.6L92.9 41.5Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="38.55425339677814" y1="121.46257918836265" x2="96.58392067608435" y2="174.44618844338137" class="rd-line">
+</line>
+<path d="M103.2 180.5L92.9 178.5L100.3 170.4Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="131.41898769539753" y1="36.43699042975365" x2="203.10878569608656" y2="92.19572220806731" class="rd-line">
+</line>
+<path d="M210.2 97.7L199.7 96.5L206.5 87.9Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="131.41898769539753" y1="183.56300957024635" x2="203.10878569608656" y2="127.80427779193269" class="rd-line">
+</line>
+<path d="M210.2 122.3L206.5 132.1L199.7 123.5Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="243" y1="110" x2="305" y2="110" class="rd-line">
+</line>
+<path d="M314.0 110.0L305.0 115.5L305.0 104.5Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="133.84407941620202" y1="187.83841356036586" x2="306.9718645253024" y2="120.5109415734935" class="rd-line">
+</line>
+<path d="M315.4 117.2L309.0 125.6L305.0 115.4Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="133.84407941620202" y1="32.16158643963412" x2="306.9718645253024" y2="99.4890584265065" class="rd-line">
+</line>
+<path d="M315.4 102.8L305.0 104.6L309.0 94.4Z" class="rd-tip">
+</path>
+</g>
+<g>
+<circle cx="26" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="26" y="110" class="rd-word">Start</text>
+</g>
+<g>
+<circle cx="118" cy="26" r="17" class="rd-node">
+</circle>
+<text x="118" y="26" class="rd-letter">A</text>
+</g>
+<g>
+<circle cx="118" cy="194" r="17" class="rd-node">
+</circle>
+<text x="118" y="194" class="rd-letter">B</text>
+</g>
+<g>
+<circle cx="226" cy="110" r="17" class="rd-node">
+</circle>
+<text x="226" y="110" class="rd-letter">C</text>
+</g>
+<g>
+<circle cx="334" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="334" y="110" class="rd-word">Port</text>
+</g>
+<g class="rd-tag">
+<rect x="33.66" y="60.68000000000001" width="73" height="18" rx="5">
+</rect>
+<text x="70.16" y="69.68" class="">1 per boat</text>
+</g>
+<g class="rd-tag">
+<rect x="49.41" y="141.32" width="41.5" height="18" rx="5">
+</rect>
+<text x="70.16" y="150.32" class="">6 min</text>
+</g>
+<g class="rd-tag">
+<rect x="133.34" y="57.31999999999999" width="73" height="18" rx="5">
+</rect>
+<text x="169.84" y="66.32" class="">1 per boat</text>
+</g>
+<g class="rd-tag">
+<rect x="133.34" y="144.68" width="73" height="18" rx="5">
+</rect>
+<text x="169.84" y="153.68" class="">3 per boat</text>
+</g>
+<g class="rd-tag">
+<rect x="257.09" y="101" width="41.5" height="18" rx="5">
+</rect>
+<text x="277.84" y="110" class="">9 min</text>
+</g>
+<g class="rd-tag">
+<rect x="185.18" y="144.68" width="73" height="18" rx="5">
+</rect>
+<text x="221.68" y="153.68" class="">3 per boat</text>
+</g>
+<g class="rd-tag">
+<rect x="185.18" y="57.31999999999999" width="73" height="18" rx="5">
+</rect>
+<text x="221.68" y="66.32" class="">2 per boat</text>
+</g>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > roads #6 (game.traffic|d4|fixture-0|answer) > roads-6-md 1`] = `
+"<svg viewBox="0 0 360 220" class="viz viz-md viz-roads" role="img" aria-label="One-way roads. Start to A: 1 per boat, 4 boats; Start to B: 6 min, 2 boats; A to C: 1 per boat, 0 boats; B to C: 3 per boat, 0 boats; C to Port: 9 min, 0 boats; B to Port: 3 per boat, 2 boats; A to Port: 2 per boat, 4 boats.">
+<g class="rd-road">
+<line x1="38.55425339677814" y1="98.53742081163735" x2="96.58392067608435" y2="45.55381155661864" class="rd-line">
+</line>
+<path d="M103.2 39.5L100.3 49.6L92.9 41.5Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="38.55425339677814" y1="121.46257918836265" x2="96.58392067608435" y2="174.44618844338137" class="rd-line">
+</line>
+<path d="M103.2 180.5L92.9 178.5L100.3 170.4Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="131.41898769539753" y1="36.43699042975365" x2="203.10878569608656" y2="92.19572220806731" class="rd-line">
+</line>
+<path d="M210.2 97.7L199.7 96.5L206.5 87.9Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="131.41898769539753" y1="183.56300957024635" x2="203.10878569608656" y2="127.80427779193269" class="rd-line">
+</line>
+<path d="M210.2 122.3L206.5 132.1L199.7 123.5Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="243" y1="110" x2="305" y2="110" class="rd-line">
+</line>
+<path d="M314.0 110.0L305.0 115.5L305.0 104.5Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="133.84407941620202" y1="187.83841356036586" x2="306.9718645253024" y2="120.5109415734935" class="rd-line">
+</line>
+<path d="M315.4 117.2L309.0 125.6L305.0 115.4Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="133.84407941620202" y1="32.16158643963412" x2="306.9718645253024" y2="99.4890584265065" class="rd-line">
+</line>
+<path d="M315.4 102.8L305.0 104.6L309.0 94.4Z" class="rd-tip">
+</path>
+</g>
+<g>
+<circle cx="26" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="26" y="110" class="rd-word">Start</text>
+</g>
+<g>
+<circle cx="118" cy="26" r="17" class="rd-node">
+</circle>
+<text x="118" y="26" class="rd-letter">A</text>
+</g>
+<g>
+<circle cx="118" cy="194" r="17" class="rd-node">
+</circle>
+<text x="118" y="194" class="rd-letter">B</text>
+</g>
+<g>
+<circle cx="226" cy="110" r="17" class="rd-node">
+</circle>
+<text x="226" y="110" class="rd-letter">C</text>
+</g>
+<g>
+<circle cx="334" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="334" y="110" class="rd-word">Port</text>
+</g>
+<g class="rd-tag">
+<rect x="33.66" y="54.18000000000001" width="73" height="31" rx="5">
+</rect>
+<text x="70.16" y="63.18000000000001" class="">1 per boat</text>
+<text x="70.16" y="76.18" class="rd-load">4 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="43.11" y="134.82" width="54.1" height="31" rx="5">
+</rect>
+<text x="70.16" y="143.82" class="">6 min</text>
+<text x="70.16" y="156.82" class="rd-load">2 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="133.34" y="50.81999999999999" width="73" height="31" rx="5">
+</rect>
+<text x="169.84" y="59.81999999999999" class="">1 per boat</text>
+<text x="169.84" y="72.82" class="rd-load">0 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="133.34" y="138.18" width="73" height="31" rx="5">
+</rect>
+<text x="169.84" y="147.18" class="">3 per boat</text>
+<text x="169.84" y="160.18" class="rd-load">0 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="250.78999999999996" y="94.5" width="54.1" height="31" rx="5">
+</rect>
+<text x="277.84" y="103.5" class="">9 min</text>
+<text x="277.84" y="116.5" class="rd-load">0 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="185.18" y="138.18" width="73" height="31" rx="5">
+</rect>
+<text x="221.68" y="147.18" class="">3 per boat</text>
+<text x="221.68" y="160.18" class="rd-load">2 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="185.18" y="50.81999999999999" width="73" height="31" rx="5">
+</rect>
+<text x="221.68" y="59.81999999999999" class="">2 per boat</text>
+<text x="221.68" y="72.82" class="rd-load">4 boats</text>
+</g>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > roads #6 (game.traffic|d4|fixture-0|answer) > roads-6-sm 1`] = `
+"<svg viewBox="0 0 360 220" class="viz viz-sm viz-roads" role="img" aria-label="One-way roads. Start to A: 1 per boat, 4 boats; Start to B: 6 min, 2 boats; A to C: 1 per boat, 0 boats; B to C: 3 per boat, 0 boats; C to Port: 9 min, 0 boats; B to Port: 3 per boat, 2 boats; A to Port: 2 per boat, 4 boats.">
+<g class="rd-road">
+<line x1="38.55425339677814" y1="98.53742081163735" x2="96.58392067608435" y2="45.55381155661864" class="rd-line">
+</line>
+<path d="M103.2 39.5L100.3 49.6L92.9 41.5Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="38.55425339677814" y1="121.46257918836265" x2="96.58392067608435" y2="174.44618844338137" class="rd-line">
+</line>
+<path d="M103.2 180.5L92.9 178.5L100.3 170.4Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="131.41898769539753" y1="36.43699042975365" x2="203.10878569608656" y2="92.19572220806731" class="rd-line">
+</line>
+<path d="M210.2 97.7L199.7 96.5L206.5 87.9Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="131.41898769539753" y1="183.56300957024635" x2="203.10878569608656" y2="127.80427779193269" class="rd-line">
+</line>
+<path d="M210.2 122.3L206.5 132.1L199.7 123.5Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="243" y1="110" x2="305" y2="110" class="rd-line">
+</line>
+<path d="M314.0 110.0L305.0 115.5L305.0 104.5Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="133.84407941620202" y1="187.83841356036586" x2="306.9718645253024" y2="120.5109415734935" class="rd-line">
+</line>
+<path d="M315.4 117.2L309.0 125.6L305.0 115.4Z" class="rd-tip">
+</path>
+</g>
+<g class="rd-road">
+<line x1="133.84407941620202" y1="32.16158643963412" x2="306.9718645253024" y2="99.4890584265065" class="rd-line">
+</line>
+<path d="M315.4 102.8L305.0 104.6L309.0 94.4Z" class="rd-tip">
+</path>
+</g>
+<g>
+<circle cx="26" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="26" y="110" class="rd-word">Start</text>
+</g>
+<g>
+<circle cx="118" cy="26" r="17" class="rd-node">
+</circle>
+<text x="118" y="26" class="rd-letter">A</text>
+</g>
+<g>
+<circle cx="118" cy="194" r="17" class="rd-node">
+</circle>
+<text x="118" y="194" class="rd-letter">B</text>
+</g>
+<g>
+<circle cx="226" cy="110" r="17" class="rd-node">
+</circle>
+<text x="226" y="110" class="rd-letter">C</text>
+</g>
+<g>
+<circle cx="334" cy="110" r="17" class="rd-node is-end">
+</circle>
+<text x="334" y="110" class="rd-word">Port</text>
+</g>
+<g class="rd-tag">
+<rect x="33.66" y="54.18000000000001" width="73" height="31" rx="5">
+</rect>
+<text x="70.16" y="63.18000000000001" class="">1 per boat</text>
+<text x="70.16" y="76.18" class="rd-load">4 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="43.11" y="134.82" width="54.1" height="31" rx="5">
+</rect>
+<text x="70.16" y="143.82" class="">6 min</text>
+<text x="70.16" y="156.82" class="rd-load">2 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="133.34" y="50.81999999999999" width="73" height="31" rx="5">
+</rect>
+<text x="169.84" y="59.81999999999999" class="">1 per boat</text>
+<text x="169.84" y="72.82" class="rd-load">0 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="133.34" y="138.18" width="73" height="31" rx="5">
+</rect>
+<text x="169.84" y="147.18" class="">3 per boat</text>
+<text x="169.84" y="160.18" class="rd-load">0 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="250.78999999999996" y="94.5" width="54.1" height="31" rx="5">
+</rect>
+<text x="277.84" y="103.5" class="">9 min</text>
+<text x="277.84" y="116.5" class="rd-load">0 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="185.18" y="138.18" width="73" height="31" rx="5">
+</rect>
+<text x="221.68" y="147.18" class="">3 per boat</text>
+<text x="221.68" y="160.18" class="rd-load">2 boats</text>
+</g>
+<g class="rd-tag">
+<rect x="185.18" y="50.81999999999999" width="73" height="31" rx="5">
+</rect>
+<text x="221.68" y="59.81999999999999" class="">2 per boat</text>
+<text x="221.68" y="72.82" class="rd-load">4 boats</text>
+</g>
+</svg>"
+`;
+
 exports[`visual regression: every visual kind > scale #1 (wing.coins|d1|fixture-0) > scale-1-md 1`] = `
 "<figure class="viz-scale" data-tilt="right">
 <svg viewBox="-120 -70 240 150" role="img" aria-label="Weighing 1: coins 1, 6, 7 on the left, coins 2, 3, 4 on the right — the right pan goes down.">

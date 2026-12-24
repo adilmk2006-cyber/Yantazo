@@ -15,6 +15,7 @@ import { IconArrayView } from './IconArray';
 import { ClockFace } from './ClockFace';
 import { BallotsView } from './BallotsView';
 import { HeapsView } from './HeapsView';
+import { RoadsView } from './RoadsView';
 import { PayoffTable } from './PayoffTable';
 import { GameTree } from './GameTree';
 import { ScaleView } from './ScaleView';
@@ -446,6 +447,8 @@ export function VisualView({ v, size = 'md', label }: { v: Visual; size?: Visual
       return <ClockFace v={v} label={label} />;
     case 'ballots':
       return <BallotsView v={v} label={label} />;
+    case 'roads':
+      return <RoadsView v={v} size={size} label={label} />;
     case 'heaps':
       return <HeapsView v={v} label={label} />;
     case 'payoff':

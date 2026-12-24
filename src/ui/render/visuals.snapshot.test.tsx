@@ -51,6 +51,7 @@ describe('visual regression: every visual kind', () => {
         'payoff',
         'persons',
         'pixels',
+        'roads',
         'scale',
         'stack',
         'sum',

@@ -148,6 +148,7 @@ export interface PaperHole {
 
 export type Visual =
   | BallotsVisual
+  | RoadsVisual
   | { kind: 'figure'; figure: Figure }
   | {
       kind: 'cells';
@@ -244,6 +245,17 @@ export interface BallotsVisual {
   blocs?: { n: number; rank: number[] }[];
   /** `votes` is null for a name that is not in the round; `out` leaves after it. */
   rounds?: { title: string; votes: (number | null)[]; out: number[]; win?: number }[];
+}
+
+/**
+ * One-way roads between places (10.2); the first node is the start and the
+ * last one the end. Every road carries its label. A new road is dashed, a
+ * closed one is dashed with a cross. `load` adds the cars on it (solutions).
+ */
+export interface RoadsVisual {
+  kind: 'roads';
+  nodes: { x: number; y: number; label: string }[];
+  roads: { a: number; b: number; label: string; state?: 'new' | 'closed'; load?: string }[];
 }
 
 /** Heaps of counters for take-away games (G1): one row per heap, labelled A, B, …; `taken` greys out counters just removed. */
