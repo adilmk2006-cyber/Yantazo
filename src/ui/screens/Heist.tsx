@@ -18,7 +18,7 @@ import { themeById } from '../../engine/content/heistThemes';
 import type { HeistTheme } from '../../engine/content/heistThemes';
 import type { MetaAttempt } from '../../engine/heist/meta';
 import { SHAPE_NAMES } from '../../engine/heist/meta';
-import { heistPlan, isWeekId, isoWeekId, timeLeftInWeek } from '../../state/heist';
+import { heistPlan, heistSkeleton, isWeekId, isoWeekId, timeLeftInWeek } from '../../state/heist';
 import type { HeistRecord, StageStatus } from '../../state/heistPlay';
 import {
   HEIST_BONUS,
@@ -92,22 +92,25 @@ function Landing() {
   const game = useGame();
   const now = new Date();
   const week = isoWeekId(now);
-  const plan = useMemo(() => heistPlan(week), [week]);
-  const theme = themeById(plan.theme);
+  // The landing page shows only what the skeleton knows (no puzzles are built until the heist starts).
+  const sk = useMemo(() => heistSkeleton(week), [week]);
+  const theme = sk.theme;
+  const [preparing, setPreparing] = useState<string | null>(null);
   const rec = findRecord(game.heists, week);
   const streak = heistStreak(game.heists.weekly, week);
   const unfinished = game.heists.weekly.filter((h) => h.id !== week && h.completedAt === null && !h.sealed);
   const practice = game.heists.practice;
 
-  const start = () => {
-    if (!rec) game.saveHeist(startHeist(plan, Date.now()));
-    navigate(heistPath(week));
+  // Building a plan (every door, its backups and the lock) can take up to a second, so say so first.
+  const build = (id: string, message: string) => {
+    setPreparing(message);
+    window.setTimeout(() => {
+      game.saveHeist(startHeist(heistPlan(id), Date.now()));
+      navigate(heistPath(id));
+    }, 30);
   };
-  const newPractice = () => {
-    const id = `practice-${randomSeed(8)}`;
-    game.saveHeist(startHeist(heistPlan(id), Date.now()));
-    navigate(heistPath(id));
-  };
+  const start = () => (rec ? navigate(heistPath(week)) : build(week, 'Preparing this week’s heist…'));
+  const newPractice = () => build(`practice-${randomSeed(8)}`, 'Preparing a practice heist…');
 
   return (
     <div className="screen heist heist-landing">
@@ -120,10 +123,10 @@ function Landing() {
         <p>{theme.briefing}</p>
         <dl className="kv heist-facts">
           <dt>Doors</dt>
-          <dd>{plan.stages.length}, then the final lock</dd>
+          <dd>{sk.n}, then the final lock</dd>
           <dt>Difficulty</dt>
           <dd>
-            <Pips ramp={plan.stages.map((s) => s.difficulty)} />
+            <Pips ramp={sk.ramp} />
           </dd>
           <dt>Time left this week</dt>
           <dd>{formatLeft(timeLeftInWeek(now))}</dd>
@@ -139,10 +142,10 @@ function Landing() {
           revealing an answer gives the fragment but marks the heist as assisted.
         </p>
         <div className="actions">
-          <button type="button" className="btn btn-primary" onClick={start}>
+          <button type="button" className="btn btn-primary" onClick={start} disabled={!!preparing}>
             {rec ? 'Continue' : 'Start'} <Icon name="arrow" />
           </button>
-          <button type="button" className="btn btn-secondary" onClick={newPractice}>
+          <button type="button" className="btn btn-secondary" onClick={newPractice} disabled={!!preparing}>
             Practice heist
           </button>
           {practice && practice.completedAt === null && !practice.sealed && (
@@ -151,6 +154,9 @@ function Landing() {
             </a>
           )}
         </div>
+        <p className="heist-preparing" aria-live="polite">
+          {preparing}
+        </p>
         <p className="muted small">Practice heists use random puzzles; they earn half XP and do not count towards the weekly streak.</p>
       </section>
       {unfinished.length > 0 && (

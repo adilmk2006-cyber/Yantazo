@@ -23,6 +23,9 @@ import { putHeist, emptyHeists, startHeist } from '../../state/heistPlay';
 import { setStorageBackend } from '../../state/storage';
 import type { KeyValueStore } from '../../state/storage';
 import { SHAPE_NAMES } from '../../engine/heist/meta';
+import { themeById } from '../../engine/content/heistThemes';
+
+const themeName = (id: string) => themeById(id).name;
 
 class MapStore implements KeyValueStore {
   map = new Map<string, string>();
@@ -278,4 +281,26 @@ describe('a heist stage only counts accepted answers', () => {
     expect(screen.queryByRole('button', { name: /My answer means the same/ })).toBeNull();
     expect(screen.getByText(/only an accepted answer opens the door/)).toBeTruthy();
   });
+});
+
+describe('starting this week’s heist from nothing', () => {
+  it('says it is preparing, then stores the real plan and shows its map', async () => {
+    const { waitFor } = await import('@testing-library/react');
+    const store2 = new MapStore();
+    setStorageBackend(store2);
+    window.scrollTo = () => {};
+    window.location.hash = '#/heist';
+    render(<App />);
+    await settle();
+    const week = isoWeekId(new Date());
+    const plan = heistPlan(week);
+    expect(screen.getByRole('heading', { name: themeName(plan.theme) })).toBeTruthy();
+    press(screen.getByRole('button', { name: /^Start/ }));
+    expect(screen.getByText('Preparing this week’s heist…')).toBeTruthy();
+    await waitFor(() => expect(document.querySelector('svg.heist-map')).toBeTruthy(), { timeout: 20000 });
+    const saved = JSON.parse(store2.getItem('mindvault.v1.heists')!) as { weekly: HeistRecord[] };
+    expect(saved.weekly[0].id).toBe(week);
+    expect(saved.weekly[0].stages.map((s) => s.ref)).toEqual(plan.stages.map((s) => s.ref));
+    expect(saved.weekly[0].meta).toEqual(plan.meta);
+  }, 30000);
 });
