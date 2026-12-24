@@ -23,6 +23,7 @@ import { VennView } from './VennView';
 import { DuelView } from './DuelView';
 import { HatsView } from './HatsView';
 import { StackView } from './StackView';
+import { ObsSceneView } from './ObsSceneView';
 import { LatticeView } from './LatticeView';
 import { CalendarMonth } from './CalendarMonth';
 import { NumGridView } from './NumGrid';
@@ -440,6 +441,8 @@ export function VisualView({ v, size = 'md', label }: { v: Visual; size?: Visual
       return <StackView v={v} label={label} />;
     case 'lattice':
       return <LatticeView v={v} label={label} />;
+    case 'obs':
+      return <ObsSceneView v={v} label={label} />;
     case 'calendar':
       return <CalendarMonth v={v} label={label} />;
     case 'text':

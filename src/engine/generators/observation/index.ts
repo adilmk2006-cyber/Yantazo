@@ -7,7 +7,8 @@ import type { GeneratorDef } from '../../generator';
 import { buildChoices } from '../../generator';
 import type { Figure, FigureLine, Glyph, Puzzle, ShapeKind, Visual } from '../../types';
 import { describeGlyph, glyphKey, shapeInfo, PLAIN_SHAPES, SHADE_NAMES } from '../../visual/shapes';
-import { capitalize, listJoin, range, reject } from '../../util';
+import { capitalize, listJoin, ORDINAL_WORDS, range, reject } from '../../util';
+import { variant, wording } from '../../wording';
 import type { Change } from './scenes';
 import { applyChange, describeChange, randomChange, randomScene, scatter, whereIs } from './scenes';
 
@@ -26,12 +27,14 @@ interface RecallHidden {
 export const obsRecall: GeneratorDef = {
   id: 'observation.recall',
   category: 'observation',
-  version: 1,
+  // v2: varied titles and prompts (E10/E11).
+  version: 2,
   family: 'Sequence recall',
   description: 'Memorise a sequence of symbols and reproduce it.',
   weight: 1,
   candidates: 4,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const L = difficulty === 1 ? 4 : difficulty === 2 ? 6 : difficulty === 3 ? 7 : 9;
     const k = difficulty === 1 ? 4 : difficulty === 2 ? 5 : 6;
     const palette = rng.sample(RECALL_SHAPES, k);
@@ -44,12 +47,24 @@ export const obsRecall: GeneratorDef = {
     const answer = reverse ? seq.slice().reverse() : seq;
     const name = (s: string) => shapeInfo(s as ShapeKind).name;
     const chunks: string[] = [];
-    for (let i = 0; i < seq.length; i += 3) chunks.push(seq.slice(i, i + 3).map(name).join('–'));
+    for (let i = 0; i < seq.length; i += 3)
+      chunks.push(
+        seq
+          .slice(i, i + 3)
+          .map(name)
+          .join('–'),
+      );
     return {
-      title: reverse ? 'Backwards recall' : 'Sequence recall',
-      prompt: reverse ? 'Memorise the sequence, then enter it in REVERSE order (last symbol first).' : 'Memorise the sequence, then enter it in the same order.',
+      title: reverse ? variant(w, ['Backwards recall', 'Last to first', 'In reverse']) : variant(w, ['Sequence recall', 'Remember the order', 'Symbol sequence']),
+      prompt: reverse
+        ? variant(w, ['Memorise the sequence, then enter it in REVERSE order (last symbol first).', 'Hold the sequence in mind, then enter it BACKWARDS, starting with the last symbol.'])
+        : variant(w, ['Memorise the sequence, then enter it in the same order.', 'Hold the sequence in mind, then enter it from first to last.']),
       display: {
-        memorize: { blocks: [{ type: 'visual', visual: { kind: 'tokens', tokens: seq, style: 'symbol' }, size: 'lg' }], exposureMs: 1500 + 750 * L, instruction: `Memorise these ${L} symbols in order.` },
+        memorize: {
+          blocks: [{ type: 'visual', visual: { kind: 'tokens', tokens: seq, style: 'symbol' }, size: 'lg' }],
+          exposureMs: 1500 + 750 * L,
+          instruction: `Memorise these ${L} symbols in order.`,
+        },
         blocks: [{ type: 'text', text: reverse ? 'Enter the symbols from last to first.' : 'Enter the symbols from first to last.', tone: 'note' }],
       },
       interaction: { type: 'sequence', palette: palette.map((s) => ({ id: s, name: name(s), visual: { kind: 'tokens', tokens: [s], style: 'symbol' } })), length: L },
@@ -99,12 +114,14 @@ export const obsLocation: GeneratorDef = {
   id: 'observation.location',
   category: 'observation',
   // v2: the first hint called the middle row of a 3×3 or 5×5 grid "the bottom half".
-  version: 2,
+  // v3: varied titles and prompts (E10/E11).
+  version: 3,
   family: 'Location memory',
   description: 'Remember where objects were placed on a grid.',
   weight: 1,
   candidates: 4,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const n = difficulty === 1 ? 3 : difficulty === 2 ? 4 : difficulty === 3 ? 4 : 5;
     const count = difficulty === 1 ? 3 : difficulty === 2 ? 5 : difficulty === 3 ? 6 : 8;
     const cells = rng.sample(range(n * n), count);
@@ -132,8 +149,8 @@ export const obsLocation: GeneratorDef = {
     if (ask === 'where') {
       const base: Visual = fig({ glyphs: [], lines: gridLines(n) });
       return {
-        title: 'Where was it?',
-        prompt: `Where was the ${tName}? Click its square.`,
+        title: variant(w, ['Where was it?', 'Find its square', 'Remember the spot']),
+        prompt: variant(w, [`Where was the ${tName}? Click its square.`, `Click the square where the ${tName} was.`]),
         display: { memorize, blocks: [{ type: 'visual', visual: fig(glyphFor(t) ? { glyphs: [{ ...glyphFor(t), x: 50, y: 50, r: 20 }] } : { glyphs: [] }), size: 'sm', caption: 'Find this object' }] },
         interaction: { type: 'cell', base, rows: n, cols: n },
         answer: { type: 'cell', index: t.cell },
@@ -142,7 +159,10 @@ export const obsLocation: GeneratorDef = {
           answer: `Column ${col(t.cell)}, row ${row(t.cell)}.`,
           answerVisual: fig({ ...scene, glyphs: scene.glyphs.map((g, i) => (i === target ? { ...g, highlight: true } : g)) }),
           rule: 'The highlighted square in the original layout.',
-          steps: [`The ${tName} was in column ${col(t.cell)}, row ${row(t.cell)}.`, 'Linking each object to a neighbour (for example "the star is right of the heart") makes layouts easier to remember.'],
+          steps: [
+            `The ${tName} was in column ${col(t.cell)}, row ${row(t.cell)}.`,
+            'Linking each object to a neighbour (for example "the star is right of the heart") makes layouts easier to remember.',
+          ],
           alternatives: [],
           skills: ['working memory', 'observation'],
         },
@@ -162,7 +182,10 @@ export const obsLocation: GeneratorDef = {
         { x1: x + 2, y1: y + s - 2, x2: x + 2, y2: y + 2, dashed: true },
       ];
     })();
-    const others = rng.sample(range(count).filter((i) => i !== target), 3);
+    const others = rng.sample(
+      range(count).filter((i) => i !== target),
+      3,
+    );
     const built = buildChoices(
       { key: t.shape, visual: fig({ glyphs: [{ ...glyphFor(t), x: 50, y: 50, r: 22 }] }) },
       others.map((i) => ({
@@ -173,8 +196,8 @@ export const obsLocation: GeneratorDef = {
       rng,
     );
     return {
-      title: 'What was here?',
-      prompt: 'Which object was in the outlined square?',
+      title: variant(w, ['What was here?', 'Fill the empty square', 'Who sat here?']),
+      prompt: variant(w, ['Which object was in the outlined square?', 'What stood in the outlined square?']),
       display: { memorize, blocks: [{ type: 'visual', visual: fig({ glyphs: [], lines: [...gridLines(n), ...highlightLines] }), size: 'lg' }] },
       interaction: { type: 'choice', choices: built.choices, columns: 4 },
       answer: { type: 'choice', correct: built.correctId },
@@ -221,12 +244,14 @@ interface DiffHidden {
 export const obsDifference: GeneratorDef = {
   id: 'observation.difference',
   category: 'observation',
-  version: 1,
+  // v2: varied titles and prompts (E10/E11).
+  version: 2,
   family: 'Spot the difference',
   description: 'Compare two scenes and click every difference.',
   weight: 1,
   candidates: 4,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const n = difficulty === 1 ? 8 : difficulty === 2 ? 10 : difficulty === 3 ? 12 : 14;
     const k = difficulty === 1 ? 1 : difficulty === 2 ? 2 : 3;
     const cols = 5;
@@ -255,8 +280,11 @@ export const obsDifference: GeneratorDef = {
     if (diff.length !== k) reject('diff count mismatch');
     const descriptions = changes.map((c) => describeChange(base, c));
     return {
-      title: 'Spot the difference',
-      prompt: `The right-hand scene differs from the left in ${k === 1 ? 'one place' : `${k} places`}. Click ${k === 1 ? 'the difference' : `all ${k} differences`} in the right-hand scene.`,
+      title: variant(w, ['Spot the difference', 'Find what’s different', 'Not quite the same']),
+      prompt: variant(w, [
+        `The right-hand scene differs from the left in ${k === 1 ? 'one place' : `${k} places`}. Click ${k === 1 ? 'the difference' : `all ${k} differences`} in the right-hand scene.`,
+        `Compare the two scenes: the right-hand one has ${k === 1 ? 'one difference' : `${k} differences`}. Click ${k === 1 ? 'it' : `all ${k}`} in the right-hand scene.`,
+      ]),
       display: { blocks: [{ type: 'visual', visual: fig(base), size: 'lg', caption: 'Original' }] },
       interaction: { type: 'glyphs', figure: shuffled, count: k },
       answer: { type: 'glyphs', indices: diff },
@@ -297,17 +325,19 @@ interface ChangeHidden {
 export const obsChange: GeneratorDef = {
   id: 'observation.change',
   category: 'observation',
-  version: 1,
+  // v2: “what moved” changes at tiers 2–4; varied titles and prompts (E11).
+  version: 2,
   family: 'Change detection',
   description: 'Study a scene, then spot what changed from memory.',
   weight: 1,
   candidates: 4,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const n = difficulty === 1 ? 5 : difficulty === 2 ? 6 : difficulty === 3 ? 8 : 10;
     const pos = scatter(rng, n + 1, 4, 3);
     const before = randomScene(rng, n, 4, 3, 9);
     before.glyphs = before.glyphs.map((g, i) => ({ ...g, x: pos[i][0], y: pos[i][1] }));
-    const kinds: Change['kind'][] = difficulty <= 2 ? ['shape', 'shade', 'add'] : ['shape', 'shade', 'rotate', 'add', 'size'];
+    const kinds: Change['kind'][] = difficulty === 1 ? ['shape', 'shade', 'add'] : difficulty === 2 ? ['shape', 'shade', 'add', 'move'] : ['shape', 'shade', 'rotate', 'add', 'size', 'move'];
     let change: Change | null = null;
     for (let t = 0; t < 20 && !change; t++) change = randomChange(rng, before, kinds, pos[n]);
     if (!change) reject('no change');
@@ -317,7 +347,12 @@ export const obsChange: GeneratorDef = {
     const distractors: { text: string; reason: string }[] = [];
     const seen = new Set([correctText]);
     for (let t = 0; t < 60 && distractors.length < 3; t++) {
-      const fake = randomChange(rng, before, kinds.filter((x) => x !== 'add'), undefined);
+      const fake = randomChange(
+        rng,
+        before,
+        kinds.filter((x) => x !== 'add'),
+        pos[n],
+      );
       if (!fake || fake.kind === 'add' || (change.kind !== 'add' && fake.index === change.index)) continue;
       const text = describeChange(before, fake);
       if (seen.has(text)) continue;
@@ -326,18 +361,26 @@ export const obsChange: GeneratorDef = {
       distractors.push({ text, reason: `The ${describeGlyph(g, { orientation: false })} ${whereIs(g)} is exactly the same in both scenes.` });
     }
     if (distractors.length < 3) reject('not enough distractors');
-    const built = buildChoices({ key: correctText, text: correctText }, distractors.map((d) => ({ key: d.text, text: d.text, reason: d.reason })), rng);
+    const built = buildChoices(
+      { key: correctText, text: correctText },
+      distractors.map((d) => ({ key: d.text, text: d.text, reason: d.reason })),
+      rng,
+    );
     const changedIndex = sceneDiff(before, after)[0];
     return {
-      title: 'What changed?',
-      prompt: 'Study the first scene. After it disappears, one thing will have changed. What was it?',
+      title: variant(w, ['What changed?', 'Something is different', 'Before and after']),
+      prompt: variant(w, ['Study the first scene. After it disappears, one thing will have changed. What was it?', 'Memorise the scene. When it comes back, one thing will be different. What is it?']),
       display: {
         memorize: { blocks: [{ type: 'visual', visual: fig(before), size: 'lg' }], exposureMs: 2500 + 500 * n, instruction: 'Memorise this scene.' },
         blocks: [{ type: 'visual', visual: fig(after), size: 'lg', caption: 'The scene now' }],
       },
       interaction: { type: 'choice', choices: built.choices },
       answer: { type: 'choice', correct: built.correctId },
-      hints: [`Exactly one object is different; the other ${n - 1} are untouched.`, `The change is to ${change.kind === 'add' ? 'the number of objects' : change.kind === 'shade' ? 'a shading' : change.kind === 'shape' ? 'a shape' : change.kind === 'rotate' ? 'a direction' : 'a size'}.`, `Look ${whereIs(after.glyphs[changedIndex])}.`],
+      hints: [
+        `Exactly one object is different; the other ${n - 1} are untouched.`,
+        `The change is to ${change.kind === 'add' ? 'the number of objects' : change.kind === 'shade' ? 'a shading' : change.kind === 'shape' ? 'a shape' : change.kind === 'rotate' ? 'a direction' : change.kind === 'move' ? 'a position' : 'a size'}.`,
+        `Look ${whereIs(after.glyphs[changedIndex])}.`,
+      ],
       explanation: {
         answer: `Option ${built.correctLabel}: ${correctText}`,
         answerVisual: fig({ glyphs: after.glyphs.map((g, i) => (i === changedIndex ? { ...g, highlight: true } : g)) }),
@@ -371,12 +414,14 @@ interface PropHidden {
 export const obsProperties: GeneratorDef = {
   id: 'observation.properties',
   category: 'observation',
-  version: 1,
+  // v2: “how many cards showed …” and “third card from the left” questions; varied titles (E11).
+  version: 2,
   family: 'Detail recall',
   description: 'Remember the details printed on a set of cards.',
   weight: 0.9,
   candidates: 4,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const n = difficulty === 1 ? 3 : difficulty === 2 ? 4 : difficulty === 3 ? 5 : 6;
     const shapes = rng.sample(PLAIN_SHAPES, n);
     const numbers = rng.sample(range(9, 1), n);
@@ -386,8 +431,15 @@ export const obsProperties: GeneratorDef = {
     const target = rng.int(0, n - 1);
     const t = cards[target];
     const tName = `${SHADE_NAMES[t.shade]} ${shapeInfo(t.shape).name}`;
-    type Ask = 'number' | 'word' | 'neighbour';
-    const ask: Ask = difficulty <= 2 ? rng.pick<Ask>(['number', 'word']) : difficulty === 3 ? rng.pick<Ask>(['number', 'word', 'neighbour']) : 'neighbour';
+    type Ask = 'number' | 'word' | 'neighbour' | 'count' | 'nth';
+    const ask: Ask =
+      difficulty === 1
+        ? rng.pick<Ask>(['number', 'word', 'nth'])
+        : difficulty === 2
+          ? rng.pick<Ask>(['number', 'word', 'nth', 'count'])
+          : difficulty === 3
+            ? rng.pick<Ask>(['number', 'word', 'neighbour', 'count', 'nth'])
+            : rng.pick<Ask>(['neighbour', 'count', 'nth']);
     let question: string;
     let correct: string;
     let others: string[];
@@ -395,19 +447,56 @@ export const obsProperties: GeneratorDef = {
     if (ask === 'number') {
       question = `What number was on the card with the ${tName}?`;
       correct = String(t.number);
-      others = rng.sample(cards.filter((_, i) => i !== target).map((c) => String(c.number)), 3);
+      others = rng.sample(
+        cards.filter((_, i) => i !== target).map((c) => String(c.number)),
+        3,
+      );
       explanation = `The ${tName} card showed ${t.number}.`;
     } else if (ask === 'word') {
       question = `Which code word was on the card numbered ${t.number}?`;
       correct = t.word;
-      others = rng.sample(cards.filter((_, i) => i !== target).map((c) => c.word), 3);
+      others = rng.sample(
+        cards.filter((_, i) => i !== target).map((c) => c.word),
+        3,
+      );
       explanation = `Card ${t.number} carried the word ${t.word}.`;
+    } else if (ask === 'count') {
+      // how many cards showed a symbol with a given shading (shading is drawn as a pattern, not a colour)
+      const shades = range(4).filter((sh) => cards.some((c) => c.shade === sh) && cards.some((c) => c.shade !== sh));
+      if (!shades.length) reject('nothing worth counting');
+      const shade = rng.pick(shades);
+      const count = cards.filter((c) => c.shade === shade).length;
+      question = `How many cards showed ${/^[aeiou]/.test(SHADE_NAMES[shade]) ? 'an' : 'a'} ${SHADE_NAMES[shade]} symbol?`;
+      correct = String(count);
+      others = range(n + 1)
+        .filter((x) => x !== count)
+        .sort((a, b) => Math.abs(a - count) - Math.abs(b - count))
+        .slice(0, 3)
+        .map(String);
+      explanation = `${count} card${count === 1 ? ' was' : 's were'} ${SHADE_NAMES[shade]}: ${cards
+        .filter((c) => c.shade === shade)
+        .map((c) => `the ${shapeInfo(c.shape).name}`)
+        .join(', ')}.`;
+    } else if (ask === 'nth') {
+      const k = Math.min(n, difficulty === 1 ? 3 : rng.int(2, Math.min(4, n)));
+      if (k < 2) reject('too few cards');
+      const c = cards[k - 1];
+      question = `What code word was on the ${ORDINAL_WORDS[k - 1]} card from the left?`;
+      correct = c.word;
+      others = rng.sample(
+        cards.filter((_, i) => i !== k - 1).map((x) => x.word),
+        3,
+      );
+      explanation = `Counting from the left, card ${k} was the ${SHADE_NAMES[c.shade]} ${shapeInfo(c.shape).name} with the word ${c.word}.`;
     } else {
       if (target === n - 1) reject('no right neighbour');
       const nb = cards[target + 1];
       question = `What number was on the card immediately to the right of the ${tName}?`;
       correct = String(nb.number);
-      others = rng.sample(cards.filter((_, i) => i !== target + 1).map((c) => String(c.number)), 3);
+      others = rng.sample(
+        cards.filter((_, i) => i !== target + 1).map((c) => String(c.number)),
+        3,
+      );
       explanation = `The ${tName} was card ${target + 1} of ${n}; the next card (the ${SHADE_NAMES[nb.shade]} ${shapeInfo(nb.shape).name}) showed ${nb.number}.`;
     }
     while (others.length < 3) {
@@ -417,13 +506,14 @@ export const obsProperties: GeneratorDef = {
     const built = buildChoices(
       { key: correct, text: correct },
       others.map((o) => {
+        if (ask === 'count') return { key: o, text: o, reason: `${o} is ${Number(o) > Number(correct) ? 'too many' : 'too few'}: ${explanation}` };
         const owner = cards.find((c) => String(c.number) === o || c.word === o);
         return { key: o, text: o, reason: owner ? `${o} belonged to the ${SHADE_NAMES[owner.shade]} ${shapeInfo(owner.shape).name} card.` : `${o} did not appear on any card.` };
       }),
       rng,
     );
     return {
-      title: 'Detail recall',
+      title: variant(w, ['Detail recall', 'Card memory', 'Remember the cards']),
       prompt: question,
       display: {
         memorize: {
@@ -435,7 +525,16 @@ export const obsProperties: GeneratorDef = {
       },
       interaction: { type: 'choice', choices: built.choices, columns: 4 },
       answer: { type: 'choice', correct: built.correctId },
-      hints: [`There were ${n} cards in a row.`, `The ${tName} was card ${target + 1} from the left.`, ask === 'word' ? `The word starts with ${correct[0]}.` : `The number is ${Number(correct) % 2 === 0 ? 'even' : 'odd'}.`],
+      hints:
+        ask === 'count'
+          ? ['Picture the cards one at a time.', 'Think about how each symbol was filled in.', 'Count only the symbols with that exact shading.']
+          : ask === 'nth'
+            ? [`There were ${n} cards in a row.`, 'Count from the left-hand end.', `The word starts with ${correct[0]}.`]
+            : [
+                `There were ${n} cards in a row.`,
+                `The ${tName} was card ${target + 1} from the left.`,
+                ask === 'word' ? `The word starts with ${correct[0]}.` : `The number is ${Number(correct) % 2 === 0 ? 'even' : 'odd'}.`,
+              ],
       explanation: {
         answer: `Option ${built.correctLabel}: ${correct}.`,
         rule: explanation,
@@ -462,21 +561,25 @@ interface RecHidden {
 
 function mismatched(a: string[][], b: string[][]): string[] {
   const byItem = new Map(b.map((r) => [r[0], r]));
-  return a.filter((r) => {
-    const o = byItem.get(r[0]);
-    return !o || o.join('|') !== r.join('|');
-  }).map((r) => r[0]);
+  return a
+    .filter((r) => {
+      const o = byItem.get(r[0]);
+      return !o || o.join('|') !== r.join('|');
+    })
+    .map((r) => r[0]);
 }
 
 export const obsRecords: GeneratorDef = {
   id: 'observation.records',
   category: 'observation',
-  version: 1,
+  // v2: varied titles and prompts (E10/E11).
+  version: 2,
   family: 'Comparing evidence',
   description: 'Compare two records and find the entry that does not match.',
   weight: 0.9,
   candidates: 4,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const n = difficulty === 1 ? 4 : difficulty === 2 ? 5 : difficulty === 3 ? 6 : 8;
     const items = rng.sample(ITEMS, n);
     const code = () => `${rng.pick(['A', 'B', 'C', 'D', 'K', 'M'])}-${rng.int(100, 999)}`;
@@ -498,7 +601,10 @@ export const obsRecords: GeneratorDef = {
     const bShown = difficulty >= 3 ? rng.shuffle(b) : b;
     const mm = mismatched(a, bShown);
     if (mm.length !== 1 || mm[0] !== items[bad]) reject('discrepancy not unique');
-    const others = rng.sample(items.filter((_, i) => i !== bad), 3);
+    const others = rng.sample(
+      items.filter((_, i) => i !== bad),
+      3,
+    );
     const built = buildChoices(
       { key: items[bad], text: capitalize(items[bad]) },
       others.map((o) => ({ key: o, text: capitalize(o), reason: `Both records agree on the ${o}.` })),
@@ -506,8 +612,11 @@ export const obsRecords: GeneratorDef = {
     );
     const what = field === 1 ? `quantity (${a[bad][1]} vs ${b[bad][1]})` : `crate code (${a[bad][2]} vs ${b[bad][2]})`;
     return {
-      title: 'Find the discrepancy',
-      prompt: 'The shipping manifest and the vault log should agree. Exactly one item’s entries do not match. Which one?',
+      title: variant(w, ['Find the discrepancy', 'Check the records', 'Where do they disagree?']),
+      prompt: variant(w, [
+        'The shipping manifest and the vault log should agree. Exactly one item’s entries do not match. Which one?',
+        'The manifest and the vault log should list the same entries. For exactly one item they disagree. Which item?',
+      ]),
       display: {
         blocks: [
           { type: 'table', caption: 'Shipping manifest', headers: ['Item', 'Qty', 'Crate'], rows: a },
@@ -529,7 +638,11 @@ export const obsRecords: GeneratorDef = {
         skills: ['visual attention', 'observation'],
       },
       metrics: { rules: 1, steps: n, choices: 4 },
-      fingerprint: { structure: `records|${n}|${field === 1 ? 'qty' : 'code'}|${difficulty >= 3 ? 'shuffled' : 'aligned'}`, features: ['attention:records', `field:${field === 1 ? 'qty' : 'code'}`], detail: JSON.stringify(a) },
+      fingerprint: {
+        structure: `records|${n}|${field === 1 ? 'qty' : 'code'}|${difficulty >= 3 ? 'shuffled' : 'aligned'}`,
+        features: ['attention:records', `field:${field === 1 ? 'qty' : 'code'}`],
+        detail: JSON.stringify(a),
+      },
       hidden: { a, b: bShown } satisfies RecHidden,
     };
   },

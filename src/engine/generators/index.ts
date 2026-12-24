@@ -11,6 +11,7 @@ import { logicTwist } from './logic/twist';
 import { logicTruth } from './logic/truth';
 import { logicOrder, logicSchedule, logicSeating } from './logic/positional';
 import { obsChange, obsDifference, obsLocation, obsProperties, obsRecall, obsRecords } from './observation';
+import { obsScene } from './observation/scenes2';
 import { riddleClassic } from './riddle/classic';
 import { riddleMatchsticks } from './riddle/matchsticks';
 import { riddleNumeric } from './riddle/numeric';
@@ -93,6 +94,7 @@ export const GENERATORS: GeneratorDef[] = [
   obsChange,
   obsProperties,
   obsRecords,
+  obsScene,
   riddleSequence,
   riddleNumeric,
   riddleMatchsticks,

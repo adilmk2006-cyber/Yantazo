@@ -5153,3 +5153,144 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
   stroke-width: 1.2;
   stroke-dasharray: 3 2;
 }
+
+/* ---------- observation scenes (E11) ---------- */
+.viz-obs {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.viz-obs-shelf,
+.viz-obs-desk {
+  max-width: 520px;
+}
+.viz-obs-board {
+  max-width: 420px;
+}
+.viz-obs-map {
+  max-width: 360px;
+}
+.ob-text,
+.ob-legend,
+.ob-stop-name {
+  fill: var(--ink);
+  font-size: 13px;
+  font-family: inherit;
+}
+.ob-stop-name {
+  paint-order: stroke;
+  stroke: var(--bg, #0a0f1e);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+.ob-legend,
+.ob-stop-name {
+  font-size: 4px;
+}
+.ob-plank {
+  fill: var(--muted);
+}
+.ob-jar {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.ob-fill {
+  fill: var(--ink-2, var(--muted));
+  opacity: 0.45;
+}
+.ob-band {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.ob-band-plain {
+  fill: var(--bg, #0a0f1e);
+}
+.ob-band-striped {
+  fill: url(#ob-stripes);
+}
+.ob-band-dotted {
+  fill: url(#ob-dots);
+}
+.ob-pat {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.ob-pat-dot {
+  fill: var(--ink);
+}
+.ob-cork {
+  fill: var(--muted);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.ob-cork-dot {
+  fill: var(--ink);
+}
+.ob-metal {
+  fill: var(--bg, #0a0f1e);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.ob-ridge {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.ob-desk {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+.ob-paper {
+  fill: var(--bg, #0a0f1e);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.ob-ink {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.ob-dash {
+  stroke-dasharray: 3 2;
+}
+.ob-stamp circle {
+  fill: none;
+  stroke: var(--accent, #4fd1ff);
+  stroke-width: 1.6;
+}
+.ob-clip {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.ob-board {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+.ob-board-head {
+  fill: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ob-board-text {
+  fill: var(--ink);
+  font-size: 12.5px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+.ob-route {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ob-stop {
+  fill: var(--bg, #0a0f1e);
+  stroke: var(--ink);
+  stroke-width: 1;
+}

@@ -227,6 +227,7 @@ export type Visual =
   | HatsVisual
   | StackVisual
   | LatticeVisual
+  | ObsSceneVisual
   | CalendarVisual;
 
 /** An analogue clock face (W15). */
@@ -361,6 +362,47 @@ export interface LatticeVisual {
   segments: [[number, number], [number, number]][];
   highlight?: [[number, number], [number, number]][];
 }
+
+/**
+ * Observation scenes (E11). Every attribute that a question can ask about is
+ * drawn with a non-colour cue: a lid's shape, a fill height, a pattern, a
+ * stamp, a clip, a line's dash style, or printed text.
+ */
+export interface ObsJar {
+  label: string;
+  lid: 'cork' | 'metal';
+  /** 0 empty, 1 a third, 2 two thirds, 3 full. */
+  fill: number;
+  band: 'plain' | 'striped' | 'dotted';
+}
+export interface ObsDeparture {
+  time: string;
+  to: string;
+  platform: number;
+  status: 'On time' | 'Delayed' | 'Boarding' | 'Cancelled';
+}
+export interface ObsDoc {
+  kind: 'letter' | 'ticket' | 'receipt' | 'photo' | 'postcard' | 'map';
+  stamp: boolean;
+  clip: boolean;
+}
+export interface ObsStop {
+  name: string;
+  x: number;
+  y: number;
+}
+export interface ObsLine {
+  name: string;
+  dash: 'solid' | 'dashed' | 'dotted';
+  stops: number[];
+}
+export type ObsSceneVisual =
+  /** Jars in slots left to right; null is an empty slot. */
+  | { kind: 'obs'; scene: 'shelf'; slots: (ObsJar | null)[] }
+  | { kind: 'obs'; scene: 'board'; rows: ObsDeparture[] }
+  /** Documents in slots left to right; null is an empty space. */
+  | { kind: 'obs'; scene: 'desk'; slots: (ObsDoc | null)[] }
+  | { kind: 'obs'; scene: 'map'; stops: ObsStop[]; lines: ObsLine[] };
 
 /** A stack of cubes (E4): heights[y][x] cubes on floor square x (left to right), y (back to front); drawn from the front-right corner. */
 export interface StackVisual {
@@ -829,10 +871,7 @@ export interface Puzzle {
   hidden: Record<string, unknown>;
 }
 
-export type PuzzleDraft = Omit<
-  Puzzle,
-  'id' | 'seed' | 'generator' | 'version' | 'category' | 'difficulty' | 'fingerprint' | 'family'
-> & {
+export type PuzzleDraft = Omit<Puzzle, 'id' | 'seed' | 'generator' | 'version' | 'category' | 'difficulty' | 'fingerprint' | 'family'> & {
   /** `detail` distinguishes exact duplicates; it never contains names or colours alone. */
   fingerprint: { structure: string; features: string[]; detail?: string };
 };

@@ -37,7 +37,9 @@ export type Change =
   | { kind: 'shape'; index: number; to: ShapeKind }
   | { kind: 'rotate'; index: number; to: number }
   | { kind: 'size'; index: number; to: number }
-  | { kind: 'add'; glyph: Glyph };
+  | { kind: 'add'; glyph: Glyph }
+  /** E11: one object moves to a free spot in another part of the scene. */
+  | { kind: 'move'; index: number; to: [number, number] };
 
 export function applyChange(f: Figure, c: Change): Figure {
   if (c.kind === 'add') return { ...f, glyphs: [...f.glyphs, c.glyph] };
@@ -48,6 +50,7 @@ export function applyChange(f: Figure, c: Change): Figure {
       if (c.kind === 'shade') return { ...g, shade: c.to };
       if (c.kind === 'shape') return { ...g, shape: c.to, rot: shapeInfo(c.to).orientable ? g.rot : 0 };
       if (c.kind === 'rotate') return { ...g, rot: c.to };
+      if (c.kind === 'move') return { ...g, x: c.to[0], y: c.to[1] };
       return { ...g, r: c.to };
     }),
   };
@@ -66,6 +69,8 @@ export function describeChange(before: Figure, c: Change): string {
       return `${what} now points ${directionName(c.to)}.`;
     case 'size':
       return `${what} became ${c.to > g.r ? 'larger' : 'smaller'}.`;
+    case 'move':
+      return `${what} moved: it is now ${whereIs({ ...g, x: c.to[0], y: c.to[1] })}.`;
   }
 }
 
@@ -89,6 +94,9 @@ export function randomChange(rng: Rng, f: Figure, kinds: Change['kind'][], freeS
       return { kind, index, to: rng.pick([0, 2, 4, 6].filter((r) => r !== g.rot)) };
     case 'size':
       return { kind, index, to: g.r >= 9 ? g.r - 3 : g.r + 3 };
+    case 'move':
+      // only to a spot that is described differently, so the move can be named
+      if (!freeSpot || whereIs({ ...g, x: freeSpot[0], y: freeSpot[1] }) === whereIs(g)) return null;
+      return { kind, index, to: freeSpot };
   }
 }
-
