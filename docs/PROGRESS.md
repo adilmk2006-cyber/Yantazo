@@ -1,5 +1,5 @@
 # MINDVAULT improvement programme — progress
-Last updated: 2026-12-23 (Phase 4, E8)
+Last updated: 2026-12-24 (Phase 4 done, Checkpoint 4)
 
 ## Phase 0 audit (written before any change)
 1. `spatial.cube`: `foldNet()` rolls the cube on top of the paper, so the stamped faces are the print folded inward (mirror image of a real net). `verify()` reuses `foldNet`/`isValidView`, so it agrees with the bug → 1.1.
@@ -27,7 +27,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 1: done — cube handedness fixed; 3 more bugs found and fixed by independent tests (squares, matchsticks, location hint); answer-key test; daily stability.
 - Phase 2: done — Wing plumbing, interaction design, wording + decks, variety reporting, tokens + primitives.
 - Phase 3: complete — the Curiosity Wing. Tier A done (W1–W8 and the Wing UI; checkpoint report below). Tier B: W9, W10, W11, W12, W13, W14, W15, W16, W17, G1, G2, G3 done — Tier B complete (checkpoint report below). Tier C: W18, W19, W20, W21, W22, W23, W24 done; W25 dropped (see decisions); G4, G5, G6, G7 done — Tier C complete (checkpoint report below).
-- Phase 4: in progress on improve/phase-4-endless — Endless expansion. E1–E11 done.
+- Phase 4: done on improve/phase-4-endless — Endless expansion E1–E11, the daily pool epoch, and Checkpoint 4 (variety compared with the Phase 2 baseline in docs/variety-phase4.md). Nothing pushed or merged to main.
 - Phase 5: not started — practice-profile radar.
 - Phase 5B: not started — Vault Heist.
 - Phase 6: not started — visual redesign.
@@ -108,6 +108,32 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - [done] phase0.baseline — numbers and audit recorded
 
 ## Checkpoint reports (newest first)
+
+```
+PHASE 4 CHECKPOINT — ENDLESS REASONING EXPANSION (E1–E11)
+Branch: improve/phase-4-endless (from improve/phase-3-wing; nothing pushed or merged to main)   Commits: 60e0268 fd8c119 2144658 205dc36 cdbeb1d 3ed5cb0 2eb11d4 0f8fe39 e0f6023 ea933ab dc07c83 102346d a51d854 134963a (E1–E11; each followed by a docs commit recording its hash), 456cb96 (standalone page packing), 94284ac (daily pool epoch), 938a937 (variety report and comparison) + this one
+npm test:            2740/2742, 2 skipped, 0 failed
+MV_SEEDS=200 sweep:  pass (9378/9380, 2 skipped: probe and the VARIETY report)
+npm run typecheck:   clean
+npm run build:       ok (no warnings)
+npm run build:single: ok, mindvault.html = 753 KB (771,172 bytes; limit 1.6 MB) — packed since E3 (script and styles deflated, unpacked at start-up; uncompressed page 1.79 MB, see decisions). From file:// with every network request blocked, a puzzle from each new or reworked Phase 4 family (and every scene type) opened with its answer area and no page errors, with the native decompressor and with the built-in fallback
+New generators (tiers — yield — distinct/300 — structures per tier — verification):
+  logic.syllogism   — 1–4 — 65–85%  — 259–300 — 16/60/90/113 — Venn-region model enumeration (bitmasks); verify() by a separate region-survivor theory; independent check over worlds of kinds of individuals; fixtures; UI test
+  logic.twist       — 1–4 — 87–100% — 300     — 100–230      — positional CSP; verify() re-solves; independent brute force over every permutation (+ consensus-cue regression test); fixtures
+  spatial.cubeplus  — 1–4 — 99–100% — 300     — 17–29        — fold frames and views; verify() re-folds; independent physical 4×4 fold with SVG read-back; fixtures; UI test
+  spatial.blocks    — 1–4 — 77–96%  — 267–300 — 7–26         — lattice-triangle picture model; verify() by witness enumeration; independent rasteriser, exhaustive on small counts; fixtures; UI test
+  visual.embedded   — 1–4 — 91–100% — 191–299 — 6–51         — placements under turns (and mirrors where named); verify() re-searches; independent SVG line read-back incl. mirror checks; fixtures; UI test
+  observation.scene — 1–4 — 94–97%  — 300     — 16 each      — answers recomputed from the scenes in verify(); independent read-back of memorised and later scenes and question wording; UI test (each scene's cues and description)
+Reworked generators (one bump each, batched with their wording): visual.oddone (5 new principles), spatial.folding (cuts, partial and reverse folds, 6×6), fluid.equations (shared symbols, two-digit symbols, order of operations, balances), visual.sequence (cycles of four, two-rule recipes), riddle.whatami (281-thing attribute table, uniqueness over the whole table), riddle.classic (94 riddles, deck), lateral.scenario (51 cases, 4 parametric families, deck), observation.change (what moved), observation.properties (counting, third card) — each with a new or extended independent check and two mutation checks (see the item log)
+  slowest generatePuzzle p95 in the report: Endless — fluid.transform tier 4, 74 ms; logic.grid tier 4, 64 ms; fluid.equations tier 4, 62 ms; overall — wing.kakuro tier 4, 237 ms (limit 400 ms)
+Variety vs the Phase 2 baseline (docs/variety-phase4.md, family by family): Endless generator-tiers meeting both A5 thresholds 114 of 160 (baseline 72 of 136); every Endless family ≥ 3 titles (baseline: 1 for 21 of 34); whatami 23–39 → 96–135 distinct and 1–2 → 20–40 structures, folding 32 → 62–220 and 2–3 → 6–27, classic 19–44 → 34–87, lateral 44–72 → 81–113; observation families 1–5 → up to 16 structures (target ≥ 12 met). Still below 4 structures: the older observation families other than change and scene, riddle.letters, riddle.matchsticks, spatial.assembly, spatial.cube, and a few tier-1 rows (listed in the report); riddle.squares tier 1 (7 distinct) and riddle.classic tier 1 (34, the level-1 pool) remain the only rows under 40 distinct
+Answer checking fix (E9): typo tolerance and phrase matching no longer accept a different number or single letter (it had accepted “30 December” for 31 December and “12 seconds” for 11); a content test now probes every accepted riddle answer
+Version bumps: fluid.classify 1→2, fluid.equations 1→2, fluid.function 1→2, fluid.transform 1→2, lateral.scenario 1→2, logic.grid 1→2, logic.implication 1→2, logic.schedule 1→2, logic.seating 1→2, logic.truth 1→2, observation.change 1→2, observation.difference 1→2, observation.location 2→3, observation.properties 1→2, observation.recall 1→2, observation.records 1→2, riddle.anagram 1→2, riddle.classic 1→2 (deck 1→2), riddle.letters 1→2, riddle.matchsticks 3→4, riddle.numeric 1→2, riddle.sequence 1→2, riddle.squares 2→3, riddle.whatami 1→2, spatial.assembly 1→2, spatial.cube 2→3, spatial.folding 1→2, spatial.path 1→2, spatial.rotation 1→2, visual.analogy 1→2, visual.matrix 1→2, visual.oddone 1→2, visual.sequence 1→2 — reasons in the item log (content reworks, or wording variants only); logic.order unchanged
+Storage changes: lateral.scenario now uses a deck (the existing { seed, position, version, size } deck state, already sanitised and tested); a second daily pool epoch from 2027-01-04 (tests: earlier days keep the first pool, the new pool adds exactly the six new families, days under it build five rebuildable puzzles)
+Dropped or deferred: nothing dropped; the structure counts of the older observation, letters, matchsticks, assembly and cube families were not deepened (outside E1–E11)
+Screenshots taken: none for the record yet (Phase 6); every new picture (syllogism hatching, letter cubes, block stacks, lattices, cut paper, the four observation scenes) was checked at 390 px (no sideways scroll, no page errors), which found and fixed clipped text, small labels and a label under a route line
+Open questions for the owner: the daily epoch date (2027-01-04: move it to the day after the merge if merging later); the standalone page packing (E3) — both under decisions; earlier decisions unchanged
+```
 
 ```
 PHASE 3 CHECKPOINT — TIER C (the brief: report the tier; this run stops here)
