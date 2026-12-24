@@ -17,6 +17,7 @@ export function normaliseText(s: string): string {
     .toLowerCase()
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
+    .replace(/['’]/g, '') // it's → its, Ola's → olas (no stray single letters)
     .replace(/[^a-z0-9\s-]/g, ' ')
     .replace(/-/g, ' ')
     .split(/\s+/)
@@ -50,7 +51,15 @@ export function levenshtein(a: string, b: string): number {
   return prev[b.length];
 }
 
-/** True when `input` matches one of `accepted` after normalisation (tolerating one typo in longer words). */
+/** The numbers and single-letter words in a normalised answer, in order. */
+const exactTokens = (s: string) =>
+  s
+    .split(' ')
+    .flatMap((w) => [...(w.match(/\d+/g) ?? []), ...(w.length === 1 && /[a-z]/.test(w) ? [w] : [])])
+    .join(',');
+const sameTokens = (a: string, b: string) => exactTokens(a) === exactTokens(b);
+
+/** True when `input` matches one of `accepted` after normalisation (tolerating one typo in longer words, never in numbers or single letters). */
 export function textMatches(input: string, accepted: readonly string[]): boolean {
   const n = normaliseText(input);
   if (!n) return false;
@@ -58,12 +67,17 @@ export function textMatches(input: string, accepted: readonly string[]): boolean
     const m = normaliseText(a);
     if (!m) continue;
     if (n === m) return true;
-    if (m.length >= 5 && levenshtein(n, m) <= 1) return true;
-    if (m.length >= 9 && levenshtein(n, m) <= 2) return true;
-    // Accept the answer embedded in a short phrase ("it's a clock!" → clock), but not a negated one.
+    // Typo tolerance is for misspelt words only: numbers and single letters must match exactly
+    // (otherwise “30 december” would pass for “31 december”, or “letter s” for “letter e”).
+    if (sameTokens(n, m)) {
+      if (m.length >= 5 && levenshtein(n, m) <= 1) return true;
+      if (m.length >= 9 && levenshtein(n, m) <= 2) return true;
+    }
+    // Accept the answer embedded in a short phrase ("it's a clock!" → clock), but not a negated one,
+    // nor one that adds a number or letter of its own ("all 10" is not "all").
     const words = n.split(' ');
     const negated = words.some((w) => ['not', 'no', 'never', 'isnt', 'aint', 'nor'].includes(w));
-    if (!negated && words.length <= 4 && (` ${n} `).includes(` ${m} `)) return true;
+    if (!negated && words.length <= 4 && ` ${n} `.includes(` ${m} `) && sameTokens(n, m)) return true;
   }
   return false;
 }

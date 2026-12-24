@@ -112,7 +112,8 @@ describe('matchsticks', () => {
     expect(evaluate('3+5=9')).toBe(false);
   });
   it('moves conserve sticks', () => {
-    const count = (eq: string) => eq.split('').reduce((n, ch) => n + ({ '0': 6, '1': 2, '2': 5, '3': 5, '4': 4, '5': 5, '6': 6, '7': 3, '8': 7, '9': 6, '+': 2, '-': 1, '=': 0 } as Record<string, number>)[ch], 0);
+    const count = (eq: string) =>
+      eq.split('').reduce((n, ch) => n + ({ '0': 6, '1': 2, '2': 5, '3': 5, '4': 4, '5': 5, '6': 6, '7': 3, '8': 7, '9': 6, '+': 2, '-': 1, '=': 0 } as Record<string, number>)[ch], 0);
     for (const m of singleMoves('6+4=4')) expect(count(m.result)).toBe(count('6+4=4'));
   });
 });
@@ -172,6 +173,30 @@ describe('authored content integrity', () => {
       expect(r.wrong).toHaveLength(3);
       for (const [opt] of r.wrong) expect(textMatches(opt, r.accepted)).toBe(false);
     }
+  });
+  it('typo tolerance never accepts a nearby wrong number or letter', () => {
+    // Swap each number in each accepted form for nearby numbers (and single letters for other letters):
+    // the result must not be accepted unless it is itself an accepted form.
+    const bad: string[] = [];
+    for (const r of AUTHORED_RIDDLES) {
+      for (const a of r.accepted) {
+        const probes = new Set<string>();
+        a.replace(/\d+/g, (m, at: number) => {
+          for (const k of [-2, -1, 1, 2, 10]) {
+            const v = Number(m) + k;
+            if (v >= 0) probes.add(a.slice(0, at) + String(v) + a.slice(at + m.length));
+          }
+          return m;
+        });
+        const words = a.split(' ');
+        words.forEach((w, i) => {
+          if (w.length === 1 && /[b-hj-z]/i.test(w)) for (const c of 'aesxz') probes.add([...words.slice(0, i), c, ...words.slice(i + 1)].join(' '));
+        });
+        const same = (x: string) => r.accepted.some((y) => normaliseText(y) === normaliseText(x));
+        for (const pr of probes) if (!same(pr) && textMatches(pr, r.accepted)) bad.push(`${r.id}: “${pr}”`);
+      }
+    }
+    expect(bad).toEqual([]);
   });
   it('every authored riddle can appear in a valid puzzle', () => {
     const def = GENERATORS.find((g) => g.id === 'riddle.classic')!;

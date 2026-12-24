@@ -3,6 +3,8 @@
  * supports, a full explanation, three progressive hints, and three wrong
  * options (with reasons) for the multiple-choice fallback.
  */
+import { MORE_RIDDLES } from './riddlesMore';
+
 export interface AuthoredRiddle {
   id: string;
   kind: 'wordplay' | 'what-am-i' | 'lateral' | 'deductive' | 'numerical';
@@ -18,7 +20,7 @@ export interface AuthoredRiddle {
   wrong: [string, string][];
 }
 
-export const AUTHORED_RIDDLES: AuthoredRiddle[] = [
+const FIRST_RIDDLES: AuthoredRiddle[] = [
   {
     id: 'footsteps', kind: 'what-am-i', level: 1,
     text: 'The more of me you take, the more of me you leave behind. What am I?',
@@ -385,3 +387,6 @@ export const AUTHORED_RIDDLES: AuthoredRiddle[] = [
     wrong: [['Hair', 'Hair is not usually described as round or square.'], ['A fence', 'A fence is not grown.'], ['A table', 'A table is not grown.']],
   },
 ];
+
+/** All riddles: the first set, then E9's additions (appended, so earlier deck positions keep their riddles). */
+export const AUTHORED_RIDDLES: AuthoredRiddle[] = [...FIRST_RIDDLES, ...MORE_RIDDLES];
