@@ -1,0 +1,340 @@
+import type { MysteryCase } from '../types';
+
+/**
+ * Phase 7 — cruise ship, accident or murder. Mechanic: the clock change.
+ * The ship's clocks went back an hour at 02:00, so the steward's damning
+ * "quarter to two" sighting was really 02:45 on the old clock — after the
+ * fall. All times in the evidence are given on the old (bridge) clock.
+ * The truth: nobody killed him. The promenade camera shows him alone,
+ * slipping on the wet boards; the autopsy and toxicology rule out the rest.
+ */
+export const cruise: MysteryCase = {
+  id: 'cruise',
+  format: 'accident',
+  title: 'The Lost Hour',
+  subtitle: 'An overnight crossing, a storm, a man found on the lifeboat deck — and an hour that happened twice.',
+  setting: 'MS Aurelia, an overnight ferry-cruise across the North Sea, the night the clocks went back',
+  difficulty: 3,
+  structure: 'The clock change: the ship’s clocks went back an hour at 02:00 — which “quarter to two” did each witness mean?',
+  floorPlan: {
+    width: 500,
+    height: 250,
+    rooms: [
+      { id: 'prom', name: 'Promenade deck', x: 0, y: 0, w: 500, h: 50 },
+      { id: 'boats', name: 'Lifeboat deck', x: 0, y: 60, w: 500, h: 40 },
+      { id: 'casino', name: 'Casino', x: 0, y: 110, w: 120, h: 70 },
+      { id: 'piano', name: 'Piano bar', x: 130, y: 110, w: 110, h: 70 },
+      { id: 'cinema', name: 'Ship cinema', x: 250, y: 110, w: 120, h: 70 },
+      { id: 'crewbar', name: 'Crew bar', x: 380, y: 110, w: 120, h: 70 },
+      { id: 'engine', name: 'Engine room', x: 0, y: 190, w: 500, h: 60 },
+    ],
+    places: { 'promenade deck': 'prom', 'lifeboat deck': 'boats', casino: 'casino', 'piano bar': 'piano', 'ship cinema': 'cinema', 'crew bar': 'crewbar', 'engine room': 'engine' },
+    scene: 'boats',
+  },
+  crossesMidnight: true,
+  synopsis:
+    'Alastair Penrose, a wealthy publisher travelling with his family and his business partner, was found dead on the lifeboat deck at dawn, below the promenade deck’s rail. Everyone around him had a reason to want him gone, and a steward swears she saw his wife at the rail. But that night the ship’s clocks went back an hour. Was this murder at all?',
+  victim: {
+    name: 'Alastair Penrose (59)',
+    description: 'Publisher, collector and difficult husband. Had been drinking heavily in the stormy crossing.',
+    found: 'Found at 06:10 by a deckhand on the lifeboat deck, directly below the promenade rail.',
+  },
+  scene:
+    'The promenade deck runs the length of the ship above the lifeboat deck, behind a waist-high rail. That night the wind was gusting and the teak boards were wet with spray; the deck was closed with a chain at 01:00, but the chain was easy to step over.',
+  suspects: [
+    {
+      id: 'celia',
+      name: 'Celia Penrose',
+      role: 'Alastair’s wife',
+      portrait: { hue: 300, skin: 0, hair: 'bun', hairColor: 3, accessory: 'earrings' },
+      bio: 'Married to Alastair for twenty-six years. Played blackjack until the casino closed.',
+      relationship: 'Wife.',
+      motive: 'He had told her he was leaving her for someone else, and changing his will.',
+      alibi: 'At the casino tables until it closed.',
+      statements: [
+        {
+          id: 'celia-1',
+          question: 'Where were you last night?',
+          answer: 'In the casino from half past twelve until it closed — half past two, on the old clock.',
+          claim: { t: 'whereabouts', who: 'celia', from: '00:30', to: '02:30', where: 'casino' },
+        },
+        { id: 'celia-2', question: 'Had you and your husband quarrelled?', answer: 'We never quarrel. We hadn’t for years.', claim: { t: 'topic', topic: 'celia-quarrel' } },
+        {
+          id: 'celia-3',
+          question: 'A steward saw you at the rail.',
+          answer: 'After the casino closed I went out for air, yes — he wasn’t there. I thought he had gone to bed.',
+          claim: { t: 'whereabouts', who: 'celia', from: '02:45', to: '02:50', where: 'promenade deck' },
+          unlock: { evidence: 'steward' },
+        },
+      ],
+    },
+    {
+      id: 'marcus',
+      name: 'Marcus Hale',
+      role: 'Business partner',
+      portrait: { hue: 210, skin: 2, hair: 'short', hairColor: 1, accessory: 'glasses' },
+      bio: 'Co-owner of Penrose & Hale. Plays the piano badly and is proud of it.',
+      relationship: 'Partner of twenty years; the firm was struggling.',
+      motive: 'A key-man insurance policy pays the firm a fortune on Alastair’s death.',
+      alibi: 'In the piano bar until well after two.',
+      statements: [
+        {
+          id: 'marcus-1',
+          question: 'Where were you last night?',
+          answer: 'In the piano bar from twenty past one until twenty to three, old time. The pianist will tell you I sang.',
+          claim: { t: 'whereabouts', who: 'marcus', from: '01:20', to: '02:40', where: 'piano bar' },
+        },
+        { id: 'marcus-2', question: 'Is there insurance on Alastair’s life?', answer: 'Not that I know of.', claim: { t: 'topic', topic: 'marcus-policy' } },
+      ],
+    },
+    {
+      id: 'toby',
+      name: 'Toby Penrose',
+      role: 'Alastair’s son',
+      portrait: { hue: 120, skin: 1, hair: 'curly', hairColor: 2, accessory: 'none' },
+      bio: 'Twenty-four, between careers, and between loans.',
+      relationship: 'Son; his father had cut off his allowance.',
+      motive: 'He inherits a third of the estate, and owes money to people who do not wait.',
+      alibi: 'At the late film in the ship’s cinema.',
+      statements: [
+        {
+          id: 'toby-1',
+          question: 'Where were you last night?',
+          answer: 'The late film, quarter past one to twenty-five to three. It was awful, but I stayed.',
+          claim: { t: 'whereabouts', who: 'toby', from: '01:15', to: '02:35', where: 'ship cinema' },
+        },
+        { id: 'toby-2', question: 'Do you owe money?', answer: 'Everyone owes money. Nothing serious.', claim: { t: 'topic', topic: 'toby-debt' } },
+      ],
+    },
+    {
+      id: 'rafe',
+      name: 'Rafe Dunn',
+      role: 'Deckhand',
+      portrait: { hue: 20, skin: 3, hair: 'swept', hairColor: 0, accessory: 'beard' },
+      bio: 'Twelve years at sea; the man who found the body.',
+      relationship: 'Had been reported by Alastair the previous night for rudeness.',
+      motive: 'Alastair’s complaint could cost him his job.',
+      alibi: 'On watch in the engine room.',
+      statements: [
+        {
+          id: 'rafe-1',
+          question: 'Where were you last night?',
+          answer: 'On watch in the engine room from one until three. Never left it.',
+          claim: { t: 'whereabouts', who: 'rafe', from: '01:00', to: '03:00', where: 'engine room' },
+        },
+        { id: 'rafe-2', question: 'What did you do when you found him?', answer: 'Called the bridge and didn’t touch him. I could see he was gone.' },
+      ],
+    },
+  ],
+  evidence: [
+    {
+      id: 'autopsy',
+      title: 'Ship’s doctor and port pathologist',
+      kind: 'forensic',
+      location: 'Ship’s hospital',
+      summary: 'Cause and time of death.',
+      details:
+        'Death from a fall of about four metres onto the lifeboat deck. Every injury was caused by the fall itself; there is no blow, grip mark or defensive injury. From temperature and the camera time, he died between 01:40 and 02:20 (bridge clock).',
+      facts: [
+        { t: 'window', from: '01:40', to: '02:20' },
+        { t: 'method', method: 'cruise-struck', value: false, note: 'every injury came from the fall' },
+      ],
+    },
+    {
+      id: 'tox',
+      title: 'Toxicology',
+      kind: 'forensic',
+      location: 'Port laboratory',
+      summary: 'What was in his blood.',
+      details: 'A high level of alcohol — roughly a bottle of wine and three whiskies — and nothing else: no sedative or drug of any kind.',
+      facts: [{ t: 'method', method: 'cruise-drug', value: false, note: 'only alcohol in his blood' }],
+    },
+    {
+      id: 'cctv',
+      title: 'Promenade deck camera',
+      kind: 'photo',
+      location: 'Promenade deck',
+      summary: 'The aft camera, timed on the bridge clock.',
+      details:
+        'At 01:52 Alastair steps over the closing chain, walks unsteadily to the rail, leans out — and his feet go from under him on the wet boards. Nobody else is on the deck from 01:30 until Celia appears at 02:45.',
+      facts: [
+        { t: 'method', method: 'cruise-slip', value: true, note: 'he is alone and loses his footing' },
+        { t: 'method', method: 'cruise-push', value: false, note: 'nobody is within twenty metres of him' },
+      ],
+    },
+    {
+      id: 'clocks',
+      title: 'Bridge notice: clocks back',
+      kind: 'document',
+      location: 'Every deck',
+      summary: 'The time change.',
+      details:
+        '“At 02:00 tonight ship’s time will go back one hour to 01:00 to match UK time.” The bridge log and every camera keep the old clock all night; most passengers changed their watches before bed.',
+      facts: [],
+    },
+    {
+      id: 'steward',
+      title: 'Statement of the night steward',
+      kind: 'testimony',
+      location: 'Promenade deck',
+      summary: 'A sighting at the rail.',
+      details:
+        'She saw Mrs Penrose alone at the promenade rail at “quarter to two”. She had set her watch back at midnight, as the notice suggested — so her quarter to two was 02:45 on the bridge clock, after the fall.',
+      facts: [{ t: 'seen', who: 'celia', from: '02:45', to: '02:50', where: 'promenade deck' }],
+    },
+    {
+      id: 'casino',
+      title: 'Casino camera and chips',
+      kind: 'photo',
+      location: 'Casino',
+      summary: 'Celia at the tables.',
+      details: 'The casino camera shows Celia at a blackjack table from 00:30 until the casino closed at 02:30 (bridge clock), buying chips twice.',
+      facts: [
+        { t: 'elsewhere', who: 'celia', from: '00:30', to: '02:30', where: 'casino' },
+        { t: 'means', who: 'celia', value: true, note: 'anyone could step over the chain onto the deck' },
+      ],
+    },
+    {
+      id: 'pianist',
+      title: 'Pianist and bar tab',
+      kind: 'testimony',
+      location: 'Piano bar',
+      summary: 'Marcus’s evening.',
+      details: 'The pianist accompanied Marcus through four songs; his tab runs from 01:20 to 02:40 without a gap.',
+      facts: [
+        { t: 'elsewhere', who: 'marcus', from: '01:20', to: '02:40', where: 'piano bar' },
+        { t: 'means', who: 'marcus', value: true, note: 'anyone could step over the chain onto the deck' },
+      ],
+    },
+    {
+      id: 'cinema',
+      title: 'Cinema ticket scans',
+      kind: 'record',
+      location: 'Ship cinema',
+      summary: 'Who came and went.',
+      details: 'Toby’s cabin card was scanned in at 01:15 and out at 02:35; the usher remembers him asleep in the back row.',
+      facts: [
+        { t: 'elsewhere', who: 'toby', from: '01:15', to: '02:35', where: 'ship cinema' },
+        { t: 'means', who: 'toby', value: true, note: 'anyone could step over the chain onto the deck' },
+      ],
+    },
+    {
+      id: 'crewbar',
+      title: 'Crew bar camera',
+      kind: 'photo',
+      location: 'Crew bar',
+      summary: 'Below decks.',
+      details: 'Rafe sits drinking in the crew bar from 01:30 to 02:40 — not on watch in the engine room, as he claimed.',
+      facts: [
+        { t: 'elsewhere', who: 'rafe', from: '01:30', to: '02:40', where: 'crew bar' },
+        { t: 'means', who: 'rafe', value: true, note: 'anyone could step over the chain onto the deck' },
+      ],
+    },
+    {
+      id: 'complaint',
+      title: 'Cabin neighbour’s complaint',
+      kind: 'document',
+      location: 'Purser’s office',
+      summary: 'Noise from cabin 7012.',
+      details: 'A neighbour complained at 23:40 of “a furious row” in the Penroses’ cabin — shouting about a divorce.',
+      facts: [{ t: 'record', topic: 'celia-quarrel' }],
+    },
+    {
+      id: 'policy',
+      title: 'Key-man insurance policy',
+      kind: 'document',
+      location: 'Marcus’s briefcase',
+      summary: 'Life cover on Alastair.',
+      details: 'A policy paying Penrose & Hale four million on Alastair’s death, signed by Marcus as a director last year.',
+      facts: [{ t: 'record', topic: 'marcus-policy' }],
+    },
+    {
+      id: 'debt',
+      title: 'Messages on Toby’s phone',
+      kind: 'document',
+      location: 'Toby’s cabin',
+      summary: 'From a lender.',
+      details: 'A string of threatening messages about a large overdue loan.',
+      facts: [{ t: 'record', topic: 'toby-debt' }],
+    },
+  ],
+  timeline: [
+    { id: 't1', time: '23:40', text: 'A neighbour hears a furious row in the Penroses’ cabin.', sources: ['complaint'], kind: 'established' },
+    { id: 't2', time: '00:30', text: 'Celia sits down at the blackjack table.', sources: ['casino'], kind: 'established' },
+    { id: 't3', time: '01:15', text: 'Toby goes into the late film.', sources: ['cinema'], kind: 'established' },
+    { id: 't4', time: '01:20', text: 'Marcus starts his tab in the piano bar.', sources: ['pianist'], kind: 'established' },
+    { id: 't5', time: '01:30', text: 'Rafe is drinking in the crew bar instead of keeping watch.', sources: ['crewbar'], kind: 'established' },
+    { id: 't6', time: '01:52', text: 'Alastair steps over the chain, goes to the rail and falls.', sources: ['cctv'], kind: 'established' },
+    { id: 't7', time: '02:00', text: 'The ship’s clocks go back an hour (the bridge clock does not).', sources: ['clocks'], kind: 'established' },
+    { id: 't8', time: '02:30', text: 'The casino closes.', sources: ['casino'], kind: 'established' },
+    { id: 't9', time: '02:45', text: 'Celia goes out on the promenade deck — “quarter to two” by the steward’s changed watch.', sources: ['steward', 'cctv'], kind: 'established' },
+    { id: 't10', time: '06:10', text: 'Rafe finds Alastair on the lifeboat deck.', sources: ['rafe-2'], kind: 'claimed' },
+  ],
+  contradictions: [
+    {
+      id: 'c-rafe',
+      statementId: 'rafe-1',
+      evidenceId: 'crewbar',
+      explanation:
+        'Rafe says he never left the engine room, but the crew bar camera shows him drinking from 01:30 to 02:40. He lied to hide drinking on watch — which also puts him far from the deck.',
+      exposes: 'rafe',
+      redHerring: true,
+    },
+    {
+      id: 'c-celia',
+      statementId: 'celia-2',
+      evidenceId: 'complaint',
+      explanation: 'Celia says they never quarrel; a neighbour reported a furious row about divorce at 23:40. A motive — but she was at the tables until 02:30.',
+      exposes: 'celia',
+      redHerring: true,
+    },
+    {
+      id: 'c-marcus',
+      statementId: 'marcus-2',
+      evidenceId: 'policy',
+      explanation: 'Marcus denies knowing of any insurance, but he signed the key-man policy himself.',
+      exposes: 'marcus',
+      redHerring: true,
+    },
+    { id: 'c-toby', statementId: 'toby-2', evidenceId: 'debt', explanation: 'Toby calls his debts “nothing serious”; his lender’s messages say otherwise.', exposes: 'toby', redHerring: true },
+  ],
+  methods: [
+    { id: 'cruise-slip', text: 'He slipped on the wet deck and fell — an accident', accidental: true },
+    { id: 'cruise-push', text: 'He was pushed over the rail' },
+    { id: 'cruise-struck', text: 'He was struck, then dropped over the rail' },
+    { id: 'cruise-drug', text: 'He was drugged so that he would fall' },
+  ],
+  truth: {
+    culprit: '',
+    method: 'cruise-slip',
+    motive: 'There was no killer: three people had motives and one lied, but Alastair, drunk in a gale, slipped at the rail.',
+    keyEvidence: ['cctv'],
+    narrative: [
+      { time: '23:40', text: 'Alastair and Celia row in their cabin; he storms off to drink.' },
+      { time: '01:52', text: 'Drunk, he steps over the chain onto the closed promenade deck, leans on the wet rail and slips.' },
+      { time: '02:00', text: 'The clocks go back; most watches now show 01:00.' },
+      { time: '02:45', text: 'Celia comes out for air — the steward, on the new time, notes “quarter to two”.' },
+      { time: '06:10', text: 'Rafe finds him on the lifeboat deck.' },
+    ],
+  },
+  solution: {
+    summary:
+      'Nobody killed Alastair Penrose. The promenade camera shows him alone on the wet deck at 01:52, losing his footing at the rail; the autopsy finds no blow and toxicology no drug. The steward’s sighting of Celia came after the clocks went back — an hour after the fall.',
+    decisive: [
+      { evidenceId: 'cctv', why: 'He is alone on the deck and slips; nobody comes near him.' },
+      { evidenceId: 'autopsy', why: 'Every injury comes from the fall.' },
+      { evidenceId: 'clocks', why: 'The steward’s “quarter to two” was on the new time — 02:45 on the bridge clock.' },
+    ],
+    eliminations: [
+      { suspectId: 'celia', reason: 'The casino camera keeps her at the tables from 00:30 to 02:30.', evidence: ['casino'] },
+      { suspectId: 'marcus', reason: 'The pianist and his tab keep him in the piano bar from 01:20 to 02:40.', evidence: ['pianist'] },
+      { suspectId: 'toby', reason: 'His card was scanned into the cinema at 01:15 and out at 02:35.', evidence: ['cinema'] },
+      { suspectId: 'rafe', reason: 'The crew bar camera shows him below decks from 01:30 to 02:40.', evidence: ['crewbar'] },
+    ],
+    redHerrings: [
+      { ref: 'steward', explanation: 'The sighting is true but an hour late: the steward had already put her watch back.' },
+      { ref: 'policy', explanation: 'A large motive with no opportunity — and, it turns out, no crime.' },
+      { ref: 'rafe-1', explanation: 'Rafe lied about his watch to hide his drinking, not a killing.' },
+    ],
+  },
+};

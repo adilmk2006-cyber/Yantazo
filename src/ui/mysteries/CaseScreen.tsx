@@ -10,7 +10,7 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { caseById, CASES } from '../../mysteries/cases';
-import type { Evidence, Fact, MysteryCase, Statement, Suspect } from '../../mysteries/types';
+import type { Evidence, Fact, MysteryCase, Suspect } from '../../mysteries/types';
 import { toMinutes } from '../../mysteries/verify';
 import { DIFFICULTY_NAMES } from '../../engine/types';
 import type { Accusation, CaseProgress } from '../../state/stores';
@@ -24,8 +24,11 @@ import { CaseCover } from '../art/CaseCover';
 import { NARROW, useMediaQuery, useReducedMotion } from '../hooks';
 import { Portrait } from './Portrait';
 import { caseStatus } from './caseStatus';
+import { FORMAT_INFO, culpritCorrect, culpritGiven, culpritLabel, formatOf, foundEvidence, heardStatements } from './format';
+import { Notebook } from './Notebook';
+import { FloorPlanView } from './FloorPlanView';
 
-type Tab = 'briefing' | 'suspects' | 'evidence' | 'board' | 'timeline' | 'accuse' | 'solution';
+type Tab = 'briefing' | 'suspects' | 'evidence' | 'board' | 'notebook' | 'plan' | 'timeline' | 'accuse' | 'solution';
 type Update = (fn: (p: CaseProgress) => CaseProgress) => void;
 
 const KIND_LABEL: Record<Evidence['kind'], string> = {
@@ -66,6 +69,8 @@ export default function CaseScreen({ caseId }: { caseId: string }) {
     { id: 'suspects', label: 'Suspects', icon: 'user', badge: `${prog.interviewed.length}/${c.suspects.length}` },
     { id: 'evidence', label: 'Evidence', icon: 'pin', badge: `${prog.inspected.length}/${c.evidence.length}` },
     { id: 'board', label: 'Board', icon: 'link', badge: `${prog.contradictions.length}` },
+    { id: 'notebook', label: 'Notebook', icon: 'note' },
+    ...(c.floorPlan ? [{ id: 'plan' as Tab, label: 'Floor plan', icon: 'home' }] : []),
     { id: 'timeline', label: 'Timeline', icon: 'clock' },
     { id: 'accuse', label: 'Accuse', icon: 'scale' },
     ...(closed && !prog.replaying ? [{ id: 'solution' as Tab, label: 'Solution', icon: 'unlock' }] : []),
@@ -121,6 +126,8 @@ export default function CaseScreen({ caseId }: { caseId: string }) {
         {tab === 'suspects' && <Suspects c={c} prog={prog} update={update} />}
         {tab === 'evidence' && <EvidenceRoom c={c} prog={prog} update={update} />}
         {tab === 'board' && <Board c={c} prog={prog} update={update} />}
+        {tab === 'notebook' && <Notebook c={c} prog={prog} />}
+        {tab === 'plan' && c.floorPlan && <FloorPlanView c={c} prog={prog} />}
         {tab === 'timeline' && <Timeline c={c} prog={prog} />}
         {tab === 'accuse' && <Accuse c={c} prog={prog} update={update} onSolution={() => setTab('solution')} />}
         {tab === 'solution' && <Solution c={c} prog={prog} />}
@@ -169,6 +176,16 @@ function Briefing({ c, number, onStart }: { c: MysteryCase; number: number; onSt
             <dd>{DIFFICULTY_NAMES[c.difficulty]}</dd>
             <dt>Investigative angle</dt>
             <dd>{c.structure}</dd>
+            <dt>Format</dt>
+            <dd>
+              {FORMAT_INFO[formatOf(c)].label} — {FORMAT_INFO[formatOf(c)].ask}
+            </dd>
+            {culpritGiven(c) && (
+              <>
+                <dt>{formatOf(c) === 'columbo' ? 'The killer' : 'Who did it'}</dt>
+                <dd>{culpritLabel(c, c.truth.culprit)} — the question is how you prove it.</dd>
+              </>
+            )}
           </dl>
         </section>
         <section aria-labelledby="obj-h">
@@ -176,7 +193,7 @@ function Briefing({ c, number, onStart }: { c: MysteryCase; number: number; onSt
           <ol className="objectives">
             <li>Interview every suspect and examine the evidence — new timeline entries appear as you go.</li>
             <li>On the board, pair a statement with a piece of evidence to test whether it exposes a lie. Not every lie is about the murder.</li>
-            <li>Name the culprit, how it was done, and the one piece of evidence that settles it.</li>
+            <li>{FORMAT_INFO[formatOf(c)].ask}</li>
           </ol>
           <button type="button" className="btn btn-primary" onClick={onStart}>
             Begin the investigation <Icon name="arrow" />
@@ -221,12 +238,27 @@ function Suspects({ c, prog, update }: { c: MysteryCase; prog: CaseProgress; upd
           </li>
         ))}
       </ul>
-      <div className="suspect-detail">{!s ? <p className="muted">Choose a suspect to read their file and interview them.</p> : <SuspectFile s={s} prog={prog} update={update} />}</div>
+      <div className="suspect-detail">{!s ? <p className="muted">Choose a suspect to read their file and interview them.</p> : <SuspectFile c={c} s={s} prog={prog} update={update} />}</div>
     </div>
   );
 }
 
-function SuspectFile({ s, prog, update }: { s: Suspect; prog: CaseProgress; update: Update }) {
+function SuspectFile({ c, s, prog, update }: { c: MysteryCase; s: Suspect; prog: CaseProgress; update: Update }) {
+  const heard = heardStatements(c, prog);
+  const shown = s.statements.filter((x) => heard.has(x.id));
+  const locked = s.statements.length - shown.length;
+  const presentable = c.evidence.filter((e) => prog.inspected.includes(e.id) && !(prog.presented ?? []).includes(`${s.id}:${e.id}`));
+  const [choice, setChoice] = useState('');
+  const [reply, setReply] = useState<string | null>(null);
+  const present = () => {
+    if (!choice) return;
+    const key = `${s.id}:${choice}`;
+    const opens = s.statements.filter((x) => x.unlock?.evidence === choice);
+    update((p) => ({ ...p, presented: [...(p.presented ?? []), key] }));
+    const ev = c.evidence.find((e) => e.id === choice)!;
+    setReply(opens.length ? `Shown the ${ev.title.toLowerCase()}, ${s.name} has more to say — see the new answer below.` : `${s.name} looks at the ${ev.title.toLowerCase()} and has nothing to add.`);
+    setChoice('');
+  };
   return (
     <article className="panel suspect-file">
       <header className="suspect-head">
@@ -249,8 +281,13 @@ function SuspectFile({ s, prog, update }: { s: Suspect; prog: CaseProgress; upda
       </dl>
       <h3>Interview</h3>
       <ul className="interview">
-        {s.statements.map((st) => (
-          <li key={st.id}>
+        {shown.map((st) => (
+          <li key={st.id} className={st.unlock ? 'is-unlocked' : undefined}>
+            {st.unlock && (
+              <span className="unlock-tag">
+                <Icon name="unlock" size={12} /> After seeing the {c.evidence.find((e) => e.id === st.unlock!.evidence)?.title.toLowerCase()}
+              </span>
+            )}
             <p className="q">Q: {st.question}</p>
             <blockquote className="a">“{st.answer}”</blockquote>
             <button
@@ -264,6 +301,33 @@ function SuspectFile({ s, prog, update }: { s: Suspect; prog: CaseProgress; upda
           </li>
         ))}
       </ul>
+      <section className="present-box" aria-labelledby={`present-${s.id}`}>
+        <h3 id={`present-${s.id}`}>Present evidence</h3>
+        <p className="muted small">
+          Show {s.name} something you have examined — it may change their story.{locked > 0 ? ` (${s.name} has not told you everything yet.)` : ''}
+        </p>
+        <div className="present-row">
+          <label className="field">
+            <span className="field-label">Evidence to show</span>
+            <select value={choice} onChange={(e) => setChoice(e.target.value)}>
+              <option value="">— choose examined evidence —</option>
+              {presentable.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" className="btn btn-secondary" disabled={!choice} onClick={present}>
+            Show it to {s.name.split(' ')[0]}
+          </button>
+        </div>
+        {reply && (
+          <p className="present-reply" role="status">
+            {reply}
+          </p>
+        )}
+      </section>
       <label className="field">
         <span className="field-label">Your notes on {s.name}</span>
         <textarea rows={3} value={prog.notes[s.id] ?? ''} onChange={(e) => update((p) => ({ ...p, notes: { ...p.notes, [s.id]: e.target.value } }))} />
@@ -289,70 +353,77 @@ function factText(c: MysteryCase, f: Fact): string {
       return `${name(f.who)}: ${f.value ? 'could reach the scene' : 'could not reach the scene'} — ${f.note}.`;
     case 'record':
       return 'A documented record — useful for testing what someone said.';
+    case 'method':
+      return `${c.methods.find((m) => m.id === f.method)?.text ?? f.method}: ${f.value ? 'what the evidence shows' : 'ruled out'} — ${f.note}.`;
   }
 }
 
 function EvidenceRoom({ c, prog, update }: { c: MysteryCase; prog: CaseProgress; update: Update }) {
   const [open, setOpen] = useState<string | null>(null);
+  const found = foundEvidence(c, prog);
+  const hidden = c.evidence.length - found.size;
   return (
     <div className="evidence-room">
       <p className="muted small">
-        {prog.inspected.length} of {c.evidence.length} items examined. Opening an item examines it and adds what it shows to the timeline.
+        {prog.inspected.length} of {found.size} items examined. Opening an item examines it and adds what it shows to the timeline.
+        {hidden > 0 ? ` ${hidden} more item${hidden === 1 ? '' : 's'} may turn up as people tell you more.` : ''}
       </p>
       <div className="evidence-grid">
-        {c.evidence.map((e) => {
-          const seen = prog.inspected.includes(e.id);
-          const isOpen = open === e.id;
-          return (
-            <article key={e.id} className={`evidence-card ev-${e.kind}${seen ? ' is-seen' : ' is-new'}${isOpen ? ' is-open' : ''}`}>
-              <button
-                type="button"
-                className="evidence-head"
-                aria-expanded={isOpen}
-                onClick={() => {
-                  setOpen(isOpen ? null : e.id);
-                  if (!seen) update((p) => ({ ...p, inspected: [...p.inspected, e.id] }));
-                }}
-              >
-                <span className="ev-topline">
-                  <span className="ev-id">{evCode(c, e.id)}</span>
-                  <span className="evidence-kind">
-                    <Icon name={KIND_ICON[e.kind]} size={13} /> {KIND_LABEL[e.kind]}
+        {c.evidence
+          .filter((e) => found.has(e.id))
+          .map((e) => {
+            const seen = prog.inspected.includes(e.id);
+            const isOpen = open === e.id;
+            return (
+              <article key={e.id} className={`evidence-card ev-${e.kind}${seen ? ' is-seen' : ' is-new'}${isOpen ? ' is-open' : ''}`}>
+                <button
+                  type="button"
+                  className="evidence-head"
+                  aria-expanded={isOpen}
+                  onClick={() => {
+                    setOpen(isOpen ? null : e.id);
+                    if (!seen) update((p) => ({ ...p, inspected: [...p.inspected, e.id] }));
+                  }}
+                >
+                  <span className="ev-topline">
+                    <span className="ev-id">{evCode(c, e.id)}</span>
+                    <span className="evidence-kind">
+                      <Icon name={KIND_ICON[e.kind]} size={13} /> {KIND_LABEL[e.kind]}
+                    </span>
+                    <span className={`ev-status${seen ? ' is-seen' : ''}`}>{seen ? 'Examined' : 'Not yet examined'}</span>
                   </span>
-                  <span className={`ev-status${seen ? ' is-seen' : ''}`}>{seen ? 'Examined' : 'Not yet examined'}</span>
-                </span>
-                <strong className="ev-title">{e.title}</strong>
-                <span className="ev-loc">
-                  <Icon name="pin" size={12} /> {e.location}
-                </span>
-                <span className="ev-summary">{e.summary}</span>
-              </button>
-              {isOpen && (
-                <div className="evidence-body">
-                  <p>{e.details}</p>
-                  {e.facts.length > 0 && (
-                    <>
-                      <h4>What it establishes</h4>
-                      <ul className="ev-facts">
-                        {e.facts.map((f, i) => (
-                          <li key={i}>{factText(c, f)}</li>
-                        ))}
-                      </ul>
-                    </>
-                  )}
-                  <button
-                    type="button"
-                    className={`pin-btn${prog.board.includes(e.id) ? ' is-on' : ''}`}
-                    onClick={() => update((p) => ({ ...p, board: toggle(p.board, e.id) }))}
-                    aria-pressed={prog.board.includes(e.id)}
-                  >
-                    <Icon name="pin" size={14} /> {prog.board.includes(e.id) ? 'Pinned to the board' : 'Pin to board'}
-                  </button>
-                </div>
-              )}
-            </article>
-          );
-        })}
+                  <strong className="ev-title">{e.title}</strong>
+                  <span className="ev-loc">
+                    <Icon name="pin" size={12} /> {e.location}
+                  </span>
+                  <span className="ev-summary">{e.summary}</span>
+                </button>
+                {isOpen && (
+                  <div className="evidence-body">
+                    <p>{e.details}</p>
+                    {e.facts.length > 0 && (
+                      <>
+                        <h4>What it establishes</h4>
+                        <ul className="ev-facts">
+                          {e.facts.map((f, i) => (
+                            <li key={i}>{factText(c, f)}</li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      className={`pin-btn${prog.board.includes(e.id) ? ' is-on' : ''}`}
+                      onClick={() => update((p) => ({ ...p, board: toggle(p.board, e.id) }))}
+                      aria-pressed={prog.board.includes(e.id)}
+                    >
+                      <Icon name="pin" size={14} /> {prog.board.includes(e.id) ? 'Pinned to the board' : 'Pin to board'}
+                    </button>
+                  </div>
+                )}
+              </article>
+            );
+          })}
       </div>
     </div>
   );
@@ -364,7 +435,8 @@ function Board({ c, prog, update }: { c: MysteryCase; prog: CaseProgress; update
   const narrow = useMediaQuery(NARROW);
   const reduced = useReducedMotion();
   const pinnedFirst = <T extends { id: string }>(list: T[]) => [...list].sort((a, b) => Number(prog.board.includes(b.id)) - Number(prog.board.includes(a.id)));
-  const statements = c.suspects.filter((s) => prog.interviewed.includes(s.id)).flatMap((s) => pinnedFirst(s.statements).map((st) => ({ s, st })));
+  const heard = heardStatements(c, prog);
+  const statements = c.suspects.filter((s) => prog.interviewed.includes(s.id)).flatMap((s) => pinnedFirst(s.statements.filter((st) => heard.has(st.id))).map((st) => ({ s, st })));
   const evidence = pinnedFirst(c.evidence.filter((e) => prog.inspected.includes(e.id)));
   const [stId, setStId] = useState('');
   const [evId, setEvId] = useState('');
@@ -561,7 +633,7 @@ function Markers({ m }: { m: { real: boolean; herring: boolean } }) {
 /* ---------------- timeline rail ---------------- */
 
 function Timeline({ c, prog }: { c: MysteryCase; prog: CaseProgress }) {
-  const known = new Set([...prog.inspected, ...c.suspects.filter((s) => prog.interviewed.includes(s.id)).flatMap((s) => s.statements.map((st: Statement) => st.id))]);
+  const known = new Set([...prog.inspected, ...heardStatements(c, prog)]);
   const all = [...c.timeline].sort((a, b) => toMinutes(a.time, c.crossesMidnight) - toMinutes(b.time, c.crossesMidnight));
   const open = all.filter((t) => t.sources.some((src) => known.has(src)));
   const people = (sources: string[]) => [...new Set(sources.filter((src) => known.has(src)).flatMap((src) => c.suspects.filter((s) => s.statements.some((st) => st.id === src)).map((s) => s.name)))];
@@ -637,7 +709,10 @@ function Timeline({ c, prog }: { c: MysteryCase; prog: CaseProgress }) {
 function Accuse({ c, prog, update, onSolution }: { c: MysteryCase; prog: CaseProgress; update: Update; onSolution(): void }) {
   const game = useGame();
   const reduced = useReducedMotion();
-  const [culprit, setCulprit] = useState('');
+  const format = formatOf(c);
+  const given = culpritGiven(c);
+  const [culprit, setCulprit] = useState(given ? c.truth.culprit : '');
+  const [pair, setPair] = useState<string[]>([]);
   const [method, setMethod] = useState('');
   const [evidence, setEvidence] = useState('');
   const [confirmThin, setConfirmThin] = useState(false);
@@ -652,8 +727,11 @@ function Accuse({ c, prog, update, onSolution }: { c: MysteryCase; prog: CasePro
   const closedFirst = (prog.solved || prog.revealed) && !prog.replaying;
   const result = useMemo(() => last, [last]);
   const firstEver = prog.firstResult === null;
-  const step = !culprit ? 1 : !method ? 2 : 3;
-  const name = (id: string) => c.suspects.find((s) => s.id === id)?.name ?? id;
+  const [nobody, setNobody] = useState(false);
+  const choice = format === 'two-culprits' ? [...pair].sort().join('+') : nobody ? '' : culprit;
+  const chosen = format === 'two-culprits' ? pair.length === 2 : format === 'accident' ? culprit !== '' || nobody : !!culprit;
+  const step = !chosen ? 1 : !method ? 2 : 3;
+  const name = (id: string) => culpritLabel(c, id);
 
   const ask = () => {
     if (thin && !confirmThin) {
@@ -665,10 +743,10 @@ function Accuse({ c, prog, update, onSolution }: { c: MysteryCase; prog: CasePro
   const submit = () => {
     setConfirmOpen(false);
     const acc: Accusation = {
-      culprit,
+      culprit: choice,
       method: method || null,
       evidence: evidence || null,
-      correct: culprit === c.truth.culprit,
+      correct: culpritCorrect(c, choice) && (format === 'howdunit' || format === 'columbo' || (format === 'accident' && !c.truth.culprit) ? method === c.truth.method : true),
       methodCorrect: method === c.truth.method,
       evidenceCorrect: c.truth.keyEvidence.includes(evidence),
       at: Date.now(),
@@ -703,7 +781,8 @@ function Accuse({ c, prog, update, onSolution }: { c: MysteryCase; prog: CasePro
             <Icon name="check" /> Case solved
           </h2>
           <p>
-            {name(result.culprit)} is the culprit. {result.methodCorrect ? 'You identified the method correctly.' : 'Your method was not quite right.'}{' '}
+            {result.culprit === '' ? 'It was not murder.' : result.culprit.includes('+') ? `${name(result.culprit)} are both guilty.` : `${name(result.culprit)} is the culprit.`}{' '}
+            {result.methodCorrect ? 'You identified the method correctly.' : 'Your method was not quite right.'}{' '}
             {result.evidenceCorrect ? 'Your key evidence is decisive.' : 'Your chosen evidence is not the decisive piece, but the conclusion is right.'}
           </p>
           <button type="button" className="btn btn-primary" onClick={onSolution}>
@@ -715,7 +794,13 @@ function Accuse({ c, prog, update, onSolution }: { c: MysteryCase; prog: CasePro
           <h2>
             <Icon name="cross" /> The case collapses
           </h2>
-          <p>The evidence does not support charging {name(result.culprit)}. Re-examine the alibis against the murder window, and who could really reach the scene.</p>
+          <p>
+            {result.culprit === ''
+              ? 'The evidence does not support calling this an accident — or your explanation of what happened does not fit it.'
+              : format === 'howdunit' || format === 'columbo'
+                ? 'Your account of how it was done does not stand up to the evidence. Look again at what each record rules out.'
+                : `The evidence does not support charging ${name(result.culprit)}. Re-examine the alibis against the murder window, and who could really reach the scene.`}
+          </p>
         </>
       )}
     </section>
@@ -736,31 +821,104 @@ function Accuse({ c, prog, update, onSolution }: { c: MysteryCase; prog: CasePro
   return (
     <div className="accuse">
       <ol className="accuse-steps" aria-label="Accusation steps">
-        {['The culprit', 'The method', 'The key evidence'].map((l, i) => (
+        {[format === 'two-culprits' ? 'The culprits' : given ? 'The killer (known)' : format === 'accident' ? 'Murder or not' : 'The culprit', 'The method', 'The key evidence'].map((l, i) => (
           <li key={l} className={i + 1 < step ? 'is-done' : i + 1 === step ? 'is-current' : 'is-todo'} aria-current={i + 1 === step ? 'step' : undefined}>
             <span className="step-num">{i + 1 < step ? <Icon name="check" size={14} /> : i + 1}</span> {l}
           </li>
         ))}
       </ol>
       <section className="panel accuse-step" aria-labelledby="acc-1">
-        <h2 id="acc-1">1. Who did it?</h2>
-        <div className="accuse-suspects" role="radiogroup" aria-label="Culprit">
-          {c.suspects.map((s) => (
-            <label key={s.id} className={`accuse-card${culprit === s.id ? ' is-on' : ''}`}>
-              <input type="radio" name="culprit" value={s.id} checked={culprit === s.id} onChange={() => setCulprit(s.id)} className="sr-only" />
-              <Portrait p={s.portrait} size={72} label="" />
-              <strong>{s.name}</strong>
-              <span className="muted small">{s.role}</span>
-              <span className="accuse-tag" aria-hidden="true">
-                {culprit === s.id ? '✓ Accused' : 'Choose'}
-              </span>
-            </label>
-          ))}
-        </div>
+        <h2 id="acc-1">
+          1.{' '}
+          {format === 'two-culprits' ? 'Which two did it?' : given ? (format === 'columbo' ? 'The killer' : 'Who did it') : format === 'accident' ? 'Was it murder — and if so, who?' : 'Who did it?'}
+        </h2>
+        {given ? (
+          <p className="given-culprit">
+            {(() => {
+              const s = c.suspects.find((x) => x.id === c.truth.culprit)!;
+              return (
+                <>
+                  <Portrait p={s.portrait} size={56} label="" /> <strong>{s.name}</strong> <span className="muted">— {format === 'columbo' ? 'now prove it.' : 'now show how it was done.'}</span>
+                </>
+              );
+            })()}
+          </p>
+        ) : format === 'two-culprits' ? (
+          <div className="accuse-suspects" role="group" aria-label="Culprits (choose two)">
+            {c.suspects.map((s) => {
+              const on = pair.includes(s.id);
+              return (
+                <label key={s.id} className={`accuse-card${on ? ' is-on' : ''}`}>
+                  <input
+                    type="checkbox"
+                    value={s.id}
+                    checked={on}
+                    disabled={!on && pair.length >= 2}
+                    onChange={() => setPair(on ? pair.filter((x) => x !== s.id) : [...pair, s.id])}
+                    className="sr-only"
+                  />
+                  <Portrait p={s.portrait} size={72} label="" />
+                  <strong>{s.name}</strong>
+                  <span className="muted small">{s.role}</span>
+                  <span className="accuse-tag" aria-hidden="true">
+                    {on ? '✓ Accused' : pair.length >= 2 ? 'Two chosen' : 'Choose'}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="accuse-suspects" role="radiogroup" aria-label="Culprit">
+            {format === 'accident' && (
+              <label className={`accuse-card is-nobody${nobody ? ' is-on' : ''}`}>
+                <input
+                  type="radio"
+                  name="culprit"
+                  value=""
+                  checked={nobody}
+                  onChange={() => {
+                    setNobody(true);
+                    setCulprit('');
+                  }}
+                  className="sr-only"
+                />
+                <span className="nobody-mark" aria-hidden="true">
+                  <Icon name="cross" size={28} />
+                </span>
+                <strong>Nobody</strong>
+                <span className="muted small">It was not murder</span>
+                <span className="accuse-tag" aria-hidden="true">
+                  {nobody ? '✓ Chosen' : 'Choose'}
+                </span>
+              </label>
+            )}
+            {c.suspects.map((s) => (
+              <label key={s.id} className={`accuse-card${culprit === s.id && !nobody ? ' is-on' : ''}`}>
+                <input
+                  type="radio"
+                  name="culprit"
+                  value={s.id}
+                  checked={culprit === s.id && !nobody}
+                  onChange={() => {
+                    setNobody(false);
+                    setCulprit(s.id);
+                  }}
+                  className="sr-only"
+                />
+                <Portrait p={s.portrait} size={72} label="" />
+                <strong>{s.name}</strong>
+                <span className="muted small">{s.role}</span>
+                <span className="accuse-tag" aria-hidden="true">
+                  {culprit === s.id && !nobody ? '✓ Accused' : 'Choose'}
+                </span>
+              </label>
+            ))}
+          </div>
+        )}
       </section>
       <section className={`panel accuse-step${step < 2 ? ' is-waiting' : ''}`} aria-labelledby="acc-2">
         <h2 id="acc-2">2. How was it done?</h2>
-        {step < 2 && <p className="muted small">Choose the culprit first.</p>}
+        {step < 2 && <p className="muted small">{format === 'two-culprits' ? 'Choose both culprits first.' : 'Choose the culprit first.'}</p>}
         <fieldset className="field" disabled={step < 2}>
           <legend className="sr-only">How was it done?</legend>
           {c.methods.map((m) => (
@@ -791,7 +949,7 @@ function Accuse({ c, prog, update, onSolution }: { c: MysteryCase; prog: CasePro
           </p>
         )}
         <div className="actions">
-          <button type="button" className="btn btn-primary" disabled={!culprit || !method} onClick={ask}>
+          <button type="button" className="btn btn-primary" disabled={!chosen || !method} onClick={ask}>
             Make the accusation
           </button>
           {!confirmReveal ? (
@@ -825,7 +983,7 @@ function Accuse({ c, prog, update, onSolution }: { c: MysteryCase; prog: CasePro
         actions={
           <>
             <button type="button" className="btn btn-danger" onClick={submit}>
-              Accuse {name(culprit)}
+              {choice === '' ? 'Rule it not murder' : `Accuse ${name(choice)}`}
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => setConfirmOpen(false)}>
               Not yet
@@ -841,7 +999,8 @@ function Accuse({ c, prog, update, onSolution }: { c: MysteryCase; prog: CasePro
               : 'Your first accusation is already recorded; this one counts as a later attempt.'}
         </p>
         <p>
-          You are accusing <strong>{name(culprit)}</strong>
+          {choice === '' ? 'You are ruling that ' : 'You are accusing '}
+          <strong>{name(choice)}</strong>
           {method ? <>: {c.methods.find((m) => m.id === method)?.text.toLowerCase()}</> : null}
           {evidence ? <>, citing {c.evidence.find((e) => e.id === evidence)?.title}</> : null}.
         </p>
@@ -856,7 +1015,9 @@ function Accuse({ c, prog, update, onSolution }: { c: MysteryCase; prog: CasePro
 function Solution({ c, prog }: { c: MysteryCase; prog: CaseProgress }) {
   const name = (id: string) => c.suspects.find((s) => s.id === id)?.name ?? id;
   const ev = (id: string) => c.evidence.find((e) => e.id === id)?.title ?? c.suspects.flatMap((s) => s.statements).find((st) => st.id === id)?.question ?? id;
-  const culprit = c.suspects.find((s) => s.id === c.truth.culprit)!;
+  const culprit = c.suspects.find((s) => s.id === c.truth.culprit);
+  const partner = c.format === 'two-culprits' ? c.suspects.find((s) => s.id !== c.truth.culprit && (c.truth.culprits ?? []).includes(s.id)) : undefined;
+  const method = c.methods.find((m) => m.id === c.truth.method)?.text.toLowerCase();
   const st = caseStatus(prog);
   const reduced = useReducedMotion();
   const [shown, setShown] = useState(reduced);
@@ -867,14 +1028,12 @@ function Solution({ c, prog }: { c: MysteryCase; prog: CaseProgress }) {
   return (
     <div className="solution">
       <section className={`panel culprit-reveal${shown ? ' is-shown' : ''}`} aria-labelledby="culprit-h">
-        <span className="portrait-frame is-culprit">
-          <Portrait p={culprit.portrait} size={128} label={`Portrait of ${culprit.name}`} />
+        <span className={`portrait-frame${culprit ? ' is-culprit' : ' is-nobody'}`}>
+          {culprit ? <Portrait p={culprit.portrait} size={128} label={`Portrait of ${culprit.name}`} /> : <Icon name="cross" size={64} />}
         </span>
         <div>
-          <p className="eyebrow">The culprit</p>
-          <h2 id="culprit-h">
-            {culprit.name}, {c.methods.find((m) => m.id === c.truth.method)?.text.toLowerCase()}
-          </h2>
+          <p className="eyebrow">{culprit ? (partner ? 'The culprits' : 'The culprit') : 'The verdict'}</p>
+          <h2 id="culprit-h">{culprit ? `${culprit.name}${partner ? ` and ${partner.name}` : ''}, ${method}` : `Not murder: ${method}`}</h2>
           <p className="lead">{c.solution.summary}</p>
           <p>
             <strong>Motive:</strong> {c.truth.motive}

@@ -67,9 +67,11 @@ describe('the case archive', () => {
 
   it('names no culprit, method or key evidence anywhere before the solution', async () => {
     for (const c of CASES) {
-      const culprit = c.suspects.find((s) => s.id === c.truth.culprit)!;
+      // formats that hand the player the culprit (howdunit, columbo) are meant to name them; an accident case has none
+      const given = c.format === 'howdunit' || c.format === 'columbo';
+      const culprit = c.suspects.find((s) => s.id === c.truth.culprit);
       await open('#/mysteries');
-      expect(document.body.textContent).not.toContain(culprit.name);
+      if (culprit && !given) expect(document.body.textContent, `${c.id} archive`).not.toContain(culprit.name);
       cleanup();
       await open(`#/mysteries/${c.id}`);
       const method = c.methods.find((m) => m.id === c.truth.method)!.text;
@@ -78,6 +80,8 @@ describe('the case archive', () => {
         const text = document.querySelector('.case-panel')!.textContent ?? '';
         expect(text).not.toContain(c.solution.summary);
         expect(text).not.toContain(c.truth.motive);
+        // (the accusation form necessarily lists every suspect, so it is exempt — as the method check is)
+        if (culprit && !given && !/Accuse/.test(t.source)) expect(text, `${c.id} ${t.source}`).not.toMatch(new RegExp(`(killer|culprit|did it)[^.]{0,60}${culprit.name}`, 'i'));
         expect(document.querySelector('.culprit-reveal, .portrait-frame.is-culprit')).toBeNull();
         // the method is one choice among several on the accusation form, never singled out
         if (!/Accuse/.test(t.source)) expect(text.includes(method) && !c.evidence.some((e) => e.details.includes(method))).toBe(false);

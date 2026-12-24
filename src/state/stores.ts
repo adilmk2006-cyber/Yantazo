@@ -205,6 +205,8 @@ export interface CaseProgress {
   replayCorrect: number;
   /** true while re-investigating a case that was already solved or revealed */
   replaying: boolean;
+  /** Phase 7: evidence shown to suspects, as "suspectId:evidenceId" (older saves have none). */
+  presented: string[];
 }
 
 export function emptyCaseProgress(): CaseProgress {
@@ -222,6 +224,7 @@ export function emptyCaseProgress(): CaseProgress {
     replays: 0,
     replayCorrect: 0,
     replaying: false,
+    presented: [],
   };
 }
 
@@ -237,6 +240,7 @@ export function sanitizeCases(raw: unknown): Record<string, CaseProgress> | null
       accusations: Array.isArray(v.accusations) ? (v.accusations as Accusation[]).slice(-20) : [],
       notes: isObject(v.notes) ? (v.notes as Record<string, string>) : {},
       timelinePlaced: isObject(v.timelinePlaced) ? (v.timelinePlaced as Record<string, string>) : {},
+      presented: Array.isArray(v.presented) ? (v.presented as unknown[]).filter((x): x is string => typeof x === 'string' && x.includes(':') && x.length < 120).slice(-200) : [],
     };
   }
   return out;

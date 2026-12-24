@@ -165,6 +165,121 @@ function Glasshouse() {
   );
 }
 
+function Chalet() {
+  return (
+    <g>
+      <Sky id="ch" />
+      <path d={`M0 120 L80 60 L150 110 L220 50 L300 110 L${W} 70 V${H} H0 Z`} className="cc-mountain" />
+      <path d="M60 150 L110 112 L160 150 Z" className="cc-roof" />
+      <rect x="74" y="148" width="72" height="32" className="cc-tower" />
+      {[86, 110, 134].map((x) => (
+        <rect key={x} x={x} y={154} width="12" height="10" className="cc-window" />
+      ))}
+      <path d="M200 150 l22 -16 l22 16 z" className="cc-roof" />
+      <rect x="208" y="148" width="28" height="32" className="cc-tower" />
+      <path d={`M0 180 q60 -10 120 0 t120 0 t120 0 V${H} H0 Z`} className="cc-snow" />
+      {[
+        [170, 172],
+        [186, 166],
+        [202, 160],
+      ].map(([x, y], i) => (
+        <ellipse key={i} cx={x} cy={y} rx="5" ry="2.6" className="cc-print" />
+      ))}
+      {[40, 90, 150, 210, 270, 300].map((x, i) => (
+        <circle key={x} cx={x} cy={30 + (i % 3) * 14} r="1.6" className="cc-star" />
+      ))}
+    </g>
+  );
+}
+
+function Chess() {
+  return (
+    <g>
+      <rect width={W} height={H} className="cc-wall" />
+      <path d={`M0 128 H${W}`} className="cc-line" />
+      <rect x="0" y="128" width={W} height="52" className="cc-floor" />
+      <g>
+        {Array.from({ length: 8 }, (_, r) =>
+          Array.from({ length: 8 }, (_, f) => <rect key={`${r}-${f}`} x={118 + f * 11} y={66 + r * 7} width="11" height="7" className={(r + f) % 2 ? 'cc-sq-dark' : 'cc-sq-light'} />),
+        )}
+      </g>
+      <path d="M118 66 h88 v56 h-88 z" className="cc-line" />
+      <rect x="60" y="92" width="34" height="30" rx="3" className="cc-tower" />
+      <circle cx="77" cy="104" r="9" className="cc-clockface" />
+      <path d="M77 104 V98 M77 104 l4 3" className="cc-line" />
+      <rect x="228" y="92" width="34" height="30" rx="3" className="cc-tower" />
+      <circle cx="245" cy="104" r="9" className="cc-clockface" />
+      <path d="M245 104 V98 M245 104 l5 2" className="cc-line" />
+      <path d="M20 40 h60 M20 50 h40" className="cc-thin" />
+    </g>
+  );
+}
+
+function Radio() {
+  return (
+    <g>
+      <rect width={W} height={H} className="cc-wall" />
+      <rect x="0" y="120" width={W} height="60" className="cc-floor" />
+      <path d="M150 120 V70 a18 18 0 0 1 20 0 V120" className="cc-line" />
+      <ellipse cx="160" cy="62" rx="16" ry="20" className="cc-mic" />
+      <path d="M146 58 h28 M146 66 h28" className="cc-thin" />
+      <path d="M140 120 h40" className="cc-line" />
+      <g className="cc-onair">
+        <rect x="104" y="18" width="112" height="26" rx="6" />
+        <text x="160" y="36" textAnchor="middle">
+          ON AIR
+        </text>
+      </g>
+      {[30, 46, 62, 78].map((x, i) => (
+        <rect key={x} x={x} y={100 - i * 6} width="8" height={20 + i * 6} rx="2" className="cc-bar" />
+      ))}
+      {[242, 258, 274, 290].map((x, i) => (
+        <rect key={x} x={x} y={82 + i * 5} width="8" height={38 - i * 5} rx="2" className="cc-bar" />
+      ))}
+    </g>
+  );
+}
+
+function Cruise() {
+  return (
+    <g>
+      <Sky id="cr" />
+      <path d={`M0 128 H${W}`} className="cc-wave" />
+      <path d={`M0 140 q40 -8 80 0 t80 0 t80 0 t80 0 V${H} H0 Z`} className="cc-sea" />
+      <path d="M60 128 h200 l-18 -30 h-164 z" className="cc-tower" />
+      <rect x="96" y="76" width="130" height="22" className="cc-carriage" />
+      <rect x="120" y="58" width="80" height="18" className="cc-carriage" />
+      {[104, 124, 144, 164, 184, 204].map((x) => (
+        <rect key={x} x={x} y={82} width="10" height="9" rx="1" className="cc-window" />
+      ))}
+      <path d="M232 58 v-22 h12 v22 z" className="cc-tower" />
+      <circle cx="268" cy="44" r="18" className="cc-clockface" />
+      <path d="M268 44 V32 M268 44 l9 5" className="cc-line" />
+      <path d="M286 36 a22 22 0 0 0 -8 -14" className="cc-dash" />
+    </g>
+  );
+}
+
+function Hospital() {
+  return (
+    <g>
+      <rect width={W} height={H} className="cc-wall" />
+      <path d="M0 40 H320 M0 150 H320" className="cc-thin" />
+      <rect x="36" y="86" width="150" height="54" rx="6" className="cc-tower" />
+      <rect x="36" y="74" width="46" height="12" rx="4" className="cc-carriage" />
+      <path d="M186 140 v-66" className="cc-line" />
+      <rect x="170" y="48" width="32" height="26" rx="4" className="cc-pump" />
+      <path d="M176 56 h20 M176 62 h14" className="cc-thin" />
+      <path d="M186 74 q18 16 6 30 q-10 12 -8 24" className="cc-line" />
+      <path d="M232 150 V54 h56 v96 z" className="cc-tower" />
+      {[62, 84, 106, 128].map((y) => (
+        <path key={y} d={`M232 ${y} h56`} className="cc-thin" />
+      ))}
+      <path d="M248 36 h24 M260 24 v24" className="cc-cross" />
+    </g>
+  );
+}
+
 const COVERS: Record<string, () => ReactElement> = {
   lighthouse: Lighthouse,
   gallery: Gallery,
@@ -172,6 +287,11 @@ const COVERS: Record<string, () => ReactElement> = {
   observatory: Observatory,
   nighttrain: NightTrain,
   glasshouse: Glasshouse,
+  chalet: Chalet,
+  chess: Chess,
+  radio: Radio,
+  cruise: Cruise,
+  hospital: Hospital,
 };
 
 export function CaseCover({ id, className }: { id: string; className?: string }) {

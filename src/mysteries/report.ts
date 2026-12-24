@@ -5,7 +5,7 @@
  * contradiction with whether it really holds.
  */
 import type { MysteryCase } from './types';
-import { analyseCase, contradictionHolds, toMinutes, uncovered, verifyCase } from './verify';
+import { analyseCase, contradictionHolds, expectedCandidates, methodsLeft, reachable, toMinutes, uncovered, verifyCase } from './verify';
 
 const hhmm = (min: number) => {
   const m = ((min % 1440) + 1440) % 1440;
@@ -38,7 +38,16 @@ export function caseReport(c: MysteryCase): { ok: boolean; text: string } {
     );
     L.push(`      covered by: ${cover}`);
   }
-  L.push(`Candidates left by the evidence: ${a.candidates.map(name).join(', ') || 'nobody'} (expected ${c.truth.culprit ? name(c.truth.culprit) : 'nobody'})`);
+  L.push(`Format: ${c.format ?? 'whodunit'}`);
+  L.push(`Candidates left by the evidence: ${a.candidates.map(name).join(', ') || 'nobody'} (expected ${expectedCandidates(c).map(name).join(', ') || 'nobody'})`);
+  const methodFacts = c.evidence.some((e) => e.facts.some((f) => f.t === 'method'));
+  if (methodFacts) L.push(`Methods the evidence leaves: ${methodsLeft(c).join(', ') || 'none'} (expected ${c.truth.method})`);
+  const locks = c.suspects.flatMap((s) => s.statements).filter((x) => x.unlock).length + c.evidence.filter((e) => e.unlock).length;
+  if (locks) {
+    const r = reachable(c);
+    const all = c.suspects.flatMap((s) => s.statements).length + c.evidence.length;
+    L.push(`Unlocks: ${locks}; reachable ${r.statements.size + r.evidence.size} of ${all} statements and items`);
+  }
   L.push('');
   L.push('Eliminations:');
   for (const e of c.solution.eliminations) {

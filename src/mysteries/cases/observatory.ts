@@ -1,7 +1,6 @@
 import type { MysteryCase } from '../types';
 
-const allMeans = (value: Record<string, boolean>, note: Record<string, string>) =>
-  Object.entries(value).map(([who, v]) => ({ t: 'means' as const, who, value: v, note: note[who] }));
+const allMeans = (value: Record<string, boolean>, note: Record<string, string>) => Object.entries(value).map(([who, v]) => ({ t: 'means' as const, who, value: v, note: note[who] }));
 
 export const observatory: MysteryCase = {
   id: 'observatory',
@@ -32,7 +31,12 @@ export const observatory: MysteryCase = {
       alibi: 'On a recorded video call with an observatory in Chile from 23:15 until 01:00.',
       statements: [
         { id: 'marcus-1', question: 'Do you take any medication?', answer: 'No. I’m perfectly healthy.', claim: { t: 'topic', topic: 'marcus-medication' } },
-        { id: 'marcus-2', question: 'Where were you tonight?', answer: 'In the dome control room on a video call with Cerro Alto from quarter past eleven until one. It was recorded.', claim: { t: 'whereabouts', who: 'marcus', from: '23:15', to: '01:00', where: 'control room' } },
+        {
+          id: 'marcus-2',
+          question: 'Where were you tonight?',
+          answer: 'In the dome control room on a video call with Cerro Alto from quarter past eleven until one. It was recorded.',
+          claim: { t: 'whereabouts', who: 'marcus', from: '23:15', to: '01:00', where: 'control room' },
+        },
         { id: 'marcus-3', question: 'Did you get on with Ines?', answer: 'We disagreed about methods. Scientists do.' },
       ],
     },
@@ -46,7 +50,12 @@ export const observatory: MysteryCase = {
       motive: 'Calloway’s refusal would cost her funding and a job offer.',
       alibi: 'Asleep in the dormitory until she came back to check her observations at about two.',
       statements: [
-        { id: 'lena-1', question: 'Where were you tonight?', answer: 'I left the main building at about twenty to eleven and slept in the dorm. I came back just before two to check my run and found her.', claim: { t: 'whereabouts', who: 'lena', from: '22:40', to: '01:55', where: 'dormitory' } },
+        {
+          id: 'lena-1',
+          question: 'Where were you tonight?',
+          answer: 'I left the main building at about twenty to eleven and slept in the dorm. I came back just before two to check my run and found her.',
+          claim: { t: 'whereabouts', who: 'lena', from: '22:40', to: '01:55', where: 'dormitory' },
+        },
         { id: 'lena-2', question: 'The thesis?', answer: 'She said it wasn’t original. I was furious. I still wouldn’t hurt anyone.' },
       ],
     },
@@ -61,7 +70,11 @@ export const observatory: MysteryCase = {
       alibi: 'On duty at the main control desk all night.',
       statements: [
         { id: 'tom-1', question: 'Did you leave the control desk?', answer: 'Not once, all night.', claim: { t: 'topic', topic: 'tom-left-desk' } },
-        { id: 'tom-2', question: 'What did you see in the kitchen?', answer: 'The professor filled her thermos at half eleven and left it on the counter while she fetched her notes. She took it up to the dome at five past midnight.' },
+        {
+          id: 'tom-2',
+          question: 'What did you see in the kitchen?',
+          answer: 'The professor filled her thermos at half eleven and left it on the counter while she fetched her notes. She took it up to the dome at five past midnight.',
+        },
         { id: 'tom-3', question: 'Did anyone else come in?', answer: 'The building was quiet. I heard the outside door once, around half eleven, but I didn’t look.' },
       ],
     },
@@ -75,23 +88,115 @@ export const observatory: MysteryCase = {
       motive: 'Old letters show Calloway built her famous discovery on the unpublished work of Simone’s late father.',
       alibi: 'Photographing meteors on the north terrace from 23:00 until 01:00.',
       statements: [
-        { id: 'simone-1', question: 'Where were you between eleven and one?', answer: 'On the north terrace with my camera the whole time. I never went inside.', claim: { t: 'whereabouts', who: 'simone', from: '23:00', to: '01:00', where: 'north terrace' } },
+        {
+          id: 'simone-1',
+          question: 'Where were you between eleven and one?',
+          answer: 'On the north terrace with my camera the whole time. I never went inside.',
+          claim: { t: 'whereabouts', who: 'simone', from: '23:00', to: '01:00', where: 'north terrace' },
+        },
         { id: 'simone-2', question: 'Did you know Professor Calloway before this visit?', answer: 'Only by reputation.', claim: { t: 'topic', topic: 'simone-knew-calloway' } },
         { id: 'simone-3', question: 'What is in your tea tin?', answer: 'A herbal blend from my garden. It helps me sleep.' },
       ],
     },
   ],
   evidence: [
-    { id: 'tox', title: 'Toxicology report', kind: 'forensic', location: 'Regional laboratory', summary: 'What poisoned her.', details: 'Death from a cardiac glycoside overdose. The mixture of glycosides is typical of foxglove leaves, not pharmaceutical digoxin tablets. Fragments of dried leaf were found in the thermos.', facts: [] },
-    { id: 'kitchen', title: 'Technician’s account of the thermos', kind: 'testimony', location: 'Kitchen', summary: 'When the coffee was unattended.', details: 'Tom saw Calloway fill her thermos at 23:30 and leave it on the kitchen counter. She took it to the dome at 00:05. Poison could only have been added in between.', facts: [{ t: 'window', from: '23:30', to: '00:05' }] },
-    { id: 'videocall', title: 'Recorded video call', kind: 'record', location: 'Control-room computer', summary: 'Dr Vey’s alibi.', details: 'A continuous recording of Dr Vey talking to the Cerro Alto team from 23:15 to 01:00 in the control room, which has no route to the kitchen except past the technician’s desk.', facts: [{ t: 'elsewhere', who: 'marcus', from: '23:15', to: '01:00', where: 'control room' }] },
-    { id: 'pharmacy', title: 'Pharmacy record and pill count', kind: 'document', location: 'Dr Vey’s office', summary: 'Dr Vey’s prescription.', details: 'Dr Vey is prescribed digoxin tablets. His weekly pill organiser is complete and matches the pharmacy count — and toxicology rules out tablets anyway.', facts: [{ t: 'means', who: 'marcus', value: false, note: 'only had pharmaceutical tablets, all accounted for' }, { t: 'record', topic: 'marcus-medication' }] },
-    { id: 'keycards', title: 'Key-card log, main building', kind: 'record', location: 'Security server', summary: 'Every entry and exit.', details: 'L. Okoro: exit 22:40, entry 01:55. S. Achterberg: entry 23:35, exit 23:55. T. Fairley: no exits all night. No other cards used.', facts: [{ t: 'elsewhere', who: 'lena', from: '22:40', to: '01:55', where: 'outside the main building' }, { t: 'seen', who: 'simone', from: '23:35', to: '23:55', where: 'main building' }] },
-    { id: 'camera', title: 'Simone’s camera log', kind: 'record', location: 'North terrace', summary: 'Intervalometer start and stop times.', details: 'Her meteor sequence was stopped manually at 23:33 and restarted manually at 23:58 — the only gap all night. Nobody else touched the camera.', facts: [{ t: 'seen', who: 'simone', from: '23:35', to: '23:55', where: 'main building' }] },
-    { id: 'search', title: 'Search of rooms and lockers', kind: 'physical', location: 'Whole site', summary: 'Looking for foxglove.', details: 'The only foxglove on the mountain was in Dr Achterberg’s “herbal tea” tin: dried leaves, some crushed. No plant material in the technician’s locker, the dormitory or the offices.', facts: allMeans({ simone: true, tom: false, lena: false }, { simone: 'had dried foxglove leaves', tom: 'no foxglove found', lena: 'no foxglove found' }) },
-    { id: 'vending', title: 'Basement vending machine log', kind: 'record', location: 'Basement', summary: 'Purchases overnight.', details: 'A snack bought with T. Fairley’s staff card at 00:20 in the basement — the technician did leave his desk briefly, after the thermos had gone to the dome.', facts: [{ t: 'record', topic: 'tom-left-desk' }] },
-    { id: 'letters', title: 'Letters in Simone’s luggage', kind: 'document', location: 'Guest room', summary: 'Old correspondence.', details: 'Letters from Simone’s late father to Calloway, thirty years old, describing the very method Calloway later published as her own.', facts: [{ t: 'record', topic: 'simone-knew-calloway' }] },
-    { id: 'thesis', title: 'Email to Lena', kind: 'document', location: 'Calloway’s laptop', summary: 'Thesis rejected.', details: 'Sent at 18:02: “I cannot approve this thesis in its current form.”', facts: [] },
+    {
+      id: 'tox',
+      title: 'Toxicology report',
+      kind: 'forensic',
+      location: 'Regional laboratory',
+      summary: 'What poisoned her.',
+      details:
+        'Death from a cardiac glycoside overdose. The mixture of glycosides is typical of foxglove leaves, not pharmaceutical digoxin tablets. Fragments of dried leaf were found in the thermos.',
+      facts: [],
+    },
+    {
+      id: 'kitchen',
+      title: 'Technician’s account of the thermos',
+      kind: 'testimony',
+      location: 'Kitchen',
+      summary: 'When the coffee was unattended.',
+      details: 'Tom saw Calloway fill her thermos at 23:30 and leave it on the kitchen counter. She took it to the dome at 00:05. Poison could only have been added in between.',
+      facts: [{ t: 'window', from: '23:30', to: '00:05' }],
+    },
+    {
+      id: 'videocall',
+      title: 'Recorded video call',
+      kind: 'record',
+      location: 'Control-room computer',
+      summary: 'Dr Vey’s alibi.',
+      details: 'A continuous recording of Dr Vey talking to the Cerro Alto team from 23:15 to 01:00 in the control room, which has no route to the kitchen except past the technician’s desk.',
+      facts: [{ t: 'elsewhere', who: 'marcus', from: '23:15', to: '01:00', where: 'control room' }],
+    },
+    {
+      id: 'pharmacy',
+      title: 'Pharmacy record and pill count',
+      kind: 'document',
+      location: 'Dr Vey’s office',
+      summary: 'Dr Vey’s prescription.',
+      details: 'Dr Vey is prescribed digoxin tablets. His weekly pill organiser is complete and matches the pharmacy count — and toxicology rules out tablets anyway.',
+      facts: [
+        { t: 'means', who: 'marcus', value: false, note: 'only had pharmaceutical tablets, all accounted for' },
+        { t: 'record', topic: 'marcus-medication' },
+      ],
+    },
+    {
+      id: 'keycards',
+      title: 'Key-card log, main building',
+      kind: 'record',
+      location: 'Security server',
+      summary: 'Every entry and exit.',
+      details: 'L. Okoro: exit 22:40, entry 01:55. S. Achterberg: entry 23:35, exit 23:55. T. Fairley: no exits all night. No other cards used.',
+      facts: [
+        { t: 'elsewhere', who: 'lena', from: '22:40', to: '01:55', where: 'outside the main building' },
+        { t: 'seen', who: 'simone', from: '23:35', to: '23:55', where: 'main building' },
+      ],
+    },
+    {
+      id: 'camera',
+      title: 'Simone’s camera log',
+      kind: 'record',
+      location: 'North terrace',
+      summary: 'Intervalometer start and stop times.',
+      details: 'Her meteor sequence was stopped manually at 23:33 and restarted manually at 23:58 — the only gap all night. Nobody else touched the camera.',
+      facts: [{ t: 'seen', who: 'simone', from: '23:35', to: '23:55', where: 'main building' }],
+    },
+    {
+      id: 'search',
+      title: 'Search of rooms and lockers',
+      kind: 'physical',
+      location: 'Whole site',
+      summary: 'Looking for foxglove.',
+      details: 'The only foxglove on the mountain was in Dr Achterberg’s “herbal tea” tin: dried leaves, some crushed. No plant material in the technician’s locker, the dormitory or the offices.',
+      facts: allMeans({ simone: true, tom: false, lena: false }, { simone: 'had dried foxglove leaves', tom: 'no foxglove found', lena: 'no foxglove found' }),
+    },
+    {
+      id: 'vending',
+      title: 'Basement vending machine log',
+      kind: 'record',
+      location: 'Basement',
+      summary: 'Purchases overnight.',
+      details: 'A snack bought with T. Fairley’s staff card at 00:20 in the basement — the technician did leave his desk briefly, after the thermos had gone to the dome.',
+      facts: [{ t: 'record', topic: 'tom-left-desk' }],
+    },
+    {
+      id: 'letters',
+      title: 'Letters in Simone’s luggage',
+      kind: 'document',
+      location: 'Guest room',
+      summary: 'Old correspondence.',
+      details: 'Letters from Simone’s late father to Calloway, thirty years old, describing the very method Calloway later published as her own.',
+      facts: [{ t: 'record', topic: 'simone-knew-calloway' }],
+    },
+    {
+      id: 'thesis',
+      title: 'Email to Lena',
+      kind: 'document',
+      location: 'Calloway’s laptop',
+      summary: 'Thesis rejected.',
+      details: 'Sent at 18:02: “I cannot approve this thesis in its current form.”',
+      facts: [],
+    },
   ],
   timeline: [
     { id: 't1', time: '18:02', text: 'Calloway rejects Lena’s thesis by email.', sources: ['thesis'], kind: 'established' },
@@ -110,11 +215,46 @@ export const observatory: MysteryCase = {
     { id: 't14', time: '02:10', text: 'Lena finds Calloway collapsed.', sources: ['lena-1'], kind: 'claimed' },
   ],
   contradictions: [
-    { id: 'c-simone', statementId: 'simone-1', evidenceId: 'keycards', explanation: 'Simone insists she never went inside, but her key card entered the main building at 23:35 and left at 23:55 — while the thermos stood unattended in the kitchen.', exposes: 'simone', redHerring: false },
-    { id: 'c-simone-cam', statementId: 'simone-1', evidenceId: 'camera', explanation: 'Her own camera was stopped by hand at 23:33 and restarted at 23:58, matching the key-card visit exactly.', exposes: 'simone', redHerring: false },
-    { id: 'c-simone-letters', statementId: 'simone-2', evidenceId: 'letters', explanation: 'Simone claims to know Calloway only by reputation, yet she carried her father’s letters to Calloway — proof of the stolen discovery and a powerful motive.', exposes: 'simone', redHerring: false },
-    { id: 'c-marcus', statementId: 'marcus-1', evidenceId: 'pharmacy', explanation: 'Dr Vey denies taking medication, but he is prescribed digoxin. He hid a heart condition to protect his career — and his tablets are all accounted for.', exposes: 'marcus', redHerring: true },
-    { id: 'c-tom', statementId: 'tom-1', evidenceId: 'vending', explanation: 'Tom did leave his desk — for a snack at 00:20, after the thermos was already in the dome.', exposes: 'tom', redHerring: true },
+    {
+      id: 'c-simone',
+      statementId: 'simone-1',
+      evidenceId: 'keycards',
+      explanation: 'Simone insists she never went inside, but her key card entered the main building at 23:35 and left at 23:55 — while the thermos stood unattended in the kitchen.',
+      exposes: 'simone',
+      redHerring: false,
+    },
+    {
+      id: 'c-simone-cam',
+      statementId: 'simone-1',
+      evidenceId: 'camera',
+      explanation: 'Her own camera was stopped by hand at 23:33 and restarted at 23:58, matching the key-card visit exactly.',
+      exposes: 'simone',
+      redHerring: false,
+    },
+    {
+      id: 'c-simone-letters',
+      statementId: 'simone-2',
+      evidenceId: 'letters',
+      explanation: 'Simone claims to know Calloway only by reputation, yet she carried her father’s letters to Calloway — proof of the stolen discovery and a powerful motive.',
+      exposes: 'simone',
+      redHerring: false,
+    },
+    {
+      id: 'c-marcus',
+      statementId: 'marcus-1',
+      evidenceId: 'pharmacy',
+      explanation: 'Dr Vey denies taking medication, but he is prescribed digoxin. He hid a heart condition to protect his career — and his tablets are all accounted for.',
+      exposes: 'marcus',
+      redHerring: true,
+    },
+    {
+      id: 'c-tom',
+      statementId: 'tom-1',
+      evidenceId: 'vending',
+      explanation: 'Tom did leave his desk — for a snack at 00:20, after the thermos was already in the dome.',
+      exposes: 'tom',
+      redHerring: true,
+    },
   ],
   methods: [
     { id: 'foxglove', text: 'Foxglove leaves steeped into her thermos coffee' },
@@ -137,7 +277,8 @@ export const observatory: MysteryCase = {
     ],
   },
   solution: {
-    summary: 'Simone Achterberg poisoned the coffee with foxglove from her “herbal tea” tin during the only twenty minutes she was not at her camera — the same twenty minutes her key card was inside.',
+    summary:
+      'Simone Achterberg poisoned the coffee with foxglove from her “herbal tea” tin during the only twenty minutes she was not at her camera — the same twenty minutes her key card was inside.',
     decisive: [
       { evidenceId: 'tox', why: 'The poison came from foxglove leaves, not tablets.' },
       { evidenceId: 'search', why: 'The only foxglove on the mountain was in Simone’s tea tin.' },
