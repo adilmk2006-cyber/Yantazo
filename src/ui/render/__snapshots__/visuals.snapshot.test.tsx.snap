@@ -12679,6 +12679,1536 @@ exports[`visual regression: every visual kind > pixels #2 (wing.nonogram|d2|fixt
 </svg>"
 `;
 
+exports[`visual regression: every visual kind > rankings #1 (game.matching|d1|fixture-0) > rankings-1-md 1`] = `
+"<div class="viz-rankings" role="img" aria-label="Ranked lists, best first. Astronauts. Bo: Mars, then Nova, then Pallas, then Luna; Chen: Nova, then Pallas, then Luna, then Mars; Dara: Nova, then Mars, then Pallas, then Luna; Goran: Pallas, then Luna, then Mars, then Nova. Missions. Luna: Goran, then Dara, then Chen, then Bo; Mars: Bo, then Goran, then Chen, then Dara; Nova: Dara, then Goran, then Chen, then Bo; Pallas: Bo, then Goran, then Dara, then Chen.">
+<div class="rk-heads" aria-hidden="true">
+<p>Astronauts</p>
+<p>Missions</p>
+</div>
+<div class="rk-body" aria-hidden="true">
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Bo</p>
+<ol>
+<li class="">Mars</li>
+<li class="">Nova</li>
+<li class="">Pallas</li>
+<li class="">Luna</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Chen</p>
+<ol>
+<li class="">Nova</li>
+<li class="">Pallas</li>
+<li class="">Luna</li>
+<li class="">Mars</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Dara</p>
+<ol>
+<li class="">Nova</li>
+<li class="">Mars</li>
+<li class="">Pallas</li>
+<li class="">Luna</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Goran</p>
+<ol>
+<li class="">Pallas</li>
+<li class="">Luna</li>
+<li class="">Mars</li>
+<li class="">Nova</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="rk-lines">
+</div>
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Luna</p>
+<ol>
+<li class="">Goran</li>
+<li class="">Dara</li>
+<li class="">Chen</li>
+<li class="">Bo</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Mars</p>
+<ol>
+<li class="">Bo</li>
+<li class="">Goran</li>
+<li class="">Chen</li>
+<li class="">Dara</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Nova</p>
+<ol>
+<li class="">Dara</li>
+<li class="">Goran</li>
+<li class="">Chen</li>
+<li class="">Bo</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Pallas</p>
+<ol>
+<li class="">Bo</li>
+<li class="">Goran</li>
+<li class="">Dara</li>
+<li class="">Chen</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > rankings #1 (game.matching|d1|fixture-0) > rankings-1-sm 1`] = `
+"<div class="viz-rankings" role="img" aria-label="Ranked lists, best first. Astronauts. Bo: Mars, then Nova, then Pallas, then Luna; Chen: Nova, then Pallas, then Luna, then Mars; Dara: Nova, then Mars, then Pallas, then Luna; Goran: Pallas, then Luna, then Mars, then Nova. Missions. Luna: Goran, then Dara, then Chen, then Bo; Mars: Bo, then Goran, then Chen, then Dara; Nova: Dara, then Goran, then Chen, then Bo; Pallas: Bo, then Goran, then Dara, then Chen.">
+<div class="rk-heads" aria-hidden="true">
+<p>Astronauts</p>
+<p>Missions</p>
+</div>
+<div class="rk-body" aria-hidden="true">
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Bo</p>
+<ol>
+<li class="">Mars</li>
+<li class="">Nova</li>
+<li class="">Pallas</li>
+<li class="">Luna</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Chen</p>
+<ol>
+<li class="">Nova</li>
+<li class="">Pallas</li>
+<li class="">Luna</li>
+<li class="">Mars</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Dara</p>
+<ol>
+<li class="">Nova</li>
+<li class="">Mars</li>
+<li class="">Pallas</li>
+<li class="">Luna</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Goran</p>
+<ol>
+<li class="">Pallas</li>
+<li class="">Luna</li>
+<li class="">Mars</li>
+<li class="">Nova</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="rk-lines">
+</div>
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Luna</p>
+<ol>
+<li class="">Goran</li>
+<li class="">Dara</li>
+<li class="">Chen</li>
+<li class="">Bo</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Mars</p>
+<ol>
+<li class="">Bo</li>
+<li class="">Goran</li>
+<li class="">Chen</li>
+<li class="">Dara</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Nova</p>
+<ol>
+<li class="">Dara</li>
+<li class="">Goran</li>
+<li class="">Chen</li>
+<li class="">Bo</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Pallas</p>
+<ol>
+<li class="">Bo</li>
+<li class="">Goran</li>
+<li class="">Dara</li>
+<li class="">Chen</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > rankings #2 (game.matching|d1|fixture-0|answer) > rankings-2-md 1`] = `
+"<div class="viz-rankings has-pairs" role="img" aria-label="Ranked lists, best first. Astronauts. Bo: Mars, then Nova, then Pallas, then Luna; Chen: Nova, then Pallas, then Luna, then Mars; Dara: Nova, then Mars, then Pallas, then Luna; Goran: Pallas, then Luna, then Mars, then Nova. Missions. Luna: Goran, then Dara, then Chen, then Bo; Mars: Bo, then Goran, then Chen, then Dara; Nova: Dara, then Goran, then Chen, then Bo; Pallas: Bo, then Goran, then Dara, then Chen. Pairs: Bo with Mars, Chen with Luna, Dara with Nova, Goran with Pallas.">
+<div class="rk-heads" aria-hidden="true">
+<p>Astronauts</p>
+<p>Missions</p>
+</div>
+<div class="rk-body" aria-hidden="true">
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Bo<span class="rk-tag">P</span>
+</p>
+<ol>
+<li class="is-partner">Mars</li>
+<li class="">Nova</li>
+<li class="">Pallas</li>
+<li class="">Luna</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Chen<span class="rk-tag">Q</span>
+</p>
+<ol>
+<li class="">Nova</li>
+<li class="">Pallas</li>
+<li class="is-partner">Luna</li>
+<li class="">Mars</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Dara<span class="rk-tag">R</span>
+</p>
+<ol>
+<li class="is-partner">Nova</li>
+<li class="">Mars</li>
+<li class="">Pallas</li>
+<li class="">Luna</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Goran<span class="rk-tag">S</span>
+</p>
+<ol>
+<li class="is-partner">Pallas</li>
+<li class="">Luna</li>
+<li class="">Mars</li>
+<li class="">Nova</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="rk-lines">
+<svg viewBox="0 0 100 400" preserveAspectRatio="none">
+<line x1="0" y1="50" x2="100" y2="150">
+</line>
+<line x1="0" y1="150" x2="100" y2="50">
+</line>
+<line x1="0" y1="250" x2="100" y2="250">
+</line>
+<line x1="0" y1="350" x2="100" y2="350">
+</line>
+</svg>
+<span class="rk-tag" style="left:24%;top:18.5%">P</span>
+<span class="rk-tag" style="left:24%;top:31.5%">Q</span>
+<span class="rk-tag" style="left:24%;top:62.5%">R</span>
+<span class="rk-tag" style="left:24%;top:87.5%">S</span>
+</div>
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Luna<span class="rk-tag">Q</span>
+</p>
+<ol>
+<li class="">Goran</li>
+<li class="">Dara</li>
+<li class="is-partner">Chen</li>
+<li class="">Bo</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Mars<span class="rk-tag">P</span>
+</p>
+<ol>
+<li class="is-partner">Bo</li>
+<li class="">Goran</li>
+<li class="">Chen</li>
+<li class="">Dara</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Nova<span class="rk-tag">R</span>
+</p>
+<ol>
+<li class="is-partner">Dara</li>
+<li class="">Goran</li>
+<li class="">Chen</li>
+<li class="">Bo</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Pallas<span class="rk-tag">S</span>
+</p>
+<ol>
+<li class="">Bo</li>
+<li class="is-partner">Goran</li>
+<li class="">Dara</li>
+<li class="">Chen</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > rankings #2 (game.matching|d1|fixture-0|answer) > rankings-2-sm 1`] = `
+"<div class="viz-rankings has-pairs" role="img" aria-label="Ranked lists, best first. Astronauts. Bo: Mars, then Nova, then Pallas, then Luna; Chen: Nova, then Pallas, then Luna, then Mars; Dara: Nova, then Mars, then Pallas, then Luna; Goran: Pallas, then Luna, then Mars, then Nova. Missions. Luna: Goran, then Dara, then Chen, then Bo; Mars: Bo, then Goran, then Chen, then Dara; Nova: Dara, then Goran, then Chen, then Bo; Pallas: Bo, then Goran, then Dara, then Chen. Pairs: Bo with Mars, Chen with Luna, Dara with Nova, Goran with Pallas.">
+<div class="rk-heads" aria-hidden="true">
+<p>Astronauts</p>
+<p>Missions</p>
+</div>
+<div class="rk-body" aria-hidden="true">
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Bo<span class="rk-tag">P</span>
+</p>
+<ol>
+<li class="is-partner">Mars</li>
+<li class="">Nova</li>
+<li class="">Pallas</li>
+<li class="">Luna</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Chen<span class="rk-tag">Q</span>
+</p>
+<ol>
+<li class="">Nova</li>
+<li class="">Pallas</li>
+<li class="is-partner">Luna</li>
+<li class="">Mars</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Dara<span class="rk-tag">R</span>
+</p>
+<ol>
+<li class="is-partner">Nova</li>
+<li class="">Mars</li>
+<li class="">Pallas</li>
+<li class="">Luna</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Goran<span class="rk-tag">S</span>
+</p>
+<ol>
+<li class="is-partner">Pallas</li>
+<li class="">Luna</li>
+<li class="">Mars</li>
+<li class="">Nova</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="rk-lines">
+<svg viewBox="0 0 100 400" preserveAspectRatio="none">
+<line x1="0" y1="50" x2="100" y2="150">
+</line>
+<line x1="0" y1="150" x2="100" y2="50">
+</line>
+<line x1="0" y1="250" x2="100" y2="250">
+</line>
+<line x1="0" y1="350" x2="100" y2="350">
+</line>
+</svg>
+<span class="rk-tag" style="left:24%;top:18.5%">P</span>
+<span class="rk-tag" style="left:24%;top:31.5%">Q</span>
+<span class="rk-tag" style="left:24%;top:62.5%">R</span>
+<span class="rk-tag" style="left:24%;top:87.5%">S</span>
+</div>
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Luna<span class="rk-tag">Q</span>
+</p>
+<ol>
+<li class="">Goran</li>
+<li class="">Dara</li>
+<li class="is-partner">Chen</li>
+<li class="">Bo</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Mars<span class="rk-tag">P</span>
+</p>
+<ol>
+<li class="is-partner">Bo</li>
+<li class="">Goran</li>
+<li class="">Chen</li>
+<li class="">Dara</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Nova<span class="rk-tag">R</span>
+</p>
+<ol>
+<li class="is-partner">Dara</li>
+<li class="">Goran</li>
+<li class="">Chen</li>
+<li class="">Bo</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Pallas<span class="rk-tag">S</span>
+</p>
+<ol>
+<li class="">Bo</li>
+<li class="is-partner">Goran</li>
+<li class="">Dara</li>
+<li class="">Chen</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > rankings #3 (game.matching|d2|fixture-0) > rankings-3-md 1`] = `
+"<div class="viz-rankings" role="img" aria-label="Ranked lists, best first. Students. Ben: Riverbank, then Hillside, then Lakeview, then Northgate; Cleo: Riverbank, then Northgate, then Hillside, then Lakeview; Esme: Lakeview, then Northgate, then Riverbank, then Hillside; Greta: Riverbank, then Lakeview, then Hillside, then Northgate. Schools. Hillside: Esme, then Cleo, then Greta, then Ben; Lakeview: Esme, then Cleo, then Ben, then Greta; Northgate: Cleo, then Greta, then Ben, then Esme; Riverbank: Cleo, then Ben, then Greta, then Esme.">
+<div class="rk-heads" aria-hidden="true">
+<p>Students</p>
+<p>Schools</p>
+</div>
+<div class="rk-body" aria-hidden="true">
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Ben</p>
+<ol>
+<li class="">Riverbank</li>
+<li class="">Hillside</li>
+<li class="">Lakeview</li>
+<li class="">Northgate</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Cleo</p>
+<ol>
+<li class="">Riverbank</li>
+<li class="">Northgate</li>
+<li class="">Hillside</li>
+<li class="">Lakeview</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Esme</p>
+<ol>
+<li class="">Lakeview</li>
+<li class="">Northgate</li>
+<li class="">Riverbank</li>
+<li class="">Hillside</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Greta</p>
+<ol>
+<li class="">Riverbank</li>
+<li class="">Lakeview</li>
+<li class="">Hillside</li>
+<li class="">Northgate</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="rk-lines">
+</div>
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Hillside</p>
+<ol>
+<li class="">Esme</li>
+<li class="">Cleo</li>
+<li class="">Greta</li>
+<li class="">Ben</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Lakeview</p>
+<ol>
+<li class="">Esme</li>
+<li class="">Cleo</li>
+<li class="">Ben</li>
+<li class="">Greta</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Northgate</p>
+<ol>
+<li class="">Cleo</li>
+<li class="">Greta</li>
+<li class="">Ben</li>
+<li class="">Esme</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Riverbank</p>
+<ol>
+<li class="">Cleo</li>
+<li class="">Ben</li>
+<li class="">Greta</li>
+<li class="">Esme</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > rankings #3 (game.matching|d2|fixture-0) > rankings-3-sm 1`] = `
+"<div class="viz-rankings" role="img" aria-label="Ranked lists, best first. Students. Ben: Riverbank, then Hillside, then Lakeview, then Northgate; Cleo: Riverbank, then Northgate, then Hillside, then Lakeview; Esme: Lakeview, then Northgate, then Riverbank, then Hillside; Greta: Riverbank, then Lakeview, then Hillside, then Northgate. Schools. Hillside: Esme, then Cleo, then Greta, then Ben; Lakeview: Esme, then Cleo, then Ben, then Greta; Northgate: Cleo, then Greta, then Ben, then Esme; Riverbank: Cleo, then Ben, then Greta, then Esme.">
+<div class="rk-heads" aria-hidden="true">
+<p>Students</p>
+<p>Schools</p>
+</div>
+<div class="rk-body" aria-hidden="true">
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Ben</p>
+<ol>
+<li class="">Riverbank</li>
+<li class="">Hillside</li>
+<li class="">Lakeview</li>
+<li class="">Northgate</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Cleo</p>
+<ol>
+<li class="">Riverbank</li>
+<li class="">Northgate</li>
+<li class="">Hillside</li>
+<li class="">Lakeview</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Esme</p>
+<ol>
+<li class="">Lakeview</li>
+<li class="">Northgate</li>
+<li class="">Riverbank</li>
+<li class="">Hillside</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Greta</p>
+<ol>
+<li class="">Riverbank</li>
+<li class="">Lakeview</li>
+<li class="">Hillside</li>
+<li class="">Northgate</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="rk-lines">
+</div>
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Hillside</p>
+<ol>
+<li class="">Esme</li>
+<li class="">Cleo</li>
+<li class="">Greta</li>
+<li class="">Ben</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Lakeview</p>
+<ol>
+<li class="">Esme</li>
+<li class="">Cleo</li>
+<li class="">Ben</li>
+<li class="">Greta</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Northgate</p>
+<ol>
+<li class="">Cleo</li>
+<li class="">Greta</li>
+<li class="">Ben</li>
+<li class="">Esme</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Riverbank</p>
+<ol>
+<li class="">Cleo</li>
+<li class="">Ben</li>
+<li class="">Greta</li>
+<li class="">Esme</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > rankings #4 (game.matching|d2|fixture-0|answer) > rankings-4-md 1`] = `
+"<div class="viz-rankings has-pairs" role="img" aria-label="Ranked lists, best first. Students. Ben: Riverbank, then Hillside, then Lakeview, then Northgate; Cleo: Riverbank, then Northgate, then Hillside, then Lakeview; Esme: Lakeview, then Northgate, then Riverbank, then Hillside; Greta: Riverbank, then Lakeview, then Hillside, then Northgate. Schools. Hillside: Esme, then Cleo, then Greta, then Ben; Lakeview: Esme, then Cleo, then Ben, then Greta; Northgate: Cleo, then Greta, then Ben, then Esme; Riverbank: Cleo, then Ben, then Greta, then Esme. Pairs: Ben with Northgate, Cleo with Riverbank, Esme with Lakeview, Greta with Hillside.">
+<div class="rk-heads" aria-hidden="true">
+<p>Students</p>
+<p>Schools</p>
+</div>
+<div class="rk-body" aria-hidden="true">
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Ben<span class="rk-tag">P</span>
+</p>
+<ol>
+<li class="">Riverbank</li>
+<li class="">Hillside</li>
+<li class="">Lakeview</li>
+<li class="is-partner">Northgate</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Cleo<span class="rk-tag">Q</span>
+</p>
+<ol>
+<li class="is-partner">Riverbank</li>
+<li class="">Northgate</li>
+<li class="">Hillside</li>
+<li class="">Lakeview</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Esme<span class="rk-tag">R</span>
+</p>
+<ol>
+<li class="is-partner">Lakeview</li>
+<li class="">Northgate</li>
+<li class="">Riverbank</li>
+<li class="">Hillside</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Greta<span class="rk-tag">S</span>
+</p>
+<ol>
+<li class="">Riverbank</li>
+<li class="">Lakeview</li>
+<li class="is-partner">Hillside</li>
+<li class="">Northgate</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="rk-lines">
+<svg viewBox="0 0 100 400" preserveAspectRatio="none">
+<line x1="0" y1="50" x2="100" y2="250">
+</line>
+<line x1="0" y1="150" x2="100" y2="350">
+</line>
+<line x1="0" y1="250" x2="100" y2="150">
+</line>
+<line x1="0" y1="350" x2="100" y2="50">
+</line>
+</svg>
+<span class="rk-tag" style="left:24%;top:24.5%">P</span>
+<span class="rk-tag" style="left:24%;top:49.5%">Q</span>
+<span class="rk-tag" style="left:76%;top:43.5%">R</span>
+<span class="rk-tag" style="left:24%;top:69.5%">S</span>
+</div>
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Hillside<span class="rk-tag">S</span>
+</p>
+<ol>
+<li class="">Esme</li>
+<li class="">Cleo</li>
+<li class="is-partner">Greta</li>
+<li class="">Ben</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Lakeview<span class="rk-tag">R</span>
+</p>
+<ol>
+<li class="is-partner">Esme</li>
+<li class="">Cleo</li>
+<li class="">Ben</li>
+<li class="">Greta</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Northgate<span class="rk-tag">P</span>
+</p>
+<ol>
+<li class="">Cleo</li>
+<li class="">Greta</li>
+<li class="is-partner">Ben</li>
+<li class="">Esme</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Riverbank<span class="rk-tag">Q</span>
+</p>
+<ol>
+<li class="is-partner">Cleo</li>
+<li class="">Ben</li>
+<li class="">Greta</li>
+<li class="">Esme</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > rankings #4 (game.matching|d2|fixture-0|answer) > rankings-4-sm 1`] = `
+"<div class="viz-rankings has-pairs" role="img" aria-label="Ranked lists, best first. Students. Ben: Riverbank, then Hillside, then Lakeview, then Northgate; Cleo: Riverbank, then Northgate, then Hillside, then Lakeview; Esme: Lakeview, then Northgate, then Riverbank, then Hillside; Greta: Riverbank, then Lakeview, then Hillside, then Northgate. Schools. Hillside: Esme, then Cleo, then Greta, then Ben; Lakeview: Esme, then Cleo, then Ben, then Greta; Northgate: Cleo, then Greta, then Ben, then Esme; Riverbank: Cleo, then Ben, then Greta, then Esme. Pairs: Ben with Northgate, Cleo with Riverbank, Esme with Lakeview, Greta with Hillside.">
+<div class="rk-heads" aria-hidden="true">
+<p>Students</p>
+<p>Schools</p>
+</div>
+<div class="rk-body" aria-hidden="true">
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Ben<span class="rk-tag">P</span>
+</p>
+<ol>
+<li class="">Riverbank</li>
+<li class="">Hillside</li>
+<li class="">Lakeview</li>
+<li class="is-partner">Northgate</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Cleo<span class="rk-tag">Q</span>
+</p>
+<ol>
+<li class="is-partner">Riverbank</li>
+<li class="">Northgate</li>
+<li class="">Hillside</li>
+<li class="">Lakeview</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Esme<span class="rk-tag">R</span>
+</p>
+<ol>
+<li class="is-partner">Lakeview</li>
+<li class="">Northgate</li>
+<li class="">Riverbank</li>
+<li class="">Hillside</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Greta<span class="rk-tag">S</span>
+</p>
+<ol>
+<li class="">Riverbank</li>
+<li class="">Lakeview</li>
+<li class="is-partner">Hillside</li>
+<li class="">Northgate</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="rk-lines">
+<svg viewBox="0 0 100 400" preserveAspectRatio="none">
+<line x1="0" y1="50" x2="100" y2="250">
+</line>
+<line x1="0" y1="150" x2="100" y2="350">
+</line>
+<line x1="0" y1="250" x2="100" y2="150">
+</line>
+<line x1="0" y1="350" x2="100" y2="50">
+</line>
+</svg>
+<span class="rk-tag" style="left:24%;top:24.5%">P</span>
+<span class="rk-tag" style="left:24%;top:49.5%">Q</span>
+<span class="rk-tag" style="left:76%;top:43.5%">R</span>
+<span class="rk-tag" style="left:24%;top:69.5%">S</span>
+</div>
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Hillside<span class="rk-tag">S</span>
+</p>
+<ol>
+<li class="">Esme</li>
+<li class="">Cleo</li>
+<li class="is-partner">Greta</li>
+<li class="">Ben</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Lakeview<span class="rk-tag">R</span>
+</p>
+<ol>
+<li class="is-partner">Esme</li>
+<li class="">Cleo</li>
+<li class="">Ben</li>
+<li class="">Greta</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Northgate<span class="rk-tag">P</span>
+</p>
+<ol>
+<li class="">Cleo</li>
+<li class="">Greta</li>
+<li class="is-partner">Ben</li>
+<li class="">Esme</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Riverbank<span class="rk-tag">Q</span>
+</p>
+<ol>
+<li class="is-partner">Cleo</li>
+<li class="">Ben</li>
+<li class="">Greta</li>
+<li class="">Esme</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > rankings #5 (game.matching|d4|fixture-0) > rankings-5-md 1`] = `
+"<div class="viz-rankings" role="img" aria-label="Ranked lists, best first. Mentors. Astrid: Milo, then Priya, then Kofi, then Remy, then Noor; Boris: Remy, then Milo, then Priya, then Kofi, then Noor; Carmen: Remy, then Priya, then Milo, then Noor, then Kofi; Edda: Kofi, then Priya, then Milo, then Noor, then Remy; Farid: Milo, then Noor, then Remy, then Priya, then Kofi. Apprentices. Kofi: Carmen, then Astrid, then Edda, then Farid, then Boris; Milo: Carmen, then Boris, then Edda, then Farid, then Astrid; Noor: Carmen, then Edda, then Astrid, then Farid, then Boris; Priya: Edda, then Astrid, then Farid, then Boris, then Carmen; Remy: Boris, then Edda, then Carmen, then Astrid, then Farid.">
+<div class="rk-heads" aria-hidden="true">
+<p>Mentors</p>
+<p>Apprentices</p>
+</div>
+<div class="rk-body" aria-hidden="true">
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Astrid</p>
+<ol>
+<li class="">Milo</li>
+<li class="">Priya</li>
+<li class="">Kofi</li>
+<li class="">Remy</li>
+<li class="">Noor</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Boris</p>
+<ol>
+<li class="">Remy</li>
+<li class="">Milo</li>
+<li class="">Priya</li>
+<li class="">Kofi</li>
+<li class="">Noor</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Carmen</p>
+<ol>
+<li class="">Remy</li>
+<li class="">Priya</li>
+<li class="">Milo</li>
+<li class="">Noor</li>
+<li class="">Kofi</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Edda</p>
+<ol>
+<li class="">Kofi</li>
+<li class="">Priya</li>
+<li class="">Milo</li>
+<li class="">Noor</li>
+<li class="">Remy</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Farid</p>
+<ol>
+<li class="">Milo</li>
+<li class="">Noor</li>
+<li class="">Remy</li>
+<li class="">Priya</li>
+<li class="">Kofi</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="rk-lines">
+</div>
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Kofi</p>
+<ol>
+<li class="">Carmen</li>
+<li class="">Astrid</li>
+<li class="">Edda</li>
+<li class="">Farid</li>
+<li class="">Boris</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Milo</p>
+<ol>
+<li class="">Carmen</li>
+<li class="">Boris</li>
+<li class="">Edda</li>
+<li class="">Farid</li>
+<li class="">Astrid</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Noor</p>
+<ol>
+<li class="">Carmen</li>
+<li class="">Edda</li>
+<li class="">Astrid</li>
+<li class="">Farid</li>
+<li class="">Boris</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Priya</p>
+<ol>
+<li class="">Edda</li>
+<li class="">Astrid</li>
+<li class="">Farid</li>
+<li class="">Boris</li>
+<li class="">Carmen</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Remy</p>
+<ol>
+<li class="">Boris</li>
+<li class="">Edda</li>
+<li class="">Carmen</li>
+<li class="">Astrid</li>
+<li class="">Farid</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > rankings #5 (game.matching|d4|fixture-0) > rankings-5-sm 1`] = `
+"<div class="viz-rankings" role="img" aria-label="Ranked lists, best first. Mentors. Astrid: Milo, then Priya, then Kofi, then Remy, then Noor; Boris: Remy, then Milo, then Priya, then Kofi, then Noor; Carmen: Remy, then Priya, then Milo, then Noor, then Kofi; Edda: Kofi, then Priya, then Milo, then Noor, then Remy; Farid: Milo, then Noor, then Remy, then Priya, then Kofi. Apprentices. Kofi: Carmen, then Astrid, then Edda, then Farid, then Boris; Milo: Carmen, then Boris, then Edda, then Farid, then Astrid; Noor: Carmen, then Edda, then Astrid, then Farid, then Boris; Priya: Edda, then Astrid, then Farid, then Boris, then Carmen; Remy: Boris, then Edda, then Carmen, then Astrid, then Farid.">
+<div class="rk-heads" aria-hidden="true">
+<p>Mentors</p>
+<p>Apprentices</p>
+</div>
+<div class="rk-body" aria-hidden="true">
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Astrid</p>
+<ol>
+<li class="">Milo</li>
+<li class="">Priya</li>
+<li class="">Kofi</li>
+<li class="">Remy</li>
+<li class="">Noor</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Boris</p>
+<ol>
+<li class="">Remy</li>
+<li class="">Milo</li>
+<li class="">Priya</li>
+<li class="">Kofi</li>
+<li class="">Noor</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Carmen</p>
+<ol>
+<li class="">Remy</li>
+<li class="">Priya</li>
+<li class="">Milo</li>
+<li class="">Noor</li>
+<li class="">Kofi</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Edda</p>
+<ol>
+<li class="">Kofi</li>
+<li class="">Priya</li>
+<li class="">Milo</li>
+<li class="">Noor</li>
+<li class="">Remy</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Farid</p>
+<ol>
+<li class="">Milo</li>
+<li class="">Noor</li>
+<li class="">Remy</li>
+<li class="">Priya</li>
+<li class="">Kofi</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="rk-lines">
+</div>
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Kofi</p>
+<ol>
+<li class="">Carmen</li>
+<li class="">Astrid</li>
+<li class="">Edda</li>
+<li class="">Farid</li>
+<li class="">Boris</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Milo</p>
+<ol>
+<li class="">Carmen</li>
+<li class="">Boris</li>
+<li class="">Edda</li>
+<li class="">Farid</li>
+<li class="">Astrid</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Noor</p>
+<ol>
+<li class="">Carmen</li>
+<li class="">Edda</li>
+<li class="">Astrid</li>
+<li class="">Farid</li>
+<li class="">Boris</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Priya</p>
+<ol>
+<li class="">Edda</li>
+<li class="">Astrid</li>
+<li class="">Farid</li>
+<li class="">Boris</li>
+<li class="">Carmen</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Remy</p>
+<ol>
+<li class="">Boris</li>
+<li class="">Edda</li>
+<li class="">Carmen</li>
+<li class="">Astrid</li>
+<li class="">Farid</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > rankings #6 (game.matching|d4|fixture-0|answer) > rankings-6-md 1`] = `
+"<div class="viz-rankings has-pairs" role="img" aria-label="Ranked lists, best first. Mentors. Astrid: Milo, then Priya, then Kofi, then Remy, then Noor; Boris: Remy, then Milo, then Priya, then Kofi, then Noor; Carmen: Remy, then Priya, then Milo, then Noor, then Kofi; Edda: Kofi, then Priya, then Milo, then Noor, then Remy; Farid: Milo, then Noor, then Remy, then Priya, then Kofi. Apprentices. Kofi: Carmen, then Astrid, then Edda, then Farid, then Boris; Milo: Carmen, then Boris, then Edda, then Farid, then Astrid; Noor: Carmen, then Edda, then Astrid, then Farid, then Boris; Priya: Edda, then Astrid, then Farid, then Boris, then Carmen; Remy: Boris, then Edda, then Carmen, then Astrid, then Farid. Pairs: Astrid with Priya, Boris with Remy, Carmen with Milo, Edda with Kofi, Farid with Noor.">
+<div class="rk-heads" aria-hidden="true">
+<p>Mentors</p>
+<p>Apprentices</p>
+</div>
+<div class="rk-body" aria-hidden="true">
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Astrid<span class="rk-tag">P</span>
+</p>
+<ol>
+<li class="">Milo</li>
+<li class="is-partner">Priya</li>
+<li class="">Kofi</li>
+<li class="">Remy</li>
+<li class="">Noor</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Boris<span class="rk-tag">Q</span>
+</p>
+<ol>
+<li class="is-partner">Remy</li>
+<li class="">Milo</li>
+<li class="">Priya</li>
+<li class="">Kofi</li>
+<li class="">Noor</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Carmen<span class="rk-tag">R</span>
+</p>
+<ol>
+<li class="">Remy</li>
+<li class="">Priya</li>
+<li class="is-partner">Milo</li>
+<li class="">Noor</li>
+<li class="">Kofi</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Edda<span class="rk-tag">S</span>
+</p>
+<ol>
+<li class="is-partner">Kofi</li>
+<li class="">Priya</li>
+<li class="">Milo</li>
+<li class="">Noor</li>
+<li class="">Remy</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Farid<span class="rk-tag">T</span>
+</p>
+<ol>
+<li class="">Milo</li>
+<li class="is-partner">Noor</li>
+<li class="">Remy</li>
+<li class="">Priya</li>
+<li class="">Kofi</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="rk-lines">
+<svg viewBox="0 0 100 500" preserveAspectRatio="none">
+<line x1="0" y1="50" x2="100" y2="350">
+</line>
+<line x1="0" y1="150" x2="100" y2="450">
+</line>
+<line x1="0" y1="250" x2="100" y2="150">
+</line>
+<line x1="0" y1="350" x2="100" y2="50">
+</line>
+<line x1="0" y1="450" x2="100" y2="250">
+</line>
+</svg>
+<span class="rk-tag" style="left:24%;top:24.4%">P</span>
+<span class="rk-tag" style="left:24%;top:44.39999999999999%">Q</span>
+<span class="rk-tag" style="left:76%;top:34.8%">R</span>
+<span class="rk-tag" style="left:24%;top:55.6%">S</span>
+<span class="rk-tag" style="left:24%;top:80.39999999999999%">T</span>
+</div>
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Kofi<span class="rk-tag">S</span>
+</p>
+<ol>
+<li class="">Carmen</li>
+<li class="">Astrid</li>
+<li class="is-partner">Edda</li>
+<li class="">Farid</li>
+<li class="">Boris</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Milo<span class="rk-tag">R</span>
+</p>
+<ol>
+<li class="is-partner">Carmen</li>
+<li class="">Boris</li>
+<li class="">Edda</li>
+<li class="">Farid</li>
+<li class="">Astrid</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Noor<span class="rk-tag">T</span>
+</p>
+<ol>
+<li class="">Carmen</li>
+<li class="">Edda</li>
+<li class="">Astrid</li>
+<li class="is-partner">Farid</li>
+<li class="">Boris</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Priya<span class="rk-tag">P</span>
+</p>
+<ol>
+<li class="">Edda</li>
+<li class="is-partner">Astrid</li>
+<li class="">Farid</li>
+<li class="">Boris</li>
+<li class="">Carmen</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Remy<span class="rk-tag">Q</span>
+</p>
+<ol>
+<li class="is-partner">Boris</li>
+<li class="">Edda</li>
+<li class="">Carmen</li>
+<li class="">Astrid</li>
+<li class="">Farid</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > rankings #6 (game.matching|d4|fixture-0|answer) > rankings-6-sm 1`] = `
+"<div class="viz-rankings has-pairs" role="img" aria-label="Ranked lists, best first. Mentors. Astrid: Milo, then Priya, then Kofi, then Remy, then Noor; Boris: Remy, then Milo, then Priya, then Kofi, then Noor; Carmen: Remy, then Priya, then Milo, then Noor, then Kofi; Edda: Kofi, then Priya, then Milo, then Noor, then Remy; Farid: Milo, then Noor, then Remy, then Priya, then Kofi. Apprentices. Kofi: Carmen, then Astrid, then Edda, then Farid, then Boris; Milo: Carmen, then Boris, then Edda, then Farid, then Astrid; Noor: Carmen, then Edda, then Astrid, then Farid, then Boris; Priya: Edda, then Astrid, then Farid, then Boris, then Carmen; Remy: Boris, then Edda, then Carmen, then Astrid, then Farid. Pairs: Astrid with Priya, Boris with Remy, Carmen with Milo, Edda with Kofi, Farid with Noor.">
+<div class="rk-heads" aria-hidden="true">
+<p>Mentors</p>
+<p>Apprentices</p>
+</div>
+<div class="rk-body" aria-hidden="true">
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Astrid<span class="rk-tag">P</span>
+</p>
+<ol>
+<li class="">Milo</li>
+<li class="is-partner">Priya</li>
+<li class="">Kofi</li>
+<li class="">Remy</li>
+<li class="">Noor</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Boris<span class="rk-tag">Q</span>
+</p>
+<ol>
+<li class="is-partner">Remy</li>
+<li class="">Milo</li>
+<li class="">Priya</li>
+<li class="">Kofi</li>
+<li class="">Noor</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Carmen<span class="rk-tag">R</span>
+</p>
+<ol>
+<li class="">Remy</li>
+<li class="">Priya</li>
+<li class="is-partner">Milo</li>
+<li class="">Noor</li>
+<li class="">Kofi</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Edda<span class="rk-tag">S</span>
+</p>
+<ol>
+<li class="is-partner">Kofi</li>
+<li class="">Priya</li>
+<li class="">Milo</li>
+<li class="">Noor</li>
+<li class="">Remy</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Farid<span class="rk-tag">T</span>
+</p>
+<ol>
+<li class="">Milo</li>
+<li class="is-partner">Noor</li>
+<li class="">Remy</li>
+<li class="">Priya</li>
+<li class="">Kofi</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="rk-lines">
+<svg viewBox="0 0 100 500" preserveAspectRatio="none">
+<line x1="0" y1="50" x2="100" y2="350">
+</line>
+<line x1="0" y1="150" x2="100" y2="450">
+</line>
+<line x1="0" y1="250" x2="100" y2="150">
+</line>
+<line x1="0" y1="350" x2="100" y2="50">
+</line>
+<line x1="0" y1="450" x2="100" y2="250">
+</line>
+</svg>
+<span class="rk-tag" style="left:24%;top:24.4%">P</span>
+<span class="rk-tag" style="left:24%;top:44.39999999999999%">Q</span>
+<span class="rk-tag" style="left:76%;top:34.8%">R</span>
+<span class="rk-tag" style="left:24%;top:55.6%">S</span>
+<span class="rk-tag" style="left:24%;top:80.39999999999999%">T</span>
+</div>
+<div class="rk-side">
+<div>
+<div class="rk-card">
+<p class="rk-name">Kofi<span class="rk-tag">S</span>
+</p>
+<ol>
+<li class="">Carmen</li>
+<li class="">Astrid</li>
+<li class="is-partner">Edda</li>
+<li class="">Farid</li>
+<li class="">Boris</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Milo<span class="rk-tag">R</span>
+</p>
+<ol>
+<li class="is-partner">Carmen</li>
+<li class="">Boris</li>
+<li class="">Edda</li>
+<li class="">Farid</li>
+<li class="">Astrid</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Noor<span class="rk-tag">T</span>
+</p>
+<ol>
+<li class="">Carmen</li>
+<li class="">Edda</li>
+<li class="">Astrid</li>
+<li class="is-partner">Farid</li>
+<li class="">Boris</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Priya<span class="rk-tag">P</span>
+</p>
+<ol>
+<li class="">Edda</li>
+<li class="is-partner">Astrid</li>
+<li class="">Farid</li>
+<li class="">Boris</li>
+<li class="">Carmen</li>
+</ol>
+</div>
+</div>
+<div>
+<div class="rk-card">
+<p class="rk-name">Remy<span class="rk-tag">Q</span>
+</p>
+<ol>
+<li class="is-partner">Boris</li>
+<li class="">Edda</li>
+<li class="">Carmen</li>
+<li class="">Astrid</li>
+<li class="">Farid</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
 exports[`visual regression: every visual kind > roads #1 (game.traffic|d1|fixture-0) > roads-1-md 1`] = `
 "<svg viewBox="0 0 360 220" class="viz viz-md viz-roads" role="img" aria-label="One-way roads. Start to A: 1 per boat; A to Port: 6 min; Start to B: 4 min; B to Port: 1 per boat.">
 <g class="rd-road">

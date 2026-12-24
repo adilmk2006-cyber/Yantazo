@@ -1,5 +1,5 @@
 /** Screen-reader descriptions of the Games room pictures. */
-import type { BallotsVisual, DuelVisual, HatsVisual, GameTreeNodeV, GameTreeVisual, HeapsVisual, PayoffVisual, RoadsVisual } from '../types';
+import type { BallotsVisual, DuelVisual, HatsVisual, GameTreeNodeV, GameTreeVisual, HeapsVisual, PayoffVisual, RankingsVisual, RoadsVisual } from '../types';
 import { LETTERS, SKINS } from './nim';
 
 export function describeHeaps(v: HeapsVisual): string {
@@ -29,6 +29,12 @@ export function describeRoads(v: RoadsVisual): string {
     return `${mark}${v.nodes[r.a].label} to ${v.nodes[r.b].label}: ${r.label}${r.load ? `, ${r.load}` : ''}`;
   });
   return `One-way roads. ${one.join('; ')}.`;
+}
+
+export function describeRankings(v: RankingsVisual): string {
+  const side = (a: RankingsVisual['left'], b: RankingsVisual['left']) => `${a.title}. ${a.names.map((n, i) => `${n}: ${a.ranks[i].map((j) => b.names[j]).join(', then ')}`).join('; ')}.`;
+  const pairs = v.pairs ? ` Pairs: ${v.pairs.map((j, i) => `${v.left.names[i]} with ${v.right.names[j]}`).join(', ')}.` : '';
+  return `Ranked lists, best first. ${side(v.left, v.right)} ${side(v.right, v.left)}${pairs}`;
 }
 
 export function describePayoff(v: PayoffVisual): string {

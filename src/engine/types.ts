@@ -149,6 +149,7 @@ export interface PaperHole {
 export type Visual =
   | BallotsVisual
   | RoadsVisual
+  | RankingsVisual
   | { kind: 'figure'; figure: Figure }
   | {
       kind: 'cells';
@@ -256,6 +257,18 @@ export interface RoadsVisual {
   kind: 'roads';
   nodes: { x: number; y: number; label: string }[];
   roads: { a: number; b: number; label: string; state?: 'new' | 'closed'; load?: string }[];
+}
+
+/**
+ * Two sides that rank each other (10.3), as two columns of ranked lists.
+ * `pairs[i]` is the right-hand partner of the left side's number i; each pair
+ * is a line with a letter, and the letter is on both cards too.
+ */
+export interface RankingsVisual {
+  kind: 'rankings';
+  left: { title: string; names: string[]; ranks: number[][] };
+  right: { title: string; names: string[]; ranks: number[][] };
+  pairs?: number[];
 }
 
 /** Heaps of counters for take-away games (G1): one row per heap, labelled A, B, …; `taken` greys out counters just removed. */
