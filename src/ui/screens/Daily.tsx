@@ -11,7 +11,10 @@ import { DailyPips } from '../components/DailyPips';
 import type { PipState } from '../components/DailyPips';
 import { TierBadge } from '../components/TierBadge';
 import { useReducedMotion } from '../hooks';
-import { MAX_SECONDS } from '../../state/challenges';
+import type { PuzzleResult } from '../../state/challenges';
+import { MAX_SECONDS, toResult } from '../../state/challenges';
+import { dayOfDate, resultCard } from '../../state/shareCard';
+import { ShareResult } from '../components/ShareResult';
 import { refKey } from '../../state/stores';
 import type { Candidate } from '../components/ChallengeBuilder';
 import { ChallengeButton } from '../components/ChallengeBuilder';
@@ -83,21 +86,15 @@ export function DailyScreen() {
   }
 
   // results from before details were kept are looked up in the recent list, or left out
-  const candidates: Candidate[] = puzzles.flatMap((p, i) => {
-    const outcome = results[i];
+  const played: (PuzzleResult | null)[] = results.map((outcome, i) => {
+    const p = puzzles[i];
+    if (!p || !outcome) return null;
     const d = record?.detail?.[i];
-    const old = p && !d ? game.recent.find((r) => !r.replay && refKey(r.ref) === p.id) : undefined;
-    if (!p || !outcome || (!d && !old)) return [];
-    return [
-      {
-        ref: refs[i],
-        title: p.title,
-        category: p.category,
-        difficulty: p.difficulty,
-        result: { outcome, hints: d?.h ?? old!.hintsUsed, secs: Math.min(MAX_SECONDS, d?.t ?? Math.round(old!.timeMs / 1000)) },
-      },
-    ];
+    if (outcome === 'skipped') return { outcome, hints: 0, secs: 0 };
+    const old = d ? undefined : game.recent.find((r) => !r.replay && refKey(r.ref) === p.id);
+    return d ? { outcome, hints: d.h, secs: Math.min(MAX_SECONDS, d.t) } : old ? { ...toResult(old), outcome } : null;
   });
+  const candidates: Candidate[] = puzzles.flatMap((p, i) => (p && played[i] ? [{ ref: refs[i], title: p.title, category: p.category, difficulty: p.difficulty, result: played[i]! }] : []));
   const states: PipState[] = Array.from({ length: DAILY_SIZE }, (_, i) => (puzzles[i] === null ? 'retired' : (results[i] ?? 'open')));
   const solvedToday = results.filter((r) => r === 'correct').length;
   const playedToday = results.filter(Boolean).length;
@@ -163,7 +160,16 @@ export function DailyScreen() {
         )}
         {complete && (
           <div className="actions">
-            <ChallengeButton candidates={candidates} />
+            <ShareResult
+              card={resultCard(
+                'Daily',
+                dayOfDate(date),
+                played.map((r, i) => r ?? (results[i] ? { outcome: results[i]!, hints: 0, secs: 0 } : null)),
+                { total: countToday, streak: game.profile.daily.streak, timed: played.every((r, i) => r || !results[i]) },
+              )}
+              candidates={candidates}
+            />
+            <ChallengeButton candidates={candidates} className="btn btn-ghost" />
           </div>
         )}
         {!complete && firstOpen >= 0 && (

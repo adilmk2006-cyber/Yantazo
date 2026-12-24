@@ -38,6 +38,8 @@ import {
 import { useGame } from '../GameContext';
 import { PuzzlePlayer } from '../play/PuzzlePlayer';
 import { Icon } from '../components/Icon';
+import { ShareResult } from '../components/ShareResult';
+import { heistCard } from '../../state/shareCard';
 import { href, navigate } from '../router';
 
 const STATUS_TEXT: Record<StageStatus, string> = {
@@ -662,6 +664,7 @@ function Lock({ h }: { h: HeistRecord }) {
           {h.metaLog.length > 0 && !message && <p className="muted">Last attempt: {h.metaLog[h.metaLog.length - 1]}</p>}
           {h.sealed && <p>This vault has sealed itself. You can still try a practice heist, or come back next week.</p>}
         </div>
+        {h.sealed && <ShareHeist h={h} />}
       </section>
     </div>
   );
@@ -716,13 +719,21 @@ function Opened({ h }: { h: HeistRecord }) {
       {ach.length > 0 && (
         <p>Heist achievements so far: {ach.map((a) => ({ 'first-heist': 'First Heist', 'clean-job': 'Clean Job', 'crew-regular': 'Crew Regular', 'master-thief': 'Master Thief' })[a]).join(', ')}.</p>
       )}
-      <p>
+      <div className="actions">
         <a className="btn btn-primary" href={href('/heist')}>
           Back to the Vault Heist
         </a>
-      </p>
+        <ShareHeist h={h} />
+      </div>
     </div>
   );
+}
+
+/** Shares how the doors went: never with a challenge link, because the answers open the lock. */
+function ShareHeist({ h }: { h: HeistRecord }) {
+  const { heists } = useGame();
+  const run = h.practice || h.late || h.completedAt === null ? null : heistStreak(heists.weekly, h.id);
+  return <ShareResult card={heistCard(h, run)} />;
 }
 
 /* ---------------- routing ---------------- */

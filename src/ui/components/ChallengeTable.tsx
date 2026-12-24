@@ -4,13 +4,13 @@ import { CATEGORY_INFO, DIFFICULTY_NAMES } from '../../engine/types';
 import type { PuzzleResult } from '../../state/challenges';
 import { compareResults, totals } from '../../state/challenges';
 import type { Outcome } from '../../state/progress';
+import { clock } from '../../state/shareCard';
 import { refKey } from '../../state/stores';
 import { Icon } from './Icon';
 
 const WORD: Record<Outcome, string> = { correct: 'Solved', incorrect: 'Missed', revealed: 'Revealed', skipped: 'Skipped' };
 const ICON: Record<Outcome, string> = { correct: 'check', incorrect: 'cross', revealed: 'unlock', skipped: 'skip' };
 
-export const clock = (secs: number) => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
 const hintsText = (n: number) => `${n} hint${n === 1 ? '' : 's'}`;
 
 export function ResultText({ r }: { r: PuzzleResult | null }) {

@@ -18,7 +18,10 @@ import { loadConfig } from '../sessionConfig';
 import type { Section } from '../sessionConfig';
 import { Icon } from '../components/Icon';
 import { ChallengeButton } from '../components/ChallengeBuilder';
+import { ShareResult } from '../components/ShareResult';
 import { toResult } from '../../state/challenges';
+import { dayNumber } from '../../state/dates';
+import { resultCard } from '../../state/shareCard';
 import { href, navigate } from '../router';
 
 type Counts = Record<Outcome, number>;
@@ -156,6 +159,7 @@ export function EndlessSession({ section = 'endless' }: { section?: Section }) {
     });
     const streakNow = game.profile.streak.current;
     const total = Math.max(1, done);
+    const sent = played.map((x) => ({ ...x, result: toResult(x) }));
     return (
       <div className="screen narrow session-summary">
         <h1>Session complete</h1>
@@ -224,7 +228,12 @@ export function EndlessSession({ section = 'endless' }: { section?: Section }) {
               <Icon name="back" /> Review mistakes ({mistakes.length})
             </button>
           )}
-          <ChallengeButton candidates={played.map((x) => ({ ...x, result: toResult(x) }))} />
+          {done > 0 && (
+            <>
+              <ShareResult card={resultCard(section === 'wing' ? 'Curiosity Wing' : 'Endless', dayNumber(new Date(startedAt.current)), played.map(toResult))} candidates={sent} />
+              <ChallengeButton candidates={sent} className="btn btn-ghost" />
+            </>
+          )}
           <a className="btn btn-ghost" href={href(setupPath)}>
             Change settings
           </a>

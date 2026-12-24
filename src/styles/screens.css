@@ -1092,3 +1092,18 @@ input.copy-box {
   display: grid;
   flex: 1 1 auto;
 }
+
+/* ---------- share cards (Phase 9.5) ---------- */
+textarea.copy-box {
+  resize: vertical;
+  line-height: 1.6;
+}
+.share-picture {
+  margin: var(--space-3) 0;
+}
+.share-picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-2);
+}

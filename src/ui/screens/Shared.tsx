@@ -20,6 +20,9 @@ import { ChallengeBuilder, NicknameField, TRUST_NOTE } from '../components/Chall
 import { ChallengeTable, verdict } from '../components/ChallengeTable';
 import { Icon } from '../components/Icon';
 import { ShareLink } from '../components/ShareLink';
+import { ShareResult } from '../components/ShareResult';
+import { dayNumber } from '../../state/dates';
+import { resultCard } from '../../state/shareCard';
 import { TierBadge } from '../components/TierBadge';
 import { PuzzlePlayer } from '../play/PuzzlePlayer';
 import { EmptyState } from '../primitives';
@@ -192,9 +195,15 @@ function OpenChallenge({ link }: { link: ChallengeLink }) {
             <ShareLink path={reply} label="Link with your results" done="Your results were copied" />
           </section>
         )}
-        <a className="btn btn-ghost" href={href('/challenge')}>
-          All challenges
-        </a>
+        <div className="actions">
+          <ShareResult
+            card={resultCard('Friendly challenge', dayNumber(new Date(rec?.at ?? Date.now())), mine)}
+            candidates={link.refs.map((r, i) => ({ ref: r, title: puzzles[i]!.title, category: puzzles[i]!.category, difficulty: r.difficulty, result: mine[i]! }))}
+          />
+          <a className="btn btn-ghost" href={href('/challenge')}>
+            All challenges
+          </a>
+        </div>
       </div>
     );
   }
