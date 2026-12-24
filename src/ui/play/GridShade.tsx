@@ -9,6 +9,7 @@
  */
 import { useId, useMemo, useRef, useState } from 'react';
 import type { GridShadeInteraction, PlayerResponse } from '../../engine/types';
+import { gridMove, hit, useShortcutScope } from '../shortcuts';
 
 type Mark = 'on' | 'off' | null;
 
@@ -56,6 +57,7 @@ export function shadeCellLabel(i: number, cols: number, m: Mark): string {
 }
 
 export function GridShadeInput({ interaction: it, value, onChange, disabled, hintsEnabled = true }: GridShadeProps) {
+  useShortcutScope(...(disabled ? [] : (['grid-shade', 'grid'] as const)));
   const size = it.rows * it.cols;
   const cells: Mark[] = value?.type === 'grid-shade' && value.cells.length === size ? value.cells : new Array(size).fill(null);
   const [past, setPast] = useState<Mark[][]>([]);
@@ -115,36 +117,25 @@ export function GridShadeInput({ interaction: it, value, onChange, disabled, hin
     if (disabled) return;
     const at = refs.current.findIndex((el) => el === e.target);
     const cur = at >= 0 ? at : focus;
-    const r = Math.floor(cur / it.cols);
-    const c = cur % it.cols;
-    const mod = e.ctrlKey || e.metaKey;
-    let to: number | null = null;
-    if (e.key === 'ArrowUp') to = r > 0 ? cur - it.cols : cur;
-    else if (e.key === 'ArrowDown') to = r < it.rows - 1 ? cur + it.cols : cur;
-    else if (e.key === 'ArrowLeft') to = c > 0 ? cur - 1 : cur;
-    else if (e.key === 'ArrowRight') to = c < it.cols - 1 ? cur + 1 : cur;
-    else if (e.key === 'Home') to = mod ? 0 : r * it.cols;
-    else if (e.key === 'End') to = mod ? size - 1 : r * it.cols + it.cols - 1;
+    const to = gridMove(e, cur, it.rows, it.cols);
     if (to !== null) {
       e.preventDefault();
       move(to);
       return;
     }
-    const k = e.key.toLowerCase();
-    if (mod && (k === 'z' || k === 'y')) {
+    if (hit(e, 'grid.redo') || hit(e, 'grid.undo')) {
       e.preventDefault();
-      if (k === 'y' || e.shiftKey) redo();
+      if (hit(e, 'grid.redo')) redo();
       else undo();
       return;
     }
-    if (mod || e.altKey) return;
-    if (e.key === ' ' || k === 'f') {
+    if (hit(e, 'grid-shade.fill')) {
       e.preventDefault();
       toggle(cur, 'on');
-    } else if (k === 'x') {
+    } else if (hit(e, 'grid-shade.cross')) {
       e.preventDefault();
       toggle(cur, 'off');
-    } else if (e.key === 'Backspace' || e.key === 'Delete') {
+    } else if (hit(e, 'grid.clear')) {
       e.preventDefault();
       setCell(cur, null);
     }
@@ -204,7 +195,8 @@ export function GridShadeInput({ interaction: it, value, onChange, disabled, hin
   return (
     <div className="grid-shade">
       <p className="input-instruction" id={helpId}>
-        Each number is a run of filled {noun}s in that row or column, in order, with at least one gap between runs. Space fills, X crosses out, Backspace clears, arrows move; or tap and drag with the tool below. {filled} filled so far.
+        Each number is a run of filled {noun}s in that row or column, in order, with at least one gap between runs. Space fills, X crosses out, Backspace clears, arrows move; or tap and drag with the
+        tool below. {filled} filled so far.
       </p>
       <div className={`gs-scroll${zoom ? ' is-zoomed' : ''}`}>
         <div
@@ -223,20 +215,37 @@ export function GridShadeInput({ interaction: it, value, onChange, disabled, hin
           <div role="row" className="gs-row gs-head">
             <div role="columnheader" className="gs-corner" aria-label="Clues" />
             {it.colClues.map((clue, c) => (
-              <div role="columnheader" key={c} className={`gs-colclue${colState[c] ? ` is-${colState[c]}` : ''}`} aria-label={`Column ${c + 1} clue: ${spoken(clue)}${colState[c] === 'done' ? ', complete' : colState[c] === 'broken' ? ', breaks its clue' : ''}`}>
+              <div
+                role="columnheader"
+                key={c}
+                className={`gs-colclue${colState[c] ? ` is-${colState[c]}` : ''}`}
+                aria-label={`Column ${c + 1} clue: ${spoken(clue)}${colState[c] === 'done' ? ', complete' : colState[c] === 'broken' ? ', breaks its clue' : ''}`}
+              >
                 {(clue.length ? clue : [0]).map((n, k) => (
                   <span key={k} aria-hidden="true">
                     {n}
                   </span>
                 ))}
-                {colState[c] === 'broken' && <span className="gs-flag" aria-hidden="true">!</span>}
+                {colState[c] === 'broken' && (
+                  <span className="gs-flag" aria-hidden="true">
+                    !
+                  </span>
+                )}
               </div>
             ))}
           </div>
           {Array.from({ length: it.rows }, (_, r) => (
             <div role="row" className="gs-row" key={r}>
-              <div role="rowheader" className={`gs-rowclue${rowState[r] ? ` is-${rowState[r]}` : ''}`} aria-label={`Row ${r + 1} clue: ${spoken(it.rowClues[r])}${rowState[r] === 'done' ? ', complete' : rowState[r] === 'broken' ? ', breaks its clue' : ''}`}>
-                {rowState[r] === 'broken' && <span className="gs-flag" aria-hidden="true">!</span>}
+              <div
+                role="rowheader"
+                className={`gs-rowclue${rowState[r] ? ` is-${rowState[r]}` : ''}`}
+                aria-label={`Row ${r + 1} clue: ${spoken(it.rowClues[r])}${rowState[r] === 'done' ? ', complete' : rowState[r] === 'broken' ? ', breaks its clue' : ''}`}
+              >
+                {rowState[r] === 'broken' && (
+                  <span className="gs-flag" aria-hidden="true">
+                    !
+                  </span>
+                )}
                 <span aria-hidden="true">{clueText(it.rowClues[r])}</span>
               </div>
               {Array.from({ length: it.cols }, (_, c) => {

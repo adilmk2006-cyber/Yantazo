@@ -7,6 +7,7 @@
  */
 import { useEffect, useId, useRef, useState } from 'react';
 import { href } from '../router';
+import { hit } from '../shortcuts';
 import { Icon } from './Icon';
 
 export interface NavItem {
@@ -58,7 +59,7 @@ export function MenuButton({
       className={`menu ${className ?? ''}${open ? ' is-open' : ''}`}
       ref={wrap}
       onKeyDown={(e) => {
-        if (e.key === 'Escape' && open) {
+        if (hit(e, 'global.close') && open) {
           e.stopPropagation();
           setOpen(false);
           btn.current?.focus();

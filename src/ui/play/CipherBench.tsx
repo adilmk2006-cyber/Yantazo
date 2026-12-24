@@ -14,6 +14,7 @@ import { useId, useMemo, useRef, useState } from 'react';
 import type { CipherVisual, MappingInteraction, PlayerResponse } from '../../engine/types';
 import { symbolName } from '../../engine/codes/describe';
 import { CipherView, GlyphIcon } from '../render/CipherView';
+import { hit, useShortcutScope } from '../shortcuts';
 
 const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const ordinal = (n: number) => `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`;
@@ -48,7 +49,17 @@ export function CipherBench({ interaction: it, value, onChange, disabled }: Prop
       {it.acceptsText && (
         <div className="cb-plain">
           <label htmlFor={textId}>{bench.keyed ? 'Type the decoded message (or find the whole key above)' : 'Or type the whole message'}</label>
-          <input id={textId} type="text" className="text-input" value={text} placeholder={it.acceptsText.placeholder} autoComplete="off" spellCheck={false} disabled={disabled} onChange={(e) => emit(map, e.target.value)} />
+          <input
+            id={textId}
+            type="text"
+            className="text-input"
+            value={text}
+            placeholder={it.acceptsText.placeholder}
+            autoComplete="off"
+            spellCheck={false}
+            disabled={disabled}
+            onChange={(e) => emit(map, e.target.value)}
+          />
         </div>
       )}
     </div>
@@ -57,6 +68,7 @@ export function CipherBench({ interaction: it, value, onChange, disabled }: Prop
 
 /** Letter and glyph codes: the code text with an entry box under every symbol. */
 function LetterRows({ it, valueOf, onSet, disabled }: { it: MappingInteraction; valueOf(s: string): string | null; onSet(s: string, v: string | null): void; disabled: boolean }) {
+  useShortcutScope(...(disabled ? [] : (['cipher'] as const)));
   const bench = it.bench!;
   const given = it.given ?? {};
   const cells = useMemo(() => bench.words.flatMap((w, wi) => w.map((s, ci) => ({ s, wi, ci }))), [bench.words]);
@@ -119,26 +131,29 @@ function LetterRows({ it, valueOf, onSet, disabled }: { it: MappingInteraction; 
                   onFocus={() => setActive(idx)}
                   onChange={(e) => {
                     if (isGiven) return;
-                    const ch = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(-1);
+                    const ch = e.target.value
+                      .toUpperCase()
+                      .replace(/[^A-Z]/g, '')
+                      .slice(-1);
                     onSet(s, ch || null);
                     if (ch) focus(nextOpen(idx));
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                    if (hit(e, 'cipher.next')) {
                       e.preventDefault();
                       focus(idx + 1);
-                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    } else if (hit(e, 'cipher.previous')) {
                       e.preventDefault();
                       focus(idx - 1);
-                    } else if (e.key === 'Home') {
+                    } else if (hit(e, 'cipher.first')) {
                       e.preventDefault();
                       focus(0);
-                    } else if (e.key === 'End') {
+                    } else if (hit(e, 'cipher.last')) {
                       e.preventDefault();
                       focus(cells.length - 1);
-                    } else if ((e.key === 'Backspace' || e.key === 'Delete') && (isGiven || !v)) {
+                    } else if ((hit(e, 'cipher.back') || hit(e, 'cipher.delete')) && (isGiven || !v)) {
                       e.preventDefault();
-                      if (e.key === 'Backspace') focus(idx - 1);
+                      if (hit(e, 'cipher.back')) focus(idx - 1);
                     } else if (e.key.length === 1 && /[a-z]/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !isGiven) {
                       // replace rather than append, wherever the caret is
                       e.preventDefault();
@@ -195,7 +210,15 @@ function KeyRow({ it, map, onSet, disabled }: { it: MappingInteraction; map: Rec
             value={map[p] ?? ''}
             disabled={disabled}
             aria-label={`Key letter ${i + 1}`}
-            onChange={(e) => onSet(p, e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(-1) || null)}
+            onChange={(e) =>
+              onSet(
+                p,
+                e.target.value
+                  .toUpperCase()
+                  .replace(/[^A-Z]/g, '')
+                  .slice(-1) || null,
+              )
+            }
           />
         ))}
       </div>
@@ -236,6 +259,7 @@ function FreqChart({ words, glyphs }: { words: string[][]; glyphs: boolean }) {
 
 /** A Caesar wheel: plain letters outside, code letters inside, turned by the shift. */
 function ShiftDial({ start, disabled }: { start: number; disabled: boolean }) {
+  useShortcutScope(...(disabled ? [] : (['cipher-wheel'] as const)));
   const [shift, setShift] = useState(((start % 26) + 26) % 26);
   const capId = useId();
   const turn = (d: number) => setShift((s) => (s + d + 26) % 26);
@@ -260,13 +284,13 @@ function ShiftDial({ start, disabled }: { start: number; disabled: boolean }) {
         aria-valuetext={`Shift ${shift}: code ${code(0)} is plain A, code ${code(1)} is plain B, code ${code(2)} is plain C`}
         onKeyDown={(e) => {
           if (disabled) return;
-          if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          if (hit(e, 'cipher-wheel.forward')) {
             e.preventDefault();
             turn(1);
-          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          } else if (hit(e, 'cipher-wheel.back')) {
             e.preventDefault();
             turn(-1);
-          } else if (e.key === 'Home') {
+          } else if (hit(e, 'cipher-wheel.reset')) {
             e.preventDefault();
             setShift(0);
           }

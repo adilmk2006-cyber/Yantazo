@@ -14,6 +14,7 @@ import { clueRuns, gridConflicts, gridEntryVisual } from '../../engine/grids/ent
 import { blockText, describeEdges } from '../../engine/grids/describe';
 import { NumGridView, numGridLayout } from '../render/NumGrid';
 import { shapePath } from '../render/shapes';
+import { gridMove, hit, keyLabel, useShortcutScope } from '../shortcuts';
 
 type Cells = (string | null)[];
 type Notes = string[][];
@@ -73,19 +74,32 @@ function SymbolMark({ it, s, className }: { it: GridEntryInteraction; s: string;
 }
 
 export function GridEntryInput({ interaction: it, value, onChange, disabled, hintsEnabled = true }: GridEntryProps) {
+  useShortcutScope(...(disabled ? [] : (['grid-entry', 'grid'] as const)));
   const size = it.rows * it.cols;
   const cells: Cells = value?.type === 'grid-entry' && value.cells.length === size ? value.cells : it.givens;
   const [notes, setNotes] = useState<Notes>(() => Array.from({ length: size }, () => []));
   const [past, setPast] = useState<Snapshot[]>([]);
   const [future, setFuture] = useState<Snapshot[]>([]);
-  const [focus, setFocus] = useState(() => Math.max(0, it.givens.findIndex((g) => g === null)));
+  const [focus, setFocus] = useState(() =>
+    Math.max(
+      0,
+      it.givens.findIndex((g) => g === null),
+    ),
+  );
   const [notesMode, setNotesMode] = useState(false);
   const [showConflicts, setShowConflicts] = useState(hintsEnabled);
   const [said, setSaid] = useState('');
   const refs = useRef<(HTMLDivElement | null)[]>([]);
   const helpId = `ge-help-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
-  const structure = useMemo(() => gridEntryVisual(it, it.givens.map(() => null)), [it]);
+  const structure = useMemo(
+    () =>
+      gridEntryVisual(
+        it,
+        it.givens.map(() => null),
+      ),
+    [it],
+  );
   const blocked = useMemo(() => new Set((it.blocked ?? []).map((b) => b.cell)), [it]);
   const layout = numGridLayout(structure);
   const conflicts = useMemo(() => (showConflicts ? gridConflicts(it, cells) : new Set<number>()), [showConflicts, it, cells]);
@@ -169,39 +183,29 @@ export function GridEntryInput({ interaction: it, value, onChange, disabled, hin
     // the cell the key was pressed on (state can lag a focus change by a render)
     const at = refs.current.findIndex((el) => el === e.target);
     const cur = at >= 0 ? at : focus;
-    const r = Math.floor(cur / it.cols);
-    const c = cur % it.cols;
-    const mod = e.ctrlKey || e.metaKey;
-    let to: number | null = null;
-    if (e.key === 'ArrowUp') to = r > 0 ? cur - it.cols : cur;
-    else if (e.key === 'ArrowDown') to = r < it.rows - 1 ? cur + it.cols : cur;
-    else if (e.key === 'ArrowLeft') to = c > 0 ? cur - 1 : cur;
-    else if (e.key === 'ArrowRight') to = c < it.cols - 1 ? cur + 1 : cur;
-    else if (e.key === 'Home') to = mod ? 0 : r * it.cols;
-    else if (e.key === 'End') to = mod ? size - 1 : r * it.cols + it.cols - 1;
+    const to = gridMove(e, cur, it.rows, it.cols);
     if (to !== null) {
       e.preventDefault();
       move(to);
       return;
     }
-    const k = e.key.toLowerCase();
-    if (mod && (k === 'z' || k === 'y')) {
+    if (hit(e, 'grid.redo') || hit(e, 'grid.undo')) {
       e.preventDefault();
-      if (k === 'y' || e.shiftKey) redo();
+      if (hit(e, 'grid.redo')) redo();
       else undo();
       return;
     }
-    if (mod || e.altKey) return;
-    if (e.key === 'Backspace' || e.key === 'Delete') {
+    if (hit(e, 'grid.clear')) {
       e.preventDefault();
       clear(cur);
       return;
     }
-    const idx = it.keys.findIndex((x) => x.toLowerCase() === k);
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const idx = it.keys.findIndex((x) => x.toLowerCase() === e.key.toLowerCase());
     if (idx >= 0) {
       e.preventDefault();
       enter(cur, it.symbols[idx]);
-    } else if (k === 'n') {
+    } else if (hit(e, 'grid-entry.notes')) {
       e.preventDefault();
       toggleNotes();
     }
@@ -215,7 +219,8 @@ export function GridEntryInput({ interaction: it, value, onChange, disabled, hin
   return (
     <div className="grid-entry">
       <p className="input-instruction" id={helpId}>
-        Select a cell, then type a symbol or use the buttons. Arrow keys move, Backspace clears, N switches notes, Ctrl+Z undoes. {left === 0 ? 'Every cell is filled.' : `${left} cell${left === 1 ? '' : 's'} left.`}
+        Select a cell, then type a symbol or use the buttons. Arrow keys move, {keyLabel('grid.clear')} clears, {keyLabel('grid-entry.notes')} switches notes, {keyLabel('grid.undo')} undoes.{' '}
+        {left === 0 ? 'Every cell is filled.' : `${left} cell${left === 1 ? '' : 's'} left.`}
       </p>
       {it.edges && describeEdges(it.edges) && <p className="sr-only">{describeEdges(it.edges)}</p>}
       {/* about 90 px a cell at most, so small grids do not balloon */}
@@ -291,7 +296,11 @@ export function GridEntryInput({ interaction: it, value, onChange, disabled, hin
             aria-label={`${notesMode ? 'Note' : 'Enter'} ${it.symbolNames[k]}${it.keys[k] !== it.symbols[k] ? ` (key ${it.keys[k]})` : ''}`}
           >
             <SymbolMark it={it} s={s} />
-            {it.glyphs && <span className="ge-key-hint" aria-hidden="true">{it.keys[k]}</span>}
+            {it.glyphs && (
+              <span className="ge-key-hint" aria-hidden="true">
+                {it.keys[k]}
+              </span>
+            )}
           </button>
         ))}
         <button type="button" className="ge-key ge-erase" onClick={() => clear(focus)} disabled={disabled} aria-keyshortcuts="Backspace">

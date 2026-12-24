@@ -33,13 +33,18 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 6: done on improve/phase-6-redesign (from improve/phase-5b-heist) — the full visual redesign, 6a–6d, with a checkpoint after each (reports below). Nothing pushed or merged to main.
 - Phase 7: done on improve/phase-7-mysteries (from improve/phase-6-redesign; confirmed by the owner: "do everything one go", 2026-12-24) — verify-case, notebook, present evidence, floor plans, five new cases, new formats, and Checkpoint 7 (report below). Nothing pushed or merged to main.
 - Phase 8: done on improve/phase-8-release (from improve/phase-7-mysteries) — hardening, accessibility pass, README and the final report (below). Nothing pushed or merged to main.
-- Phase 9: in progress on improve/phase-9-features (from improve/phase-8-release) — player features: 9.1 done.
+- Phase 9: in progress on improve/phase-9-features (from improve/phase-8-release) — player features: 9.1, 9.2 done.
 - Phases 10–12: not started (new puzzles; show, sound and looks; optional extras).
 
 ## Baseline (Phase 9)
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
+- [done] 9.2 — keyboard shortcuts overlay (PENDING-92).
+  - `src/ui/shortcuts.ts` defines every shortcut once (id, part of the screen, keys, description). `?` opens a dialog with the shortcuts of the parts now on the page plus the global ones; there are links in the footer and in Settings → Accessibility.
+  - The number, shading and suspect grids, cipher boxes and wheel, letter sums, tabs, button groups, menus and dialogs now test keys with `hit(e, id)` from that list, and the three grids share one `gridMove`. No key changed.
+  - `?` does nothing in a text field, a list, a letter or digit box, with Ctrl/Alt/⌘ held, or on top of another dialog.
+  - Tests: 10 in `shortcuts.test.tsx`, including one that fails if any component compares `e.key` itself and one that fails if a listed shortcut is not used. Suite: 3012 passed, 2 skipped.
 - [done] 9.1 — back up and restore progress (437eac6).
   - `src/state/slices.ts` is the one list of saved keys, each with its empty value and sanitiser. `GameContext` loads, saves, resets and replaces from it, and the backup exports and imports from it; leaving a key out is a type error.
   - Export: `mindvault-backup-YYYY-MM-DD.json` with format marker, schema, app version, date, every saved value and a `hashString` checksum over JSON with sorted keys. Import: size, format and schema checks → checksum warning → sanitisers → preview beside the current progress → optional safety copy → confirmation → storage and memory replaced together.

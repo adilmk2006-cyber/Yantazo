@@ -12,6 +12,7 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import type { GridShadeInteraction, PlayerResponse } from '../../engine/types';
 import { neighboursOf } from '../../engine/grids/suspects';
+import { gridMove, hit, keyLabel, useShortcutScope } from '../shortcuts';
 
 type Mark = 'on' | 'off' | null;
 
@@ -31,6 +32,7 @@ export function suspectCardLabel(it: GridShadeInteraction, cells: readonly Mark[
 }
 
 export function SuspectGridInput({ interaction: it, value, onChange, disabled }: SuspectGridProps) {
+  useShortcutScope(...(disabled ? [] : (['suspect-grid', 'grid'] as const)));
   const n = it.rows * it.cols;
   const people = it.people!;
   const fixed = useMemo(() => it.fixed ?? new Array<Mark>(n).fill(null), [it.fixed, n]);
@@ -95,39 +97,28 @@ export function SuspectGridInput({ interaction: it, value, onChange, disabled }:
     if (disabled) return;
     const at = refs.current.findIndex((el) => el === e.target);
     const cur = at >= 0 ? at : focus;
-    const r = Math.floor(cur / it.cols);
-    const c = cur % it.cols;
-    const mod = e.ctrlKey || e.metaKey;
-    let to: number | null = null;
-    if (e.key === 'ArrowUp') to = r > 0 ? cur - it.cols : cur;
-    else if (e.key === 'ArrowDown') to = r < it.rows - 1 ? cur + it.cols : cur;
-    else if (e.key === 'ArrowLeft') to = c > 0 ? cur - 1 : cur;
-    else if (e.key === 'ArrowRight') to = c < it.cols - 1 ? cur + 1 : cur;
-    else if (e.key === 'Home') to = mod ? 0 : r * it.cols;
-    else if (e.key === 'End') to = mod ? n - 1 : r * it.cols + it.cols - 1;
+    const to = gridMove(e, cur, it.rows, it.cols);
     if (to !== null) {
       e.preventDefault();
       move(to);
       return;
     }
-    const k = e.key.toLowerCase();
-    if (mod && (k === 'z' || k === 'y')) {
+    if (hit(e, 'grid.redo') || hit(e, 'grid.undo')) {
       e.preventDefault();
-      if (k === 'y' || e.shiftKey) redo();
+      if (hit(e, 'grid.redo')) redo();
       else undo();
       return;
     }
-    if (mod || e.altKey) return;
-    if (k === 'c') {
+    if (hit(e, 'suspect-grid.criminal')) {
       e.preventDefault();
       toggle(cur, 'on');
-    } else if (k === 'i') {
+    } else if (hit(e, 'suspect-grid.innocent')) {
       e.preventDefault();
       toggle(cur, 'off');
-    } else if (e.key === ' ') {
+    } else if (hit(e, 'suspect-grid.tool')) {
       e.preventDefault();
       toggle(cur, tool);
-    } else if (e.key === 'Backspace' || e.key === 'Delete') {
+    } else if (hit(e, 'grid.clear')) {
       e.preventDefault();
       set(cur, null);
     }
@@ -136,8 +127,8 @@ export function SuspectGridInput({ interaction: it, value, onChange, disabled }:
   return (
     <div className="suspect-grid">
       <p className="input-instruction" id={helpId}>
-        Select a person, then press C for criminal or I for innocent — or tap with the tool chosen below. Arrow keys move, Backspace clears. {crims} criminal{crims === 1 ? '' : 's'}, {inn} innocent,{' '}
-        {left} not marked.
+        Select a person, then press {keyLabel('suspect-grid.criminal')} for criminal or {keyLabel('suspect-grid.innocent')} for innocent — or tap with the tool chosen below. Arrow keys move,{' '}
+        {keyLabel('grid.clear')} clears. {crims} criminal{crims === 1 ? '' : 's'}, {inn} innocent, {left} not marked.
       </p>
       <div className="sg-layout">
         <div className="sg-main">

@@ -5,6 +5,7 @@
  */
 import { useId } from 'react';
 import type { CubeSymbol, Glyph, ShapeKind } from '../../engine/types';
+import { hit } from '../shortcuts';
 
 const poly = (pts: [number, number][]) => `M${pts.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join('L')}Z`;
 
@@ -27,23 +28,87 @@ function star(points: number, outer: number, inner: number): [number, number][] 
 
 const PATHS: Record<ShapeKind, string> = {
   circle: 'M0,-0.9A0.9,0.9 0 1 1 0,0.9A0.9,0.9 0 1 1 0,-0.9Z',
-  square: poly([[-0.72, -0.72], [0.72, -0.72], [0.72, 0.72], [-0.72, 0.72]]),
+  square: poly([
+    [-0.72, -0.72],
+    [0.72, -0.72],
+    [0.72, 0.72],
+    [-0.72, 0.72],
+  ]),
   triangle: poly(regular(3, 1)),
-  diamond: poly([[0, -1], [0.62, 0], [0, 1], [-0.62, 0]]),
+  diamond: poly([
+    [0, -1],
+    [0.62, 0],
+    [0, 1],
+    [-0.62, 0],
+  ]),
   pentagon: poly(regular(5, 0.95)),
   hexagon: poly(regular(6, 0.92, 0)),
   star: poly(star(5, 1, 0.45)),
-  cross: poly([[-0.3, -0.92], [0.3, -0.92], [0.3, -0.3], [0.92, -0.3], [0.92, 0.3], [0.3, 0.3], [0.3, 0.92], [-0.3, 0.92], [-0.3, 0.3], [-0.92, 0.3], [-0.92, -0.3], [-0.3, -0.3]]),
+  cross: poly([
+    [-0.3, -0.92],
+    [0.3, -0.92],
+    [0.3, -0.3],
+    [0.92, -0.3],
+    [0.92, 0.3],
+    [0.3, 0.3],
+    [0.3, 0.92],
+    [-0.3, 0.92],
+    [-0.3, 0.3],
+    [-0.92, 0.3],
+    [-0.92, -0.3],
+    [-0.3, -0.3],
+  ]),
   heart: 'M0,0.85C-0.95,0.15 -0.95,-0.75 -0.42,-0.75C-0.15,-0.75 0,-0.5 0,-0.35C0,-0.5 0.15,-0.75 0.42,-0.75C0.95,-0.75 0.95,0.15 0,0.85Z',
-  arrow: poly([[0, -1], [0.62, -0.12], [0.22, -0.12], [0.22, 0.95], [-0.22, 0.95], [-0.22, -0.12], [-0.62, -0.12]]),
+  arrow: poly([
+    [0, -1],
+    [0.62, -0.12],
+    [0.22, -0.12],
+    [0.22, 0.95],
+    [-0.22, 0.95],
+    [-0.22, -0.12],
+    [-0.62, -0.12],
+  ]),
   semicircle: 'M-0.92,0.38A0.92,0.92 0 0 1 0.92,0.38Z',
   drop: 'M0,-1C0.3,-0.45 0.72,-0.05 0.72,0.3C0.72,0.72 0.38,0.95 0,0.95C-0.38,0.95 -0.72,0.72 -0.72,0.3C-0.72,-0.05 -0.3,-0.45 0,-1Z',
-  lshape: poly([[-0.62, -0.95], [-0.15, -0.95], [-0.15, 0.45], [0.7, 0.45], [0.7, 0.92], [-0.62, 0.92]]),
-  flag: poly([[-0.6, -0.95], [0.78, -0.55], [-0.38, -0.12], [-0.38, 0.95], [-0.6, 0.95]]),
+  lshape: poly([
+    [-0.62, -0.95],
+    [-0.15, -0.95],
+    [-0.15, 0.45],
+    [0.7, 0.45],
+    [0.7, 0.92],
+    [-0.62, 0.92],
+  ]),
+  flag: poly([
+    [-0.6, -0.95],
+    [0.78, -0.55],
+    [-0.38, -0.12],
+    [-0.38, 0.95],
+    [-0.6, 0.95],
+  ]),
   ring: 'M0,-0.9A0.9,0.9 0 1 1 0,0.9A0.9,0.9 0 1 1 0,-0.9ZM0,-0.48A0.48,0.48 0 1 0 0,0.48A0.48,0.48 0 1 0 0,-0.48Z',
-  xmark: poly([[-0.85, -0.55], [-0.55, -0.85], [0, -0.3], [0.55, -0.85], [0.85, -0.55], [0.3, 0], [0.85, 0.55], [0.55, 0.85], [0, 0.3], [-0.55, 0.85], [-0.85, 0.55], [-0.3, 0]]),
+  xmark: poly([
+    [-0.85, -0.55],
+    [-0.55, -0.85],
+    [0, -0.3],
+    [0.55, -0.85],
+    [0.85, -0.55],
+    [0.3, 0],
+    [0.85, 0.55],
+    [0.55, 0.85],
+    [0, 0.3],
+    [-0.55, 0.85],
+    [-0.85, 0.55],
+    [-0.3, 0],
+  ]),
   star4: poly(star(4, 1, 0.36)),
-  dots4: [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]].map(([x, y]) => `M${x},${y - 0.3}A0.3,0.3 0 1 1 ${x},${y + 0.3}A0.3,0.3 0 1 1 ${x},${y - 0.3}Z`).join(''),
+  dots4: [
+    [-0.45, -0.45],
+    [0.45, -0.45],
+    [-0.45, 0.45],
+    [0.45, 0.45],
+  ]
+    .map(([x, y]) => `M${x},${y - 0.3}A0.3,0.3 0 1 1 ${x},${y + 0.3}A0.3,0.3 0 1 1 ${x},${y - 0.3}Z`)
+    .join(''),
 };
 
 export function shapePath(kind: ShapeKind): string {
@@ -107,7 +172,7 @@ export function GlyphShape({ g, defsId, onClick, selected, label }: { g: Glyph; 
       onKeyDown={
         interactive
           ? (e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
+              if (hit(e, 'global.press')) {
                 e.preventDefault();
                 onClick?.();
               }
@@ -123,7 +188,16 @@ export function GlyphShape({ g, defsId, onClick, selected, label }: { g: Glyph; 
           </pattern>
         </defs>
       )}
-      <path d={PATHS[g.shape]} transform={transform} fill={ownStripes ? `url(#${localId})` : shadeFill(defsId, g.shade)} fillRule="evenodd" stroke={stroke} strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <path
+        d={PATHS[g.shape]}
+        transform={transform}
+        fill={ownStripes ? `url(#${localId})` : shadeFill(defsId, g.shade)}
+        fillRule="evenodd"
+        stroke={stroke}
+        strokeWidth={2}
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
       {(g.highlight || selected) && <circle cx={g.x} cy={g.y} r={g.r + 4.5} className={selected ? 'glyph-selected-ring' : 'glyph-highlight'} />}
     </g>
   );

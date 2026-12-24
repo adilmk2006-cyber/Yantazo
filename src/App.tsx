@@ -15,6 +15,8 @@ import { ReplayScreen } from './ui/screens/Replay';
 import { SettingsScreen } from './ui/screens/Settings';
 import { openWingRooms } from './ui/sessionConfig';
 import { TabBar, TopNav } from './ui/components/Navigation';
+import { ShortcutsDialog } from './ui/components/ShortcutsDialog';
+import { setShortcutsOpen } from './ui/shortcuts';
 import type { NavItem } from './ui/components/Navigation';
 import { NARROW, useMediaQuery } from './ui/hooks';
 
@@ -148,7 +150,11 @@ function Shell() {
       {narrow && <div className="tabbar-spacer" aria-hidden="true" />}
       <footer className="footer">
         <p>MINDVAULT generates every endless puzzle locally from verified rule systems. Statistics are for practice and fun — they are not an IQ score or a validated measure of intelligence.</p>
+        <button type="button" className="link-btn" onClick={() => setShortcutsOpen(true)}>
+          Keyboard shortcuts
+        </button>
       </footer>
+      <ShortcutsDialog />
     </>
   );
 }

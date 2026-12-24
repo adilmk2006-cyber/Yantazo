@@ -1,5 +1,6 @@
 /** Renders every Visual kind as accessible inline SVG (no external images). */
 import { useId } from 'react';
+import { hit } from '../shortcuts';
 import type { CubeSymbol, Figure, Visual } from '../../engine/types';
 import { describeLetterCube, describeLetterNet } from '../../engine/spatial/cubeplus';
 import { DIGIT_SEGMENTS } from '../../engine/generators/riddle/matchsticks';
@@ -37,7 +38,9 @@ function useSvgId() {
 }
 
 export function describeFigure(f: Figure): string {
-  const lines = f.lines?.length ? `${f.lines.length} straight line${f.lines.length === 1 ? '' : 's'}: ${f.lines.map((l) => `from (${Math.round(l.x1)}, ${Math.round(l.y1)}) to (${Math.round(l.x2)}, ${Math.round(l.y2)})`).join(', ')}` : '';
+  const lines = f.lines?.length
+    ? `${f.lines.length} straight line${f.lines.length === 1 ? '' : 's'}: ${f.lines.map((l) => `from (${Math.round(l.x1)}, ${Math.round(l.y1)}) to (${Math.round(l.x2)}, ${Math.round(l.y2)})`).join(', ')}`
+    : '';
   if (!f.glyphs.length) return lines || 'empty panel';
   const glyphs = f.glyphs.map((g) => describeGlyph(g, { orientation: true })).join(', ');
   return lines ? `${glyphs}; ${lines}` : glyphs;
@@ -160,7 +163,17 @@ function PaperView({ v, size }: { v: Extract<Visual, { kind: 'paper' }>; size: V
 function SymbolInBox({ s, letter, rot }: { s: CubeSymbol; letter?: string; rot?: number }) {
   if (letter)
     return (
-      <text x="0.5" y="0.5" transform={`rotate(${90 * (rot ?? 0)} 0.5 0.5)`} textAnchor="middle" dominantBaseline="central" fontSize="0.62" className="cube-letter" data-letter={letter} data-rot={rot ?? 0}>
+      <text
+        x="0.5"
+        y="0.5"
+        transform={`rotate(${90 * (rot ?? 0)} 0.5 0.5)`}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize="0.62"
+        className="cube-letter"
+        data-letter={letter}
+        data-rot={rot ?? 0}
+      >
         {letter}
       </text>
     );
@@ -259,7 +272,12 @@ const SEG_GEOM: Record<string, [number, number, number, number]> = {
 function MatchView({ v, size }: { v: Extract<Visual, { kind: 'matchsticks' }>; size: VisualSize }) {
   const cw = 34;
   return (
-    <svg viewBox={`-4 -4 ${v.text.length * cw + 4} 62`} className={`viz-match viz-match-${size}`} role="img" aria-label={`Matchstick equation ${v.text.replace('-', ' minus ').replace('+', ' plus ').replace('=', ' equals ')}`}>
+    <svg
+      viewBox={`-4 -4 ${v.text.length * cw + 4} 62`}
+      className={`viz-match viz-match-${size}`}
+      role="img"
+      aria-label={`Matchstick equation ${v.text.replace('-', ' minus ').replace('+', ' plus ').replace('=', ' equals ')}`}
+    >
       {v.text.split('').map((ch, i) => {
         const x0 = i * cw;
         if (ch === '=')
@@ -303,10 +321,18 @@ function NumTriangle({ v, size }: { v: Extract<Visual, { kind: 'num-triangle' }>
   return (
     <svg viewBox="0 0 100 92" className={`viz viz-${size}`} role="img" aria-label={`Triangle with corners ${v.corners.join(', ')} and centre ${v.center}`}>
       <polygon points="50,8 92,84 8,84" className="tri" />
-      <text x="50" y="22" textAnchor="middle" className="tri-num">{v.corners[0]}</text>
-      <text x="18" y="79" textAnchor="middle" className="tri-num">{v.corners[1]}</text>
-      <text x="82" y="79" textAnchor="middle" className="tri-num">{v.corners[2]}</text>
-      <text x="50" y="62" textAnchor="middle" className={`tri-center${v.center === '?' ? ' is-q' : ''}`}>{v.center}</text>
+      <text x="50" y="22" textAnchor="middle" className="tri-num">
+        {v.corners[0]}
+      </text>
+      <text x="18" y="79" textAnchor="middle" className="tri-num">
+        {v.corners[1]}
+      </text>
+      <text x="82" y="79" textAnchor="middle" className="tri-num">
+        {v.corners[2]}
+      </text>
+      <text x="50" y="62" textAnchor="middle" className={`tri-center${v.center === '?' ? ' is-q' : ''}`}>
+        {v.center}
+      </text>
     </svg>
   );
 }
@@ -355,7 +381,7 @@ export function PathGrid({ v, size, onCell, selected }: { v: Extract<Visual, { k
             onKeyDown={
               onCell && !isBlocked
                 ? (e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
+                    if (hit(e, 'global.press')) {
                       e.preventDefault();
                       onCell(i);
                     }

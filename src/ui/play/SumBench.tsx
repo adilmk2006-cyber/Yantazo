@@ -17,6 +17,7 @@ import type { MappingInteraction, PlayerResponse } from '../../engine/types';
 import type { Sum } from '../../engine/codes/cryptarithm';
 import { columnStatus, leadingOf, placeName } from '../../engine/codes/cryptarithm';
 import { SumView } from '../render/SumView';
+import { hit, useShortcutScope } from '../shortcuts';
 
 interface Props {
   interaction: MappingInteraction;
@@ -29,6 +30,7 @@ interface Props {
 const listAnd = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 
 export function SumBench({ interaction: it, value, onChange, disabled, hintsEnabled }: Props) {
+  useShortcutScope(...(disabled ? [] : (['sum-bench'] as const)));
   const sum = it.sum! as Sum;
   const given = useMemo(() => it.given ?? {}, [it.given]);
   const map: Record<string, string | null> = value?.type === 'mapping' ? value.map : {};
@@ -64,15 +66,16 @@ export function SumBench({ interaction: it, value, onChange, disabled, hintsEnab
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, i: number) => {
     const L = it.from[i];
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') {
+    const to = hit(e, 'sum-bench.previous') ? i - 1 : hit(e, 'sum-bench.next') ? i + 1 : hit(e, 'sum-bench.first') ? 0 : hit(e, 'sum-bench.last') ? it.from.length - 1 : null;
+    if (to !== null) {
       e.preventDefault();
-      focusAt(e.key === 'ArrowLeft' ? i - 1 : e.key === 'ArrowRight' ? i + 1 : e.key === 'Home' ? 0 : it.from.length - 1);
+      focusAt(to);
       return;
     }
-    if (e.key === 'Backspace' || e.key === 'Delete') {
+    if (hit(e, 'sum-bench.back') || hit(e, 'sum-bench.delete')) {
       e.preventDefault();
       if (valueOf(L) !== null && !(L in given)) set(L, null);
-      else if (e.key === 'Backspace') focusAt(i - 1);
+      else if (hit(e, 'sum-bench.back')) focusAt(i - 1);
       return;
     }
     if (/^[0-9]$/.test(e.key)) {

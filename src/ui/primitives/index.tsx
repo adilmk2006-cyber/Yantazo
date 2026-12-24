@@ -12,6 +12,7 @@ import type { ButtonHTMLAttributes, KeyboardEvent, ReactElement, ReactNode } fro
 import { Icon } from '../components/Icon';
 import type { Category } from '../../engine/types';
 import { CATEGORY_INFO } from '../../engine/types';
+import { hit, useShortcutScope } from '../shortcuts';
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
@@ -29,7 +30,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;
 }
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ variant = 'secondary', size = 'md', icon, loading = false, disabled, className, type = 'button', children, ...rest }, ref) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { variant = 'secondary', size = 'md', icon, loading = false, disabled, className, type = 'button', children, ...rest },
+  ref,
+) {
   return (
     <button ref={ref} type={type} className={cx('ui-btn', `ui-btn-${variant}`, size === 'lg' && 'ui-btn-lg', className)} disabled={disabled || loading} aria-busy={loading || undefined} {...rest}>
       {loading ? <span className="ui-spinner" aria-hidden="true" /> : icon ? <Icon name={icon} /> : null}
@@ -123,13 +127,11 @@ export function Chip({ category, children, selected, onToggle }: { category?: Ca
 /* ------------------------------------------------------------------ */
 
 /** Arrow/Home/End navigation for a row of items; returns the new index or null. */
-function rovingIndex(e: KeyboardEvent, index: number, count: number, vertical = false): number | null {
-  const prev = vertical ? 'ArrowUp' : 'ArrowLeft';
-  const next = vertical ? 'ArrowDown' : 'ArrowRight';
-  if (e.key === next) return (index + 1) % count;
-  if (e.key === prev) return (index - 1 + count) % count;
-  if (e.key === 'Home') return 0;
-  if (e.key === 'End') return count - 1;
+function rovingIndex(e: KeyboardEvent, index: number, count: number): number | null {
+  if (hit(e, 'options.next')) return (index + 1) % count;
+  if (hit(e, 'options.previous')) return (index - 1 + count) % count;
+  if (hit(e, 'options.first')) return 0;
+  if (hit(e, 'options.last')) return count - 1;
   return null;
 }
 
@@ -145,6 +147,7 @@ export interface TabItem {
 
 /** Accessible tablist: one Tab stop, arrows/Home/End move and activate. Pair with <TabPanel>. */
 export function Tabs({ label, tabs, active, onChange, idPrefix }: { label: string; tabs: TabItem[]; active: string; onChange(id: string): void; idPrefix: string }) {
+  useShortcutScope('options');
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   return (
     <div className="ui-tabs" role="tablist" aria-label={label}>
@@ -235,6 +238,7 @@ export interface SegmentOption<T extends string | number | null> {
 
 /** Single choice from a few options: a radio group with one Tab stop and arrow-key movement. */
 export function SegmentedControl<T extends string | number | null>({ label, options, value, onChange }: { label: string; options: SegmentOption<T>[]; value: T; onChange(v: T): void }) {
+  useShortcutScope('options');
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const current = Math.max(
     0,
@@ -299,7 +303,7 @@ export function Dialog({ open, title, onClose, children, actions, describedBy }:
 
   const onKeyDown = useCallback(
     (e: KeyboardEvent<HTMLDivElement>) => {
-      if (e.key === 'Escape') {
+      if (hit(e, 'global.close')) {
         e.preventDefault();
         onClose();
         return;
@@ -422,7 +426,7 @@ export function Tooltip({ content, children }: { content: ReactNode; children: R
         onMouseLeave: chain('onMouseLeave', () => setOpen(false)),
         onKeyDown: (e: KeyboardEvent) => {
           (child.props.onKeyDown as ((e: KeyboardEvent) => void) | undefined)?.(e);
-          if (e.key === 'Escape') setOpen(false);
+          if (hit(e, 'global.close')) setOpen(false);
         },
       })}
       {open && (

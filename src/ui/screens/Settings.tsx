@@ -9,6 +9,7 @@ import { usageBytes } from '../../state/storage';
 import { useGame } from '../GameContext';
 import { Dialog, SegmentedControl, Toggle } from '../primitives';
 import { Icon } from '../components/Icon';
+import { keyLabel, setShortcutsOpen } from '../shortcuts';
 import { BackupPanel } from '../components/BackupPanel';
 
 export function SettingsScreen() {
@@ -69,6 +70,15 @@ export function SettingsScreen() {
           <input type="range" min={0.5} max={3} step={0.25} value={s.exposureMultiplier} onChange={(e) => game.setSettings({ exposureMultiplier: Number(e.target.value) })} />
           <span className="field-help">Longer exposure makes memory puzzles easier. Observation results are always tracked separately from logic and reasoning.</span>
         </label>
+        <div className="danger-row">
+          <div>
+            <strong>Keyboard shortcuts</strong>
+            <span className="muted small">Everything can be played from the keyboard. Press {keyLabel('global.help')} on any page to see the keys that work there.</span>
+          </div>
+          <button type="button" className="btn btn-secondary" onClick={() => setShortcutsOpen(true)}>
+            Show shortcuts
+          </button>
+        </div>
       </section>
 
       <section className="panel settings-group" aria-labelledby="set-play">
