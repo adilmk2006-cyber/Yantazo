@@ -9,10 +9,24 @@ import type { GeneratorDef } from '../../generator';
 import { buildChoices } from '../../generator';
 import type { InvestigationQuestion, Puzzle } from '../../types';
 import type { LateralCase } from '../../content/lateral';
-import { GENERIC_QUESTIONS, LATERAL_CASES, MECHANISM_NAMES, generationsCase, genericAnswer, leapDayCase } from '../../content/lateral';
+import { GENERIC_QUESTIONS, LATERAL_CASES, MECHANISM_NAMES, bceCase, generationsCase, genericAnswer, leapDayCase, timezoneCase } from '../../content/lateral';
+import type { Rng } from '../../rng';
 import { reject } from '../../util';
+import { variant, wording } from '../../wording';
 
 type Framing = 'choose' | 'investigate' | 'open';
+
+/** Parametric families: each builds a fresh case from random parameters. */
+const FAMILIES: { id: string; minTier: number; make: (rng: Rng) => LateralCase }[] = [
+  { id: 'generations', minTier: 1, make: generationsCase },
+  { id: 'leap-day', minTier: 2, make: leapDayCase },
+  { id: 'time-zones', minTier: 2, make: timezoneCase },
+  { id: 'bce', minTier: 3, make: bceCase },
+];
+const familiesFor = (d: number) => FAMILIES.filter((f) => f.minTier <= d);
+const authoredFor = (d: number) => LATERAL_CASES.filter((x) => x.level <= d + 1 && x.level >= d - 1);
+/** Each family takes two cards in a tier's deck, so it turns up about as often as two authored cases. */
+const FAMILY_CARDS = 2;
 
 interface LateralHidden {
   caseId: string;
@@ -29,29 +43,55 @@ function questionsFor(c: LateralCase, rng: { shuffle<T>(x: readonly T[]): T[]; s
 export const lateralThinking: GeneratorDef = {
   id: 'lateral.scenario',
   category: 'lateral',
-  version: 1,
+  // v2: 51 authored cases (28 added in E9) and four parametric families (time zones and BCE dates added), dealt from a deck; varied wording.
+  version: 2,
   family: 'Lateral thinking',
   description: 'Strange situations with a hidden but fully consistent explanation.',
   weight: 1,
   candidates: 6,
-  generate({ rng, difficulty }) {
-    const roll = rng.next();
+  // Dealt from a shuffled deck per tier: every authored case, plus two cards per parametric family.
+  deck: { pool: 'lateral.scenario', version: 1, size: (d) => authoredFor(d).length + FAMILY_CARDS * familiesFor(d).length },
+  generate({ rng, difficulty, deck }) {
+    const w = wording(rng);
+    const pool = authoredFor(difficulty);
+    const fams = familiesFor(difficulty);
+    if (!pool.length) reject('no case for this tier');
     let c: LateralCase;
-    if (roll < 0.12 && difficulty >= 2) c = leapDayCase(rng);
-    else if (roll < 0.24) c = generationsCase(rng);
-    else {
-      const pool = LATERAL_CASES.filter((x) => x.level <= difficulty + 1 && x.level >= difficulty - 1);
-      if (!pool.length) reject('no case for this tier');
-      c = rng.pick(pool);
+    if (deck !== undefined) {
+      if (deck >= pool.length + FAMILY_CARDS * fams.length) reject('deck index out of range');
+      c = deck < pool.length ? pool[deck] : fams[(deck - pool.length) % fams.length].make(rng);
+    } else {
+      const roll = rng.next();
+      const share = (FAMILY_CARDS * fams.length) / (pool.length + FAMILY_CARDS * fams.length);
+      c = roll < share ? rng.pick(fams).make(rng) : rng.pick(pool);
     }
-    const framings: Framing[] = difficulty === 1 ? ['choose', 'choose', 'investigate'] : difficulty === 2 ? ['choose', 'investigate', 'investigate'] : difficulty === 3 ? ['investigate', 'investigate', 'open'] : ['investigate', 'open'];
+    const framings: Framing[] =
+      difficulty === 1
+        ? ['choose', 'choose', 'investigate']
+        : difficulty === 2
+          ? ['choose', 'investigate', 'investigate']
+          : difficulty === 3
+            ? ['investigate', 'investigate', 'open']
+            : ['investigate', 'open'];
     const framing = rng.pick(framings);
-    const keyFacts = c.facts.filter(([, a]) => a !== 'irrelevant').slice(0, 3).map(([q, a, note]) => `${q} — ${a.toUpperCase()}${note ? ` (${note})` : ''}`);
+    const keyFacts = c.facts
+      .filter(([, a]) => a !== 'irrelevant')
+      .slice(0, 3)
+      .map(([q, a, note]) => `${q} — ${a.toUpperCase()}${note ? ` (${note})` : ''}`);
     const common = {
-      title: framing === 'investigate' ? 'Investigate the mystery' : framing === 'open' ? 'Explain the situation' : 'Lateral thinking',
+      title:
+        framing === 'investigate'
+          ? variant(w, ['Investigate the mystery', 'Ask the right questions', 'Get to the bottom of it'])
+          : framing === 'open'
+            ? variant(w, ['Explain the situation', 'What really happened?', 'Make sense of it'])
+            : variant(w, ['Lateral thinking', 'A strange situation', 'Think sideways']),
       hints: c.hints,
       metrics: { rules: c.keyPoints.length, steps: c.level + (framing === 'open' ? 1 : 0), choices: framing === 'open' ? undefined : 4 },
-      fingerprint: { structure: `lateral|${c.mechanism}|${framing}`, features: [`mechanism:${c.mechanism}`, `framing:${framing}`, `case:${c.id.replace(/-\d+.*$/, '')}`], detail: `${c.id}|${framing}` },
+      fingerprint: {
+        structure: `lateral|${c.mechanism}|${framing}`,
+        features: [`mechanism:${c.mechanism}`, `framing:${framing}`, `case:${c.id.replace(/-\d+.*$/, '')}`],
+        detail: `${c.id}|${framing}`,
+      },
       hidden: { caseId: c.id, framing } satisfies LateralHidden,
     };
     const steps = [`The trick: ${MECHANISM_NAMES[c.mechanism]}.`, ...c.keyPoints.map((k) => `Key point: ${k}.`), ...keyFacts.map((f) => `Consistent fact: ${f}`)];
@@ -62,7 +102,11 @@ export const lateralThinking: GeneratorDef = {
         display: {
           blocks: [
             { type: 'text', text: c.setup, tone: 'quote' },
-            { type: 'text', text: 'Free-text explanations cannot be marked reliably by a computer, so after revealing the solution you will compare your answer with its key points yourself.', tone: 'note' },
+            {
+              type: 'text',
+              text: 'Free-text explanations cannot be marked reliably by a computer, so after revealing the solution you will compare your answer with its key points yourself.',
+              tone: 'note',
+            },
           ],
         },
         interaction: { type: 'open', placeholder: 'Your explanation…' },
@@ -91,7 +135,7 @@ export const lateralThinking: GeneratorDef = {
     if (framing === 'investigate') {
       return {
         ...common,
-        prompt: `${c.question} Ask as many yes/no questions as you like, then choose the explanation that fits every answer.`,
+        prompt: `${c.question} ${variant(w, ['Ask as many yes/no questions as you like, then choose the explanation that fits every answer.', 'Ask yes/no questions until the picture is clear, then pick the explanation that fits all the answers.'])}`,
         display: { blocks: [{ type: 'text', text: c.setup, tone: 'quote' }] },
         interaction: { type: 'investigation', questions: questionsFor(c, rng), choices: built.choices },
         answer: { type: 'choice', correct: built.correctId },
@@ -100,7 +144,7 @@ export const lateralThinking: GeneratorDef = {
     }
     return {
       ...common,
-      prompt: `${c.question} Choose the explanation that fits every detail.`,
+      prompt: `${c.question} ${variant(w, ['Choose the explanation that fits every detail.', 'Which explanation fits every fact in the story?', 'Pick the explanation that leaves nothing unexplained.'])}`,
       display: { blocks: [{ type: 'text', text: c.setup, tone: 'quote' }] },
       interaction: { type: 'choice', choices: built.choices },
       answer: { type: 'choice', correct: built.correctId },

@@ -4,6 +4,7 @@
  * consistently. Wrong explanations are listed with the fact that refutes them.
  */
 import type { Rng } from '../rng';
+import { MORE_CASES } from './lateralMore';
 
 export type Mechanism =
   | 'hidden-role'
@@ -80,7 +81,7 @@ export function genericAnswer(c: LateralCase, key: string): Ans {
   return (c.flags as Record<string, Ans>)[key] ?? GENERIC_DEFAULTS[key] ?? 'irrelevant';
 }
 
-export const LATERAL_CASES: LateralCase[] = [
+const FIRST_CASES: LateralCase[] = [
   {
     id: 'phone-tester', mechanism: 'hidden-role', level: 1,
     setup: 'Every working day, Priya drops brand-new phones onto a concrete floor from carefully measured heights. Whenever one cracks, her manager thanks her.',
@@ -595,6 +596,9 @@ export const LATERAL_CASES: LateralCase[] = [
   },
 ];
 
+/** All authored cases: the first set, then E9's additions. */
+export const LATERAL_CASES: LateralCase[] = [...FIRST_CASES, ...MORE_CASES];
+
 /* ---------------- parametric cases ---------------- */
 
 export function leapDayCase(rng: Rng): LateralCase {
@@ -661,5 +665,83 @@ export function generationsCase(rng: Rng): LateralCase {
       ['Some of them went to see a different film.', `Only ${total} tickets were sold to the whole group.`],
     ],
     hints: ['Count people, not titles.', `Can one person be both a ${rel1.slice(0, -1)} and a ${rel2.slice(0, -1)}?`, 'Think of one family line.'],
+  };
+}
+
+/**
+ * Time zones: a long flight that lands earlier, by the local clocks, than it
+ * took off. Offsets are standard time (the month is set where daylight saving
+ * would change it), and every route crosses the date line eastwards.
+ */
+export const TZ_ROUTES = [
+  { from: 'Tokyo', to: 'Honolulu', diff: 19, hours: 7, month: 'March' },
+  { from: 'Seoul', to: 'Honolulu', diff: 19, hours: 8, month: 'May' },
+  { from: 'Shanghai', to: 'Honolulu', diff: 18, hours: 9, month: 'October' },
+  { from: 'Tokyo', to: 'Los Angeles', diff: 17, hours: 10, month: 'January' },
+] as const;
+
+export function timezoneCase(rng: Rng): LateralCase {
+  const r = rng.pick(TZ_ROUTES);
+  const earliest = r.diff - r.hours + 1; // so the landing time is still on the same date
+  const dep = rng.int(Math.max(earliest, 6), 22);
+  const arr = dep + r.hours - r.diff;
+  const name = rng.pick(['Kenji', 'Leilani', 'Mira', 'Tavita', 'Sora', 'Ines']);
+  const t = (h: number) => `${String(h).padStart(2, '0')}:00`;
+  const day = rng.pick(['Tuesday', 'Thursday', 'Saturday']);
+  return {
+    id: `tz-${r.from}-${r.to}-${dep}`.toLowerCase().replace(/ /g, ''),
+    mechanism: 'time-and-place',
+    level: 2,
+    setup: `One ${day} in ${r.month}, ${name} took off from ${r.from} at ${t(dep)} on a ${r.hours}-hour flight and landed in ${r.to} at ${t(arr)} that same ${day} — ${dep - arr} hours before take-off, by the clocks. Every clock involved was right.`,
+    question: 'How did the flight land before it took off?',
+    solution: `Each time was read from the local clock. ${r.to} is ${r.diff} hours behind ${r.from}, across the date line, so the clocks there read ${r.diff} hours earlier: ${t(dep)} in ${r.from} plus ${r.hours} hours of flying is ${t(arr)} in ${r.to}.`,
+    short: `${r.to}’s clocks are ${r.diff} hours behind ${r.from}’s.`,
+    keyPoints: ['each time is local time', `${r.to} is ${r.diff} hours behind ${r.from}`, 'the flight crossed the date line'],
+    facts: [
+      ['Did the plane fly faster than time?', 'no'],
+      ['Are both times read from local clocks?', 'yes'],
+      [`Did the flight really take ${r.hours} hours?`, 'yes'],
+      ['Was any clock or timetable wrong?', 'no'],
+      ['Did the plane cross the date line?', 'yes'],
+    ],
+    flags: { time: 'yes', place: 'yes' },
+    wrong: [
+      ['The airport clocks were broken.', 'Every clock involved was right.'],
+      ['The plane flew so fast that it gained time.', `The flight took ${r.hours} hours; speed does not turn clocks back.`],
+      ['The timetable was printed with a mistake.', 'Both times were correct.'],
+    ],
+    hints: ['Both times are correct.', 'Whose clock tells each time?', 'Think about time zones and the date line.'],
+  };
+}
+
+/** Years before the Common Era count down: someone can die in a smaller-numbered year than they were born in. */
+export function bceCase(rng: Rng): LateralCase {
+  const born = rng.int(60, 95);
+  const age = rng.int(25, Math.min(55, born - 5));
+  const died = born - age;
+  const name = rng.pick(['Pythara', 'Demeon', 'Kallisto', 'Orestan', 'Melantha', 'Thessaly']);
+  return {
+    id: `bce-${born}-${age}`,
+    mechanism: 'time-and-place',
+    level: 3,
+    setup: `${name} was born in the year ${born} and died in the year ${died}, at the age of ${age}. Every record of these dates is correct.`,
+    question: 'How can someone die in a smaller-numbered year than the year they were born?',
+    solution: `${name} lived before the Common Era. Years before year 1 (BCE) count down towards it, so someone born in ${born} BCE who lived ${age} years died in ${died} BCE.`,
+    short: 'The years were BCE, which count down.',
+    keyPoints: ['the years were before the Common Era (BCE)', 'BCE years count down'],
+    facts: [
+      [`Did ${name} live a very long time ago?`, 'yes'],
+      ['Is the calendar important?', 'yes'],
+      ['Is any record mistaken?', 'no'],
+      [`Did ${name} travel in time?`, 'no'],
+      [`Did ${name} really live to ${age}?`, 'yes'],
+    ],
+    flags: { time: 'yes' },
+    wrong: [
+      ['A clerk wrote the years the wrong way round.', 'Every record is correct.'],
+      [`${name}’s family used a calendar that runs backwards.`, 'The calendar is the ordinary one; only the era is different.'],
+      [`${name} lied about their age.`, `${name} really lived to ${age}, and the dates are right.`],
+    ],
+    hints: ['Every record is correct.', 'How were years numbered very long ago?', 'Before year 1, years count down.'],
   };
 }
