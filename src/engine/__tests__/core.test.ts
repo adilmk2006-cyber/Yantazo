@@ -9,7 +9,7 @@ import { candidateAnswers } from '../generators/riddle/sequences';
 import { countShapes } from '../generators/riddle/squares';
 import { inferMatrixCell, inferSequenceValue, attrDef } from '../visual/attributes';
 import { figureKey, mirrorFigure, rotateFigure } from '../visual/shapes';
-import { KB } from '../generators/riddle/words';
+import { THINGS as KB } from '../content/things';
 import { AUTHORED_RIDDLES } from '../content/riddles';
 import { LATERAL_CASES } from '../content/lateral';
 import { GENERATORS } from '../generators';

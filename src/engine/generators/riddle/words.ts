@@ -1,9 +1,7 @@
 /**
  * Wordplay generators.
  *
- *  - "What am I?" riddles composed from a feature knowledge base. A clue set
- *    is accepted only if exactly one object in the knowledge base has every
- *    clued feature.
+ *  - "What am I?" riddles live in ./whatami (attribute table in content/things).
  *  - Letter riddles ("my first is in CAT but not in CAR"). Each position is
  *    pinned to exactly one letter by set difference, so the answer is fully
  *    determined regardless of dictionary coverage.
@@ -16,195 +14,7 @@ import type { Puzzle } from '../../types';
 import { capitalize, ORDINAL_WORDS, reject } from '../../util';
 import { ANAGRAM_CATEGORIES, CLUE_WORDS, LETTER_ANSWERS } from '../../content/wordlists';
 
-/* ------------------------------------------------------------------ */
-/* What am I?                                                           */
-/* ------------------------------------------------------------------ */
-
-const FEATURES: Record<string, { clues: string[]; hint: string }> = {
-  hands: { clues: ['I have hands but cannot clap', 'I have two hands but not a single finger'], hint: 'hands' },
-  face: { clues: ['I have a face but no nose', 'I show you my face but never smile'], hint: 'a face' },
-  teeth: { clues: ['I have teeth but never bite', 'I have rows of teeth yet never eat'], hint: 'teeth' },
-  eye: { clues: ['I have an eye but cannot see', 'I have an eye that never blinks'], hint: 'an eye' },
-  neck: { clues: ['I have a neck but no head'], hint: 'a neck' },
-  spine: { clues: ['I have a spine but no bones'], hint: 'a spine' },
-  legs: { clues: ['I have legs but cannot walk', 'I stand on legs but never take a step'], hint: 'legs' },
-  keys: { clues: ['I have keys but open no locks'], hint: 'keys' },
-  tongue: { clues: ['I have a tongue but cannot taste'], hint: 'a tongue' },
-  mouth: { clues: ['I have a mouth but never eat', 'I have a mouth but never speak'], hint: 'a mouth' },
-  bed: { clues: ['I have a bed but never sleep'], hint: 'a bed' },
-  runs: { clues: ['I run but have no legs', 'I keep running without ever getting tired'], hint: 'running' },
-  headtail: { clues: ['I have a head and a tail but no body'], hint: 'a head and a tail' },
-  ears: { clues: ['I have ears but cannot hear'], hint: 'ears' },
-  bark: { clues: ['I have bark but never bite'], hint: 'bark' },
-  rings: { clues: ['I have rings but wear no jewellery'], hint: 'rings' },
-  trunk: { clues: ['I have a trunk but never pack it for a journey'], hint: 'a trunk' },
-  heart: { clues: ['I have a heart that never beats'], hint: 'a heart' },
-  cities: { clues: ['I have cities but no houses', 'I hold whole countries yet weigh almost nothing'], hint: 'cities' },
-  thumb: { clues: ['I have a thumb and four fingers but no bones'], hint: 'a thumb' },
-  crown: { clues: ['I wear a crown but rule no kingdom'], hint: 'a crown' },
-  roots: { clues: ['I have roots but never grow leaves'], hint: 'roots' },
-  strings: { clues: ['I have strings but I am no puppet'], hint: 'strings' },
-  bow: { clues: ['I have a bow but carry no arrows'], hint: 'a bow' },
-  banks: { clues: ['I have banks but keep no money'], hint: 'banks' },
-  sole: { clues: ['I have a sole but no soul'], hint: 'a sole' },
-  headfoot: { clues: ['I have a head and a foot but no body'], hint: 'a head and a foot' },
-  spout: { clues: ['I have a spout but I am no whale'], hint: 'a spout' },
-  whistle: { clues: ['I whistle when I get hot'], hint: 'a whistle' },
-  steps: { clues: ['I have steps but never walk anywhere'], hint: 'steps' },
-  fork: { clues: ['I have forks but never eat'], hint: 'forks' },
-  shoulders: { clues: ['I have shoulders but no arms'], hint: 'shoulders' },
-  panes: { clues: ['I am full of panes but feel no pain'], hint: 'panes' },
-  seal: { clues: ['I carry a seal but have no flippers'], hint: 'a seal' },
-  cap: { clues: ['I wear a cap but have no head'], hint: 'a cap' },
-  shrinks: { clues: ['The more I work, the shorter I become'], hint: 'getting shorter' },
-  wetter: { clues: ['The more I dry, the wetter I get'], hint: 'drying' },
-  holes: { clues: ['I am full of holes yet I still hold water'], hint: 'holes' },
-  uprain: { clues: ['I go up when the rain comes down'], hint: 'rain' },
-  words: { clues: ['I am full of words but never speak'], hint: 'words' },
-  leaves: { clues: ['I have leaves but I am not a plant'], hint: 'leaves' },
-  scale: { clues: ['I have a scale but I am not a fish'], hint: 'a scale' },
-  lead: { clues: ['I have lead inside me but I am not a bullet'], hint: 'lead' },
-  point: { clues: ['I have a point but never argue'], hint: 'a point' },
-  burns: { clues: ['I give light but burn myself away'], hint: 'light' },
-  foot: { clues: ['I have a foot but no toes'], hint: 'a foot' },
-  peak: { clues: ['I have a peak but I am not a hat'], hint: 'a peak' },
-};
-
-interface KObject {
-  id: string;
-  name: string;
-  accepted: string[];
-  features: string[];
-}
-
-export const KB: KObject[] = [
-  { id: 'clock', name: 'a clock', accepted: ['clock', 'watch', 'wristwatch', 'alarm clock', 'wall clock'], features: ['hands', 'face', 'runs'] },
-  { id: 'comb', name: 'a comb', accepted: ['comb', 'hair comb'], features: ['teeth'] },
-  { id: 'zipper', name: 'a zip', accepted: ['zip', 'zipper', 'zip fastener'], features: ['teeth'] },
-  { id: 'saw', name: 'a saw', accepted: ['saw', 'handsaw'], features: ['teeth'] },
-  { id: 'needle', name: 'a needle', accepted: ['needle', 'sewing needle'], features: ['eye', 'point'] },
-  { id: 'potato', name: 'a potato', accepted: ['potato'], features: ['eye'] },
-  { id: 'hurricane', name: 'a hurricane', accepted: ['hurricane', 'storm', 'cyclone', 'typhoon'], features: ['eye'] },
-  { id: 'bottle', name: 'a bottle', accepted: ['bottle'], features: ['neck', 'mouth', 'cap'] },
-  { id: 'shirt', name: 'a shirt', accepted: ['shirt', 'blouse', 't-shirt'], features: ['neck'] },
-  { id: 'book', name: 'a book', accepted: ['book', 'novel'], features: ['spine', 'words', 'leaves'] },
-  { id: 'table', name: 'a table', accepted: ['table'], features: ['legs'] },
-  { id: 'bed', name: 'a bed', accepted: ['bed'], features: ['legs', 'headfoot', 'foot'] },
-  { id: 'piano', name: 'a piano', accepted: ['piano', 'grand piano'], features: ['keys', 'legs', 'strings'] },
-  { id: 'keyboard', name: 'a computer keyboard', accepted: ['keyboard', 'computer keyboard'], features: ['keys'] },
-  { id: 'map', name: 'a map', accepted: ['map', 'atlas', 'globe'], features: ['cities', 'scale'] },
-  { id: 'shoe', name: 'a shoe', accepted: ['shoe', 'boot', 'trainer', 'sneaker'], features: ['tongue', 'sole'] },
-  { id: 'bell', name: 'a bell', accepted: ['bell'], features: ['tongue'] },
-  { id: 'river', name: 'a river', accepted: ['river', 'stream'], features: ['mouth', 'bed', 'runs', 'banks'] },
-  { id: 'coin', name: 'a coin', accepted: ['coin'], features: ['headtail'] },
-  { id: 'corn', name: 'an ear of corn', accepted: ['corn', 'maize', 'corn cob', 'sweetcorn'], features: ['ears'] },
-  { id: 'tree', name: 'a tree', accepted: ['tree'], features: ['bark', 'rings', 'trunk', 'crown'] },
-  { id: 'cards', name: 'a deck of cards', accepted: ['deck of cards', 'pack of cards', 'playing cards', 'cards', 'deck'], features: ['heart'] },
-  { id: 'artichoke', name: 'an artichoke', accepted: ['artichoke'], features: ['heart'] },
-  { id: 'glove', name: 'a glove', accepted: ['glove', 'mitten'], features: ['thumb'] },
-  { id: 'tooth', name: 'a tooth', accepted: ['tooth', 'molar'], features: ['crown', 'roots'] },
-  { id: 'guitar', name: 'a guitar', accepted: ['guitar'], features: ['strings'] },
-  { id: 'violin', name: 'a violin', accepted: ['violin', 'fiddle'], features: ['strings', 'bow'] },
-  { id: 'ship', name: 'a ship', accepted: ['ship', 'boat'], features: ['bow'] },
-  { id: 'gift', name: 'a wrapped present', accepted: ['present', 'gift', 'parcel'], features: ['bow'] },
-  { id: 'road', name: 'a road', accepted: ['road', 'highway', 'motorway'], features: ['fork', 'shoulders'] },
-  { id: 'window', name: 'a window', accepted: ['window'], features: ['panes'] },
-  { id: 'envelope', name: 'an envelope', accepted: ['envelope', 'letter'], features: ['seal'] },
-  { id: 'pencil', name: 'a pencil', accepted: ['pencil'], features: ['shrinks', 'lead', 'point'] },
-  { id: 'candle', name: 'a candle', accepted: ['candle'], features: ['shrinks', 'burns'] },
-  { id: 'towel', name: 'a towel', accepted: ['towel', 'tea towel', 'cloth'], features: ['wetter'] },
-  { id: 'sponge', name: 'a sponge', accepted: ['sponge'], features: ['holes'] },
-  { id: 'umbrella', name: 'an umbrella', accepted: ['umbrella', 'brolly'], features: ['uprain'] },
-  { id: 'kettle', name: 'a kettle', accepted: ['kettle'], features: ['spout', 'whistle'] },
-  { id: 'stairs', name: 'a staircase', accepted: ['stairs', 'staircase', 'stairway'], features: ['steps'] },
-  { id: 'mountain', name: 'a mountain', accepted: ['mountain', 'hill'], features: ['foot', 'peak'] },
-];
-
-function uniqueObjects(features: string[]): KObject[] {
-  return KB.filter((o) => features.every((f) => o.features.includes(f)));
-}
-
-interface KbHidden {
-  object: string;
-  features: string[];
-  [k: string]: unknown;
-}
-
-export const riddleWhatAmI: GeneratorDef = {
-  id: 'riddle.whatami',
-  category: 'riddle',
-  version: 1,
-  family: '“What am I?” riddles',
-  description: 'Riddles assembled from a feature knowledge base and checked for a unique answer.',
-  weight: 1.1,
-  candidates: 6,
-  generate({ rng, difficulty }) {
-    const want = difficulty <= 2 ? 2 : 3;
-    const candidates = KB.filter((o) => o.features.length >= Math.min(want, 2));
-    const obj = rng.pick(candidates);
-    const nClues = Math.min(want, obj.features.length);
-    const feats = rng.sample(obj.features, nClues);
-    let matches = uniqueObjects(feats);
-    // single-feature objects can still be unique if no other object shares the feature
-    if (matches.length !== 1) {
-      const all = obj.features;
-      matches = uniqueObjects(all);
-      if (matches.length !== 1) reject('no unique clue set');
-      feats.splice(0, feats.length, ...all);
-    }
-    if (feats.length === 1 && difficulty >= 2) reject('too easy for this tier');
-    const lines = feats.map((f) => rng.pick(FEATURES[f].clues));
-    const framing = rng.pick(['What am I?', 'What could I be?', 'Name me.']);
-    const text = `${lines.join('. ')}. ${framing}`;
-    // distractors: objects sharing at least one clue but failing another
-    const near = rng.shuffle(KB.filter((o) => o.id !== obj.id && feats.some((f) => o.features.includes(f))));
-    const far = rng.shuffle(KB.filter((o) => o.id !== obj.id && !near.includes(o)));
-    const picks = [...near, ...far].slice(0, 3);
-    const built = buildChoices(
-      { key: obj.id, text: capitalize(obj.name) },
-      picks.map((o) => {
-        const fails = feats.filter((f) => !o.features.includes(f));
-        const has = feats.filter((f) => o.features.includes(f));
-        return {
-          key: o.id,
-          text: capitalize(o.name),
-          reason: has.length
-            ? `${capitalize(o.name)} has ${has.map((f) => FEATURES[f].hint).join(' and ')}, but not ${fails.map((f) => FEATURES[f].hint).join(' or ')}.`
-            : `${capitalize(o.name)} fits none of the clues.`,
-        };
-      }),
-      rng,
-    );
-    return {
-      title: 'What am I?',
-      prompt: 'Read the riddle and name the object.',
-      display: { blocks: [{ type: 'text', text, tone: 'quote' }] },
-      interaction: { type: 'text', placeholder: 'One or two words', fallback: built.choices },
-      answer: { type: 'text', canonical: obj.accepted[0], accepted: obj.accepted, fallbackCorrect: built.correctId },
-      hints: [
-        'Every clue uses a body-part or human word in an unexpected, literal sense.',
-        `Think of everyday objects that have ${FEATURES[feats[0]].hint} in a non-human sense.`,
-        `It must also have ${feats.slice(1).map((f) => FEATURES[f].hint).join(' and ') || 'nothing else unusual'}; only one common object has all of these.`,
-      ],
-      explanation: {
-        answer: `${capitalize(obj.name)} (${obj.accepted[0]}).`,
-        rule: `Each clue is a pun on a part that ${obj.name} really has: ${feats.map((f) => FEATURES[f].hint).join(', ')}.`,
-        steps: [...lines.map((l, i) => `“${l}” — ${obj.name} has ${FEATURES[feats[i]].hint}.`), `Among the objects in the riddle library, only ${obj.name} has every one of these features.`],
-        alternatives: built.alternatives,
-        skills: ['verbal reasoning', 'lateral thinking'],
-      },
-      metrics: { rules: feats.length, steps: feats.length, choices: 4 },
-      fingerprint: { structure: `kb|${feats.length}`, features: [`kb:${obj.id}`, ...feats.map((f) => `feat:${f}`)], detail: `${obj.id}|${feats.sort().join(',')}` },
-      hidden: { object: obj.id, features: feats } satisfies KbHidden,
-    };
-  },
-  verify(p: Puzzle) {
-    const h = p.hidden as unknown as KbHidden;
-    const m = uniqueObjects(h.features);
-    if (m.length !== 1 || m[0].id !== h.object) return ['knowledge base does not give a unique object'];
-    return [];
-  },
-};
+export { riddleWhatAmI } from './whatami';
 
 /* ------------------------------------------------------------------ */
 /* Letter riddles                                                       */
@@ -277,7 +87,10 @@ export const riddleLetters: GeneratorDef = {
       { key: word, text: word.toUpperCase() },
       others.map(([w]) => {
         const i = w.split('').findIndex((c, k) => c !== word[k]);
-        const reason = i < 0 || i >= pairs.length ? `${w.toUpperCase()} has a different number of letters.` : `Its ${ORDINAL_WORDS[i]} letter, ${w[i].toUpperCase()}, ${pairs[i][0].includes(w[i]) ? `also appears in ${pairs[i][1].toUpperCase()}` : `is not in ${pairs[i][0].toUpperCase()}`}.`;
+        const reason =
+          i < 0 || i >= pairs.length
+            ? `${w.toUpperCase()} has a different number of letters.`
+            : `Its ${ORDINAL_WORDS[i]} letter, ${w[i].toUpperCase()}, ${pairs[i][0].includes(w[i]) ? `also appears in ${pairs[i][1].toUpperCase()}` : `is not in ${pairs[i][0].toUpperCase()}`}.`;
         return { key: w, text: w.toUpperCase(), reason };
       }),
       rng,
@@ -352,7 +165,13 @@ export const riddleAnagram: GeneratorDef = {
       { key: word, text: capitalize(word) },
       others.map((w) => {
         const need = w.split('').find((c) => w.split('').filter((x) => x === c).length > scramble.split('').filter((x) => x === c).length);
-        return { key: w, text: capitalize(w), reason: need ? `${capitalize(w)} needs ${need.toUpperCase()}${scramble.includes(need) ? ' more times than' : ', which is not in'} the jumble.` : `${capitalize(w)} uses a different number of letters.` };
+        return {
+          key: w,
+          text: capitalize(w),
+          reason: need
+            ? `${capitalize(w)} needs ${need.toUpperCase()}${scramble.includes(need) ? ' more times than' : ', which is not in'} the jumble.`
+            : `${capitalize(w)} uses a different number of letters.`,
+        };
       }),
       rng,
     );
