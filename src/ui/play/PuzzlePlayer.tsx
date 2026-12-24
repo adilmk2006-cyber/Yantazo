@@ -49,6 +49,8 @@ export interface PlayerProps {
   strict?: boolean;
   /** Record the attempt as practice (practice heists). */
   practiceRecord?: boolean;
+  /** The guided puzzle of the tour: no XP, nothing saved, no save or share button. */
+  unrecorded?: boolean;
 }
 
 type Phase = 'memorize' | 'solve' | 'confirm-text' | 'assess' | 'result';
@@ -171,7 +173,7 @@ export function PuzzlePlayer(props: PlayerProps) {
         practice: practice || !!props.practiceRecord,
         mode,
       };
-      const res = game.record(rec, puzzle);
+      const res: RecordResult = props.unrecorded ? { profile: game.profile, xp: 0, levelUp: false, unlocked: [], adaptive: null } : game.record(rec, puzzle);
       setResult({ outcome, check, xp: res.xp, timedOut: opts.timedOut });
       setPhase('result');
       props.onFinished?.(rec, res);
@@ -258,16 +260,18 @@ export function PuzzlePlayer(props: PlayerProps) {
           <span className="sr-only" aria-live="polite">
             {timeNote}
           </span>
-          <button
-            type="button"
-            className={`icon-btn${saved ? ' is-on' : ''}`}
-            onClick={() => game.toggleSave(puzzle)}
-            aria-pressed={saved}
-            title={saved ? 'Remove from saved puzzles' : 'Save this puzzle to replay later'}
-          >
-            <Icon name="bookmark" />
-            <span className="sr-only">{saved ? 'Saved' : 'Save puzzle'}</span>
-          </button>
+          {!props.unrecorded && (
+            <button
+              type="button"
+              className={`icon-btn${saved ? ' is-on' : ''}`}
+              onClick={() => game.toggleSave(puzzle)}
+              aria-pressed={saved}
+              title={saved ? 'Remove from saved puzzles' : 'Save this puzzle to replay later'}
+            >
+              <Icon name="bookmark" />
+              <span className="sr-only">{saved ? 'Saved' : 'Save puzzle'}</span>
+            </button>
+          )}
         </div>
       </header>
 
@@ -424,7 +428,8 @@ export function PuzzlePlayer(props: PlayerProps) {
           nextRef={nextRef}
           onNext={props.onNext}
           nextLabel={props.nextLabel}
-          canShare={mode !== 'heist'}
+          canShare={mode !== 'heist' && !props.unrecorded}
+          recorded={!props.unrecorded}
         />
       )}
     </article>
@@ -671,6 +676,7 @@ function ResultPanel({
   onNext,
   nextLabel,
   canShare,
+  recorded,
 }: {
   puzzle: Puzzle;
   response: PlayerResponse | null;
@@ -682,6 +688,7 @@ function ResultPanel({
   nextLabel?: string;
   /** The doors of a heist are not shared, because their answers open its lock. */
   canShare: boolean;
+  recorded: boolean;
 }) {
   const ex = puzzle.explanation;
   const [allSteps, setAllSteps] = useState(ex.steps.length <= 8);
@@ -740,9 +747,13 @@ function ResultPanel({
           {sub && <span className="result-sub"> {sub}</span>}
         </h3>
         <div className="result-stats">
-          <span className="result-xp">
-            +<CountUp to={result.xp} /> XP
-          </span>
+          {recorded ? (
+            <span className="result-xp">
+              +<CountUp to={result.xp} /> XP
+            </span>
+          ) : (
+            <span>Not recorded</span>
+          )}
           <span>
             {hintsUsed} hint{hintsUsed === 1 ? '' : 's'}
           </span>

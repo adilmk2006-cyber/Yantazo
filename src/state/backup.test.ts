@@ -59,7 +59,7 @@ function played(): Slices {
     heists: { weekly: [startHeist(heistPlan('2027-W09'), 11)], practice: null },
     challenges: [{ id: '', at: 5, role: 'sent', nick: 'Sam', me: 'Ada', refs: [ref], mine: [{ outcome: 'correct', hints: 1, secs: 41 }], theirs: [{ outcome: 'incorrect', hints: 0, secs: 60 }] }],
     review: { items: [{ generator: ref.generator, structure: 'logic:2', category: 'logic', difficulty: 2, due: 9940, step: 2, seen: 'k1' }], mastered: 3 },
-    meta: { backupDay: 9000, reminderDay: 9010 },
+    meta: { backupDay: 9000, reminderDay: 9010, tour: 'done' },
   });
 }
 
@@ -153,7 +153,7 @@ describe('backup files', () => {
     expect(r.missing).toContain('meta');
     expect(r.data.settings.backupReminder).toBe(true);
     expect(r.data.settings.textSize).toBe('large');
-    expect(r.data.meta).toEqual({ backupDay: null, reminderDay: null, recapWeek: null, recapMonth: null });
+    expect(r.data.meta).toEqual({ backupDay: null, reminderDay: null, recapWeek: null, recapMonth: null, tour: null });
     expect(JSON.stringify(r.data.profile)).toBe(JSON.stringify(old.profile));
   });
 

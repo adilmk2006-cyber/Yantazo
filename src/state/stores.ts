@@ -372,12 +372,20 @@ export interface AppMeta {
   /** The newest week and month whose recap was dismissed ("2027-W03", "2027-01"). */
   recapWeek: string | null;
   recapMonth: string | null;
+  /** The first-time tour (Phase 9.7): not decided yet, on offer, or finished or skipped. */
+  tour: 'offer' | 'done' | null;
 }
-export const emptyMeta = (): AppMeta => ({ backupDay: null, reminderDay: null, recapWeek: null, recapMonth: null });
+export const emptyMeta = (): AppMeta => ({ backupDay: null, reminderDay: null, recapWeek: null, recapMonth: null, tour: null });
 
 export function sanitizeMeta(raw: unknown): AppMeta | null {
   if (!isObject(raw)) return null;
   const day = (x: unknown) => (Number.isInteger(x) && (x as number) >= 0 && (x as number) < 100_000 ? (x as number) : null);
   const id = (x: unknown, ok: (s: string) => boolean) => (typeof x === 'string' && ok(x) ? x : null);
-  return { backupDay: day(raw.backupDay), reminderDay: day(raw.reminderDay), recapWeek: id(raw.recapWeek, isWeekId), recapMonth: id(raw.recapMonth, isMonthId) };
+  return {
+    backupDay: day(raw.backupDay),
+    reminderDay: day(raw.reminderDay),
+    recapWeek: id(raw.recapWeek, isWeekId),
+    recapMonth: id(raw.recapMonth, isMonthId),
+    tour: raw.tour === 'offer' || raw.tour === 'done' ? raw.tour : null,
+  };
 }

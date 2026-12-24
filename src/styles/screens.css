@@ -1107,3 +1107,58 @@ textarea.copy-box {
   height: auto;
   border-radius: var(--radius-2);
 }
+
+/* ---------- first-time tour (Phase 9.7) ---------- */
+.tour-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.tour h1 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-2xl);
+}
+.tour h1:focus,
+.tour h1:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.tour li {
+  margin-bottom: var(--space-2);
+}
+.tour-coach {
+  position: sticky;
+  top: calc(60px + var(--space-2)); /* below the top bar */
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--amber);
+  border-radius: var(--radius-3);
+  background: var(--panel-2);
+}
+.tour-coach p {
+  flex: 1 1 200px;
+  margin: 0;
+}
+.point-prompt .player-prompt,
+.point-options .choices,
+.point-hint .hints,
+.point-explanation .explain {
+  outline: 3px dashed var(--amber);
+  outline-offset: 6px;
+  border-radius: var(--radius-2);
+}
+/* on a low screen the guide would cover too much */
+@media (max-height: 600px) {
+  .tour-coach {
+    position: static;
+  }
+}

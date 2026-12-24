@@ -33,13 +33,21 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 6: done on improve/phase-6-redesign (from improve/phase-5b-heist) — the full visual redesign, 6a–6d, with a checkpoint after each (reports below). Nothing pushed or merged to main.
 - Phase 7: done on improve/phase-7-mysteries (from improve/phase-6-redesign; confirmed by the owner: "do everything one go", 2026-12-24) — verify-case, notebook, present evidence, floor plans, five new cases, new formats, and Checkpoint 7 (report below). Nothing pushed or merged to main.
 - Phase 8: done on improve/phase-8-release (from improve/phase-7-mysteries) — hardening, accessibility pass, README and the final report (below). Nothing pushed or merged to main.
-- Phase 9: in progress on improve/phase-9-features (from improve/phase-8-release) — player features: 9.1–9.6 done.
+- Phase 9: in progress on improve/phase-9-features (from improve/phase-8-release) — player features: 9.1–9.7 done.
 - Phases 10–12: not started (new puzzles; show, sound and looks; optional extras).
 
 ## Baseline (Phase 9)
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
+- [done] 9.7 — first-time tour (PENDING-97).
+  - Home offers "Take a 1-minute tour?" when the game is first opened with no recorded activity. The offer waits until the tour is finished or skipped, then never returns. It is a card on Home only, so it never covers a shared puzzle or a challenge, and it is still there afterwards. Settings has "Replay tutorial".
+  - Five short pages (what MINDVAULT is, where to play, getting stuck, XP, Settings), then one fixed easy puzzle. A guide box points in turn at the question, the options, the hints and the explanation.
+  - The guided puzzle uses the normal player with a new `unrecorded` option: no XP, nothing saved, no save or share button. A test compares everything stored before and after.
+  - `TOUR_REF` in `src/state/tour.ts` names the puzzle; a test fails if a later generator version stops it from building.
+  - Saved: `AppMeta.tour` (`offer`, `done` or not decided). Progress and backups from before the tour count as activity, so those players are not offered it.
+  - Checked in a browser at 390 px, 390 px with extra-large text and high contrast, and desktop: the whole tour by keyboard only, no sideways scroll, and the guide box stays below the top bar.
+  - Tests: 3 for the rules, 7 for the screens. The full run was 3116 passed, 1 failed, 2 skipped. The failure was the backup test that expected a restored file to be stored unchanged; it now expects the tour note as well. After that fix all 219 state, screen and component tests pass.
 - [done] 9.6 — mistake review deck (6b0c558).
   - `src/state/review.ts`: a wrong or revealed first attempt adds one item (generator, structure, category, tier, due day, step). Due after 1, 3, 7 and 14 days, counted from the day it was reviewed. Passing the last step marks it mastered.
   - Skips, replays, observation practice, practice heists and the reviews themselves add nothing. The same kind missed twice is one item that starts over. At 60 items the one due longest is dropped.

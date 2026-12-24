@@ -15,6 +15,7 @@ import { ReplayScreen } from './ui/screens/Replay';
 import { ReviewScreen } from './ui/screens/Review';
 import { ChallengeScreen, SharedPuzzleScreen } from './ui/screens/Shared';
 import { SettingsScreen } from './ui/screens/Settings';
+import { TourScreen } from './ui/screens/Tour';
 import { openWingRooms } from './ui/sessionConfig';
 import { TabBar, TopNav } from './ui/components/Navigation';
 import { ShortcutsDialog } from './ui/components/ShortcutsDialog';
@@ -94,6 +95,9 @@ function Shell() {
       break;
     case 'review':
       screen = <ReviewScreen />;
+      break;
+    case 'tour':
+      screen = <TourScreen />;
       break;
     case 'settings':
       screen = <SettingsScreen />;

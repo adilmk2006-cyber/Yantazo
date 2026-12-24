@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { usageBytes } from '../../state/storage';
 import { useGame } from '../GameContext';
+import { href } from '../router';
 import { Dialog, SegmentedControl, Toggle } from '../primitives';
 import { Icon } from '../components/Icon';
 import { keyLabel, setShortcutsOpen } from '../shortcuts';
@@ -104,6 +105,9 @@ export function SettingsScreen() {
           label="Observation practice mode"
           description="Lets you view a memorised scene again; those attempts are recorded as practice, not as first attempts."
         />
+        <a className="btn btn-secondary" href={href('/tour')}>
+          <Icon name="restart" /> Replay tutorial
+        </a>
       </section>
 
       <section className="panel settings-group" aria-labelledby="set-data">

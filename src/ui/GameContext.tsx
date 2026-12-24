@@ -21,6 +21,7 @@ import type { ReviewDeck, ReviewResult } from '../state/review';
 import { addMistake, dropItem, isMistake, reviewed } from '../state/review';
 import type { SliceKey, Slices } from '../state/slices';
 import { SLICES, SLICE_KEYS } from '../state/slices';
+import { hasActivity } from '../state/tour';
 import { clearAll, lastStorageError, load, onQuotaPressure, save, storageIsPersistent } from '../state/storage';
 import type { AppMeta, CaseProgress, DailyRecord, RecentPuzzle, SavedPuzzle, SessionSummary, Settings } from '../state/stores';
 import { LIMITS, MAX_DECKS, dailyComplete, emptyCaseProgress, pushBounded, refKey } from '../state/stores';
@@ -415,6 +416,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     document.addEventListener('visibilitychange', visit);
     return () => document.removeEventListener('visibilitychange', visit);
   }, [setProfile]);
+
+  // The tour is offered on the first launch without any activity. Once offered it waits, also behind a shared puzzle, until it is finished or skipped.
+  useEffect(() => {
+    if (meta.tour === null) setMeta({ tour: hasActivity(snapshot()) ? 'done' : 'offer' });
+  }, [meta.tour, setMeta, snapshot]);
 
   const value = useMemo<GameState>(
     () => ({

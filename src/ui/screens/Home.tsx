@@ -9,6 +9,7 @@ import { Icon } from '../components/Icon';
 import { DailyPips } from '../components/DailyPips';
 import { BackupReminder } from '../components/BackupPanel';
 import { RecapCards } from '../components/RecapCards';
+import { TourOffer } from './Tour';
 import type { PipState } from '../components/DailyPips';
 import { VaultDial } from '../art/VaultDial';
 import { CategoryArt } from '../art/CategoryArt';
@@ -81,6 +82,7 @@ export function Home() {
         </div>
       </section>
 
+      <TourOffer />
       <BackupReminder />
       <RecapCards />
 

@@ -130,7 +130,8 @@ describe('importing', () => {
     const confirm = await screen.findByRole('dialog', { name: /Replace all progress/ });
     expect((stored().profile as { totalSolved: number }).totalSolved).toBe(2);
     fireEvent.click(within(confirm).getByRole('button', { name: 'Replace everything' }));
-    expect(stored()).toEqual(JSON.parse(JSON.stringify(incoming)));
+    // everything as in the file; its owner has played already, so the first-time tour is not offered
+    expect(stored()).toEqual(JSON.parse(JSON.stringify({ ...incoming, meta: { ...incoming.meta, tour: 'done' } })));
     expect(document.documentElement.dataset.textSize).toBe('xlarge');
     // later changes build on the imported data, not on what was in memory before
     fireEvent.click(screen.getByRole('switch', { name: /High contrast/ }));
