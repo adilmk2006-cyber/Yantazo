@@ -96,3 +96,31 @@ describe('daily records', () => {
     expect(dailyComplete({ results: [null, null, null, null, null], retired: [0, 1, 2, 3, 4] })).toBe(false);
   });
 });
+
+describe('the Phase 4 pool epoch', () => {
+  const NEW = ['logic.syllogism', 'logic.twist', 'spatial.cubeplus', 'spatial.blocks', 'visual.embedded', 'observation.scene'];
+  it('adds exactly the six new Endless families, and leaves earlier days on the first pool', () => {
+    expect(DAILY_POOL_EPOCHS).toHaveLength(2);
+    const [first, second] = DAILY_POOL_EPOCHS;
+    expect(second.from > first.from).toBe(true);
+    expect([...second.generators].filter((g) => !first.generators.includes(g)).sort()).toEqual([...NEW].sort());
+    expect(first.generators.every((g) => second.generators.includes(g))).toBe(true);
+    for (const id of second.generators) expect(CATEGORIES).toContain(GENERATORS.find((g) => g.id === id)!.category);
+    expect(dailyPool('2027-01-03')).toEqual(first.generators);
+    expect(dailyPool('2027-01-04')).toEqual(second.generators);
+  });
+  it('builds a full, rebuildable set on days under the new pool', () => {
+    for (const date of ['2027-01-04', '2027-03-10', '2027-09-30']) {
+      const refs = dailyRefs(date);
+      expect(refs).toHaveLength(DAILY_SIZE);
+      for (const r of refs) expect(regeneratePuzzle(r)).not.toBeNull();
+    }
+    // across many days, the new families do turn up
+    const seen = new Set<string>();
+    for (let d = 1; d <= 120; d++) {
+      const date = new Date(Date.UTC(2027, 0, 4 + d)).toISOString().slice(0, 10);
+      for (const r of dailyRefs(date)) seen.add(r.generator);
+    }
+    expect(NEW.filter((id) => seen.has(id)).length).toBeGreaterThanOrEqual(5);
+  });
+});

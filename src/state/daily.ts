@@ -76,6 +76,52 @@ export const DAILY_POOL_EPOCHS: readonly PoolEpoch[] = [
       'lateral.scenario',
     ],
   },
+  {
+    // Phase 4: the six new Endless families join the daily pool from this date (earlier days are unchanged).
+    from: '2027-01-04',
+    generators: [
+      'visual.matrix',
+      'visual.analogy',
+      'visual.sequence',
+      'visual.oddone',
+      'visual.embedded',
+      'fluid.transform',
+      'fluid.function',
+      'fluid.classify',
+      'fluid.equations',
+      'logic.order',
+      'logic.seating',
+      'logic.schedule',
+      'logic.grid',
+      'logic.truth',
+      'logic.implication',
+      'logic.syllogism',
+      'logic.twist',
+      'spatial.rotation',
+      'spatial.folding',
+      'spatial.cube',
+      'spatial.path',
+      'spatial.assembly',
+      'spatial.cubeplus',
+      'spatial.blocks',
+      'observation.recall',
+      'observation.location',
+      'observation.difference',
+      'observation.change',
+      'observation.properties',
+      'observation.records',
+      'observation.scene',
+      'riddle.sequence',
+      'riddle.numeric',
+      'riddle.matchsticks',
+      'riddle.squares',
+      'riddle.whatami',
+      'riddle.letters',
+      'riddle.anagram',
+      'riddle.classic',
+      'lateral.scenario',
+    ],
+  },
 ];
 
 /** The pool that applies on `date`: the epoch with the latest start on or before it. */
@@ -115,7 +161,9 @@ export function dailyRefs(date: string, opts: DailyOptions = {}): PuzzleRef[] {
   if (hit) return hit;
   const available = new Map((opts.generators ?? GENERATORS).map((g) => [g.id, g]));
   // keep the pool's own order so the choice does not depend on registry order
-  const pool = dailyPool(date, opts.epochs).map((id) => available.get(id)).filter((g): g is GeneratorDef => !!g && CATEGORIES.includes(g.category));
+  const pool = dailyPool(date, opts.epochs)
+    .map((id) => available.get(id))
+    .filter((g): g is GeneratorDef => !!g && CATEGORIES.includes(g.category));
   const categories: Category[] = CATEGORIES.filter((c) => pool.some((g) => g.category === c));
   const picked = createRng(`daily|${date}`).sample(categories, DAILY_SIZE);
   const refs = picked.map((category, slot) => {
