@@ -15,6 +15,7 @@ import { useGame } from '../GameContext';
 import { Icon } from '../components/Icon';
 import { href } from '../router';
 import { PracticeProfile } from './PracticeProfile';
+import { ReviewSummary } from './Review';
 import { isoWeekId } from '../../state/heist';
 import { heistStreak } from '../../state/heistPlay';
 import { AchievementBadge } from '../art/AchievementBadge';
@@ -197,6 +198,7 @@ export function Dashboard() {
       </section>
 
       <PracticeProfile profile={profile} />
+      <ReviewSummary />
 
       <h2 className="section-title">Accuracy by category and tier</h2>
       <div className="stats-grid small-multiples">

@@ -11,6 +11,8 @@ import type { HeistStore } from './heistPlay';
 import { emptyHeists, sanitizeHeists } from './heistPlay';
 import type { Profile } from './progress';
 import { emptyProfile, sanitizeProfile } from './progress';
+import type { ReviewDeck } from './review';
+import { emptyReview, sanitizeReview } from './review';
 import type { AppMeta, CaseProgress, DailyRecord, RecentPuzzle, SavedPuzzle, SessionSummary, Settings } from './stores';
 import { DEFAULT_SETTINGS, emptyMeta, sanitizeCases, sanitizeDaily, sanitizeDecks, sanitizeHistory, sanitizeMeta, sanitizeRecent, sanitizeSaved, sanitizeSessions, sanitizeSettings } from './stores';
 
@@ -26,6 +28,7 @@ export interface Slices {
   decks: Record<string, DeckState>;
   heists: HeistStore;
   challenges: Challenge[];
+  review: ReviewDeck;
   meta: AppMeta;
 }
 export type SliceKey = keyof Slices;
@@ -48,6 +51,7 @@ export const SLICES: { readonly [K in SliceKey]: SliceDef<Slices[K]> } = {
   decks: { empty: () => ({}), sanitize: sanitizeDecks },
   heists: { empty: emptyHeists, sanitize: sanitizeHeists },
   challenges: { empty: () => [], sanitize: sanitizeChallenges },
+  review: { empty: emptyReview, sanitize: sanitizeReview },
   meta: { empty: emptyMeta, sanitize: sanitizeMeta },
 };
 

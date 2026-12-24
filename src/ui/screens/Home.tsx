@@ -21,9 +21,11 @@ import { loadConfig, openWingRooms, saveConfig } from '../sessionConfig';
 import { heistSkeleton, isoWeekId } from '../../state/heist';
 import { allFragments, fragmentsEarned, heistStreak } from '../../state/heistPlay';
 import { refKey } from '../../state/stores';
+import { dayNumber } from '../../state/dates';
+import { dueItems } from '../../state/review';
 
 export function Home() {
-  const { profile, daily, cases, heists, sessions, recent } = useGame();
+  const { profile, daily, cases, heists, sessions, recent, review, settings } = useGame();
   const still = useReducedMotion();
   const lvl = levelFor(profile.xp);
   const today = daily.find((d) => d.date === todayString());
@@ -44,6 +46,7 @@ export function Home() {
   });
   const lastSession = sessions[sessions.length - 1];
   const lastMiss = [...recent].reverse().find((r) => !r.replay && (r.outcome === 'incorrect' || r.outcome === 'revealed'));
+  const due = settings.reviewMistakes ? dueItems(review, dayNumber()).length : 0;
   const heistOpen = heistRec && heistRec.completedAt === null && !heistRec.sealed;
   const resumeSession = () => {
     if (!lastSession) return;
@@ -128,7 +131,7 @@ export function Home() {
             {heistOpen ? 'Continue the heist' : heistRec ? 'See this week’s heist' : 'Plan this week’s heist'} <Icon name="arrow" />
           </a>
         </article>
-        {(openCase || lastSession || lastMiss || heistOpen) && (
+        {(openCase || lastSession || lastMiss || heistOpen || due > 0) && (
           <article className="card continue-card" aria-labelledby="continue-h">
             <header className="card-head">
               <h2 id="continue-h">
@@ -164,7 +167,18 @@ export function Home() {
                   </button>
                 </li>
               )}
-              {lastMiss && (
+              {due > 0 && (
+                <li>
+                  <a href={href('/review')}>
+                    <Icon name="restart" />
+                    <span>
+                      <strong>Review ({due} due)</strong>
+                      <span className="muted small">New puzzles of the kinds you missed</span>
+                    </span>
+                  </a>
+                </li>
+              )}
+              {lastMiss && due === 0 && (
                 <li>
                   <a href={href(`/replay/${encodeURIComponent(refKey(lastMiss.ref))}`)}>
                     <Icon name="back" />

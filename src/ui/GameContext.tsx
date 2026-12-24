@@ -17,6 +17,8 @@ import { historyEntryFor, pushHistory } from '../engine/diversity';
 import type { Puzzle, PuzzleRef } from '../engine/types';
 import type { AchievementDef, AttemptRecord, Profile, RecordResult } from '../state/progress';
 import { checkAchievements, dayNumber, recordAttempt, recordDailyCompletion, rollProfile } from '../state/progress';
+import type { ReviewDeck, ReviewResult } from '../state/review';
+import { addMistake, dropItem, isMistake, reviewed } from '../state/review';
 import type { SliceKey, Slices } from '../state/slices';
 import { SLICES, SLICE_KEYS } from '../state/slices';
 import { clearAll, lastStorageError, load, onQuotaPressure, save, storageIsPersistent } from '../state/storage';
@@ -58,6 +60,11 @@ interface GameState {
   /** Friendly challenges (Phase 9.4): the last 20 sent or received. */
   challenges: Challenge[];
   saveChallenge(c: Challenge): void;
+  /** Mistakes waiting to come back (Phase 9.6). */
+  review: ReviewDeck;
+  /** Moves an item after its review puzzle and says when it comes back. */
+  finishReview(key: string, outcome: AttemptRecord['outcome'], puzzle: Puzzle): ReviewResult['next'];
+  dropReview(key: string): void;
   mysterySolved(perfect: boolean, firstTime: boolean): void;
   resetHistory(): void;
   /** Deals authored-pool items without repeats; pass to generatePuzzle as `decks`. */
@@ -114,6 +121,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [deckState, setDeckState] = usePersisted('decks', onFail);
   const [heists, setHeists] = usePersisted('heists', onFail);
   const [challenges, setChallenges] = usePersisted('challenges', onFail);
+  const [review, setReview] = usePersisted('review', onFail);
   const [meta, setMetaState] = usePersisted('meta', onFail);
   const heistsRef = useRef(heists);
   heistsRef.current = heists;
@@ -161,12 +169,34 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const profileRef = useRef(profile);
   profileRef.current = profile;
 
+  const reviewRef = useRef(review);
+  reviewRef.current = review;
+  const putReview = useCallback(
+    (d: ReviewDeck) => {
+      reviewRef.current = d;
+      setReview(d);
+    },
+    [setReview],
+  );
+  const reviewOn = useRef(settings.reviewMistakes);
+  reviewOn.current = settings.reviewMistakes;
+  const finishReview = useCallback(
+    (key: string, outcome: AttemptRecord['outcome'], puzzle: Puzzle) => {
+      const r = reviewed(reviewRef.current, key, outcome, puzzle.fingerprint.key, dayNumber());
+      putReview(r.deck);
+      return r.next;
+    },
+    [putReview],
+  );
+  const dropReview = useCallback((key: string) => putReview(dropItem(reviewRef.current, key)), [putReview]);
+
   const record = useCallback(
     (rec: AttemptRecord, puzzle: Puzzle | null): RecordResult => {
       const res = recordAttempt(profileRef.current, rec);
       profileRef.current = res.profile;
       setProfile(res.profile);
       announce(res.unlocked);
+      if (puzzle && reviewOn.current && isMistake(rec)) putReview(addMistake(reviewRef.current, puzzle, dayNumber()));
       if (res.levelUp) pushToast({ title: 'Level up!', body: 'Your practice level increased.', tone: 'success' });
       if (res.adaptive) {
         const up = res.adaptive.to > res.adaptive.from;
@@ -194,7 +224,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       }
       return res;
     },
-    [announce, pushToast, setProfile, setRecent],
+    [announce, pushToast, setProfile, setRecent, putReview],
   );
 
   const noteShown = useCallback((p: Puzzle) => setHistory((h) => pushHistory(h, historyEntryFor(p))), [setHistory]);
@@ -330,6 +360,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     decks: [deckState, setDeckState],
     heists: [heists, setHeists],
     challenges: [challenges, setChallenges],
+    review: [review, setReview],
     meta: [meta, setMetaState],
   };
   const allRef = useRef(all);
@@ -348,6 +379,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       dailyRef.current = data.daily;
       heistsRef.current = data.heists;
       deckRef.current = data.decks;
+      reviewRef.current = data.review;
       if (!ok) onFail();
     },
     [onFail],
@@ -409,6 +441,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
       rewardHeist,
       challenges,
       saveChallenge,
+      review,
+      finishReview,
+      dropReview,
       mysterySolved,
       resetHistory,
       decks,
@@ -448,6 +483,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
       rewardHeist,
       challenges,
       saveChallenge,
+      review,
+      finishReview,
+      dropReview,
       mysterySolved,
       resetHistory,
       decks,

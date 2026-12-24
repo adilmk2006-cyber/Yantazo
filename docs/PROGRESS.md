@@ -33,13 +33,21 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 6: done on improve/phase-6-redesign (from improve/phase-5b-heist) — the full visual redesign, 6a–6d, with a checkpoint after each (reports below). Nothing pushed or merged to main.
 - Phase 7: done on improve/phase-7-mysteries (from improve/phase-6-redesign; confirmed by the owner: "do everything one go", 2026-12-24) — verify-case, notebook, present evidence, floor plans, five new cases, new formats, and Checkpoint 7 (report below). Nothing pushed or merged to main.
 - Phase 8: done on improve/phase-8-release (from improve/phase-7-mysteries) — hardening, accessibility pass, README and the final report (below). Nothing pushed or merged to main.
-- Phase 9: in progress on improve/phase-9-features (from improve/phase-8-release) — player features: 9.1–9.5 done.
+- Phase 9: in progress on improve/phase-9-features (from improve/phase-8-release) — player features: 9.1–9.6 done.
 - Phases 10–12: not started (new puzzles; show, sound and looks; optional extras).
 
 ## Baseline (Phase 9)
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
+- [done] 9.6 — mistake review deck (PENDING-96).
+  - `src/state/review.ts`: a wrong or revealed first attempt adds one item (generator, structure, category, tier, due day, step). Due after 1, 3, 7 and 14 days, counted from the day it was reviewed. Passing the last step marks it mastered.
+  - Skips, replays, observation practice, practice heists and the reviews themselves add nothing. The same kind missed twice is one item that starts over. At 60 items the one due longest is dropped.
+  - The review puzzle is always new: up to 40 valid candidates are compared for the same structure with different details, otherwise "a similar puzzle" from the same generator. Measured over every generator and tier (1152 reviews): 83% had the same structure, none came up empty, the slowest took 1.5 s. A retired generator's item is dropped.
+  - Each item also keeps the fingerprint of the last puzzle shown (`seen`), which the brief does not list. Without it the same puzzle could come back.
+  - Home shows "Review (n due)" in place of "Try again" while something is due. Progress has a review section with "Mistakes mastered". Settings → Gameplay has "Bring back puzzles I got wrong", on by default; turning it off keeps the deck.
+  - Saved: new key `review`, setting `reviewMistakes`. New attempt mode `review` with normal XP.
+  - Tests: 16 for the rules, 6 for the screens. The full run had one failure, a session test in `Shared.test.tsx` that relied on a fixed wait. It now waits for the puzzle, and that file and the new review tests passed four runs side by side. The run was 3106 passed, 1 failed, 2 skipped before that fix.
 - [done] 9.5 — share cards (2ac1299).
   - `src/state/shareCard.ts` turns a result into marks, date, counts and streak, then into the agreed text and an SVG picture. It never receives a title, prompt, answer, heist theme or fragment. A test checks this against six real heists.
   - "Share result" follows a finished Daily, a session, a challenge, and an opened or sealed heist. The dialog has the text, Copy, the picture with the same text as its description, Download, and Share where the browser can share files.

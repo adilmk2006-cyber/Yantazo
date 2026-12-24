@@ -58,6 +58,7 @@ function played(): Slices {
     decks: { 'riddle.classic.2': { seed: 'x1', position: 3, version: 1, size: 12 } },
     heists: { weekly: [startHeist(heistPlan('2027-W09'), 11)], practice: null },
     challenges: [{ id: '', at: 5, role: 'sent', nick: 'Sam', me: 'Ada', refs: [ref], mine: [{ outcome: 'correct', hints: 1, secs: 41 }], theirs: [{ outcome: 'incorrect', hints: 0, secs: 60 }] }],
+    review: { items: [{ generator: ref.generator, structure: 'logic:2', category: 'logic', difficulty: 2, due: 9940, step: 2, seen: 'k1' }], mastered: 3 },
     meta: { backupDay: 9000, reminderDay: 9010 },
   });
 }

@@ -37,6 +37,8 @@ export interface Settings {
   timerSeconds: number;
   /** Phase 9.1: suggest a backup after every 30 days. */
   backupReminder: boolean;
+  /** Phase 9.6: puzzles missed on the first attempt come back later as new ones of the same kind. */
+  reviewMistakes: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -50,6 +52,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultTimed: false,
   timerSeconds: 120,
   backupReminder: true,
+  reviewMistakes: true,
 };
 
 export function sanitizeSettings(raw: unknown): Settings | null {
@@ -67,6 +70,7 @@ export function sanitizeSettings(raw: unknown): Settings | null {
     defaultTimed: !!raw.defaultTimed,
     timerSeconds: Math.min(600, Math.max(20, Number(raw.timerSeconds) || 120)),
     backupReminder: raw.backupReminder !== false,
+    reviewMistakes: raw.reviewMistakes !== false,
   };
   return s;
 }

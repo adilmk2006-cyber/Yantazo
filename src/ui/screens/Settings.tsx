@@ -87,6 +87,12 @@ export function SettingsScreen() {
         </h2>
         <Toggle checked={s.defaultHints} onChange={(v) => game.setSettings({ defaultHints: v })} label="Hints on by default" description="New sessions start with the three hints available." />
         <Toggle checked={s.confirmReveal} onChange={(v) => game.setSettings({ confirmReveal: v })} label="Ask before revealing an answer" description="Revealing counts the puzzle as not solved." />
+        <Toggle
+          checked={s.reviewMistakes}
+          onChange={(v) => game.setSettings({ reviewMistakes: v })}
+          label="Bring back puzzles I got wrong"
+          description="A missed puzzle returns after 1, 3, 7 and 14 days as a new puzzle of the same kind."
+        />
         <Toggle checked={s.defaultTimed} onChange={(v) => game.setSettings({ defaultTimed: v })} label="Timed sessions by default" />
         <label className="field">
           <span className="field-label">Default seconds per timed puzzle: {s.timerSeconds}</span>

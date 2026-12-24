@@ -269,8 +269,7 @@ describe('where a challenge can start', () => {
       JSON.stringify({ section: 'endless', categories: ['logic'], difficulty: 1, length: null, timed: false, timerSeconds: 120, hints: true }),
     );
     await open('#/play');
-    await settle();
-    await settle();
+    await screen.findByRole('button', { name: /Reveal answer/ }, { timeout: 5000 });
     await click(/Reveal answer/);
     await click('Reveal');
     await click(/End session/);
