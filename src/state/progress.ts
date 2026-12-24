@@ -25,7 +25,7 @@ export interface AttemptRecord {
   replay: boolean;
   /** Observation practice mode (re-viewing allowed) is tracked separately too. */
   practice?: boolean;
-  mode: 'endless' | 'wing' | 'daily' | 'saved' | 'history';
+  mode: 'endless' | 'wing' | 'daily' | 'saved' | 'history' | 'heist';
 }
 
 export interface Tally {
@@ -81,7 +81,18 @@ export interface Profile {
   mysteriesSolved: number;
   mysteriesPerfect: number;
   saved: number;
+  /** Vault Heist counters (Phase 5B); the final-lock bonuses are logged as their own entries. */
+  heist: HeistStats;
 }
+
+export interface HeistStats {
+  opened: number;
+  clean: number;
+  masterThief: number;
+  bestStreak: number;
+  bonusLog: { id: string; xp: number; at: number }[];
+}
+export const emptyHeistStats = (): HeistStats => ({ opened: 0, clean: 0, masterThief: 0, bestStreak: 0, bonusLog: [] });
 
 const RECENT_LIMIT = 20;
 const WINDOW = 6;
@@ -143,6 +154,7 @@ export function emptyProfile(now = Date.now()): Profile {
     mysteriesSolved: 0,
     mysteriesPerfect: 0,
     saved: 0,
+    heist: emptyHeistStats(),
   };
 }
 
@@ -174,6 +186,16 @@ export function sanitizeProfile(raw: unknown): Profile | null {
   out.streak = { ...base.streak, ...(r.streak ?? {}) };
   out.daily = { ...base.daily, ...(r.daily ?? {}) };
   out.achievements = { ...(r.achievements ?? {}) };
+  // Phase 5B: profiles from before the Vault Heist have no heist counters yet
+  const h = (r as { heist?: Partial<HeistStats> }).heist;
+  const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0);
+  out.heist = {
+    opened: num(h?.opened),
+    clean: num(h?.clean),
+    masterThief: num(h?.masterThief),
+    bestStreak: num(h?.bestStreak),
+    bonusLog: Array.isArray(h?.bonusLog) ? h!.bonusLog.filter((e) => e && typeof e.id === 'string' && typeof e.xp === 'number' && typeof e.at === 'number').slice(-20) : [],
+  };
   return out;
 }
 
@@ -275,6 +297,16 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     name: 'Grand Tour',
     description: 'Solve a Mastermind puzzle in every room of the Curiosity Wing.',
     test: (p) => WING_CATEGORIES.every((c) => p.categories[c].byDifficulty[4].correct > 0),
+  },
+  // Vault Heist (Phase 5B; never remove achievements)
+  { id: 'first-heist', name: 'First Heist', description: 'Open your first vault.', test: (p) => p.heist.opened >= 1 },
+  { id: 'clean-job', name: 'Clean Job', description: 'Open a weekly vault with no alarms, no reveals and no hints.', test: (p) => p.heist.clean >= 1 },
+  { id: 'crew-regular', name: 'Crew Regular', description: 'Open the weekly vault four weeks in a row.', test: (p) => p.heist.bestStreak >= 4 },
+  {
+    id: 'master-thief',
+    name: 'Master Thief',
+    description: 'Open a vault whose doors include Mastermind puzzles from both Endless and the Curiosity Wing.',
+    test: (p) => p.heist.masterThief >= 1,
   },
 ];
 
