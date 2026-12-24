@@ -7,6 +7,7 @@ import { useGame } from '../GameContext';
 import { Icon } from '../components/Icon';
 import { Stat } from './EndlessSession';
 import { href } from '../router';
+import { PracticeProfile } from './PracticeProfile';
 
 function pct(x: number | null): string {
   return x === null ? '—' : `${Math.round(x * 100)}%`;
@@ -44,7 +45,10 @@ export function Dashboard() {
   return (
     <div className="screen dashboard">
       <h1>Your progress</h1>
-      <p className="muted">These are practice statistics to track your own improvement. They are not an IQ score or a scientifically validated measure of intelligence, and solving speed is shown separately from accuracy on purpose.</p>
+      <p className="muted">
+        These are practice statistics to track your own improvement. They are not an IQ score or a scientifically validated measure of intelligence, and solving speed is shown separately from accuracy
+        on purpose.
+      </p>
 
       <section className="panel level-panel">
         <div>
@@ -71,6 +75,8 @@ export function Dashboard() {
         <Stat label="Daily streak (best)" value={`${profile.daily.streak} (${profile.daily.best})`} />
         <Stat label="Saved puzzles" value={saved.length} />
       </div>
+
+      <PracticeProfile profile={profile} />
 
       <h2 className="section-title">By category</h2>
       <div className="stats-grid">
@@ -123,7 +129,10 @@ export function Dashboard() {
               <div className="by-diff" aria-label="Accuracy by difficulty">
                 {([1, 2, 3, 4] as Difficulty[]).map((d) => (
                   <span key={d} className="diff-cell" title={DIFFICULTY_NAMES[d]}>
-                    <abbr className="muted small" title={DIFFICULTY_NAMES[d]}>{TIER_SHORT[d]}</abbr> {pct(accuracy(s.byDifficulty[d]))}
+                    <abbr className="muted small" title={DIFFICULTY_NAMES[d]}>
+                      {TIER_SHORT[d]}
+                    </abbr>{' '}
+                    {pct(accuracy(s.byDifficulty[d]))}
                   </span>
                 ))}
               </div>

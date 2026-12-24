@@ -5294,3 +5294,184 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
   stroke: var(--ink);
   stroke-width: 1;
 }
+
+/* ---------- practice profile (Phase 5) ---------- */
+.practice-profile {
+  margin: 1.25rem 0;
+}
+.pp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.pp-head h2 {
+  margin: 0;
+}
+.pp-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.pp-chart {
+  position: relative;
+  max-width: 460px;
+  margin: 0.75rem auto 0;
+}
+.pp-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.pp-ring polygon {
+  fill: none;
+  stroke: var(--line, rgba(160, 180, 220, 0.25));
+  stroke-width: 1;
+}
+.pp-ring-label {
+  fill: var(--muted);
+  font-size: 9px;
+}
+.pp-spoke {
+  stroke: var(--line, rgba(160, 180, 220, 0.35));
+  stroke-width: 1;
+}
+.pp-spoke-empty {
+  stroke: var(--muted);
+  stroke-dasharray: 3 4;
+  stroke-width: 1.4;
+}
+.pp-series {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.pp-all {
+  stroke: var(--cyan, #4fd1ff);
+}
+.pp-all.is-closed {
+  fill: var(--cyan, #4fd1ff);
+  fill-opacity: 0.16;
+}
+.pp-recent {
+  stroke: var(--amber, #ffb547);
+  stroke-dasharray: 7 5;
+}
+.pp-mark-all {
+  fill: var(--cyan, #4fd1ff);
+  stroke: var(--bg, #0a0f1e);
+  stroke-width: 1.2;
+}
+.pp-mark-recent {
+  fill: var(--amber, #ffb547);
+  stroke: var(--bg, #0a0f1e);
+  stroke-width: 1.2;
+}
+.pp-label {
+  fill: var(--ink);
+  font-size: 13px;
+}
+.pp-label.is-empty {
+  fill: var(--muted);
+}
+.pp-label.is-focus {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.pp-animate .pp-series,
+.pp-animate .pp-mark {
+  transform-box: view-box;
+  transform-origin: 180px 160px;
+  animation: pp-grow 0.6s ease-out both;
+}
+@keyframes pp-grow {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-animate .pp-series,
+  .pp-animate .pp-mark {
+    animation: none;
+  }
+}
+[data-motion='reduced'] .pp-animate .pp-series,
+[data-motion='reduced'] .pp-animate .pp-mark {
+  animation: none;
+}
+.pp-hotspots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pp-hotspot {
+  position: absolute;
+  pointer-events: auto;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  border-radius: 4px;
+  cursor: help;
+  /* a little larger than the text, for touch */
+  margin: -4px;
+  box-sizing: content-box;
+  padding: 4px;
+}
+.pp-hotspot:focus-visible {
+  outline: 2px solid var(--accent, #4fd1ff);
+  outline-offset: 1px;
+}
+.pp-tooltip {
+  position: absolute;
+  z-index: 3;
+  width: max-content;
+  max-width: min(16rem, 85vw);
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: var(--panel-2, #16223e);
+  border: 1px solid var(--line, rgba(160, 180, 220, 0.35));
+  color: var(--ink);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.pp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.1rem;
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--ink-2, var(--muted));
+}
+.pp-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.pp-legend svg {
+  width: 34px;
+  height: 12px;
+  overflow: visible;
+}
+.pp-summary {
+  margin: 0.75rem 0 0.25rem;
+  text-align: center;
+}
+.pp-how {
+  margin-top: 0.5rem;
+}
+.pp-how summary {
+  cursor: pointer;
+}

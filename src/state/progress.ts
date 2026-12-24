@@ -33,6 +33,15 @@ export interface Tally {
   correct: number;
 }
 
+/** One first attempt for the practice profile (Phase 5): its tier, its score and the local day it was played. */
+export interface TierPoint {
+  d: Difficulty;
+  /** adaptiveScore of the attempt, 0..1. */
+  s: number;
+  /** Days since 2000-01-01, from the attempt's local date. */
+  day: number;
+}
+
 export interface CategoryStats {
   attempts: number;
   correct: number;
@@ -55,6 +64,8 @@ export interface CategoryStats {
   /** adaptive difficulty state */
   level: Difficulty;
   window: number[];
+  /** First attempts for the practice profile, newest last (at most TIERED_LIMIT). */
+  tiered: TierPoint[];
 }
 
 export interface Profile {
@@ -74,6 +85,17 @@ export interface Profile {
 
 const RECENT_LIMIT = 20;
 const WINDOW = 6;
+export const TIERED_LIMIT = 40;
+
+/** Days since 2000-01-01 for a moment's local calendar date. */
+export function dayNumber(now: Date = new Date()): number {
+  return Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2000, 0, 1)) / 86_400_000);
+}
+
+const validTierPoint = (x: unknown): x is TierPoint => {
+  const t = x as TierPoint;
+  return !!t && typeof t === 'object' && [1, 2, 3, 4].includes(t.d) && typeof t.s === 'number' && t.s >= 0 && t.s <= 1 && Number.isInteger(t.day) && t.day >= 0;
+};
 
 function emptyTally(): Tally {
   return { attempts: 0, correct: 0 };
@@ -101,6 +123,7 @@ export function emptyStats(level: Difficulty = 1): CategoryStats {
     practice: emptyTally(),
     level,
     window: [],
+    tiered: [],
   };
 }
 
@@ -137,6 +160,13 @@ export function sanitizeProfile(raw: unknown): Profile | null {
       cs.recent = Array.isArray(cs.recent) ? cs.recent.filter((x) => typeof x === 'number').slice(-RECENT_LIMIT) : [];
       cs.window = Array.isArray(cs.window) ? cs.window.filter((x) => typeof x === 'number').slice(-WINDOW) : [];
       if (![1, 2, 3, 4].includes(cs.level)) cs.level = 1;
+      // Phase 5: profiles saved before the practice profile have no list yet
+      cs.tiered = Array.isArray(cs.tiered)
+        ? cs.tiered
+            .filter(validTierPoint)
+            .map((t) => ({ d: t.d, s: t.s, day: t.day }))
+            .slice(-TIERED_LIMIT)
+        : [];
       if (!cs.families || typeof cs.families !== 'object' || Array.isArray(cs.families)) cs.families = {};
     }
   }
@@ -216,11 +246,21 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'two-hundred', name: 'Keyholder', description: 'Solve 200 puzzles.', test: (p) => p.totalSolved >= 200 },
   { id: 'streak-5', name: 'On a Roll', description: 'Solve 5 puzzles in a row.', test: (p) => p.streak.best >= 5 },
   { id: 'streak-15', name: 'Unbroken', description: 'Solve 15 puzzles in a row.', test: (p) => p.streak.best >= 15 },
-  { id: 'clean-mastermind', name: 'Mastermind', description: 'Solve a Mastermind puzzle without hints.', test: (_p, r) => !!r && r.outcome === 'correct' && r.difficulty === 4 && r.hintsUsed === 0 && !r.replay },
+  {
+    id: 'clean-mastermind',
+    name: 'Mastermind',
+    description: 'Solve a Mastermind puzzle without hints.',
+    test: (_p, r) => !!r && r.outcome === 'correct' && r.difficulty === 4 && r.hintsUsed === 0 && !r.replay,
+  },
   { id: 'explorer', name: 'Explorer', description: 'Solve a puzzle in every endless category.', test: (p) => CATEGORIES.every((c) => solvedIn(p, c) > 0) },
   { id: 'polymath', name: 'Polymath', description: 'Reach Investigator level in four categories.', test: (p) => CATEGORIES.filter((c) => p.categories[c].maxSolved >= 3).length >= 4 },
   { id: 'logician', name: 'Logician', description: 'Solve 10 logic puzzles without hints.', test: (p) => p.noHintLogic >= 10 },
-  { id: 'memory-ace', name: 'Photographic', description: 'Solve a Mastermind observation puzzle.', test: (_p, r) => !!r && r.category === 'observation' && r.difficulty === 4 && r.outcome === 'correct' },
+  {
+    id: 'memory-ace',
+    name: 'Photographic',
+    description: 'Solve a Mastermind observation puzzle.',
+    test: (_p, r) => !!r && r.category === 'observation' && r.difficulty === 4 && r.outcome === 'correct',
+  },
   { id: 'daily-1', name: 'Daily Visitor', description: 'Complete a daily challenge.', test: (p) => p.daily.completed >= 1 },
   { id: 'daily-3', name: 'Habit Forming', description: 'Complete daily challenges 3 days in a row.', test: (p) => p.daily.best >= 3 },
   { id: 'daily-7', name: 'Week of Wits', description: 'Complete daily challenges 7 days in a row.', test: (p) => p.daily.best >= 7 },
@@ -230,7 +270,12 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'curator', name: 'Curator', description: 'Save 5 puzzles to replay later.', test: (p) => p.saved >= 5 },
   // Curiosity Wing (added in the improvement programme; never remove achievements)
   { id: 'curious-mind', name: 'Curious Mind', description: 'Solve a puzzle in every room of the Curiosity Wing.', test: (p) => WING_CATEGORIES.every((c) => p.categories[c].correct > 0) },
-  { id: 'grand-tour', name: 'Grand Tour', description: 'Solve a Mastermind puzzle in every room of the Curiosity Wing.', test: (p) => WING_CATEGORIES.every((c) => p.categories[c].byDifficulty[4].correct > 0) },
+  {
+    id: 'grand-tour',
+    name: 'Grand Tour',
+    description: 'Solve a Mastermind puzzle in every room of the Curiosity Wing.',
+    test: (p) => WING_CATEGORIES.every((c) => p.categories[c].byDifficulty[4].correct > 0),
+  },
 ];
 
 export interface RecordResult {
@@ -241,8 +286,8 @@ export interface RecordResult {
   adaptive: AdaptiveChange | null;
 }
 
-/** Applies one attempt. Returns a new profile object (input is not mutated). */
-export function recordAttempt(prev: Profile, rec: AttemptRecord): RecordResult {
+/** Applies one attempt. Returns a new profile object (input is not mutated). `now` dates the attempt for the practice profile. */
+export function recordAttempt(prev: Profile, rec: AttemptRecord, now: Date = new Date()): RecordResult {
   const p: Profile = structuredCloneSafe(prev);
   const s = p.categories[rec.category];
   const xp = xpFor(rec);
@@ -261,6 +306,7 @@ export function recordAttempt(prev: Profile, rec: AttemptRecord): RecordResult {
     s.attempts++;
     s.hintsUsed += rec.hintsUsed;
     s.byDifficulty[rec.difficulty].attempts++;
+    s.tiered = [...s.tiered, { d: rec.difficulty, s: adaptiveScore(rec), day: dayNumber(now) }].slice(-TIERED_LIMIT);
     const fam = (s.families[rec.family] ??= emptyTally());
     fam.attempts++;
     if (rec.selfAssessed) s.selfAssessed++;
