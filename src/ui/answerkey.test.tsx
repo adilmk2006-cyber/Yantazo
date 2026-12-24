@@ -19,7 +19,8 @@ import { cubeSymbolShape, shapePath } from './render/shapes';
 import type { CubeSymbol } from '../engine/types';
 import { GENERATORS } from '../engine/generators';
 import { buildPuzzle } from '../engine/registry';
-import type { Difficulty, Puzzle, Visual } from '../engine/types';
+import type { Difficulty, PipesVisual, Puzzle, Visual } from '../engine/types';
+import { describePipes } from '../engine/grids/describe';
 import { describeGlyph } from '../engine/visual/shapes';
 import { symbolName } from '../engine/codes/describe';
 import { RejectCandidate } from '../engine/util';
@@ -361,6 +362,23 @@ function play(p: Puzzle, viaFallback = false) {
       fireEvent.click(within(area).getByRole('button', { name: 'Check guess' }));
       expect(within(area).getByText(/^Cracked in 1 guess/)).toBeTruthy();
       methods.set(`${p.generator} ${p.interaction.type}`, 'code from the explanation entered with the symbol buttons');
+      break;
+    }
+    case 'grid-rotate': {
+      // Turn every tile until it points the way the answer drawing says.
+      if (it.type !== 'grid-rotate') throw new Error('bad interaction');
+      const shown = describePipes(p.explanation.answerVisual as PipesVisual);
+      const lie = [...shown.matchAll(/Row \d+: ([^.]+)\./g)].flatMap((m) => m[1].split('; ')).map((x) => /pointing ([a-z, ]+?)(?: \(locked\))?$/.exec(x)?.[1] ?? null);
+      expect(lie).toHaveLength(it.tiles.length);
+      const cell = (i: number) => within(area).getAllByRole('gridcell')[i];
+      lie.forEach((want, i) => {
+        if (want === null) return expect(cell(i).getAttribute('aria-label')).toMatch(/, blocked$/);
+        const lies = () => /points ([a-z, ]+?)(?:, locked)?, (?:not )?joined$/.exec(cell(i).getAttribute('aria-label')!)![1] === want;
+        for (let q = 0; q < 3 && !lies(); q++) fireEvent.click(cell(i));
+        expect(lies(), `${p.id}: tile ${i} cannot point ${want}`).toBe(true);
+      });
+      expect(within(area).getByText(/^Every tile is joined and nothing leaks\./)).toBeTruthy();
+      methods.set(`${p.generator} ${p.interaction.type}`, 'every tile turned the way the answer drawing describes');
       break;
     }
     case 'grid-press': {

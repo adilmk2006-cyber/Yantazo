@@ -845,3 +845,113 @@
   min-height: 3em;
   margin: var(--space-2) 0;
 }
+
+/* ---------- pipes (10.7) ---------- */
+.pp-board {
+  fill: var(--bg);
+}
+.pp-cell {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 0.3;
+}
+.pp-border {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 0.6;
+}
+.pp-pipe {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.pp-core {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+.pp-core.is-joined {
+  stroke: var(--cyan);
+}
+.pp-end {
+  fill: var(--ink-2);
+}
+.pp-bulb {
+  fill: var(--bg);
+}
+.pp-bulb.is-joined {
+  fill: var(--cyan);
+}
+.pp-source {
+  fill: var(--amber);
+  stroke: var(--bg);
+  stroke-width: 0.6;
+}
+.pp-mark {
+  fill: var(--bg);
+}
+.pp-bolt {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.pp-hatch {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 0.9;
+}
+.answer-visual .viz-pipes,
+.grid-compare .viz-pipes {
+  width: min(100%, 20rem);
+}
+.pipes-count {
+  margin: 0 0 var(--space-2);
+}
+.pipes-grid {
+  width: min(100%, calc(var(--pp-cols) * 64px));
+  margin-inline: auto;
+  border: 2px solid var(--ink-2);
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.pipes-row {
+  display: grid;
+  grid-template-columns: repeat(var(--pp-cols), minmax(0, 1fr));
+}
+.pipes-cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  background: var(--bg);
+  position: relative;
+  outline: none;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pipes-cell.is-fixed {
+  background: var(--panel-2);
+  cursor: default;
+}
+.pipes-cell svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* the ring lies over the pipes, with a dark line that sets it off from a filled one */
+.pipes-cell:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px solid var(--viz-select);
+  box-shadow: inset 0 0 0 2px var(--bg);
+  pointer-events: none;
+}
+.pipes .row-actions {
+  margin-top: var(--space-2);
+}
+.pipes-status {
+  min-height: 3em;
+  margin: var(--space-2) 0;
+}

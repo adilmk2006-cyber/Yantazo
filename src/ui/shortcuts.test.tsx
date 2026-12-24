@@ -88,6 +88,7 @@ describe('the shortcuts dialog', () => {
       [puzzle('wing.nonogram', 1), ['grid-shade', 'grid', 'grid-edit']],
       [puzzle('wing.suspects', 1), ['suspect-grid', 'grid', 'grid-edit']],
       [puzzle('wing.mines', 1), ['mines', 'grid']], // nothing to undo in a minefield
+      [puzzle('wing.pipes', 1), ['pipes', 'grid']],
       [puzzle('wing.lights', 1, (p) => p.interaction.type === 'grid-press'), ['grid-press', 'grid']],
       [puzzle('wing.cryptarithm', 3, (p) => p.interaction.type === 'mapping'), ['sum-bench']],
       [puzzle('wing.cipher', 1, (p) => p.interaction.type === 'mapping'), ['cipher']],
@@ -96,7 +97,7 @@ describe('the shortcuts dialog', () => {
       play(p);
       press('?');
       const got = listed();
-      for (const s of ['grid-entry', 'grid-shade', 'suspect-grid', 'mines', 'grid-press', 'grid', 'grid-edit', 'sum-bench', 'cipher'] as const) {
+      for (const s of ['grid-entry', 'grid-shade', 'suspect-grid', 'mines', 'grid-press', 'pipes', 'grid', 'grid-edit', 'sum-bench', 'cipher'] as const) {
         const want = scopes.includes(s);
         for (const id of idsOf(s)) expect(got.includes(id), `${p.generator}: ${id}`).toBe(want);
       }

@@ -150,17 +150,28 @@ again” buttons. The cells a press would switch are outlined around the cell
 with the focus or under the mouse, and a small number counts the presses of
 each cell. On, dim and off differ in fill and icon (sun, half, moon).
 
-### `grid-rotate` — pipes (no family planned yet; design only)
+### `grid-rotate` — pipes *(built, 10.7)*
 
 ```ts
-interaction: { type: 'grid-rotate'; rows: number; cols: number; tiles: { kind: 'end' | 'straight' | 'corner' | 'tee' | 'cross'; rot: 0 | 1 | 2 | 3; fixed?: boolean }[]; source: number }
-answer:   { type: 'grid-rotate'; rotations: number[] }   // one valid solution (for reveal)
-response: { type: 'grid-rotate'; rotations: number[] }
+type PipeKind = 'end' | 'straight' | 'corner' | 'tee' | 'cross' | 'blocked'
+interaction: { type: 'grid-rotate'; rows: number; cols: number; tiles: { kind: PipeKind; rot: 0 | 1 | 2 | 3; fixed?: boolean }[]; source: number }
+answer:   { type: 'grid-rotate'; rotations: number[] }   // one way to turn them (for reveal)
+response: { type: 'grid-rotate'; rotations: number[] }   // quarter turns clockwise, one per tile
 ```
 
-Checked by **rules**, not by comparing rotations: every tile connects to the
-source's network and no pipe end is left open. Symmetric tiles have several
-equivalent rotations, so any rotation set meeting the rules is correct.
+Not turned, an end points up, a straight pipe up and down, a corner up and
+right, a T-piece up, right and down. Checked by **rules**, not by comparing
+rotations (`judgeTurns` in `grids/pipes.ts`): every tile is joined to the
+source, no pipe ends at a wall, a blocked cell or a closed side, and the
+`fixed` tiles were left alone. A straight pipe turned halfway is the same
+network, so both turns are right. `score` is 1 or 0. Complete when the network
+is finished, so an unfinished board cannot be submitted by accident. Input
+(`ui/play/PipesInput.tsx`): the grid contract above; Enter, Space or a tap
+turns the tile clockwise, B or a right-click turns it back; “Start again”
+restores the first position. Pipes joined to the source have a filled core;
+the source is a square, outlets have round ends, locked tiles have bolts in
+the corners and blocked cells are hatched. Each cell says its kind, the ways
+it points, and whether it is locked and joined.
 
 ### `mapping` — cryptarithms, substitution ciphers (built in W7)
 
@@ -386,7 +397,7 @@ aria-label generator in the engine (like `describeGlyph`) so labels are tested.
 | `nonogram` | rows, cols, clues, shaded cells | W4 |
 | `persons` *(built)* | suspect cards in a rows × cols grid: name, job, state (criminal / innocent / unmarked) and a `wrong` flag for the result view (dashed outline and ✗, never colour alone); described by `describePersons` ("Row 1: Ada (baker), criminal; …") | W11 |
 | `sum` *(built)* | a cryptarithm in columns: the words right-aligned, the operator beside the last, a rule, the result; optional digits under the letters, given letters underlined, wrong ones struck through and crossed; described by `describeSum` ("SEND (9567) plus MORE (1085) equals MONEY (10652), written in columns.") | W12 |
-| `pipes` | tiles with rotation | (design only) |
+| `pipes` | tiles with their openings, source, locked tiles | wing.pipes |
 | `graph` *(built)* | points (x, y, letter) and lines in a 100 × 100 box; optional counts beside each point (odd ones ringed), a line rubbed out (dashed, ×) or added (bold); described by `describeGraph` | W8 |
 | `bridges` *(built)* | a river town from a fixed layout (one island, lake, two islands, island chain): land shapes, numbered bridges on slots between facing regions (several per pair), optional counts, a bridge taken down or added; described by `describeBridges`. Bridges got their own kind instead of curved graph edges: a map reads far better than a graph with multi-edges | W8 |
 | `clock` *(built)* | an analogue face at a time (whole minutes after 12:00; the hour hand between the numbers), optionally seen in a mirror (the whole face reflected, numbers and hands), optionally with the smaller angle between the hands shaded; described by `describeClock` ("A clock seen in a mirror: … the hands appear to show 2:35.") | W15 |

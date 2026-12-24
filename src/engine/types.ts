@@ -153,6 +153,7 @@ export type Visual =
   | CodeBoardVisual
   | MinefieldVisual
   | LightsVisual
+  | PipesVisual
   | { kind: 'figure'; figure: Figure }
   | {
       kind: 'cells';
@@ -286,6 +287,19 @@ export interface MinefieldVisual {
   cols: number;
   total: number;
   cells: string;
+}
+
+/**
+ * Pipes (10.7). `tiles`: one hexadecimal digit per cell with its openings (1
+ * up, 2 right, 4 down, 8 left), `.` for a blocked cell.
+ */
+export interface PipesVisual {
+  kind: 'pipes';
+  rows: number;
+  cols: number;
+  tiles: string;
+  source: number;
+  locked?: number[];
 }
 
 /**
@@ -725,7 +739,19 @@ export type Interaction =
   | GamePlayInteraction
   | CodeGuessInteraction
   | MinesInteraction
-  | GridPressInteraction;
+  | GridPressInteraction
+  | GridRotateInteraction;
+
+export type PipeKind = 'end' | 'straight' | 'corner' | 'tee' | 'cross' | 'blocked';
+/** Pipes (10.7): turn the tiles until every tile is joined to the source and nothing leaks. */
+export interface GridRotateInteraction {
+  type: 'grid-rotate';
+  rows: number;
+  cols: number;
+  /** `rot`: quarter turns clockwise at the start. `fixed` tiles lie right and cannot be turned. */
+  tiles: { kind: PipeKind; rot: 0 | 1 | 2 | 3; fixed?: boolean }[];
+  source: number;
+}
 
 /** Lights Out (10.6): a press moves the cell and its neighbours one state on; get every light off. */
 export interface GridPressInteraction {
@@ -915,7 +941,9 @@ export type Answer =
   /** Where the mines are. */
   | { type: 'mines'; mines: number[] }
   /** The fewest presses, and one way to do it. Any presses that turn every light off are right. */
-  | { type: 'grid-press'; fewest: number; example: number[] };
+  | { type: 'grid-press'; fewest: number; example: number[] }
+  /** One way to turn the tiles; every way that meets the rules is right. */
+  | { type: 'grid-rotate'; rotations: number[] };
 
 export type PlayerResponse =
   | { type: 'choice'; id: string; viaFallback?: boolean }
@@ -944,7 +972,9 @@ export type PlayerResponse =
   /** What the player did, in order: [cell, 0] presses a cell, [cell, 1] puts a flag on it or takes it off. */
   | { type: 'mines'; moves: [number, 0 | 1][] }
   /** The cells pressed, in order. */
-  | { type: 'grid-press'; presses: number[] };
+  | { type: 'grid-press'; presses: number[] }
+  /** How every tile lies: quarter turns clockwise. */
+  | { type: 'grid-rotate'; rotations: number[] };
 
 export interface Explanation {
   /** Human readable statement of the correct answer. */

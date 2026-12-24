@@ -7,6 +7,7 @@ import { SKILLS } from './types';
 import { judgeMoves } from './curios/river';
 import { CODE_SYMBOLS } from './content/codeSymbols';
 import { playLights, reachOf } from './curios/lights';
+import { judgeTurns, settlePipes, specOf } from './grids/pipes';
 import { countMines, playMines, safePresses, solveMines } from './grids/mines';
 import { isLegal, judgeGuesses } from './games/cracker';
 import { judgePlay, longestWin, losingFirstMove, wins } from './games/play';
@@ -203,7 +204,8 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
       if (it.rowClues.length !== it.rows || it.colClues.length !== it.cols) fail('clue count mismatch');
       const runs = (xs: boolean[]) => xs.reduce<number[]>((acc, on, k) => (on ? (k > 0 && xs[k - 1] ? [...acc.slice(0, -1), acc[acc.length - 1] + 1] : [...acc, 1]) : acc), []);
       for (let r = 0; r < it.rows; r++) if (runs(ans.solution.slice(r * it.cols, (r + 1) * it.cols)).join() !== it.rowClues[r].join()) fail(`row ${r + 1} clue does not describe the picture`);
-      for (let c = 0; c < it.cols; c++) if (runs(Array.from({ length: it.rows }, (_, r) => ans.solution[r * it.cols + c])).join() !== it.colClues[c].join()) fail(`column ${c + 1} clue does not describe the picture`);
+      for (let c = 0; c < it.cols; c++)
+        if (runs(Array.from({ length: it.rows }, (_, r) => ans.solution[r * it.cols + c])).join() !== it.colClues[c].join()) fail(`column ${c + 1} clue does not describe the picture`);
       if (!ans.solution.some(Boolean)) fail('an empty picture');
       break;
     }
@@ -250,7 +252,8 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
         break;
       }
       const size = it.rows * it.cols;
-      if (new Set(ans.mines).size !== ans.mines.length || ans.mines.length !== it.total || ans.mines.some((m) => !Number.isInteger(m) || m < 0 || m >= size)) fail('the mines do not match their number');
+      if (new Set(ans.mines).size !== ans.mines.length || ans.mines.length !== it.total || ans.mines.some((m) => !Number.isInteger(m) || m < 0 || m >= size))
+        fail('the mines do not match their number');
       if (it.open.some((i) => ans.mines.includes(i))) fail('a mine is open at the start');
       if (!solveMines(it, countMines(it.rows, it.cols, ans.mines))) fail('the field needs a guess');
       const g = playMines(it, ans.mines, safePresses(it, ans.mines));
@@ -266,6 +269,24 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
       if (!it.lights.some(Boolean)) fail('every light is already off');
       if (it.wrap && reachOf(it, 0).length !== 5) fail('the board is too small to wrap around');
       if (!playLights(it, it.lights, ans.example).solved || ans.example.length !== ans.fewest) fail('the example does not turn every light off in the fewest presses');
+      break;
+    }
+    case 'grid-rotate': {
+      if (ans.type !== 'grid-rotate') {
+        fail('grid-rotate interaction needs a grid-rotate answer');
+        break;
+      }
+      if (it.tiles.length !== it.rows * it.cols || !it.tiles[it.source] || it.tiles[it.source].kind === 'blocked') fail('the tiles do not match the board');
+      if (it.tiles.some((t) => t.kind === 'blocked' && !t.fixed)) fail('a blocked cell can be turned');
+      if (!judgeTurns(it, ans.rotations).done) fail('the answer leaves a tile out or a pipe open');
+      if (
+        judgeTurns(
+          it,
+          it.tiles.map((t) => t.rot),
+        ).done
+      )
+        fail('the board starts out finished');
+      if (!settlePipes(specOf(it))) fail('the board cannot be worked out step by step');
       break;
     }
     case 'ladder': {

@@ -7,6 +7,7 @@
 import { judgeMoves } from './curios/river';
 import { playMines, safePresses } from './grids/mines';
 import { playLights } from './curios/lights';
+import { judgeTurns } from './grids/pipes';
 import { judgeGuesses } from './games/cracker';
 import { judgePlay, losingFirstMove } from './games/play';
 import { judgeLadder } from './codes/ladder';
@@ -200,6 +201,13 @@ export function checkResponse(p: Puzzle, r: PlayerResponse): CheckResult {
       const g = playLights(it, it.lights, r.presses);
       return { correct: g.solved, score: g.solved ? 1 : 0, detail: g.solved ? `Solved in ${plural(r.presses.length, 'press', 'presses')} (fewest: ${a.fewest})` : `${plural(g.on, 'light')} still on` };
     }
+    case 'grid-rotate': {
+      const it = p.interaction;
+      if (a.type !== 'grid-rotate' || it.type !== 'grid-rotate') return result(false);
+      const g = judgeTurns(it, r.rotations);
+      const n = g.joined.filter(Boolean).length;
+      return { correct: g.done, score: g.done ? 1 : 0, detail: g.done ? 'every tile joined, no leaks' : `${n} of ${g.tiles} tiles joined, ${plural(g.leaks.length, 'open end')}` };
+    }
     case 'ladder': {
       const it = p.interaction;
       if (a.type !== 'ladder' || it.type !== 'ladder') return result(false);
@@ -279,6 +287,8 @@ export function correctResponse(p: Puzzle): PlayerResponse {
       return { type: 'mines', moves: p.interaction.type === 'mines' ? safePresses(p.interaction, a.mines) : [] };
     case 'grid-press':
       return { type: 'grid-press', presses: a.example.slice() };
+    case 'grid-rotate':
+      return { type: 'grid-rotate', rotations: a.rotations.slice() };
   }
 }
 
@@ -356,6 +366,8 @@ export function wrongResponse(p: Puzzle): PlayerResponse | null {
       return { type: 'mines', moves: [[a.mines[0], 0]] };
     case 'grid-press':
       return { type: 'grid-press', presses: a.example.slice(1) };
+    case 'grid-rotate':
+      return { type: 'grid-rotate', rotations: p.interaction.type === 'grid-rotate' ? p.interaction.tiles.map((t) => t.rot) : [] };
     case 'ladder': {
       // the right ladder with its last rung left out: the final step changes two or more letters
       if (a.example.length < 4) return null;

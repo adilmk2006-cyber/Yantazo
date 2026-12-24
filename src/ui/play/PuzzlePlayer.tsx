@@ -32,6 +32,8 @@ import { playMines } from '../../engine/grids/mines';
 import { finalField, MinesInput, MinesPath } from './MinesInput';
 import { playLights } from '../../engine/curios/lights';
 import { LightsInput, pressedBoard } from './LightsInput';
+import { judgeTurns } from '../../engine/grids/pipes';
+import { PipesInput, turnedBoard } from './PipesInput';
 import { judgePlay, moveText } from '../../engine/games/play';
 import { judgeMoves } from '../../engine/curios/river';
 import { ScaleSandbox } from './ScaleSandbox';
@@ -105,6 +107,8 @@ function isComplete(p: Puzzle, r: PlayerResponse | null): boolean {
       return p.interaction.type === 'mines' && p.answer.type === 'mines' && playMines(p.interaction, p.answer.mines, r.moves).over;
     case 'grid-press':
       return p.interaction.type === 'grid-press' && playLights(p.interaction, p.interaction.lights, r.presses).solved;
+    case 'grid-rotate':
+      return p.interaction.type === 'grid-rotate' && judgeTurns(p.interaction, r.rotations).done;
     case 'mapping': {
       // a typed message, or a full table
       if (r.text?.trim()) return true;
@@ -542,6 +546,8 @@ export function AnswerInput({
       return <MinesInput interaction={it} mines={puzzle.answer.type === 'mines' ? puzzle.answer.mines : NO_MINES} value={value} onChange={onChange} disabled={disabled} />;
     case 'grid-press':
       return <LightsInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
+    case 'grid-rotate':
+      return <PipesInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'ladder':
       return <LadderInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'expression':
@@ -683,6 +689,11 @@ function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
       const list = g.presses.flatMap((n, i) => (n ? [`${gridCellName(i, it.cols)}${n > 1 ? ` (${n} times)` : ''}`] : []));
       return `${plural(r.presses.length, 'press', 'presses')}${list.length ? `: ${listJoin(list)}` : ''}. ${g.solved ? 'Every light is off.' : `${plural(g.on, 'light is', 'lights are')} still on.`}`;
     }
+    case 'grid-rotate': {
+      if (it.type !== 'grid-rotate') return null;
+      const g = judgeTurns(it, r.rotations);
+      return g.done ? 'every tile joined to the source, without a leak.' : `${g.joined.filter(Boolean).length} of ${g.tiles} tiles joined to the source, ${plural(g.leaks.length, 'open end')}.`;
+    }
     case 'ladder': {
       if (it.type !== 'ladder') return null;
       const j = judgeLadder(it.from, it.to, r.rungs, it.maxSteps);
@@ -788,7 +799,9 @@ function ResultPanel({
                   ? finalField(it, puzzle.answer.mines, response.moves)
                   : it.type === 'grid-press' && response?.type === 'grid-press' && response.presses.length > 0
                     ? pressedBoard(it, response.presses)
-                    : null;
+                    : it.type === 'grid-rotate' && response?.type === 'grid-rotate' && result.outcome === 'incorrect'
+                      ? turnedBoard(it, response.rotations)
+                      : null;
   const wrongCount = yourGrid
     ? yourGrid.kind === 'cipher'
       ? yourGrid.words.flat().filter((c) => c.wrong).length
@@ -860,6 +873,8 @@ function ResultPanel({
                             ? 'Your field, with every mine shown'
                             : yourGrid.kind === 'lights'
                               ? 'Your presses, on the starting board'
+                              : yourGrid.kind === 'pipes'
+                                ? 'Your pipes'
                               : 'Your grid'}
                 {wrongCount
                   ? yourGrid.kind === 'cipher'

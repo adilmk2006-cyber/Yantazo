@@ -1,6 +1,8 @@
 /** Screen-reader descriptions for grid visuals (kept in the engine so they are tested). */
-import type { MagicVisual, MinefieldVisual, NumGridVisual, PersonsVisual, PixelsVisual } from '../types';
+import type { MagicVisual, MinefieldVisual, PipesVisual, NumGridVisual, PersonsVisual, PixelsVisual } from '../types';
 import { magicLetters, magicLines } from './magic';
+import { kindOf } from './pipes';
+import { KIND_WORD, pointsText } from './pipesText';
 
 const cell = (i: number, cols: number) => `R${Math.floor(i / cols) + 1}C${(i % cols) + 1}`;
 
@@ -38,7 +40,10 @@ export function describeMagic(v: MagicVisual): string {
   const L = magicLetters(v.shape);
   const val = (p: number) => (p === v.star ? 'starred' : v.values[p] === null ? 'empty' : String(v.values[p]));
   const lines = magicLines(v.shape).map((line) => `line ${line.map((p) => L[p]).join(', ')}: ${line.map(val).join(', ')}`);
-  const head = v.shape === 'triangle' ? 'A magic triangle of 9 circles lettered A to I, three along each side between the corners.' : 'A five-point star of 10 circles lettered A to J: five tips and the five crossings of its lines.';
+  const head =
+    v.shape === 'triangle'
+      ? 'A magic triangle of 9 circles lettered A to I, three along each side between the corners.'
+      : 'A five-point star of 10 circles lettered A to J: five tips and the five crossings of its lines.';
   return `${head} ${lines.join('; ')}.`;
 }
 
@@ -87,6 +92,24 @@ export function describeMinefield(v: MinefieldVisual): string {
 /** "Row 1: Ada (baker), criminal; Ben (farmer), innocent. …" with wrong marks named. */
 export function describePersons(v: PersonsVisual): string {
   const state = (x: PersonsVisual['people'][number]) => `${x.state ?? 'not marked'}${x.wrong ? ' (wrong)' : ''}`;
-  const rows = Array.from({ length: v.rows }, (_, r) => `Row ${r + 1}: ${v.people.slice(r * v.cols, (r + 1) * v.cols).map((x) => `${x.name} (${x.job}), ${state(x)}`).join('; ')}.`);
+  const rows = Array.from(
+    { length: v.rows },
+    (_, r) =>
+      `Row ${r + 1}: ${v.people
+        .slice(r * v.cols, (r + 1) * v.cols)
+        .map((x) => `${x.name} (${x.job}), ${state(x)}`)
+        .join('; ')}.`,
+  );
   return `${v.rows} by ${v.cols} grid of people. ${rows.join(' ')}`;
+}
+
+/** "4 by 4 board of pipes, source at row 1, column 2. Row 1: corner pointing right and down, …" */
+export function describePipes(v: PipesVisual): string {
+  const tile = (i: number) => {
+    if (v.tiles[i] === '.') return 'blocked';
+    const m = parseInt(v.tiles[i], 16);
+    return `${KIND_WORD[kindOf(m)]} pointing ${pointsText(m)}${v.locked?.includes(i) ? ' (locked)' : ''}`;
+  };
+  const rows = Array.from({ length: v.rows }, (_, r) => `Row ${r + 1}: ${Array.from({ length: v.cols }, (_, c) => tile(r * v.cols + c)).join('; ')}.`);
+  return `${v.rows} by ${v.cols} board of pipes, source at row ${Math.floor(v.source / v.cols) + 1}, column ${(v.source % v.cols) + 1}. ${rows.join(' ')}`;
 }

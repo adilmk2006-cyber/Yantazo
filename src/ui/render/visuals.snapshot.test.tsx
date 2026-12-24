@@ -53,6 +53,7 @@ describe('visual regression: every visual kind', () => {
         'path-grid',
         'payoff',
         'persons',
+        'pipes',
         'pixels',
         'rankings',
         'roads',

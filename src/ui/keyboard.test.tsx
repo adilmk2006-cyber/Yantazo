@@ -184,6 +184,11 @@ const SOURCE: Record<string, { gen: string; d: 1 | 2 | 3 | 4; seed: string }> = 
     d: 2,
     seed: 'kb-0',
   },
+  'grid-rotate': {
+    gen: 'wing.pipes',
+    d: 1,
+    seed: 'kb-0',
+  },
   'grid-press': {
     gen: 'wing.lights',
     d: 1,
@@ -330,11 +335,17 @@ function answerByKeyboard(p: Puzzle): boolean {
     const start = [...g.querySelectorAll<HTMLElement>('[role="gridcell"]')].find((c) => c.getAttribute('tabindex') === '0');
     if (!start) return false;
     act(() => start.focus());
+    // the board of pipes starts on its source, so walk to the top left corner first
+    if (p.interaction.type === 'grid-rotate') for (const k of [...rows.map(() => 'ArrowUp'), 'Home']) act(() => fireEvent.keyDown(document.activeElement as HTMLElement, { key: k }));
     for (let r = 0; r < rows.length && !canSubmit(); r++) {
       for (let c = 0; c < cols; c++) {
         const cell = (document.activeElement as HTMLElement) ?? start;
         // on a board of lights every press changes its neighbours, so only the cells of a solution are pressed
-        if (p.answer.type !== 'grid-press' || p.answer.example.includes(r * cols + c)) key(cell, fill);
+        if (p.answer.type === 'grid-rotate' && p.interaction.type === 'grid-rotate') {
+          // a tile is turned until it lies as in the answer
+          const quarters = (p.answer.rotations[r * cols + c] - p.interaction.tiles[r * cols + c].rot + 4) % 4;
+          for (let q = 0; q < quarters && !canSubmit(); q++) key(cell, fill);
+        } else if (p.answer.type !== 'grid-press' || p.answer.example.includes(r * cols + c)) key(cell, fill);
         touched++;
         if (c < cols - 1) act(() => fireEvent.keyDown((document.activeElement as HTMLElement) ?? cell, { key: 'ArrowRight' }));
       }
@@ -390,6 +401,7 @@ describe('keyboard-only: every interaction type', () => {
     'code-guess',
     'mines',
     'grid-press',
+    'grid-rotate',
     'ladder',
     'expression',
     'mapping',
