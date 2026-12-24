@@ -39,7 +39,7 @@ describe('heist weeks', () => {
 });
 
 describe('heist plan', () => {
-  const weeks = ['2027-W01', '2027-W02', '2027-W17', '2027-W40', '2028-W09', '2026-W53'];
+  const weeks = ['2027-W01', '2027-W02', '2027-W17', '2027-W40', '2028-W09', '2026-W53', '2027-W05', '2027-W06', '2027-W23'];
 
   it('is the same for the same week, built afresh or after an update that adds a generator', () => {
     const extra: GeneratorDef = { ...GENERATORS.find((g) => g.id === 'wing.sudoku')!, id: 'wing.newroom' };
@@ -52,6 +52,32 @@ describe('heist plan', () => {
       expect(heistPlan(w, { generators: [...GENERATORS, extra], epochs: later })).toEqual(a);
     }
     expect(heistPool('2099-W02', [...HEIST_POOL_EPOCHS, { from: '2099-W01', generators: ['x'] }])).toEqual(['x']);
+  });
+
+  it('the Phase 10 families join from 2027-W05 and change nothing before it', () => {
+    const [first, second] = HEIST_POOL_EPOCHS;
+    expect(first.from).toBe('2000-W01');
+    expect(first.generators).toHaveLength(72);
+    expect(second.from).toBe('2027-W05');
+    expect(second.generators.slice(0, 72)).toEqual(first.generators);
+    const added = second.generators.slice(72);
+    expect(added).toEqual(['game.voting', 'game.traffic', 'game.matching', 'wing.lights', 'wing.pipes']);
+    // an attempt that gives something away before it is over could be restarted by leaving the door
+    for (const id of ['game.cracker', 'wing.mines']) expect(second.generators).not.toContain(id);
+    for (const id of second.generators)
+      expect(
+        GENERATORS.some((g) => g.id === id),
+        id,
+      ).toBe(true);
+
+    expect(heistPool('2027-W04')).toBe(first.generators);
+    expect(heistPool('2027-W05')).toBe(second.generators);
+    for (const w of ['2026-W52', '2026-W53', '2027-W01', '2027-W04']) expect(heistPlan(w), w).toEqual(heistPlan(w, { epochs: [first] }));
+    // and in the weeks after it every one of them turns up
+    const seen = new Set<string>();
+    let w = '2027-W05';
+    for (let i = 0; i < 60; i++, w = nextWeekId(w)) for (const s of heistPlan(w).stages) for (const r of [s.ref, ...s.backups]) seen.add(r.generator);
+    for (const id of added) expect(seen, id).toContain(id);
   });
 
   it('follows the stage rules', () => {
