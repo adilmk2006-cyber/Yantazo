@@ -1,12 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { regeneratePuzzle } from '../../engine/registry';
 import type { Puzzle, PuzzleRef } from '../../engine/types';
-import { CATEGORY_INFO, DIFFICULTY_NAMES } from '../../engine/types';
-import { DAILY_SIZE, dailyRefs } from '../../state/daily';
+import { CATEGORY_INFO } from '../../engine/types';
+import { DAILY_RAMP, DAILY_SIZE, dailyRefs } from '../../state/daily';
 import { todayString } from '../../state/progress';
 import { useGame } from '../GameContext';
 import { PuzzlePlayer } from '../play/PuzzlePlayer';
 import { Icon } from '../components/Icon';
+import { DailyPips } from '../components/DailyPips';
+import type { PipState } from '../components/DailyPips';
+import { TierBadge } from '../components/TierBadge';
+import { useReducedMotion } from '../hooks';
+import type { Outcome } from '../../state/progress';
+
+const OUTCOME_WORD: Record<Outcome, string> = { correct: 'Solved', incorrect: 'Missed', revealed: 'Revealed', skipped: 'Skipped' };
+const OUTCOME_ICON: Record<Outcome, string> = { correct: 'check', incorrect: 'cross', revealed: 'unlock', skipped: 'skip' };
 
 export function DailyScreen() {
   const game = useGame();
@@ -29,7 +37,8 @@ export function DailyScreen() {
     if (refs.length) openDaily(date, refs, retired);
   }, [openDaily, date, refs, retired]);
   const [active, setActive] = useState<number | null>(null);
-  const results = record?.results ?? new Array(DAILY_SIZE).fill(null);
+  const reduced = useReducedMotion();
+  const results: (Outcome | null)[] = record?.results ?? new Array<Outcome | null>(DAILY_SIZE).fill(null);
   const firstOpen = results.findIndex((r, i) => !r && puzzles[i]);
 
   if (active !== null && puzzles[active]) {
@@ -69,30 +78,98 @@ export function DailyScreen() {
     );
   }
 
+  const states: PipState[] = Array.from({ length: DAILY_SIZE }, (_, i) => (puzzles[i] === null ? 'retired' : (results[i] ?? 'open')));
+  const solvedToday = results.filter((r) => r === 'correct').length;
+  const playedToday = results.filter(Boolean).length;
+  const countToday = DAILY_SIZE - retired.length;
+  const complete = !!record?.completed;
+  const dateLabel = new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
   return (
-    <div className="screen narrow">
-      <h1>
-        <Icon name="calendar" size={26} /> Daily challenge
-      </h1>
-      <p className="lead">
-        Five puzzles from different categories, rising in difficulty. Everyone playing MINDVAULT gets the same set today — it is generated from the date, entirely on your device. Your first attempt at each puzzle counts; replays are recorded separately.
-      </p>
-      <p>
-        Current streak: <strong>{game.profile.daily.streak}</strong> day{game.profile.daily.streak === 1 ? '' : 's'} · Best: <strong>{game.profile.daily.best}</strong>
-      </p>
+    <div className="screen narrow daily-screen">
+      <section className={`daily-event${complete ? ' is-complete' : ''}`} aria-labelledby="daily-h">
+        <div className="de-head">
+          <p className="eyebrow">{dateLabel}</p>
+          <h1 id="daily-h">
+            <Icon name="calendar" size={26} /> Daily challenge
+          </h1>
+          <span className="streak-flame" title="Daily streak">
+            <Icon name="flame" size={20} />
+            <span>
+              <strong>{game.profile.daily.streak}</strong> day{game.profile.daily.streak === 1 ? '' : 's'}
+              <span className="muted small"> · best {game.profile.daily.best}</span>
+            </span>
+          </span>
+        </div>
+        <p className="lead">
+          Five puzzles from different categories, rising in difficulty. Everyone playing MINDVAULT gets the same set today — it is generated from the date, entirely on your device. Your first attempt
+          at each puzzle counts; replays are recorded separately.
+        </p>
+        <DailyPips tiers={DAILY_RAMP} states={states} size="lg" />
+        {complete ? (
+          <div className={`day-complete${reduced ? '' : ' is-animated'}`} role="status">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="20" />
+              <path d="M15 25 l6 6 l12 -13" />
+            </svg>
+            <div>
+              <strong>Day complete</strong>
+              <p className="muted small">{retired.length ? 'Every remaining puzzle is done today.' : 'All five done today.'} Come back tomorrow for a new set.</p>
+            </div>
+          </div>
+        ) : (
+          <p className="muted small">
+            {playedToday} of {countToday} played today.
+          </p>
+        )}
+        {playedToday > 0 && (
+          <dl className="day-summary" aria-label="Today so far">
+            <div>
+              <dt>Solved</dt>
+              <dd>
+                {solvedToday} / {countToday}
+              </dd>
+            </div>
+            <div>
+              <dt>XP today</dt>
+              <dd>+{record?.xp ?? 0}</dd>
+            </div>
+            <div>
+              <dt>Streak</dt>
+              <dd>
+                {game.profile.daily.streak} day{game.profile.daily.streak === 1 ? '' : 's'}
+              </dd>
+            </div>
+          </dl>
+        )}
+        {!complete && firstOpen >= 0 && (
+          <button type="button" className="btn btn-primary btn-lg" onClick={() => setActive(firstOpen)}>
+            <Icon name="play" /> {playedToday ? 'Continue' : 'Start'} with puzzle {firstOpen + 1}
+          </button>
+        )}
+      </section>
       {error && <p className="warn">Could not prepare today’s puzzles: {error}</p>}
       <ol className="daily-list">
         {puzzles.map((p, i) =>
           p ? (
-            <li key={p.id} className={`daily-item cat-${p.category}`}>
-              <div>
+            <li key={p.id} className={`daily-item cat-${p.category}${results[i] ? ` is-${results[i]}` : ''}`}>
+              <span className="di-num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <div className="di-main">
                 <span className={`cat-chip chip-${p.category}`}>
                   <Icon name={CATEGORY_INFO[p.category].icon} /> {CATEGORY_INFO[p.category].short}
                 </span>
-                <strong>{p.family}</strong> <span className="muted">· {DIFFICULTY_NAMES[p.difficulty]}</span>
+                <TierBadge d={p.difficulty} />
+                <strong>{p.family}</strong>
               </div>
               <div className="row-actions">
-                {results[i] ? <span className={`outcome outcome-${results[i]}`}>{results[i]}</span> : <span className="muted">not played</span>}
+                {results[i] ? (
+                  <span className={`outcome outcome-${results[i]}`}>
+                    <Icon name={OUTCOME_ICON[results[i] as Outcome]} size={14} /> {OUTCOME_WORD[results[i] as Outcome]}
+                  </span>
+                ) : (
+                  <span className="muted small">Not played</span>
+                )}
                 <button type="button" className={`btn ${i === firstOpen ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setActive(i)}>
                   {results[i] ? 'Replay' : 'Play'}
                 </button>
@@ -100,6 +177,9 @@ export function DailyScreen() {
             </li>
           ) : (
             <li key={i} className="daily-item is-retired">
+              <span className="di-num" aria-hidden="true">
+                {i + 1}
+              </span>
               <span>
                 <strong>Retired by an update.</strong> This puzzle can no longer be rebuilt exactly, so it does not count today — the other puzzles still complete the day.
               </span>
@@ -107,7 +187,6 @@ export function DailyScreen() {
           ),
         )}
       </ol>
-      {record?.completed && <p className="success-note">{retired.length ? 'Every remaining puzzle is done today.' : 'All five done today.'} Come back tomorrow for a new set!</p>}
     </div>
   );
 }

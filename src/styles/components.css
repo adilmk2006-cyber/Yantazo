@@ -42,9 +42,9 @@
   opacity: 0.8;
 }
 .ui-btn-primary {
-  background: linear-gradient(135deg, #2bb8cf, #7a5ff0);
+  background: linear-gradient(135deg, var(--brand-a), var(--brand-b));
   border-color: transparent;
-  color: #fff;
+  color: var(--white);
 }
 .ui-btn-primary:hover:not(:disabled) {
   filter: brightness(1.08);
@@ -55,9 +55,9 @@
   color: var(--ink-2);
 }
 .ui-btn-danger {
-  background: rgba(255, 125, 141, 0.14);
-  border-color: rgba(255, 125, 141, 0.55);
-  color: #ffc2ca;
+  background: color-mix(in srgb, var(--red) 14%, transparent);
+  border-color: color-mix(in srgb, var(--red) 55%, transparent);
+  color: var(--red-ink);
 }
 .ui-btn-lg {
   min-height: 52px;
@@ -151,19 +151,19 @@
 }
 .ui-badge-info {
   border-color: var(--cyan);
-  color: #b9f1f8;
+  color: var(--cyan-ink-2);
 }
 .ui-badge-success {
   border-color: var(--green);
-  color: #bdf5d6;
+  color: var(--green-ink);
 }
 .ui-badge-warning {
   border-color: var(--amber);
-  color: #ffe0a6;
+  color: var(--amber-ink-2);
 }
 .ui-badge-danger {
   border-color: var(--red);
-  color: #ffc2ca;
+  color: var(--red-ink);
 }
 .ui-chip {
   display: inline-flex;
@@ -331,7 +331,7 @@ button.ui-chip.is-on {
   display: grid;
   place-items: center;
   padding: var(--space-4);
-  background: rgba(5, 8, 18, 0.72);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
   animation: ui-fade var(--dur-enter) var(--ease);
 }
 .ui-dialog {

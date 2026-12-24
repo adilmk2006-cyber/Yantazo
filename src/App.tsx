@@ -133,6 +133,7 @@ function Shell() {
       <div className="toasts" aria-live="polite" aria-atomic="false">
         {game.toasts.map((t) => (
           <div key={t.id} className={`toast toast-${t.tone}`} role="status">
+            <Icon name={t.tone === 'success' ? 'trophy' : t.tone === 'warning' ? 'flame' : 'bulb'} className="toast-icon" />
             <div>
               <strong>{t.title}</strong>
               {t.body && <p>{t.body}</p>}

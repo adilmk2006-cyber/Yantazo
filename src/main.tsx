@@ -10,6 +10,7 @@ import './styles/home.css';
 import './styles/setup.css';
 import './styles/player.css';
 import './styles/mysteries.css';
+import './styles/screens.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

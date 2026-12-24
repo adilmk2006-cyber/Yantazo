@@ -244,10 +244,32 @@ function MapDecor({ style }: { style: HeistTheme['id'] }) {
   }
 }
 
-function DoorGlyph({ status, x, y }: { status: StageStatus; x: number; y: number }) {
+/** Each theme's own door outline, in the shared line style (centred on x, y; about 26 × 38). */
+function doorPath(theme: string, x: number, y: number): string {
+  switch (theme) {
+    case 'liner': // a round watertight door
+      return `M ${x} ${y - 20} a 16 19 0 1 1 -0.1 0 Z`;
+    case 'clockwork': // a door with a cog-toothed top
+      return `M ${x - 13} ${y + 18} V ${y - 6} l 3 -4 l 3 2 l 3 -6 l 4 0 l 3 6 l 3 -2 l 3 4 V ${y + 18} Z`;
+    case 'orbital': // a hexagonal hatch
+      return `M ${x - 8} ${y - 20} h 16 l 8 14 v 14 l -8 10 h -16 l -8 -10 v -14 Z`;
+    case 'tomb': // a tapering stone doorway
+      return `M ${x - 15} ${y + 18} L ${x - 9} ${y - 20} H ${x + 9} L ${x + 15} ${y + 18} Z`;
+    case 'observatory': // a domed door
+      return `M ${x - 13} ${y + 18} V ${y - 2} a 13 16 0 0 1 26 0 V ${y + 18} Z`;
+    case 'mint': // a square strongroom door
+      return `M ${x - 14} ${y - 18} h 28 v 36 h -28 Z`;
+    case 'library': // a pointed library arch
+      return `M ${x - 13} ${y + 18} V ${y - 6} Q ${x - 13} ${y - 18} ${x} ${y - 22} Q ${x + 13} ${y - 18} ${x + 13} ${y - 6} V ${y + 18} Z`;
+    default: // museum: a round-headed arch
+      return `M ${x - 13} ${y + 18} V ${y - 8} a 13 13 0 0 1 26 0 V ${y + 18} Z`;
+  }
+}
+
+function DoorGlyph({ status, x, y, theme }: { status: StageStatus; x: number; y: number; theme: string }) {
   return (
     <g className={`hm-door is-${status}`} data-status={status}>
-      <path d={`M ${x - 13} ${y + 18} V ${y - 8} a 13 13 0 0 1 26 0 V ${y + 18} Z`} />
+      <path d={doorPath(theme, x, y)} />
       {status === 'locked' && <path className="hm-mark" d={`M ${x - 5} ${y + 4} h 10 v 8 h -10 Z M ${x - 3} ${y + 4} v -4 a 3 3 0 0 1 6 0 v 4`} />}
       {(status === 'solved' || status === 'revealed') && <path className="hm-mark" d={`M ${x - 7} ${y + 6} a 4 4 0 1 1 0.1 0 M ${x - 3} ${y + 6} h 11 M ${x + 5} ${y + 6} v 4`} />}
       {status === 'revealed' && <circle className="hm-mark" cx={x} cy={y - 6} r={2.5} />}
@@ -255,6 +277,31 @@ function DoorGlyph({ status, x, y }: { status: StageStatus; x: number; y: number
       {status === 'jammed' && <path className="hm-mark" d={`M ${x - 7} ${y - 4} l 14 14 M ${x + 7} ${y - 4} l -14 14`} />}
       {status === 'open' && <path className="hm-mark" d={`M ${x - 4} ${y + 2} l 8 4 l -8 4 Z`} />}
     </g>
+  );
+}
+
+/** The key ring: one key per door, hung on a ring — earned keys drawn solid, missing ones as dashed outlines. */
+function KeyRing({ h }: { h: HeistRecord }) {
+  const n = h.stages.length;
+  return (
+    <svg className="key-ring" viewBox="0 -10 220 130" aria-hidden="true" focusable="false">
+      <circle cx="110" cy="22" r="14" className="kr-ring" />
+      {h.stages.map((_, i) => {
+        const a = ((i - (n - 1) / 2) / Math.max(1, n - 1)) * 150;
+        const got = earned(h.results[i]);
+        const alarm = h.results[i].alarm;
+        return (
+          <g key={i} transform={`rotate(${a} 110 22)`} className={`kr-key${got ? ' is-earned' : ''}${alarm && got ? ' is-alarm' : ''}`}>
+            <line x1="110" y1="36" x2="110" y2="44" className="kr-link" />
+            <circle cx="110" cy="50" r="6" />
+            <path d="M110 56 V84 M110 76 h6 M110 82 h4" />
+            <text x="110" y="53" textAnchor="middle" className="kr-num">
+              {i + 1}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 
@@ -285,7 +332,7 @@ function HeistMap({ h }: { h: HeistRecord }) {
           <polyline className="hm-path" points={[...pts, vault].map((p) => p.join(',')).join(' ')} />
           {pts.map(([x, y], i) => (
             <g key={i}>
-              <DoorGlyph status={h.results[i].status} x={x} y={y} />
+              <DoorGlyph status={h.results[i].status} x={x} y={y} theme={theme.id} />
               <text x={x} y={y + 34} textAnchor="middle" className="hm-num">
                 {i + 1}
               </text>
@@ -300,6 +347,7 @@ function HeistMap({ h }: { h: HeistRecord }) {
           </g>
         </svg>
         <section className="panel heist-keyring" aria-labelledby="keyring-h">
+          <KeyRing h={h} />
           <h2 id="keyring-h">
             <Icon name="lock" /> Key ring ({fragmentsEarned(h)} of {n})
           </h2>
@@ -512,27 +560,51 @@ function Lock({ h }: { h: HeistRecord }) {
           {m.type === 'combo' ? 'Combination dial' : m.type === 'route' ? 'Route builder' : 'Letter tiles'} · {left} attempt{left === 1 ? '' : 's'} left
         </h2>
         {m.type === 'combo' && (
-          <div className="heist-dials">
-            {code.map((v, i) => (
-              <label key={i} className="heist-dial">
-                <span className="muted small">
-                  {m.symbols === 'digits' ? 'Digit' : 'Symbol'} {i + 1}
-                </span>
-                <select
-                  value={v}
-                  disabled={done}
-                  onChange={(e) => setCode(code.map((x, j) => (j === i ? Number(e.target.value) : x)))}
-                  aria-label={`${m.symbols === 'digits' ? 'Digit' : 'Symbol'} ${i + 1} of ${m.length}`}
-                >
-                  {Array.from({ length: m.base }, (_, s) => (
-                    <option key={s} value={s}>
-                      {m.symbols === 'digits' ? s : SHAPE_NAMES[s]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ))}
-          </div>
+          <>
+            <svg className="dial-face" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <circle cx="100" cy="100" r="92" className="df-rim" />
+              <circle cx="100" cy="100" r="78" className="df-ring" />
+              {Array.from({ length: 60 }, (_, i) => (
+                <line key={i} x1="100" y1="10" x2="100" y2={i % 5 === 0 ? 20 : 15} transform={`rotate(${i * 6} 100 100)`} className="df-tick" />
+              ))}
+              {code.map((v, i) => {
+                const a = ((i - (code.length - 1) / 2) * 38 * Math.PI) / 180;
+                const x = 100 + Math.sin(a) * 46;
+                const y = 100 - Math.cos(a) * 46 + 22;
+                return (
+                  <g key={i}>
+                    <rect x={x - 15} y={y - 18} width="30" height="36" rx="5" className="df-window" />
+                    <text x={x} y={y + 7} textAnchor="middle" className="df-digit">
+                      {m.symbols === 'digits' ? v : SHAPE_NAMES[v].slice(0, 2)}
+                    </text>
+                  </g>
+                );
+              })}
+              <circle cx="100" cy="150" r="12" className="df-hub" />
+              <path d="M100 138 v-8" className="df-pointer" />
+            </svg>
+            <div className="heist-dials">
+              {code.map((v, i) => (
+                <label key={i} className="heist-dial">
+                  <span className="muted small">
+                    {m.symbols === 'digits' ? 'Digit' : 'Symbol'} {i + 1}
+                  </span>
+                  <select
+                    value={v}
+                    disabled={done}
+                    onChange={(e) => setCode(code.map((x, j) => (j === i ? Number(e.target.value) : x)))}
+                    aria-label={`${m.symbols === 'digits' ? 'Digit' : 'Symbol'} ${i + 1} of ${m.length}`}
+                  >
+                    {Array.from({ length: m.base }, (_, s) => (
+                      <option key={s} value={s}>
+                        {m.symbols === 'digits' ? s : SHAPE_NAMES[s]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+          </>
         )}
         {m.type === 'route' && (
           <ol className="heist-route">
@@ -608,7 +680,16 @@ function Opened({ h }: { h: HeistRecord }) {
   return (
     <div className="screen heist heist-opened">
       <div className={`vault-door${reduced ? '' : ' is-animated'}`} aria-hidden="true">
-        <span className="vault-leaf" />
+        <span className="vault-leaf">
+          <svg viewBox="0 0 100 100" className="vault-face">
+            <circle cx="50" cy="50" r="44" className="vf-ring" />
+            <circle cx="50" cy="50" r="32" className="vf-ring thin" />
+            <g className="vf-handle">
+              <circle cx="50" cy="50" r="8" />
+              <path d="M50 18 V42 M50 58 V82 M18 50 H42 M58 50 H82" />
+            </g>
+          </svg>
+        </span>
       </div>
       <h1>The vault is open</h1>
       <p>{theme.closing}</p>

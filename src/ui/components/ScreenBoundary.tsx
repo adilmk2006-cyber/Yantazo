@@ -33,6 +33,11 @@ export class ScreenBoundary extends Component<Props, State> {
     const loading = /dynamically imported module|Loading chunk|Importing a module script failed/i.test(error.message);
     return (
       <div className="screen narrow panel error-panel" role="alert">
+        <svg className="error-art" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+          <circle cx="48" cy="48" r="40" />
+          <circle cx="48" cy="48" r="28" />
+          <path d="M48 20 V34 M48 62 V76 M20 48 H34 M62 48 H76 M38 38 L58 58" />
+        </svg>
         <h1>{loading ? 'This screen could not be loaded' : 'Something went wrong on this screen'}</h1>
         <p>
           {loading

@@ -1,123 +1,176 @@
+/**
+ * Settings (Phase 6d): grouped into Display, Accessibility, Gameplay and
+ * Data, using the switch and segmented primitives, with every existing
+ * control kept. Destructive actions use the danger button and a
+ * confirmation dialog that names exactly what will be lost.
+ */
 import { useState } from 'react';
 import { usageBytes } from '../../state/storage';
 import { useGame } from '../GameContext';
+import { Dialog, SegmentedControl, Toggle } from '../primitives';
+import { Icon } from '../components/Icon';
 
 export function SettingsScreen() {
   const game = useGame();
   const s = game.settings;
-  const [confirmReset, setConfirmReset] = useState(false);
+  const [ask, setAsk] = useState<null | 'history' | 'all'>(null);
   return (
     <div className="screen narrow settings">
-      <h1>Settings</h1>
+      <h1>
+        <Icon name="gear" size={26} /> Settings
+      </h1>
 
-      <section className="panel">
-        <h2>Display &amp; accessibility</h2>
-        <label className="field">
+      <section className="panel settings-group" aria-labelledby="set-display">
+        <h2 id="set-display">
+          <Icon name="eye" /> Display
+        </h2>
+        <div className="field">
           <span className="field-label">Text size</span>
-          <select value={s.textSize} onChange={(e) => game.setSettings({ textSize: e.target.value as typeof s.textSize })}>
-            <option value="normal">Normal</option>
-            <option value="large">Large</option>
-            <option value="xlarge">Extra large</option>
-          </select>
-        </label>
-        <label className="field">
+          <SegmentedControl
+            label="Text size"
+            value={s.textSize}
+            onChange={(v) => game.setSettings({ textSize: v })}
+            options={[
+              { value: 'normal', label: 'Normal' },
+              { value: 'large', label: 'Large' },
+              { value: 'xlarge', label: 'Extra large' },
+            ]}
+          />
+        </div>
+      </section>
+
+      <section className="panel settings-group" aria-labelledby="set-a11y">
+        <h2 id="set-a11y">
+          <Icon name="user" /> Accessibility
+        </h2>
+        <div className="field">
           <span className="field-label">Motion</span>
-          <select value={s.reducedMotion} onChange={(e) => game.setSettings({ reducedMotion: e.target.value as typeof s.reducedMotion })}>
-            <option value="system">Follow my system setting</option>
-            <option value="on">Reduce motion</option>
-            <option value="off">Allow animations</option>
-          </select>
-        </label>
-        <label className="switch">
-          <input type="checkbox" checked={s.highContrast} onChange={(e) => game.setSettings({ highContrast: e.target.checked })} />
-          <span>
-            <strong>High contrast</strong>
-            <span className="muted small">Brighter outlines and text. Shading is always shown with patterns as well as colour.</span>
-          </span>
-        </label>
-      </section>
-
-      <section className="panel">
-        <h2>Puzzles</h2>
-        <label className="switch">
-          <input type="checkbox" checked={s.defaultHints} onChange={(e) => game.setSettings({ defaultHints: e.target.checked })} />
-          <span>
-            <strong>Hints on by default</strong>
-          </span>
-        </label>
-        <label className="switch">
-          <input type="checkbox" checked={s.confirmReveal} onChange={(e) => game.setSettings({ confirmReveal: e.target.checked })} />
-          <span>
-            <strong>Ask before revealing an answer</strong>
-          </span>
-        </label>
-        <label className="switch">
-          <input type="checkbox" checked={s.defaultTimed} onChange={(e) => game.setSettings({ defaultTimed: e.target.checked })} />
-          <span>
-            <strong>Timed sessions by default</strong>
-          </span>
-        </label>
-        <label className="field">
-          <span className="field-label">Default seconds per timed puzzle: {s.timerSeconds}</span>
-          <input type="range" min={20} max={600} step={10} value={s.timerSeconds} onChange={(e) => game.setSettings({ timerSeconds: Number(e.target.value) })} />
-        </label>
-      </section>
-
-      <section className="panel">
-        <h2>Observation &amp; memory</h2>
+          <SegmentedControl
+            label="Motion"
+            value={s.reducedMotion}
+            onChange={(v) => game.setSettings({ reducedMotion: v })}
+            options={[
+              { value: 'system', label: 'Follow my system' },
+              { value: 'on', label: 'Reduce motion' },
+              { value: 'off', label: 'Allow animations' },
+            ]}
+          />
+          <span className="field-help">With reduced motion nothing slides, draws or turns; the vault dial and the vault door stay still.</span>
+        </div>
+        <Toggle
+          checked={s.highContrast}
+          onChange={(v) => game.setSettings({ highContrast: v })}
+          label="High contrast"
+          description="Brighter outlines and text. Shading is always shown with patterns as well as colour."
+        />
         <label className="field">
           <span className="field-label">Memorisation time: ×{s.exposureMultiplier.toFixed(2)}</span>
           <input type="range" min={0.5} max={3} step={0.25} value={s.exposureMultiplier} onChange={(e) => game.setSettings({ exposureMultiplier: Number(e.target.value) })} />
           <span className="field-help">Longer exposure makes memory puzzles easier. Observation results are always tracked separately from logic and reasoning.</span>
         </label>
-        <label className="switch">
-          <input type="checkbox" checked={s.observationPractice} onChange={(e) => game.setSettings({ observationPractice: e.target.checked })} />
-          <span>
-            <strong>Practice mode</strong>
-            <span className="muted small">Lets you view a memorised scene again; those attempts are recorded as practice, not as first attempts.</span>
-          </span>
-        </label>
       </section>
 
-      <section className="panel">
-        <h2>Data</h2>
+      <section className="panel settings-group" aria-labelledby="set-play">
+        <h2 id="set-play">
+          <Icon name="play" /> Gameplay
+        </h2>
+        <Toggle checked={s.defaultHints} onChange={(v) => game.setSettings({ defaultHints: v })} label="Hints on by default" description="New sessions start with the three hints available." />
+        <Toggle checked={s.confirmReveal} onChange={(v) => game.setSettings({ confirmReveal: v })} label="Ask before revealing an answer" description="Revealing counts the puzzle as not solved." />
+        <Toggle checked={s.defaultTimed} onChange={(v) => game.setSettings({ defaultTimed: v })} label="Timed sessions by default" />
+        <label className="field">
+          <span className="field-label">Default seconds per timed puzzle: {s.timerSeconds}</span>
+          <input type="range" min={20} max={600} step={10} value={s.timerSeconds} onChange={(e) => game.setSettings({ timerSeconds: Number(e.target.value) })} />
+        </label>
+        <Toggle
+          checked={s.observationPractice}
+          onChange={(v) => game.setSettings({ observationPractice: v })}
+          label="Observation practice mode"
+          description="Lets you view a memorised scene again; those attempts are recorded as practice, not as first attempts."
+        />
+      </section>
+
+      <section className="panel settings-group" aria-labelledby="set-data">
+        <h2 id="set-data">
+          <Icon name="vault" /> Data
+        </h2>
         <p className="muted small">
-          Everything is stored on this device only ({(usageBytes() / 1024).toFixed(1)} KB used). Puzzles are stored as seeds, not copies. {game.persistent ? '' : 'Storage is currently unavailable, so data lasts only for this tab.'}
+          Everything is stored on this device only ({(usageBytes() / 1024).toFixed(1)} KB used). Puzzles are stored as seeds, not copies.{' '}
+          {game.persistent ? '' : 'Storage is currently unavailable, so data lasts only for this tab.'}
         </p>
-        <button
-          type="button"
-          className="btn btn-ghost"
-          onClick={() => {
-            game.resetHistory();
-            game.pushToast({ title: 'Recent puzzle memory cleared', tone: 'info' });
-          }}
-        >
-          Reset recent-puzzle memory
-        </button>
-        {!confirmReset ? (
-          <button type="button" className="btn btn-danger" onClick={() => setConfirmReset(true)}>
+        <div className="danger-row">
+          <div>
+            <strong>Recent-puzzle memory</strong>
+            <span className="muted small">Forgets which puzzle structures you have seen recently, so repeats are no longer avoided against them. Statistics are kept.</span>
+          </div>
+          <button type="button" className="btn btn-secondary" onClick={() => setAsk('history')}>
+            Reset recent-puzzle memory…
+          </button>
+        </div>
+        <div className="danger-row">
+          <div>
+            <strong>All progress</strong>
+            <span className="muted small">Statistics, achievements, saved puzzles, daily and heist records, mystery progress and settings.</span>
+          </div>
+          <button type="button" className="btn btn-danger" onClick={() => setAsk('all')}>
             Reset all progress…
           </button>
-        ) : (
-          <div className="confirm" role="alertdialog" aria-label="Confirm reset">
-            <span>This permanently deletes your statistics, achievements, saved puzzles, mystery progress and settings.</span>
+        </div>
+      </section>
+
+      <Dialog
+        open={ask === 'history'}
+        title="Reset recent-puzzle memory?"
+        onClose={() => setAsk(null)}
+        actions={
+          <>
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={() => {
+                game.resetHistory();
+                setAsk(null);
+                game.pushToast({ title: 'Recent puzzle memory cleared', tone: 'info' });
+              }}
+            >
+              Forget recent puzzles
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => setAsk(null)}>
+              Cancel
+            </button>
+          </>
+        }
+      >
+        <p>This forgets which puzzle structures you have seen recently, so new sessions may show similar puzzles again sooner. Your statistics, achievements and saved puzzles are kept.</p>
+      </Dialog>
+      <Dialog
+        open={ask === 'all'}
+        title="Reset all progress?"
+        onClose={() => setAsk(null)}
+        actions={
+          <>
             <button
               type="button"
               className="btn btn-danger"
               onClick={() => {
                 game.resetAll();
-                setConfirmReset(false);
+                setAsk(null);
                 game.pushToast({ title: 'All progress reset', tone: 'warning' });
               }}
             >
               Delete everything
             </button>
-            <button type="button" className="btn btn-ghost" onClick={() => setConfirmReset(false)}>
-              Cancel
+            <button type="button" className="btn btn-ghost" onClick={() => setAsk(null)}>
+              Keep my progress
             </button>
-          </div>
-        )}
-      </section>
+          </>
+        }
+      >
+        <p>
+          This permanently deletes your{' '}
+          <strong>statistics and XP, achievements, saved puzzles, recent puzzles and sessions, daily challenge and Vault Heist records, mystery case progress and settings</strong> on this device. It
+          cannot be undone.
+        </p>
+      </Dialog>
     </div>
   );
 }

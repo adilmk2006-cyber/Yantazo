@@ -109,6 +109,71 @@
   --viz-face-left: #243a63;
   --viz-face-right: #18284a;
 
+  /* ---- tints for text on dark surfaces (Phase 6d token sweep) ---- */
+  --amber-ink: #ffd99a;
+  --amber-ink-2: #ffe0a6;
+  --red-ink: #ffc2ca;
+  --green-ink: #bdf5d6;
+  --green-ink-2: #c4f7dc;
+  --purple-ink: #d6c9ff;
+  --cyan-ink: #8be7f3;
+  --cyan-ink-2: #b9f1f8;
+  --white: #ffffff;
+  --ink-dark: #111827;
+  --shadow-ink: #000000;
+  --brand-a: #2bb8cf;
+  --brand-b: #7a5ff0;
+  --logo-a: #e9f6ff;
+  --logo-b: #9fe7f2;
+  --logo-c: #c3b2ff;
+  --logo-gold: #ffcf7a;
+
+  /* ---- illustration palette: paper, wood, cards, maps (puzzle and room art) ---- */
+  --viz-surface: #18213a;
+  --viz-arrow: #ef4f7a;
+  --viz-blocked: #5a6a96;
+  --viz-blocked-line: #8193c4;
+  --viz-block: #33425f;
+  --paper: #e9eef8;
+  --paper-line: #9fb0d4;
+  --paper-hole: #6b7ca3;
+  --paper-warm: #f4f1e8;
+  --paper-card: #f4ecd8;
+  --paper-card-2: #e9f0ff;
+  --paper-ink: #2a2116;
+  --paper-ink-rust: #9b4d1a;
+  --stick-wood: #e2b778;
+  --stick-head: #ef4f4f;
+  --coin: #e8c78a;
+  --coin-edge: #5a4a2a;
+  --board-light: #e9e4d6;
+  --board-line: #8a8577;
+  --board-dark: #7d8aa6;
+  --board-hatch: #3d4760;
+  --illusion-target: #33415c;
+  --illusion-context: #9aa6bf;
+  --illusion-lines: #6b7280;
+  --ruler: #fde68a;
+  --ruler-ink: #92400e;
+  --block-top: #e8edf7;
+  --block-right: #8a97b4;
+  --block-front: #b8c3da;
+  --map-water: #12305a;
+  --map-land: #26334f;
+  --map-shore: #44587f;
+  --map-wood: #c9a26b;
+  --map-planks: #7a5a30;
+  --card-red: #b3261e;
+  /* categorical swatches (always shown with their names) */
+  --swatch-0: #e05d5d;
+  --swatch-1: #e9a23b;
+  --swatch-2: #e3d24a;
+  --swatch-3: #5cbf6a;
+  --swatch-4: #4aa8d8;
+  --swatch-5: #7b6be0;
+  --swatch-6: #d066b8;
+  --swatch-7: #9a9a9a;
+
   /* breakpoints (media queries cannot read variables; use these values):
      390 small phone · 430 large phone · 768 tablet · 1024 laptop · 1280 desktop */
 
@@ -127,6 +192,11 @@ html[data-text-size='xlarge'] {
   font-size: 20px;
 }
 html[data-contrast='high'] {
+  --map-water: #003c8f;
+  --map-land: #2b2b2b;
+  --map-shore: #ffffff;
+  --map-wood: #ffd27a;
+  --viz-block: #5a5a5a;
   --ink: #ffffff;
   --ink-2: #f1f5ff;
   --muted: #c9d3ea;
