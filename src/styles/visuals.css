@@ -1,0 +1,183 @@
+/* ==========================================================================
+   Phase 6b — one visual language for every puzzle diagram.
+   Strokes come from one scale (thin / regular / bold) in screen pixels, so a
+   line has the same weight in a small option card and in the large display.
+   Strokes that are the object itself (matchsticks, bridge decks, clock hands,
+   domino bodies, highlight halos) keep scaling with the drawing.
+   ========================================================================== */
+
+/* thin: inner grid lines, guides, ticks, hatching, rulers */
+.viz-faint,
+.viz-faint line,
+.grid-cell,
+.viz-numgrid .ng-line,
+.viz-numgrid .ng-cage,
+.viz-numgrid .ng-diag line,
+.viz-numgrid .ng-block-diag,
+.viz-pixels .px-grid,
+.ck-tick,
+.ck-angle,
+.ia-hit,
+.ia-quiet,
+.bd-sq rect:first-child,
+.bd-hatch-line,
+.il-ruler rect,
+.il-ruler line,
+.il-context-lines .il-sleeper,
+.st-floor,
+.sc-string,
+.ob-band,
+.ob-ridge,
+.ob-ink,
+.ob-stop-name {
+  stroke-width: var(--viz-stroke-thin);
+  vector-effect: non-scaling-stroke;
+}
+
+/* regular: outlines of shapes, cells, frames, nodes and pieces */
+.viz-bg,
+.viz-line,
+.viz-line-dashed,
+.cell,
+.cell-outline,
+.paper,
+.paper-hole,
+.paper-cut,
+.paper-fold,
+.cube-face,
+.cube-symbol,
+.net-cell + g .cube-symbol,
+.net-cell,
+.token-glyph,
+.tri,
+.grid-end,
+.eq-sym path,
+.viz-numgrid .ng-line-box,
+.viz-numgrid .ng-border,
+.viz-numgrid .ng-glyph,
+.viz-numgrid .ng-wrong rect,
+.viz-numgrid .ng-wrong path,
+.viz-numgrid .ng-star rect,
+.viz-pixels .px-grid.is-five,
+.viz-pixels .px-border,
+.viz-pixels .px-wrong rect,
+.viz-pixels .px-wrong path,
+.viz-chance .ch-die,
+.viz-chance .ch-card,
+.viz-chance .ch-door,
+.viz-chance .ch-empty,
+.viz-graph .gr-odd,
+.viz-bridges .br-land,
+.viz-bridges .br-badge,
+.viz-bridges .br-odd,
+.viz-magic .mg-line,
+.viz-magic .mg-circle,
+.viz-magic .mg-star-ring,
+.ia-false,
+.ck-tick.ck-hour,
+.hp-item circle,
+.hp-item ellipse,
+.hp-item rect,
+.hp-cross,
+.gt-node circle,
+.sc-pan,
+.sc-coin circle,
+.gr-body,
+.gr-belt line,
+.bd-hole path,
+.il-context-lines line,
+.il-ring,
+.vn-box,
+.vn-set circle,
+.vn-ring,
+.vn-hatch,
+.du-shooter > circle:first-child,
+.ht-head,
+.ht-body,
+.ht-hat,
+.st-cube polygon,
+.ob-jar,
+.ob-pat,
+.ob-cork,
+.ob-metal,
+.ob-desk,
+.ob-paper,
+.ob-stamp circle,
+.ob-clip,
+.ob-board,
+.ob-route,
+.ob-stop {
+  stroke-width: var(--viz-stroke);
+  vector-effect: non-scaling-stroke;
+}
+
+/* bold: the lines a puzzle is about — paths, edges, rules, hands, highlights, selections */
+.glyph-highlight,
+.glyph-selected-ring,
+.glyph-hit:focus-visible .glyph-target,
+.paper-arrow,
+.grid-path,
+.viz-graph .gr-line,
+.viz-sum .sv-rule,
+.viz-sum .sv-underline,
+.viz-sum .sv-strike,
+.ck-face,
+.ck-minute-hand,
+.gt-edge line,
+.gr-gear.is-jam .gr-body,
+.gr-arrow,
+.bd-mark,
+.il-shape line,
+.il-shape path,
+.net-cell.is-marked,
+.lt-seg {
+  stroke-width: var(--viz-stroke-bold);
+  vector-effect: non-scaling-stroke;
+}
+/* a step above bold for what was added or chosen */
+.viz-graph .gr-line.is-added,
+.gt-edge.is-chosen line {
+  stroke-width: calc(var(--viz-stroke-bold) + 1px);
+  vector-effect: non-scaling-stroke;
+}
+
+/* labels: one family, weight and colour (sizes stay with each drawing's scale) */
+.viz text,
+[class^='viz-'] text,
+[class*=' viz-'] text {
+  font-family: var(--font);
+}
+.viz-graph text,
+.viz-magic text,
+.gt-label,
+.gr-label,
+.du-name,
+.ht-name,
+.hp-label,
+.ck-num,
+.viz-numgrid .ng-label {
+  font-weight: var(--viz-label-weight);
+}
+
+/* highlight and selection use the same two colours everywhere */
+.glyph-highlight,
+.viz-magic .mg-circle.is-ask {
+  stroke: var(--viz-highlight);
+}
+.glyph-selected-ring {
+  stroke: var(--viz-select);
+}
+
+/* cube faces: top lightest, left mid, right darkest */
+.cube-top {
+  fill: var(--viz-face-top);
+}
+.cube-left {
+  fill: var(--viz-face-left);
+}
+.cube-right {
+  fill: var(--viz-face-right);
+}
+.cube-face {
+  stroke: var(--viz-ink);
+}

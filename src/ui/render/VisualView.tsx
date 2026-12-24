@@ -345,7 +345,7 @@ export function PathGrid({ v, size, onCell, selected }: { v: Extract<Visual, { k
             y={off + y * u + 0.6}
             width={u - 1.2}
             height={u - 1.2}
-            rx="2"
+            rx="0"
             className={cls}
             role={onCell && !isBlocked ? 'button' : undefined}
             tabIndex={onCell && !isBlocked ? 0 : undefined}

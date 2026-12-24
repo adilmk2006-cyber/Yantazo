@@ -94,6 +94,21 @@
   --dur-enter: 320ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
 
+  /* ---- puzzle visuals (Phase 6b): one stroke scale in screen pixels, whatever size a diagram is drawn at ---- */
+  --viz-stroke-thin: 1px;
+  --viz-stroke: 1.75px;
+  --viz-stroke-bold: 2.75px;
+  --viz-ink: var(--ink-2);
+  --viz-soft: var(--muted);
+  --viz-highlight: var(--amber);
+  --viz-select: var(--cyan);
+  --viz-wrong: var(--red);
+  --viz-label-weight: var(--weight-semibold);
+  /* cube faces: top lightest, left mid, right darkest (a light from above-left) */
+  --viz-face-top: #34507f;
+  --viz-face-left: #243a63;
+  --viz-face-right: #18284a;
+
   /* breakpoints (media queries cannot read variables; use these values):
      390 small phone · 430 large phone · 768 tablet · 1024 laptop · 1280 desktop */
 
