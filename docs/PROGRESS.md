@@ -40,7 +40,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
-- [done] 9.5 — share cards (PENDING-95).
+- [done] 9.5 — share cards (2ac1299).
   - `src/state/shareCard.ts` turns a result into marks, date, counts and streak, then into the agreed text and an SVG picture. It never receives a title, prompt, answer, heist theme or fragment. A test checks this against six real heists.
   - "Share result" follows a finished Daily, a session, a challenge, and an opened or sealed heist. The dialog has the text, Copy, the picture with the same text as its description, Download, and Share where the browser can share files.
   - A toggle adds a challenge link with up to five of the puzzles played. A heist never offers it.
