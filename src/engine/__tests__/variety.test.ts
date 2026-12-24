@@ -45,7 +45,8 @@ describe.skipIf(!ON)('variety report', () => {
     process.stdout.write(`\n${table}\n`);
     if (process.env.VARIETY_OUT) writeFileSync(process.env.VARIETY_OUT, `${table}\n`);
     expect(rows.length).toBeGreaterThan(0);
-  });
+    // opt-in report over every generator and tier: far longer than the default per-test limit
+  }, 3_600_000);
 });
 
 /* ------------------------------------------------------------------ */
