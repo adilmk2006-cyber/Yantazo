@@ -3,6 +3,8 @@
  * (via the defensive wrapper) whenever it changes; storage failures are shown
  * as a non-blocking notice and never interrupt play.
  */
+import type { HeistRecord, HeistStore } from '../state/heistPlay';
+import { emptyHeists, heistOpened, putHeist, sanitizeHeists } from '../state/heistPlay';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { HistoryEntry } from '../engine/diversity';
@@ -60,6 +62,11 @@ interface GameState {
   /** Stores the day's refs the first time it is opened, and which of them an update retired. */
   openDaily(date: string, refs: PuzzleRef[], retired: number[]): void;
   updateCase(id: string, fn: (c: CaseProgress) => CaseProgress): void;
+  /** Vault Heist records (Phase 5B): the newest twelve weekly heists and one practice heist. */
+  heists: HeistStore;
+  saveHeist(h: HeistRecord): void;
+  /** Applies the final-lock reward for an opened heist (bonus XP, counters, achievements). */
+  rewardHeist(h: HeistRecord, streak: number): { xp: number; unlocked: AchievementDef[] };
   mysterySolved(perfect: boolean, firstTime: boolean): void;
   resetHistory(): void;
   /** Deals authored-pool items without repeats; pass to generatePuzzle as `decks`. */
@@ -105,6 +112,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [daily, setDaily] = usePersisted<DailyRecord[]>('daily', [], sanitizeDaily, onFail);
   const [cases, setCases] = usePersisted<Record<string, CaseProgress>>('cases', {}, sanitizeCases, onFail);
   const [deckState, setDeckState] = usePersisted<Record<string, DeckState>>('decks', {}, sanitizeDecks, onFail);
+  const [heists, setHeists] = usePersisted<HeistStore>('heists', emptyHeists(), sanitizeHeists, onFail);
+  const heistsRef = useRef(heists);
+  heistsRef.current = heists;
   const deckRef = useRef(deckState);
   deckRef.current = deckState;
   const decks = useMemo<DeckProvider>(
@@ -200,6 +210,25 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const removeSaved = useCallback((ref: PuzzleRef) => setSaved((s) => s.filter((x) => refKey(x.ref) !== refKey(ref))), [setSaved]);
   const addSession = useCallback((s: SessionSummary) => setSessions((list) => pushBounded(list, s, LIMITS.sessions)), [setSessions]);
 
+  const saveHeist = useCallback(
+    (h: HeistRecord) => {
+      const next = putHeist(heistsRef.current, h);
+      heistsRef.current = next;
+      setHeists(next);
+    },
+    [setHeists],
+  );
+  const rewardHeist = useCallback(
+    (h: HeistRecord, streak: number) => {
+      const r = heistOpened(profileRef.current, h, streak);
+      profileRef.current = r.profile;
+      setProfile(r.profile);
+      announce(r.unlocked);
+      return { xp: r.xp, unlocked: r.unlocked };
+    },
+    [setProfile, announce],
+  );
+
   const dailyRef = useRef(daily);
   dailyRef.current = daily;
 
@@ -211,7 +240,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const results = existing.results.slice();
       results[index] = outcome;
       const completed = dailyComplete({ results, retired: existing.retired });
-      const next = pushBounded(list.filter((d) => d.date !== date), { ...existing, results, completed, xp: existing.xp + xp }, LIMITS.dailyDays);
+      const next = pushBounded(
+        list.filter((d) => d.date !== date),
+        { ...existing, results, completed, xp: existing.xp + xp },
+        LIMITS.dailyDays,
+      );
       dailyRef.current = next;
       setDaily(next);
       if (completed && !existing.completed) {
@@ -234,7 +267,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const base: DailyRecord = existing ?? { date, results: new Array(refs.length).fill(null), completed: false, xp: 0 };
       const rec: DailyRecord = { ...base, refs: base.refs ?? refs, retired: [...new Set([...(base.retired ?? []), ...retired])].sort((a, b) => a - b) };
       if (!rec.retired!.length) delete rec.retired;
-      const next = pushBounded(list.filter((d) => d.date !== date), rec, LIMITS.dailyDays);
+      const next = pushBounded(
+        list.filter((d) => d.date !== date),
+        rec,
+        LIMITS.dailyDays,
+      );
       dailyRef.current = next;
       setDaily(next);
     },
@@ -276,7 +313,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setCases({});
     deckRef.current = {};
     setDeckState({});
-  }, [setSettingsState, setProfile, setHistory, setRecent, setSaved, setSessions, setDaily, setCases, setDeckState]);
+    heistsRef.current = emptyHeists();
+    setHeists(emptyHeists());
+  }, [setSettingsState, setProfile, setHistory, setRecent, setSaved, setSessions, setDaily, setCases, setDeckState, setHeists]);
 
   const value = useMemo<GameState>(
     () => ({
@@ -298,6 +337,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setDailyResult,
       openDaily,
       updateCase,
+      heists,
+      saveHeist,
+      rewardHeist,
       mysterySolved,
       resetHistory,
       decks,
@@ -308,7 +350,37 @@ export function GameProvider({ children }: { children: ReactNode }) {
       storageWarning: storageWarning ?? (storageIsPersistent() ? null : 'Your browser is blocking local storage, so progress will not be kept after you close this tab.'),
       persistent: storageIsPersistent(),
     }),
-    [settings, setSettings, profile, history, recent, saved, sessions, daily, cases, record, noteShown, toggleSave, isSaved, removeSaved, addSession, setDailyResult, openDaily, updateCase, mysterySolved, resetHistory, decks, resetAll, toasts, pushToast, dismissToast, storageWarning],
+    [
+      settings,
+      setSettings,
+      profile,
+      history,
+      recent,
+      saved,
+      sessions,
+      daily,
+      cases,
+      record,
+      noteShown,
+      toggleSave,
+      isSaved,
+      removeSaved,
+      addSession,
+      setDailyResult,
+      openDaily,
+      updateCase,
+      heists,
+      saveHeist,
+      rewardHeist,
+      mysterySolved,
+      resetHistory,
+      decks,
+      resetAll,
+      toasts,
+      pushToast,
+      dismissToast,
+      storageWarning,
+    ],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

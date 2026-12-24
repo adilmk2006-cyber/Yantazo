@@ -42,6 +42,10 @@ export interface PlayerProps {
   onSkip?(): void;
   nextLabel?: string;
   headerExtra?: React.ReactNode;
+  /** Vault Heist stages: only code-checked answers count (no self-assessed credit, no observation practice view). */
+  strict?: boolean;
+  /** Record the attempt as practice (practice heists). */
+  practiceRecord?: boolean;
 }
 
 type Phase = 'memorize' | 'solve' | 'confirm-text' | 'assess' | 'result';
@@ -161,7 +165,7 @@ export function PuzzlePlayer(props: PlayerProps) {
         timeMs: elapsed,
         selfAssessed: opts.selfAssessed || check?.selfAssessed,
         replay,
-        practice,
+        practice: practice || !!props.practiceRecord,
         mode,
       };
       const res = game.record(rec, puzzle);
@@ -239,7 +243,13 @@ export function PuzzlePlayer(props: PlayerProps) {
               <Icon name="clock" /> {remaining !== null ? formatTime(remaining) : formatTime(elapsed)}
             </span>
           )}
-          <button type="button" className={`icon-btn${saved ? ' is-on' : ''}`} onClick={() => game.toggleSave(puzzle)} aria-pressed={saved} title={saved ? 'Remove from saved puzzles' : 'Save this puzzle to replay later'}>
+          <button
+            type="button"
+            className={`icon-btn${saved ? ' is-on' : ''}`}
+            onClick={() => game.toggleSave(puzzle)}
+            aria-pressed={saved}
+            title={saved ? 'Remove from saved puzzles' : 'Save this puzzle to replay later'}
+          >
             <Icon name="bookmark" />
             <span className="sr-only">{saved ? 'Saved' : 'Save puzzle'}</span>
           </button>
@@ -286,7 +296,7 @@ export function PuzzlePlayer(props: PlayerProps) {
             <button type="button" className="btn btn-primary" onClick={submit} disabled={!isComplete(puzzle, response)}>
               {puzzle.interaction.type === 'open' ? 'Compare with the solution' : 'Submit answer'}
             </button>
-            {memorize && settings.observationPractice && (
+            {memorize && settings.observationPractice && !props.strict && (
               <button
                 type="button"
                 className="btn btn-ghost"
@@ -327,14 +337,21 @@ export function PuzzlePlayer(props: PlayerProps) {
         <section className="assess" aria-live="polite">
           <h3>Not recognised as an accepted answer</h3>
           <p>
-            You wrote <strong>“{response?.type === 'text' ? response.text : ''}”</strong>. The game accepts: <strong>{[puzzle.answer.canonical, ...(puzzle.answer.alternatives ?? [])].join(' · ')}</strong>
+            You wrote <strong>“{response?.type === 'text' ? response.text : ''}”</strong>. The game accepts:{' '}
+            <strong>{[puzzle.answer.canonical, ...(puzzle.answer.alternatives ?? [])].join(' · ')}</strong>
             {puzzle.answer.accepted.length > 1 ? ` (and variants such as ${puzzle.answer.accepted.slice(0, 4).join(', ')})` : ''}.
           </p>
-          <p className="muted">A simple text comparison cannot understand every phrasing. If your answer means the same thing, you may count it — it will be marked as self-assessed.</p>
+          {props.strict ? (
+            <p className="muted">In a heist only an accepted answer opens the door, so this counts as a wrong answer.</p>
+          ) : (
+            <p className="muted">A simple text comparison cannot understand every phrasing. If your answer means the same thing, you may count it — it will be marked as self-assessed.</p>
+          )}
           <div className="actions">
-            <button type="button" className="btn btn-primary" onClick={() => finish('correct', { correct: true, score: 1, selfAssessed: true }, { selfAssessed: true })}>
-              My answer means the same
-            </button>
+            {!props.strict && (
+              <button type="button" className="btn btn-primary" onClick={() => finish('correct', { correct: true, score: 1, selfAssessed: true }, { selfAssessed: true })}>
+                My answer means the same
+              </button>
+            )}
             <button type="button" className="btn btn-secondary" onClick={() => finish('incorrect', { correct: false, score: 0 })}>
               It was different — show the explanation
             </button>
@@ -411,7 +428,19 @@ function HintPanel({ hints, shown, enabled, onMore }: { hints: string[]; shown: 
   );
 }
 
-export function AnswerInput({ puzzle, value, onChange, disabled, hintsEnabled = true }: { puzzle: Puzzle; value: PlayerResponse | null; onChange(r: PlayerResponse | null): void; disabled: boolean; hintsEnabled?: boolean }) {
+export function AnswerInput({
+  puzzle,
+  value,
+  onChange,
+  disabled,
+  hintsEnabled = true,
+}: {
+  puzzle: Puzzle;
+  value: PlayerResponse | null;
+  onChange(r: PlayerResponse | null): void;
+  disabled: boolean;
+  hintsEnabled?: boolean;
+}) {
   const it = puzzle.interaction;
   switch (it.type) {
     case 'choice':
@@ -472,7 +501,12 @@ function playerPersons(it: GridShadeInteraction, sol: boolean[], cells: ('on' | 
     kind: 'persons',
     rows: it.rows,
     cols: it.cols,
-    people: it.people!.map((x, i) => ({ name: x.name, job: x.job, state: cells[i] === 'on' ? 'criminal' : cells[i] === 'off' ? 'innocent' : null, ...((cells[i] === 'on') !== sol[i] ? { wrong: true } : {}) })),
+    people: it.people!.map((x, i) => ({
+      name: x.name,
+      job: x.job,
+      state: cells[i] === 'on' ? 'criminal' : cells[i] === 'off' ? 'innocent' : null,
+      ...((cells[i] === 'on') !== sol[i] ? { wrong: true } : {}),
+    })),
   };
 }
 
@@ -510,7 +544,12 @@ function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
       return c ? `Option ${c.label}${c.text ? ` — ${c.text}` : ''}` : null;
     }
     case 'multi':
-      return it.type === 'multi' ? it.choices.filter((c) => r.ids.includes(c.id)).map((c) => c.text ?? c.label).join(', ') || 'nothing selected' : null;
+      return it.type === 'multi'
+        ? it.choices
+            .filter((c) => r.ids.includes(c.id))
+            .map((c) => c.text ?? c.label)
+            .join(', ') || 'nothing selected'
+        : null;
     case 'text':
       return r.text;
     case 'number':
@@ -632,16 +671,16 @@ function ResultPanel({
       : it.type === 'grid-shade' && it.people && puzzle.answer.type === 'grid-shade' && response?.type === 'grid-shade' && result.outcome !== 'revealed'
         ? playerPersons(it, puzzle.answer.solution, response.cells)
         : it.type === 'grid-shade' && puzzle.answer.type === 'grid-shade' && response?.type === 'grid-shade' && result.outcome !== 'revealed'
-        ? (() => {
-            const sol = puzzle.answer.solution;
-            const mine = response.cells.map((m) => m === 'on');
-            return { kind: 'pixels', rows: it.rows, cols: it.cols, cells: mine, wrong: sol.map((on, i) => (mine[i] !== on ? i : -1)).filter((i) => i >= 0) };
-          })()
-        : it.type === 'mapping' && it.bench && puzzle.answer.type === 'mapping' && response?.type === 'mapping' && !response.text?.trim() && result.outcome !== 'revealed'
-          ? playerCipher(it, puzzle.answer.solution, response.map)
-          : it.type === 'mapping' && it.sum && puzzle.answer.type === 'mapping' && response?.type === 'mapping' && result.outcome !== 'revealed'
-            ? playerSum(it, puzzle.answer.solution, response.map)
-            : null;
+          ? (() => {
+              const sol = puzzle.answer.solution;
+              const mine = response.cells.map((m) => m === 'on');
+              return { kind: 'pixels', rows: it.rows, cols: it.cols, cells: mine, wrong: sol.map((on, i) => (mine[i] !== on ? i : -1)).filter((i) => i >= 0) };
+            })()
+          : it.type === 'mapping' && it.bench && puzzle.answer.type === 'mapping' && response?.type === 'mapping' && !response.text?.trim() && result.outcome !== 'revealed'
+            ? playerCipher(it, puzzle.answer.solution, response.map)
+            : it.type === 'mapping' && it.sum && puzzle.answer.type === 'mapping' && response?.type === 'mapping' && result.outcome !== 'revealed'
+              ? playerSum(it, puzzle.answer.solution, response.map)
+              : null;
   const wrongCount = yourGrid
     ? yourGrid.kind === 'cipher'
       ? yourGrid.words.flat().filter((c) => c.wrong).length
@@ -660,7 +699,9 @@ function ResultPanel({
         </h3>
         <div className="result-stats">
           <span>+{result.xp} XP</span>
-          <span>{hintsUsed} hint{hintsUsed === 1 ? '' : 's'}</span>
+          <span>
+            {hintsUsed} hint{hintsUsed === 1 ? '' : 's'}
+          </span>
           <span>{formatTime(elapsed)}</span>
           {result.check?.detail && <span>{result.check.detail}</span>}
         </div>
@@ -687,7 +728,15 @@ function ResultPanel({
             <figure>
               <VisualView v={yourGrid} size="md" />
               <figcaption>
-                {yourGrid.kind === 'pixels' ? 'Your picture' : yourGrid.kind === 'cipher' ? 'Your decoding' : yourGrid.kind === 'persons' ? 'Your marks' : yourGrid.kind === 'sum' ? 'Your digits' : 'Your grid'}
+                {yourGrid.kind === 'pixels'
+                  ? 'Your picture'
+                  : yourGrid.kind === 'cipher'
+                    ? 'Your decoding'
+                    : yourGrid.kind === 'persons'
+                      ? 'Your marks'
+                      : yourGrid.kind === 'sum'
+                        ? 'Your digits'
+                        : 'Your grid'}
                 {wrongCount
                   ? yourGrid.kind === 'cipher'
                     ? ' (wrong letters crossed)'
@@ -710,7 +759,15 @@ function ResultPanel({
       </div>
 
       {choiceList && correctChoice && (
-        <ChoiceGrid name="review" choices={choiceList} selected={response?.type === 'choice' ? [response.id] : []} onSelect={() => undefined} disabled correctIds={[correctChoice]} columns={it.type === 'choice' ? it.columns : undefined} />
+        <ChoiceGrid
+          name="review"
+          choices={choiceList}
+          selected={response?.type === 'choice' ? [response.id] : []}
+          onSelect={() => undefined}
+          disabled
+          correctIds={[correctChoice]}
+          columns={it.type === 'choice' ? it.columns : undefined}
+        />
       )}
       {it.type === 'glyphs' && puzzle.answer.type === 'glyphs' && <GlyphInput interaction={it} value={response} onChange={() => undefined} disabled correct={puzzle.answer.indices} />}
       {it.type === 'cell' && puzzle.answer.type === 'cell' && <CellInput interaction={it} value={response} onChange={() => undefined} disabled correctIndex={puzzle.answer.index} />}

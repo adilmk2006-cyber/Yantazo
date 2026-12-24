@@ -16,10 +16,8 @@ body {
 body {
   font-family: var(--font);
   background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(79, 214, 232, 0.09), transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, rgba(168, 139, 255, 0.1), transparent 60%),
-    radial-gradient(800px 600px at 50% 120%, rgba(245, 184, 77, 0.06), transparent 60%),
-    var(--bg);
+    radial-gradient(1200px 600px at 10% -10%, rgba(79, 214, 232, 0.09), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(168, 139, 255, 0.1), transparent 60%),
+    radial-gradient(800px 600px at 50% 120%, rgba(245, 184, 77, 0.06), transparent 60%), var(--bg);
   background-attachment: fixed;
   color: var(--ink);
   line-height: 1.55;
@@ -473,22 +471,16 @@ main {
   color: var(--ink);
 }
 .entrance-endless {
-  background:
-    radial-gradient(420px 200px at 100% 0%, rgba(79, 214, 232, 0.25), transparent),
-    linear-gradient(160deg, #11223b, #0d1426);
+  background: radial-gradient(420px 200px at 100% 0%, rgba(79, 214, 232, 0.25), transparent), linear-gradient(160deg, #11223b, #0d1426);
 }
 .entrance-endless:hover {
   border-color: var(--cyan);
 }
 .entrance-mystery {
-  background:
-    radial-gradient(420px 200px at 100% 0%, rgba(245, 184, 77, 0.22), transparent),
-    linear-gradient(160deg, #241a2c, #120f1d);
+  background: radial-gradient(420px 200px at 100% 0%, rgba(245, 184, 77, 0.22), transparent), linear-gradient(160deg, #241a2c, #120f1d);
 }
 .entrance-wing {
-  background:
-    radial-gradient(420px 200px at 100% 0%, rgba(143, 227, 192, 0.2), transparent),
-    linear-gradient(160deg, #10262a, #0d1426);
+  background: radial-gradient(420px 200px at 100% 0%, rgba(143, 227, 192, 0.2), transparent), linear-gradient(160deg, #10262a, #0d1426);
 }
 .entrance-wing:hover {
   border-color: var(--mint);
@@ -2304,9 +2296,7 @@ textarea {
   text-decoration: none;
   color: var(--ink);
   border: 1px solid var(--line);
-  background:
-    radial-gradient(300px 120px at 100% 0%, rgba(245, 184, 77, 0.1), transparent),
-    linear-gradient(170deg, #1a1626, #0f0e1a);
+  background: radial-gradient(300px 120px at 100% 0%, rgba(245, 184, 77, 0.1), transparent), linear-gradient(170deg, #1a1626, #0f0e1a);
   transition:
     transform 0.15s ease,
     border-color 0.2s ease;
@@ -2471,9 +2461,7 @@ textarea {
 .evidence-card {
   border-radius: 14px;
   border: 1px solid var(--line);
-  background:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 4px),
-    var(--panel);
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 4px), var(--panel);
   overflow: hidden;
 }
 .evidence-card.is-open {
@@ -2777,7 +2765,9 @@ main:focus-visible {
   box-shadow: inset 0 0 0 4px var(--amber);
 }
 .ge-grid.is-notes .ge-cell.is-focus {
-  box-shadow: inset 0 0 0 3px var(--amber), inset 0 0 0 6px var(--panel-ink);
+  box-shadow:
+    inset 0 0 0 3px var(--amber),
+    inset 0 0 0 6px var(--panel-ink);
 }
 .ge-cell.is-conflict::after {
   content: '';
@@ -3144,14 +3134,30 @@ main:focus-visible {
 .viz-chance .ch-swatch {
   stroke: var(--line-2);
 }
-.viz-chance .sw-0 { fill: #e05d5d; }
-.viz-chance .sw-1 { fill: #e9a23b; }
-.viz-chance .sw-2 { fill: #e3d24a; }
-.viz-chance .sw-3 { fill: #5cbf6a; }
-.viz-chance .sw-4 { fill: #4aa8d8; }
-.viz-chance .sw-5 { fill: #7b6be0; }
-.viz-chance .sw-6 { fill: #d066b8; }
-.viz-chance .sw-7 { fill: #9a9a9a; }
+.viz-chance .sw-0 {
+  fill: #e05d5d;
+}
+.viz-chance .sw-1 {
+  fill: #e9a23b;
+}
+.viz-chance .sw-2 {
+  fill: #e3d24a;
+}
+.viz-chance .sw-3 {
+  fill: #5cbf6a;
+}
+.viz-chance .sw-4 {
+  fill: #4aa8d8;
+}
+.viz-chance .sw-5 {
+  fill: #7b6be0;
+}
+.viz-chance .sw-6 {
+  fill: #d066b8;
+}
+.viz-chance .sw-7 {
+  fill: #9a9a9a;
+}
 
 /* ---------- Wason cards (multi choices drawn as cards) ---------- */
 .choices-cards.choices-text {
@@ -5474,4 +5480,243 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
 }
 .pp-how summary {
   cursor: pointer;
+}
+
+/* ---------- Vault Heist (Phase 5B) ---------- */
+.heist .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+.heist-week h2 {
+  margin: 0.2rem 0 0.4rem;
+}
+.heist-facts {
+  margin: 0.75rem 0;
+}
+.heist-pips {
+  display: inline-flex;
+  gap: 0.45rem;
+  letter-spacing: 1px;
+  font-size: 0.7rem;
+  color: var(--amber, #ffb547);
+}
+.heist-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1rem;
+  align-items: start;
+  margin: 0.75rem 0;
+}
+@media (max-width: 760px) {
+  .heist-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.heist-map {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+  background: var(--panel-ink, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--line);
+}
+.hm-decor {
+  fill: none;
+  stroke: var(--line-2, rgba(160, 180, 220, 0.35));
+  stroke-width: 1.5;
+}
+.hm-path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+.hm-door path:first-child {
+  fill: var(--panel-2, #16223e);
+  stroke: var(--muted);
+  stroke-width: 1.6;
+}
+.hm-door.is-open path:first-child,
+.hm-door.is-alarmed path:first-child {
+  stroke: var(--amber, #ffb547);
+  stroke-width: 2.4;
+}
+.hm-door.is-solved path:first-child,
+.hm-door.is-revealed path:first-child {
+  stroke: var(--cyan, #4fd1ff);
+  stroke-width: 2.2;
+}
+.hm-door.is-jammed path:first-child {
+  stroke: var(--coral, #ff7a6b);
+  stroke-dasharray: 3 3;
+}
+.hm-mark {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.hm-door.is-open .hm-mark {
+  fill: var(--amber, #ffb547);
+  stroke: none;
+}
+.hm-num {
+  fill: var(--ink-2, var(--muted));
+  font-size: 11px;
+}
+.hm-vault circle {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.4;
+}
+.hm-vault.is-open circle {
+  stroke: var(--cyan, #4fd1ff);
+}
+.heist-keyring ol,
+.heist-fragments {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+.heist-keyring li,
+.heist-fragments li {
+  margin: 0.3rem 0;
+}
+.heist-keyring li.is-missing {
+  opacity: 0.75;
+}
+.heist-fragments li {
+  display: flex;
+  flex-direction: column;
+}
+.heist-tag {
+  font-size: 0.8rem;
+  color: var(--amber, #ffb547);
+}
+.heist-doors {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.heist-door {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.heist-door-name {
+  font-weight: 700;
+}
+.heist-door.is-open,
+.heist-door.is-alarmed {
+  border-color: var(--amber, #ffb547);
+}
+.heist-door.is-jammed {
+  border-color: var(--coral, #ff7a6b);
+  border-style: dashed;
+}
+.heist-door.is-solved,
+.heist-door.is-revealed {
+  border-color: var(--cyan, #4fd1ff);
+}
+.heist-door .btn {
+  margin-left: auto;
+}
+.heist-frame {
+  margin: 0.5rem 0 0.75rem;
+}
+.pill-heist {
+  border-color: var(--amber, #ffb547);
+}
+.heist-dials,
+.heist-route {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.heist-route {
+  flex-direction: column;
+  padding-left: 1.25rem;
+}
+.heist-dial,
+.heist-route label,
+.heist-word label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.heist-dial select {
+  font-size: 1.15rem;
+  min-width: 4.5rem;
+  text-align: center;
+}
+.heist-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+.heist-tile {
+  min-width: 2.6rem;
+  min-height: 2.6rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 1px solid var(--line-2, var(--line));
+  background: var(--panel-2, #16223e);
+  color: var(--ink);
+  cursor: pointer;
+}
+.heist-word input {
+  font-size: 1.3rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  max-width: 16rem;
+}
+.heist-feedback p {
+  margin: 0.4rem 0;
+}
+.vault-door {
+  width: 120px;
+  height: 120px;
+  margin: 0.5rem auto 1rem;
+  border-radius: 50%;
+  border: 6px solid var(--cyan, #4fd1ff);
+  position: relative;
+  overflow: hidden;
+  perspective: 400px;
+}
+.vault-leaf {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--panel-2, #16223e);
+  border: 3px dashed var(--muted);
+  transform-origin: left center;
+  transform: rotateY(-75deg);
+}
+.vault-door.is-animated .vault-leaf {
+  animation: vault-open 1.2s ease-out both;
+}
+@keyframes vault-open {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-75deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vault-door.is-animated .vault-leaf {
+    animation: none;
+  }
+}
+[data-motion='reduced'] .vault-door.is-animated .vault-leaf {
+  animation: none;
 }

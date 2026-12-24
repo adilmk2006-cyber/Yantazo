@@ -9,6 +9,7 @@ import { WingSetup } from './ui/screens/WingSetup';
 import { EndlessSession } from './ui/screens/EndlessSession';
 import { DailyScreen } from './ui/screens/Daily';
 import { Dashboard } from './ui/screens/Dashboard';
+import { HeistScreen } from './ui/screens/Heist';
 import { HistoryScreen } from './ui/screens/History';
 import { ReplayScreen } from './ui/screens/Replay';
 import { SettingsScreen } from './ui/screens/Settings';
@@ -23,6 +24,7 @@ const NAV = [
   { path: '/curiosities', label: 'Curiosity Wing', icon: 'curios', wing: true },
   { path: '/mysteries', label: 'Mysteries', icon: 'mystery' },
   { path: '/daily', label: 'Daily', icon: 'calendar' },
+  { path: '/heist', label: 'Heist', icon: 'vault' },
   { path: '/dashboard', label: 'Progress', icon: 'chart' },
   { path: '/history', label: 'History', icon: 'history' },
   { path: '/settings', label: 'Settings', icon: 'gear' },
@@ -62,6 +64,9 @@ function Shell() {
     case 'daily':
       screen = <DailyScreen />;
       break;
+    case 'heist':
+      screen = <HeistScreen segments={route.segments} />;
+      break;
     case 'dashboard':
       screen = <Dashboard />;
       break;
@@ -90,7 +95,14 @@ function Shell() {
 
   return (
     <>
-      <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
+      >
         Skip to content
       </a>
       <header className="topbar">
@@ -135,9 +147,7 @@ function Shell() {
         ))}
       </div>
       <footer className="footer">
-        <p>
-          MINDVAULT generates every endless puzzle locally from verified rule systems. Statistics are for practice and fun — they are not an IQ score or a validated measure of intelligence.
-        </p>
+        <p>MINDVAULT generates every endless puzzle locally from verified rule systems. Statistics are for practice and fun — they are not an IQ score or a validated measure of intelligence.</p>
       </footer>
     </>
   );

@@ -8,6 +8,8 @@ import { Icon } from '../components/Icon';
 import { Stat } from './EndlessSession';
 import { href } from '../router';
 import { PracticeProfile } from './PracticeProfile';
+import { isoWeekId } from '../../state/heist';
+import { heistStreak } from '../../state/heistPlay';
 
 function pct(x: number | null): string {
   return x === null ? '—' : `${Math.round(x * 100)}%`;
@@ -29,7 +31,7 @@ function Sparkline({ values }: { values: number[] }) {
 const TIER_SHORT: Record<Difficulty, string> = { 1: 'Init.', 2: 'Analyst', 3: 'Invest.', 4: 'Master' };
 
 export function Dashboard() {
-  const { profile, cases, saved } = useGame();
+  const { profile, cases, saved, heists } = useGame();
   const lvl = levelFor(profile.xp);
   const shown = [...CATEGORIES, ...openWingRooms()];
   const totals = ALL_CATEGORIES.reduce(
@@ -73,6 +75,8 @@ export function Dashboard() {
         <Stat label="Current / best streak" value={`${profile.streak.current} / ${profile.streak.best}`} />
         <Stat label="Mysteries solved" value={`${solvedCases} / ${CASES.length}`} />
         <Stat label="Daily streak (best)" value={`${profile.daily.streak} (${profile.daily.best})`} />
+        <Stat label="Weekly heist streak (best)" value={`${heistStreak(heists.weekly, isoWeekId(new Date()))} (${profile.heist.bestStreak})`} />
+        <Stat label="Vaults opened" value={profile.heist.opened} />
         <Stat label="Saved puzzles" value={saved.length} />
       </div>
 

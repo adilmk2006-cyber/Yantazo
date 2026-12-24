@@ -6,9 +6,15 @@ import { levelFor, todayString } from '../../state/progress';
 import { DAILY_SIZE } from '../../state/daily';
 import { CASES } from '../../mysteries/cases';
 import { openWingRooms } from '../sessionConfig';
+import { heistSkeleton, isoWeekId } from '../../state/heist';
+import { allFragments, fragmentsEarned, heistStreak } from '../../state/heistPlay';
 
 export function Home() {
-  const { profile, daily, cases } = useGame();
+  const { profile, daily, cases, heists } = useGame();
+  const week = isoWeekId(new Date());
+  const heistWeek = heistSkeleton(week);
+  const heistRec = heists.weekly.find((h) => h.id === week);
+  const heistRun = heistStreak(heists.weekly, week);
   const lvl = levelFor(profile.xp);
   const today = daily.find((d) => d.date === todayString());
   const doneToday = today ? today.results.filter(Boolean).length : 0;
@@ -65,9 +71,7 @@ export function Home() {
             <Icon name="mystery" size={42} />
           </div>
           <h2>Murder Mysteries</h2>
-          <p>
-            {CASES.length} hand-crafted investigations: interview suspects, inspect evidence, expose contradictions and name the killer.
-          </p>
+          <p>{CASES.length} hand-crafted investigations: interview suspects, inspect evidence, expose contradictions and name the killer.</p>
           <span className="entrance-cta">
             {solvedCases ? `${solvedCases} of ${CASES.length} solved` : 'Open the case files'} <Icon name="arrow" />
           </span>
@@ -80,7 +84,26 @@ export function Home() {
             <Icon name="calendar" /> Daily challenge
           </h3>
           <p>
-            {today?.completed ? 'Completed today — come back tomorrow.' : `${doneToday} of ${countToday} puzzles done today.`} Streak: {profile.daily.streak} day{profile.daily.streak === 1 ? '' : 's'}.
+            {today?.completed ? 'Completed today — come back tomorrow.' : `${doneToday} of ${countToday} puzzles done today.`} Streak: {profile.daily.streak} day{profile.daily.streak === 1 ? '' : 's'}
+            .
+          </p>
+        </a>
+        <a className="card heist-card" href={href('/heist')}>
+          <h3>
+            <Icon name="vault" /> Vault Heist
+          </h3>
+          <p>
+            {heistWeek.theme.name}: {heistWeek.n} doors and a final lock.{' '}
+            {heistRec
+              ? heistRec.completedAt !== null
+                ? 'Opened this week.'
+                : heistRec.sealed
+                  ? 'The lock sealed this week.'
+                  : allFragments(heistRec)
+                    ? 'Every fragment found — the lock is waiting.'
+                    : `${fragmentsEarned(heistRec)} of ${heistRec.stages.length} doors open.`
+              : 'Not started yet.'}{' '}
+            Streak: {heistRun} week{heistRun === 1 ? '' : 's'}.
           </p>
         </a>
         <a className="card" href={href('/dashboard')}>
@@ -111,9 +134,7 @@ export function Home() {
                 </span>
                 <h3>{info.name}</h3>
                 <p>{info.blurb}</p>
-                <span className="muted small">
-                  {s.attempts ? `${s.correct}/${s.attempts} solved · tier ${s.level}` : 'Not tried yet'}
-                </span>
+                <span className="muted small">{s.attempts ? `${s.correct}/${s.attempts} solved · tier ${s.level}` : 'Not tried yet'}</span>
               </a>
             );
           })}
