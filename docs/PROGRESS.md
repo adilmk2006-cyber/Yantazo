@@ -40,7 +40,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
-- [done] Checkpoint 9 fix — the footer on phones (PENDING-C9). At the bottom of a page the tab bar covered the "Keyboard shortcuts" link, so it could not be tapped. The spacer for the bar now comes after the footer, and a test keeps it there. Measured on five screens at 390 px, normal and extra-large text: the link now ends at least 37 px above the bar.
+- [done] Checkpoint 9 fix — the footer on phones (98700ad). At the bottom of a page the tab bar covered the "Keyboard shortcuts" link, so it could not be tapped. The spacer for the bar now comes after the footer, and a test keeps it there. Measured on five screens at 390 px, normal and extra-large text: the link now ends at least 37 px above the bar.
 - [done] 9.7 — first-time tour (d8d6a6f).
   - Home offers "Take a 1-minute tour?" when the game is first opened with no recorded activity. The offer waits until the tour is finished or skipped, then never returns. It is a card on Home only, so it never covers a shared puzzle or a challenge, and it is still there afterwards. Settings has "Replay tutorial".
   - Five short pages (what MINDVAULT is, where to play, getting stuck, XP, Settings), then one fixed easy puzzle. A guide box points in turn at the question, the options, the hints and the explanation.
@@ -189,7 +189,7 @@ Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skip
 
 ```
 PHASE 9 CHECKPOINT — PLAYER FEATURES
-Branch: improve/phase-9-features (from improve/phase-8-release; pushed to its own branch, nothing merged to main)   Commits: 437eac6 (9.1), b28104e (9.2), 0f93992 (9.3), 8301a5a (9.4), 2ac1299 (9.5), 6b0c558 (9.6), d8d6a6f (9.7), PENDING-C9 (footer fix)
+Branch: improve/phase-9-features (from improve/phase-8-release; pushed to its own branch, nothing merged to main)   Commits: 437eac6 (9.1), b28104e (9.2), 0f93992 (9.3), 8301a5a (9.4), 2ac1299 (9.5), 6b0c558 (9.6), d8d6a6f (9.7), 98700ad (footer fix)
 npm test:            3117/3119, 2 skipped, 0 failed (2982/2984 before the phase)
 MV_SEEDS=200 sweep:  not run in this phase: no generator changed. It runs at the end of Phase 10 and at the final report
 npm run typecheck:   clean
