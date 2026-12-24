@@ -40,7 +40,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
-- [done] 9.4 — share a puzzle and challenge a friend (PENDING-94).
+- [done] 9.4 — share a puzzle and challenge a friend (8301a5a).
   - Links: `#/p/<code>` and `#/challenge/<code>` (`src/state/share.ts`): base64url JSON plus a 4-character checksum. Length, checksum, types, characters and generator ids are checked before anything is built. A bad link gets a friendly page, and a broken `%` in an address no longer stops the app from starting.
   - "Share puzzle" is on the result view only, and never on a heist door, because heist answers open its lock.
   - Challenges start from a finished session, a finished Daily, or Home → Challenges (which also opens pasted links). The friend's results stay hidden until the last puzzle is done, then both are shown side by side and can be sent back.
