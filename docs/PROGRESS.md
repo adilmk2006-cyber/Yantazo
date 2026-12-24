@@ -40,7 +40,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
-- [done] 9.1 — back up and restore progress (PENDING-91).
+- [done] 9.1 — back up and restore progress (437eac6).
   - `src/state/slices.ts` is the one list of saved keys, each with its empty value and sanitiser. `GameContext` loads, saves, resets and replaces from it, and the backup exports and imports from it; leaving a key out is a type error.
   - Export: `mindvault-backup-YYYY-MM-DD.json` with format marker, schema, app version, date, every saved value and a `hashString` checksum over JSON with sorted keys. Import: size, format and schema checks → checksum warning → sanitisers → preview beside the current progress → optional safety copy → confirmation → storage and memory replaced together.
   - New saved key `meta` (day of the last backup, day the reminder was dismissed) and new setting `backupReminder`.
