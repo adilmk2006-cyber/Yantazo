@@ -1,0 +1,1107 @@
+/* ==========================================================================
+   Phase 6c — Murder Mysteries: a cinematic detective archive.
+   Every state is told apart by shape and words as well as colour.
+   ========================================================================== */
+
+.archive-head .lead {
+  max-width: 70ch;
+}
+
+/* ---------- case covers ---------- */
+.case-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.case-cover .cc-star {
+  fill: var(--ink-2);
+  opacity: 0.6;
+}
+.case-cover .cc-sea {
+  fill: color-mix(in srgb, var(--blue) 22%, var(--bg-2));
+}
+.case-cover .cc-wave,
+.case-cover .cc-line,
+.case-cover .cc-thin,
+.case-cover .cc-slit,
+.case-cover .cc-meteor,
+.case-cover .cc-stem {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.case-cover .cc-thin {
+  stroke-width: 1;
+  opacity: 0.7;
+}
+.case-cover .cc-meteor {
+  stroke: var(--ink-2);
+  stroke-width: 1.4;
+  opacity: 0.8;
+}
+.case-cover .cc-rock,
+.case-cover .cc-mountain {
+  fill: var(--panel);
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+.case-cover .cc-tower,
+.case-cover .cc-carriage,
+.case-cover .cc-dome {
+  fill: var(--panel-2);
+  stroke: var(--line-2);
+  stroke-width: 1.2;
+}
+.case-cover .cc-roof {
+  fill: var(--line-2);
+}
+.case-cover .cc-lamp,
+.case-cover .cc-window {
+  fill: color-mix(in srgb, var(--amber) 75%, transparent);
+}
+.case-cover .cc-window.is-dark {
+  fill: var(--bg);
+  stroke: var(--line-2);
+}
+.case-cover .cc-beam {
+  fill: color-mix(in srgb, var(--amber) 14%, transparent);
+}
+.case-cover .cc-pool {
+  fill: color-mix(in srgb, var(--amber) 20%, transparent);
+}
+.case-cover .cc-wall {
+  fill: var(--bg-2);
+}
+.case-cover .cc-floor {
+  fill: var(--panel);
+}
+.case-cover .cc-frame {
+  fill: color-mix(in srgb, var(--gold) 30%, var(--panel));
+  stroke: var(--gold);
+  stroke-width: 1;
+}
+.case-cover .cc-canvas {
+  fill: var(--panel-2);
+}
+.case-cover .cc-glint {
+  fill: var(--amber);
+}
+.case-cover .cc-curtain {
+  fill: color-mix(in srgb, var(--red) 30%, var(--bg));
+}
+.case-cover .cc-valance {
+  fill: color-mix(in srgb, var(--red) 42%, var(--bg));
+}
+.case-cover .cc-stage {
+  fill: color-mix(in srgb, var(--amber) 16%, var(--panel));
+}
+.case-cover .cc-moon {
+  fill: var(--ink-2);
+}
+.case-cover .cc-moon-cut {
+  fill: var(--bg);
+}
+.case-cover .cc-wheel {
+  fill: var(--bg);
+  stroke: var(--line-2);
+}
+.case-cover .cc-glass {
+  fill: color-mix(in srgb, var(--mint) 8%, transparent);
+  stroke: var(--line-2);
+}
+.case-cover .cc-leaf {
+  fill: color-mix(in srgb, var(--green) 40%, var(--panel));
+}
+
+/* ---------- case list ---------- */
+.mysteries .case-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-4);
+}
+.case-card.case-file {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-3);
+  border: var(--elev-2-border);
+  background: var(--panel);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--elev-2-shadow);
+  transition:
+    transform var(--dur-state) var(--ease),
+    border-color var(--dur-state) var(--ease);
+}
+.case-card.case-file:hover,
+.case-card.case-file:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--amber);
+}
+.case-cover-wrap {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-bottom: var(--elev-1-border);
+}
+.case-cover-wrap .case-number {
+  position: absolute;
+  left: var(--space-3);
+  top: var(--space-3);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-1);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  font: var(--weight-semibold) var(--text-xs) var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.case-cover-wrap .case-status-tag {
+  position: absolute;
+  right: var(--space-3);
+  top: var(--space-3);
+}
+.case-status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  border: 1px dashed var(--line-2);
+  color: var(--ink-2);
+}
+.tag-progress {
+  border: 1px solid var(--blue);
+  color: var(--blue);
+}
+.tag-solved {
+  border: 2px solid var(--green);
+  color: var(--green);
+}
+.tag-first {
+  border: 3px double var(--amber);
+  color: var(--amber);
+}
+.tag-revealed {
+  border: 1px solid var(--muted);
+  color: var(--muted);
+}
+.case-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+.case-card-body h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+.case-setting {
+  margin: 0;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--amber);
+}
+.case-card-body .case-subtitle {
+  margin: 0;
+  color: var(--ink-2);
+}
+.case-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.case-progress {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+.case-progress > span {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+.cp-label {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.case-progress .cp-bar span {
+  background: var(--amber);
+}
+
+/* ---------- case header and tabs ---------- */
+.case-header .case-closed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.case-tabs .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+
+/* ---------- briefing: an open case file ---------- */
+.case-folder {
+  position: relative;
+  margin-top: var(--space-5);
+}
+.folder-tab {
+  position: absolute;
+  top: -26px;
+  left: var(--space-5);
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line));
+  border-bottom: 0;
+  border-radius: var(--radius-2) var(--radius-2) 0 0;
+  background: color-mix(in srgb, var(--gold) 12%, var(--panel));
+  font: var(--weight-semibold) var(--text-xs) var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.folder-sheet {
+  position: relative;
+  display: grid;
+  gap: var(--space-5);
+  padding: clamp(var(--space-4), 4vw, var(--space-6));
+  border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line));
+  border-radius: var(--radius-3);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 7%, var(--panel)), var(--panel));
+  box-shadow: var(--elev-2-shadow);
+}
+.folder-sheet h2 {
+  font-size: var(--text-lg);
+  margin: 0 0 var(--space-2);
+}
+.file-stamp {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  padding: var(--space-1) var(--space-3);
+  border: 3px double var(--red);
+  border-radius: var(--radius-1);
+  color: var(--red);
+  font: var(--weight-heavy) var(--text-sm) var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  opacity: 0.85;
+}
+.briefing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .briefing-grid {
+    grid-template-columns: 1fr;
+  }
+  .file-stamp {
+    position: static;
+    justify-self: start;
+  }
+}
+.scene-plate {
+  margin: 0;
+  border: var(--elev-1-border);
+  border-radius: var(--radius-2);
+  overflow: hidden;
+  background: var(--bg);
+}
+.scene-plate .case-cover {
+  aspect-ratio: 16 / 9;
+}
+.scene-plate figcaption {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.victim-card {
+  padding: var(--space-4);
+  border: 1px solid var(--line-2);
+  border-left: 4px solid var(--red);
+  border-radius: var(--radius-2);
+  background: var(--panel-ink);
+}
+.victim-name {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+  margin: 0 0 var(--space-1);
+}
+.objectives {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding-left: 1.4em;
+}
+
+/* ---------- suspects ---------- */
+.portrait-frame {
+  display: inline-grid;
+  place-items: center;
+  padding: 4px;
+  border-radius: 50%;
+  border: 2px solid var(--line-2);
+  background: var(--panel-ink);
+  flex: none;
+}
+.portrait-frame.is-culprit {
+  border: 3px double var(--red);
+}
+.suspect-btn {
+  min-height: 72px;
+}
+.suspect-file .suspect-head {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+@media (max-width: 560px) {
+  .suspect-file .suspect-head {
+    flex-direction: column;
+  }
+}
+.interview blockquote.a {
+  margin: var(--space-1) 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--purple);
+  background: color-mix(in srgb, var(--purple) 7%, transparent);
+  border-radius: 0 var(--radius-2) var(--radius-2) 0;
+}
+.pin-btn {
+  min-height: 40px;
+}
+
+/* ---------- evidence room: a treatment per kind ---------- */
+.evidence-room .evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+.evidence-card {
+  position: relative;
+  border-radius: var(--radius-2);
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  overflow: hidden;
+}
+.evidence-card.is-new {
+  border-style: dashed;
+}
+.evidence-card .evidence-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 120px;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ev-topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ev-id {
+  font: var(--weight-heavy) var(--text-xs) var(--mono);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-1);
+  background: var(--panel-2);
+  color: var(--ink);
+}
+.evidence-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.ev-status {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  color: var(--amber);
+}
+.ev-status.is-seen {
+  color: var(--muted);
+}
+.ev-title {
+  font-size: var(--text-md);
+}
+.ev-loc,
+.ev-summary {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+.ev-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+}
+.evidence-body {
+  padding: 0 var(--space-4) var(--space-4);
+  border-top: var(--elev-1-border);
+}
+.evidence-body h4 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--cyan);
+}
+.ev-facts {
+  margin: 0 0 var(--space-3);
+  padding-left: 1.2em;
+  font-size: var(--text-sm);
+}
+/* physical: an evidence tag with a punched hole, in a photo frame */
+.ev-physical {
+  border: 6px solid var(--panel-2);
+  outline: 1px solid var(--line-2);
+}
+.ev-physical .evidence-head::before {
+  content: '';
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  width: 34px;
+  height: 18px;
+  clip-path: polygon(22% 0, 100% 0, 100% 100%, 22% 100%, 0 50%);
+  background: color-mix(in srgb, var(--amber) 60%, var(--panel));
+  opacity: 0.7;
+}
+/* document: paper with a header band and ruled lines */
+.ev-document {
+  background: repeating-linear-gradient(180deg, transparent 0 23px, color-mix(in srgb, var(--line) 60%, transparent) 23px 24px), var(--panel);
+  border-top: 10px solid var(--line-2);
+}
+/* forensic: a lab report with a monospaced header */
+.ev-forensic {
+  border-left: 6px solid var(--teal);
+}
+.ev-forensic .ev-title {
+  font-family: var(--mono);
+  letter-spacing: 0.02em;
+}
+.ev-forensic .evidence-kind::after {
+  content: ' · lab report';
+}
+/* testimony: a quote card */
+.ev-testimony {
+  border-radius: var(--radius-4) var(--radius-4) var(--radius-4) var(--radius-1);
+  background: color-mix(in srgb, var(--purple) 8%, var(--panel));
+}
+.ev-testimony .ev-summary::before {
+  content: '“';
+  font-size: var(--text-2xl);
+  line-height: 0;
+  vertical-align: -0.35em;
+  margin-right: 2px;
+  color: var(--purple);
+}
+/* record: a ledger row */
+.ev-record {
+  border-radius: var(--radius-1);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--line) 50%, transparent) 0 1px, transparent 1px) 72px 0 / 100% 100% no-repeat,
+    var(--panel-ink);
+}
+.ev-record .ev-summary,
+.ev-record .ev-title {
+  font-family: var(--mono);
+}
+/* photo: a polaroid */
+.ev-photo {
+  border: 8px solid var(--ink-2);
+  border-bottom-width: 28px;
+  background: var(--bg-2);
+  transform: rotate(-0.6deg);
+}
+.ev-photo .evidence-head {
+  color: var(--ink);
+}
+
+/* ---------- the investigation board ---------- */
+.corkboard {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-7);
+  margin: var(--space-3) 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-3);
+  border: 1px solid color-mix(in srgb, var(--amber) 30%, var(--line));
+  background:
+    radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--amber) 6%, transparent) 0 1px, transparent 2px) 0 0 / 14px 14px,
+    linear-gradient(180deg, color-mix(in srgb, var(--amber) 9%, var(--panel-ink)), color-mix(in srgb, var(--amber) 4%, var(--panel-ink)));
+}
+.corkboard.is-stacked {
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  padding: var(--space-3);
+}
+.cork-col h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-2);
+}
+.cork-col ul {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cork-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-1);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  box-shadow: var(--elev-1-shadow);
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease),
+    border-color var(--dur-state) var(--ease);
+}
+.cork-card:hover {
+  border-color: var(--amber);
+}
+.cork-card:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+.cork-card.is-chosen {
+  border: 2px solid var(--amber);
+  transform: translateY(-2px) rotate(-0.4deg);
+  box-shadow: var(--elev-2-shadow);
+}
+.cork-card.is-chosen::after {
+  content: 'Chosen';
+  position: absolute;
+  right: var(--space-2);
+  top: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--amber);
+}
+.cork-pin {
+  position: absolute;
+  left: -5px;
+  top: 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 1px 2px var(--bg);
+}
+.cork-who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--muted);
+  padding-right: 56px;
+}
+.cork-text {
+  font-size: var(--text-sm);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pinned-mark {
+  color: var(--amber);
+}
+.cork-string {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: var(--z-raised);
+}
+.cork-string path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+.cork-string path.is-drawn {
+  animation: string-draw 360ms var(--ease) both;
+}
+@keyframes string-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.cork-string circle {
+  fill: var(--red);
+}
+.cork-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: flex-start;
+  padding: 1px var(--space-2) 1px var(--space-1);
+  border-radius: var(--radius-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+.cork-marker svg {
+  width: 14px;
+  height: 14px;
+}
+.marker-real {
+  color: var(--red);
+  border: 1px solid var(--red);
+}
+.marker-real svg path {
+  fill: var(--red);
+}
+.marker-herring {
+  color: var(--ink-2);
+  border: 1px dashed var(--muted);
+}
+.marker-herring svg path {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.6;
+}
+.test-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--elev-2-border);
+  border-radius: var(--radius-2);
+  background: var(--panel-2);
+}
+.test-bar.is-sticky {
+  position: sticky;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  z-index: var(--z-sticky);
+  box-shadow: var(--elev-3-shadow);
+}
+.test-pair {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+.test-pair > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.board-feedback {
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-2);
+}
+.board-feedback.is-found {
+  border: 2px solid var(--red);
+  background: color-mix(in srgb, var(--red) 8%, transparent);
+}
+.board-feedback.is-herring {
+  border: 2px dashed var(--muted);
+}
+.board-feedback.is-none {
+  border: 1px solid var(--line-2);
+  color: var(--ink-2);
+}
+.found-list li .cork-marker {
+  margin-right: var(--space-1);
+}
+
+/* ---------- timeline rail ---------- */
+.tl-rail {
+  position: relative;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tl-rail::before {
+  content: '';
+  position: absolute;
+  left: 88px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--line-2);
+}
+.tl-entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px 24px minmax(0, 1fr);
+  gap: 0 var(--space-2);
+  padding: var(--space-2) 0;
+}
+.tl-time {
+  font: var(--weight-semibold) var(--text-sm) var(--mono);
+  text-align: right;
+  color: var(--ink);
+  padding-top: 2px;
+}
+.tl-day {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--amber);
+}
+.tl-dot {
+  justify-self: center;
+  margin-top: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cyan);
+  border: 2px solid var(--cyan);
+  z-index: 1;
+}
+.tl-claimed .tl-dot {
+  border-radius: 2px;
+  transform: rotate(45deg) scale(0.85);
+  background: var(--bg);
+  border-color: var(--purple);
+}
+.tl-locked .tl-dot {
+  background: var(--bg);
+  border: 2px dashed var(--line-2);
+}
+.tl-locked .tl-time {
+  color: var(--muted);
+}
+.tl-body p {
+  margin: 2px 0 var(--space-1);
+}
+.tl-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.tl-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.chip-person,
+.chip-evidence {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  border: 1px solid var(--line-2);
+  color: var(--ink-2);
+}
+.chip-evidence {
+  border-radius: var(--radius-1);
+  font-family: var(--mono);
+}
+.tl-midnight {
+  position: relative;
+  margin: var(--space-3) 0;
+  text-align: center;
+}
+.tl-midnight::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 2px dashed var(--amber);
+}
+.tl-midnight span {
+  position: relative;
+  padding: 2px var(--space-3);
+  border: 1px solid var(--amber);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  color: var(--amber);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+@media (max-width: 560px) {
+  .tl-rail::before {
+    left: 66px;
+  }
+  .tl-entry {
+    grid-template-columns: 54px 24px minmax(0, 1fr);
+  }
+  .tl-time {
+    font-size: var(--text-xs);
+  }
+}
+
+/* ---------- accusation ---------- */
+.accuse-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.accuse-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  border-radius: var(--radius-pill);
+  border: 1px dashed var(--line-2);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.accuse-steps li.is-current {
+  border: 2px solid var(--amber);
+  color: var(--ink);
+}
+.accuse-steps li.is-done {
+  border: 1px solid var(--green);
+  color: var(--ink-2);
+}
+.step-num {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--panel-2);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-xs);
+}
+.accuse-step.is-waiting {
+  opacity: 0.6;
+}
+.accuse-step h2 {
+  font-size: var(--text-lg);
+  margin: 0 0 var(--space-3);
+}
+.accuse-suspects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: var(--space-3);
+}
+.accuse-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px dashed var(--line-2);
+  border-radius: var(--radius-2);
+  text-align: center;
+  cursor: pointer;
+}
+.accuse-card:focus-within {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+.accuse-card.is-on {
+  border: 3px solid var(--red);
+  background: color-mix(in srgb, var(--red) 8%, var(--panel-ink));
+}
+.accuse-tag {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.accuse-card.is-on .accuse-tag {
+  color: var(--red);
+  font-weight: var(--weight-semibold);
+}
+.method-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-2);
+}
+.method-line.is-on {
+  border: 2px solid var(--amber);
+}
+.accusation-result {
+  position: relative;
+  overflow: hidden;
+}
+.accusation-result.is-correct {
+  border: 2px solid var(--green);
+}
+.accusation-result.is-wrong {
+  border: 2px dashed var(--red);
+}
+.verdict-stamp {
+  float: right;
+  margin: 0 0 var(--space-3) var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border: 4px double currentColor;
+  border-radius: var(--radius-1);
+  font: var(--weight-heavy) var(--text-lg) var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+}
+.is-correct .verdict-stamp {
+  color: var(--green);
+}
+.is-wrong .verdict-stamp {
+  color: var(--red);
+}
+/* the weighty moment: the stamp comes down once (≤ 1.2 s), not at all with reduced motion */
+.verdict-stamp.is-animated {
+  animation: stamp-down 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes stamp-down {
+  0% {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.8);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(0.94);
+  }
+  100% {
+    transform: rotate(-8deg) scale(1);
+  }
+}
+
+/* ---------- case completion ---------- */
+.culprit-reveal {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-5);
+  align-items: start;
+  border: 1px solid color-mix(in srgb, var(--red) 40%, var(--line));
+  transition: opacity var(--dur-enter) var(--ease);
+}
+.culprit-reveal:not(.is-shown) {
+  opacity: 0;
+}
+@media (max-width: 760px) {
+  .culprit-reveal {
+    grid-template-columns: 1fr;
+  }
+}
+.culprit-reveal h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xl);
+}
+.completion-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 120px;
+  text-align: center;
+  font-weight: var(--weight-semibold);
+}
+.completion-badge svg {
+  width: 64px;
+  height: 64px;
+}
+.completion-badge circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+.completion-badge circle.inner {
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.completion-badge path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.badge-first {
+  color: var(--amber);
+}
+.badge-solved {
+  color: var(--green);
+}
+.badge-revealed,
+.badge-progress,
+.badge-unopened {
+  color: var(--muted);
+}
+.eliminations li {
+  margin-bottom: var(--space-2);
+}
+
+/* fixes after the first screenshots */
+.case-folder {
+  margin-top: var(--space-7);
+}
+.file-stamp {
+  top: -16px;
+  right: var(--space-6);
+  background: var(--panel);
+}
+.folder-sheet .kv {
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+}
+.folder-sheet .kv dt,
+.folder-sheet .kv dd {
+  margin: 0;
+  text-align: left;
+}
+@media (max-width: 560px) {
+  .folder-sheet .kv {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .folder-sheet .kv dd {
+    margin-bottom: var(--space-2);
+  }
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 40px;
+}

@@ -208,20 +208,41 @@ describe('app shell', () => {
     await screen.findByRole('heading', { level: 1, name: /Keeper of Gull Rock/ });
     fireEvent.click(screen.getByRole('tab', { name: /Accuse/ }));
     const culprits = screen.getByRole('radiogroup', { name: 'Culprit' });
-    const pick = (value: string) => fireEvent.click(within(culprits).getAllByRole('radio').find((r) => (r as HTMLInputElement).value === value)!);
-    const accuse = () => fireEvent.click(screen.getByRole('button', { name: 'Make the accusation' }));
+    const pick = (value: string) =>
+      fireEvent.click(
+        within(culprits)
+          .getAllByRole('radio')
+          .find((r) => (r as HTMLInputElement).value === value)!,
+      );
+    const dialogs: string[] = [];
+    const accuse = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Make the accusation' }));
+      // past the thin-evidence warning, a confirmation dialog names what is at stake
+      const d = screen.queryByRole('dialog');
+      if (d) {
+        dialogs.push(d.textContent ?? '');
+        fireEvent.click(within(d).getByRole('button', { name: /^Accuse / }));
+      }
+    };
 
-    pick(within(culprits).getAllByRole('radio').map((r) => (r as HTMLInputElement).value).find((v) => v !== 'silas')!);
+    pick(
+      within(culprits)
+        .getAllByRole('radio')
+        .map((r) => (r as HTMLInputElement).value)
+        .find((v) => v !== 'silas')!,
+    );
     fireEvent.click(screen.getByRole('radio', { name: /brass telescope/ }));
     accuse();
     // Accusing before investigating triggers a warning first.
     expect(screen.getByRole('alert').textContent).toMatch(/interviewed 0 of/);
     accuse();
+    expect(dialogs[0]).toMatch(/This is your first accusation in this case/);
     expect(screen.getByRole('heading', { name: /The case collapses/ })).toBeTruthy();
 
     pick('silas');
     accuse();
     accuse();
+    expect(dialogs[1]).toMatch(/first accusation is already recorded/);
     expect(screen.getByRole('heading', { name: /Case solved/ })).toBeTruthy();
     const cases = load<Record<string, { solved: boolean; firstResult: string }>>('cases', {});
     expect(cases.lighthouse.solved).toBe(true);

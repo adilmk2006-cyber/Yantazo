@@ -9,6 +9,7 @@ import './styles/shell.css';
 import './styles/home.css';
 import './styles/setup.css';
 import './styles/player.css';
+import './styles/mysteries.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
