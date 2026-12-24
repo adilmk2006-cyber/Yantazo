@@ -3783,6 +3783,1216 @@ exports[`visual regression: every visual kind > clock #2 (wing.clock|d3|fixture-
 </svg>"
 `;
 
+exports[`visual regression: every visual kind > code-board #1 (game.cracker|d1|fixture-0|answer) > code-board-1-md 1`] = `
+"<div class="viz-codeboard" role="img" aria-label="Guess 1: moon, triangle, arrow — 0 exact, 2 misplaced, 18 codes fit. Guess 2: triangle, moon, plus — 1 exact, 0 misplaced, 2 codes fit. Guess 3: triangle, arrow, crown — 3 exact, 0 misplaced, 1 code fits.">
+<div aria-hidden="true">
+<div class="cb-row">
+<span class="cb-n">1</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M17 3a9.6 9.6 0 1 0 4 14.5A9 9 0 0 1 17 3Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 3L22 20H2Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l9 10h-5v10H8V12H3Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-none">
+</span>
+</span>
+<span class="cb-words">0 exact, 2 misplaced</span>
+</span>
+<span class="cb-left">18 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">2</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 3L22 20H2Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M17 3a9.6 9.6 0 1 0 4 14.5A9 9 0 0 1 17 3Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-none">
+</span>
+<span class="is-none">
+</span>
+</span>
+<span class="cb-words">1 exact, 0 misplaced</span>
+</span>
+<span class="cb-left">2 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">3</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 3L22 20H2Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l9 10h-5v10H8V12H3Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+</span>
+<span class="cb-words">3 exact, 0 misplaced</span>
+</span>
+<span class="cb-left">1 code fits</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > code-board #1 (game.cracker|d1|fixture-0|answer) > code-board-1-sm 1`] = `
+"<div class="viz-codeboard" role="img" aria-label="Guess 1: moon, triangle, arrow — 0 exact, 2 misplaced, 18 codes fit. Guess 2: triangle, moon, plus — 1 exact, 0 misplaced, 2 codes fit. Guess 3: triangle, arrow, crown — 3 exact, 0 misplaced, 1 code fits.">
+<div aria-hidden="true">
+<div class="cb-row">
+<span class="cb-n">1</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M17 3a9.6 9.6 0 1 0 4 14.5A9 9 0 0 1 17 3Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 3L22 20H2Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l9 10h-5v10H8V12H3Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-none">
+</span>
+</span>
+<span class="cb-words">0 exact, 2 misplaced</span>
+</span>
+<span class="cb-left">18 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">2</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 3L22 20H2Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M17 3a9.6 9.6 0 1 0 4 14.5A9 9 0 0 1 17 3Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-none">
+</span>
+<span class="is-none">
+</span>
+</span>
+<span class="cb-words">1 exact, 0 misplaced</span>
+</span>
+<span class="cb-left">2 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">3</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 3L22 20H2Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l9 10h-5v10H8V12H3Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+</span>
+<span class="cb-words">3 exact, 0 misplaced</span>
+</span>
+<span class="cb-left">1 code fits</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > code-board #2 (game.cracker|d2|fixture-0|answer) > code-board-2-md 1`] = `
+"<div class="viz-codeboard" role="img" aria-label="Guess 1: crown, square, hourglass, drop — 2 exact, 2 misplaced, 6 codes fit. Guess 2: crown, square, drop, hourglass — 1 exact, 3 misplaced, 4 codes fit. Guess 3: crown, hourglass, square, drop — 1 exact, 3 misplaced, 2 codes fit. Guess 4: crown, drop, hourglass, square — 0 exact, 4 misplaced, 1 code fits. Guess 5: hourglass, square, crown, drop — 4 exact, 0 misplaced, 1 code fits.">
+<div aria-hidden="true">
+<div class="cb-row">
+<span class="cb-n">1</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 4h16v16H4Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+</span>
+<span class="cb-words">2 exact, 2 misplaced</span>
+</span>
+<span class="cb-left">6 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">2</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 4h16v16H4Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+</span>
+<span class="cb-words">1 exact, 3 misplaced</span>
+</span>
+<span class="cb-left">4 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">3</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 4h16v16H4Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+</span>
+<span class="cb-words">1 exact, 3 misplaced</span>
+</span>
+<span class="cb-left">2 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">4</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 4h16v16H4Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+</span>
+<span class="cb-words">0 exact, 4 misplaced</span>
+</span>
+<span class="cb-left">1 code fits</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">5</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 4h16v16H4Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+</span>
+<span class="cb-words">4 exact, 0 misplaced</span>
+</span>
+<span class="cb-left">1 code fits</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > code-board #2 (game.cracker|d2|fixture-0|answer) > code-board-2-sm 1`] = `
+"<div class="viz-codeboard" role="img" aria-label="Guess 1: crown, square, hourglass, drop — 2 exact, 2 misplaced, 6 codes fit. Guess 2: crown, square, drop, hourglass — 1 exact, 3 misplaced, 4 codes fit. Guess 3: crown, hourglass, square, drop — 1 exact, 3 misplaced, 2 codes fit. Guess 4: crown, drop, hourglass, square — 0 exact, 4 misplaced, 1 code fits. Guess 5: hourglass, square, crown, drop — 4 exact, 0 misplaced, 1 code fits.">
+<div aria-hidden="true">
+<div class="cb-row">
+<span class="cb-n">1</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 4h16v16H4Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+</span>
+<span class="cb-words">2 exact, 2 misplaced</span>
+</span>
+<span class="cb-left">6 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">2</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 4h16v16H4Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+</span>
+<span class="cb-words">1 exact, 3 misplaced</span>
+</span>
+<span class="cb-left">4 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">3</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 4h16v16H4Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+</span>
+<span class="cb-words">1 exact, 3 misplaced</span>
+</span>
+<span class="cb-left">2 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">4</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 4h16v16H4Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+</span>
+<span class="cb-words">0 exact, 4 misplaced</span>
+</span>
+<span class="cb-left">1 code fits</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">5</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 4h16v16H4Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+</span>
+<span class="cb-words">4 exact, 0 misplaced</span>
+</span>
+<span class="cb-left">1 code fits</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > code-board #3 (game.cracker|d3|fixture-0|answer) > code-board-3-md 1`] = `
+"<div class="viz-codeboard" role="img" aria-label="Guess 1: heart, heart, crown, crown — 0 exact, 2 misplaced, 54 codes fit. Guess 2: crown, star, heart, hourglass — 1 exact, 3 misplaced, 2 codes fit. Guess 3: crown, hourglass, star, heart — 0 exact, 4 misplaced, 1 code fits. Guess 4: hourglass, crown, heart, star — 4 exact, 0 misplaced, 1 code fits.">
+<div aria-hidden="true">
+<div class="cb-row">
+<span class="cb-n">1</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-none">
+</span>
+<span class="is-none">
+</span>
+</span>
+<span class="cb-words">0 exact, 2 misplaced</span>
+</span>
+<span class="cb-left">54 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">2</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+</span>
+<span class="cb-words">1 exact, 3 misplaced</span>
+</span>
+<span class="cb-left">2 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">3</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+</span>
+<span class="cb-words">0 exact, 4 misplaced</span>
+</span>
+<span class="cb-left">1 code fits</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">4</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+</span>
+<span class="cb-words">4 exact, 0 misplaced</span>
+</span>
+<span class="cb-left">1 code fits</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > code-board #3 (game.cracker|d3|fixture-0|answer) > code-board-3-sm 1`] = `
+"<div class="viz-codeboard" role="img" aria-label="Guess 1: heart, heart, crown, crown — 0 exact, 2 misplaced, 54 codes fit. Guess 2: crown, star, heart, hourglass — 1 exact, 3 misplaced, 2 codes fit. Guess 3: crown, hourglass, star, heart — 0 exact, 4 misplaced, 1 code fits. Guess 4: hourglass, crown, heart, star — 4 exact, 0 misplaced, 1 code fits.">
+<div aria-hidden="true">
+<div class="cb-row">
+<span class="cb-n">1</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-none">
+</span>
+<span class="is-none">
+</span>
+</span>
+<span class="cb-words">0 exact, 2 misplaced</span>
+</span>
+<span class="cb-left">54 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">2</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+</span>
+<span class="cb-words">1 exact, 3 misplaced</span>
+</span>
+<span class="cb-left">2 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">3</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+</span>
+<span class="cb-words">0 exact, 4 misplaced</span>
+</span>
+<span class="cb-left">1 code fits</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">4</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M3 20V6l5 5 4-8 4 8 5-5v14Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+</span>
+<span class="cb-words">4 exact, 0 misplaced</span>
+</span>
+<span class="cb-left">1 code fits</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > code-board #4 (game.cracker|d4|fixture-0|answer) > code-board-4-md 1`] = `
+"<div class="viz-codeboard" role="img" aria-label="Guess 1: moon, heart, drop, hourglass — 1 exact, 0 misplaced, 256 codes fit. Guess 2: moon, square, star, moon — 1 exact, 0 misplaced, 37 codes fit. Guess 3: heart, heart, star, bolt — 1 exact, 1 misplaced, 5 codes fit. Guess 4: hourglass, bolt, star, hourglass — 2 exact, 2 misplaced, 1 code fits. Guess 5: bolt, hourglass, star, hourglass — 4 exact, 0 misplaced, 1 code fits.">
+<div aria-hidden="true">
+<div class="cb-row">
+<span class="cb-n">1</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M17 3a9.6 9.6 0 1 0 4 14.5A9 9 0 0 1 17 3Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-none">
+</span>
+<span class="is-none">
+</span>
+<span class="is-none">
+</span>
+</span>
+<span class="cb-words">1 exact, 0 misplaced</span>
+</span>
+<span class="cb-left">256 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">2</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M17 3a9.6 9.6 0 1 0 4 14.5A9 9 0 0 1 17 3Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 4h16v16H4Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M17 3a9.6 9.6 0 1 0 4 14.5A9 9 0 0 1 17 3Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-none">
+</span>
+<span class="is-none">
+</span>
+<span class="is-none">
+</span>
+</span>
+<span class="cb-words">1 exact, 0 misplaced</span>
+</span>
+<span class="cb-left">37 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">3</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M14 2L4 14h6l-2 8 11-13h-7Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-near">
+</span>
+<span class="is-none">
+</span>
+<span class="is-none">
+</span>
+</span>
+<span class="cb-words">1 exact, 1 misplaced</span>
+</span>
+<span class="cb-left">5 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">4</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M14 2L4 14h6l-2 8 11-13h-7Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+</span>
+<span class="cb-words">2 exact, 2 misplaced</span>
+</span>
+<span class="cb-left">1 code fits</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">5</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M14 2L4 14h6l-2 8 11-13h-7Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+</span>
+<span class="cb-words">4 exact, 0 misplaced</span>
+</span>
+<span class="cb-left">1 code fits</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > code-board #4 (game.cracker|d4|fixture-0|answer) > code-board-4-sm 1`] = `
+"<div class="viz-codeboard" role="img" aria-label="Guess 1: moon, heart, drop, hourglass — 1 exact, 0 misplaced, 256 codes fit. Guess 2: moon, square, star, moon — 1 exact, 0 misplaced, 37 codes fit. Guess 3: heart, heart, star, bolt — 1 exact, 1 misplaced, 5 codes fit. Guess 4: hourglass, bolt, star, hourglass — 2 exact, 2 misplaced, 1 code fits. Guess 5: bolt, hourglass, star, hourglass — 4 exact, 0 misplaced, 1 code fits.">
+<div aria-hidden="true">
+<div class="cb-row">
+<span class="cb-n">1</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M17 3a9.6 9.6 0 1 0 4 14.5A9 9 0 0 1 17 3Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-none">
+</span>
+<span class="is-none">
+</span>
+<span class="is-none">
+</span>
+</span>
+<span class="cb-words">1 exact, 0 misplaced</span>
+</span>
+<span class="cb-left">256 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">2</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M17 3a9.6 9.6 0 1 0 4 14.5A9 9 0 0 1 17 3Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 4h16v16H4Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M17 3a9.6 9.6 0 1 0 4 14.5A9 9 0 0 1 17 3Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-none">
+</span>
+<span class="is-none">
+</span>
+<span class="is-none">
+</span>
+</span>
+<span class="cb-words">1 exact, 0 misplaced</span>
+</span>
+<span class="cb-left">37 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">3</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M14 2L4 14h6l-2 8 11-13h-7Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-near">
+</span>
+<span class="is-none">
+</span>
+<span class="is-none">
+</span>
+</span>
+<span class="cb-words">1 exact, 1 misplaced</span>
+</span>
+<span class="cb-left">5 codes fit</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">4</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M14 2L4 14h6l-2 8 11-13h-7Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-near">
+</span>
+<span class="is-near">
+</span>
+</span>
+<span class="cb-words">2 exact, 2 misplaced</span>
+</span>
+<span class="cb-left">1 code fits</span>
+</div>
+<div class="cb-row">
+<span class="cb-n">5</span>
+<span class="cb-code">
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M14 2L4 14h6l-2 8 11-13h-7Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6Z">
+</path>
+</svg>
+<svg class="cb-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M4 3h16L14 12l6 9H4l6-9Z">
+</path>
+</svg>
+</span>
+<span class="cb-mark">
+<span class="cb-pegs" aria-hidden="true">
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+<span class="is-exact">
+</span>
+</span>
+<span class="cb-words">4 exact, 0 misplaced</span>
+</span>
+<span class="cb-left">1 code fits</span>
+</div>
+</div>
+</div>"
+`;
+
 exports[`visual regression: every visual kind > cube #1 (spatial.cube|d2|fixture-0) > cube-1-md 1`] = `
 "<svg viewBox="0 0 100 100" class="viz viz-md" role="img" aria-label="Cube showing four dots on top, ring on the left face and star on the right face">
 <g data-side="top">

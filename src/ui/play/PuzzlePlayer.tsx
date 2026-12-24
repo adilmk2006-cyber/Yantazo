@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkResponse } from '../../engine/answers';
-import type { CheckResult, CipherVisual, GridShadeInteraction, MappingInteraction, PersonsVisual, PlayerResponse, Puzzle, SumVisual, Visual } from '../../engine/types';
+import type { CheckResult, CipherVisual, CodeBoardVisual, GridShadeInteraction, MappingInteraction, PersonsVisual, PlayerResponse, Puzzle, SumVisual, Visual } from '../../engine/types';
 import { CATEGORY_INFO } from '../../engine/types';
 import type { AttemptRecord, Outcome, RecordResult } from '../../state/progress';
 import { useGame } from '../GameContext';
@@ -24,6 +24,10 @@ import { ExpressionInput } from './ExpressionInput';
 import { LadderInput } from './LadderInput';
 import { RiverInput } from './RiverInput';
 import { GamePlayInput } from './GamePlayInput';
+import { judgeGuesses, leftAfter } from '../../engine/games/cracker';
+import { codeText, markText } from '../../engine/games/describe';
+import { plural } from '../../engine/util';
+import { CodeGuessInput } from './CodeGuessInput';
 import { judgePlay, moveText } from '../../engine/games/play';
 import { judgeMoves } from '../../engine/curios/river';
 import { ScaleSandbox } from './ScaleSandbox';
@@ -87,6 +91,10 @@ function isComplete(p: Puzzle, r: PlayerResponse | null): boolean {
       return r.moves.length > 0;
     case 'game-play':
       return p.interaction.type === 'game-play' && judgePlay(p.interaction.spec, r.moves, p.interaction.limit).over;
+    case 'code-guess': {
+      const it = p.interaction;
+      return it.type === 'code-guess' && p.answer.type === 'code-guess' && judgeGuesses({ symbols: it.symbols.length, length: it.length, repeats: it.repeats }, it.limit, p.answer.code, r.guesses).over;
+    }
     case 'mapping': {
       // a typed message, or a full table
       if (r.text?.trim()) return true;
@@ -514,6 +522,8 @@ export function AnswerInput({
       return <RiverInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'game-play':
       return <GamePlayInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
+    case 'code-guess':
+      return <CodeGuessInput interaction={it} code={puzzle.answer.type === 'code-guess' ? puzzle.answer.code : []} value={value} onChange={onChange} disabled={disabled} />;
     case 'ladder':
       return <LadderInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'expression':
@@ -574,6 +584,17 @@ function playerCipher(it: MappingInteraction, sol: Record<string, string>, map: 
   };
 }
 
+/** The player's guesses at a code, each with its marks and how many codes were still possible after it. */
+function guessBoard(puzzle: Puzzle, r: PlayerResponse | null): CodeBoardVisual | null {
+  const it = puzzle.interaction;
+  if (it.type !== 'code-guess' || puzzle.answer.type !== 'code-guess' || r?.type !== 'code-guess') return null;
+  const spec = { symbols: it.symbols.length, length: it.length, repeats: it.repeats };
+  const { steps } = judgeGuesses(spec, it.limit, puzzle.answer.code, r.guesses);
+  if (!steps.length) return null;
+  const left = leftAfter(spec, steps);
+  return { kind: 'code-board', symbols: it.symbols, rows: steps.map((s, i) => ({ code: s.guess, mark: s.mark, left: left[i] })) };
+}
+
 function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
   if (!r) return null;
   const it = puzzle.interaction;
@@ -625,6 +646,12 @@ function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
       const j = judgePlay(it.spec, r.moves, it.limit);
       const line = j.steps.map((s) => moveText(it.spec, s.move, s.by)).join('; ');
       return `${line.charAt(0).toUpperCase() + line.slice(1)} — ${j.ok ? 'you won' : j.reason}; ${j.good} of ${j.yours} of your moves left the computer a losing position.`;
+    }
+    case 'code-guess': {
+      const v = guessBoard(puzzle, r);
+      if (!v || it.type !== 'code-guess') return null;
+      const last = v.rows[v.rows.length - 1];
+      return `the ${plural(v.rows.length, 'guess', 'guesses')} below. The last was ${codeText(it.symbols, last.code)}, which earned ${markText(last.mark!)}.`;
     }
     case 'ladder': {
       if (it.type !== 'ladder') return null;
@@ -725,7 +752,9 @@ function ResultPanel({
             ? playerCipher(it, puzzle.answer.solution, response.map)
             : it.type === 'mapping' && it.sum && puzzle.answer.type === 'mapping' && response?.type === 'mapping' && result.outcome !== 'revealed'
               ? playerSum(it, puzzle.answer.solution, response.map)
-              : null;
+              : it.type === 'code-guess'
+                ? guessBoard(puzzle, response)
+                : null;
   const wrongCount = yourGrid
     ? yourGrid.kind === 'cipher'
       ? yourGrid.words.flat().filter((c) => c.wrong).length
@@ -791,6 +820,8 @@ function ResultPanel({
                       ? 'Your marks'
                       : yourGrid.kind === 'sum'
                         ? 'Your digits'
+                        : yourGrid.kind === 'code-board'
+                          ? 'Your guesses, and how many codes still fitted after each'
                         : 'Your grid'}
                 {wrongCount
                   ? yourGrid.kind === 'cipher'
@@ -806,7 +837,7 @@ function ResultPanel({
             {ex.answerVisual && (
               <figure>
                 <VisualView v={ex.answerVisual} size="md" />
-                <figcaption>Solution</figcaption>
+                <figcaption>{yourGrid.kind === 'code-board' ? 'One good game' : 'Solution'}</figcaption>
               </figure>
             )}
           </div>

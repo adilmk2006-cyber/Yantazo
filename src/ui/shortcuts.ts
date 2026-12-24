@@ -18,6 +18,7 @@ export const SCOPES = {
   cipher: 'Cipher boxes',
   'cipher-wheel': 'Cipher wheel',
   'sum-bench': 'Letter sums',
+  'code-guess': 'Code lock',
   options: 'Tabs and button groups',
   global: 'Everywhere',
 } as const;
@@ -72,6 +73,8 @@ export const SHORTCUTS = [
   { id: 'sum-bench.last', scope: 'sum-bench', keys: ['End'], text: 'Last letter', loose: true },
   { id: 'sum-bench.back', scope: 'sum-bench', keys: ['Backspace'], text: 'Clear the letter; if it is empty, go back one', loose: true },
   { id: 'sum-bench.delete', scope: 'sum-bench', keys: ['Delete'], text: 'Clear the letter and stay', loose: true },
+  { id: 'code-guess.type', scope: 'code-guess', keys: [], typed: '1–8', text: 'Put that symbol in the chosen position and move on' },
+  { id: 'code-guess.back', scope: 'code-guess', keys: ['Backspace', 'Delete'], text: 'Clear the position; if it is empty, clear the one before' },
   { id: 'options.next', scope: 'options', keys: ['ArrowRight'], text: 'Next option', loose: true },
   { id: 'options.previous', scope: 'options', keys: ['ArrowLeft'], text: 'Previous option', loose: true },
   { id: 'options.first', scope: 'options', keys: ['Home'], text: 'First option', loose: true },

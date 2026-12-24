@@ -308,6 +308,30 @@ a "How many to take / add" radio group and a "Make move" button; the
 computer's reply is announced in a polite live region and listed; moves
 cannot be taken back. Complete when the game is over.
 
+### `code-guess` — crack a hidden code *(built, 10.4)*
+
+```ts
+interaction: { type: 'code-guess'; symbols: string[]; length: number; repeats: boolean; limit: number }
+answer:   { type: 'code-guess'; code: number[]; line: number[][] }   // the code, and one good game for reveal
+response: { type: 'code-guess'; guesses: number[][] }                // the guesses only
+```
+
+Codes and guesses are numbers into `symbols`, whose outlines are in
+`content/codeSymbols.ts` (each a different shape, none a plain circle). The
+response holds no marks: `judgeGuesses` (`games/cracker.ts`) marks every
+guess again from the code, refuses guesses the lock does not take, more
+guesses than `limit`, and anything after the code was found. You are right
+when the last guess is the code; `score` is 0 otherwise. The attempt ends by
+itself when the code is found or the guesses run out, and is complete only
+then. `limit` is the worst case of one fixed way of playing, proven over every
+possible code (`fixtures/cracker.test.ts`, and again with separate marks in
+`independent/cracker.test.ts`), plus two spare guesses. Input
+(`ui/play/CodeGuessInput.tsx`): a button per position, a button per symbol,
+“Check guess” and “Clear a symbol”; the number keys choose a symbol and
+Backspace clears one. Marks are filled pegs and hollow rings with the same in
+words, and are read out in a polite live region. After the game the result
+shows the player's guesses with how many codes still fitted after each.
+
 ## Visual kinds (F3)
 
 Every kind is SVG in `VisualView.tsx`, in the existing style (same stroke

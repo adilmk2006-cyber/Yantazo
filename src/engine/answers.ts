@@ -5,9 +5,11 @@
  * handed back to the player for self-comparison instead of being guessed.
  */
 import { judgeMoves } from './curios/river';
+import { judgeGuesses } from './games/cracker';
 import { judgePlay, losingFirstMove } from './games/play';
 import { judgeLadder } from './codes/ladder';
 import { judge } from './curios/make24';
+import { plural } from './util';
 import type { CheckResult, PlayerResponse, Puzzle } from './types';
 
 const STOP_WORDS = new Set(['a', 'an', 'the', 'it', 'its', 'is', 'my', 'your', 'answer', 'i', 'am', 'was', 'of', 'some']);
@@ -175,6 +177,12 @@ export function checkResponse(p: Puzzle, r: PlayerResponse): CheckResult {
       const score = j.yours ? j.good / j.yours : 0;
       return { correct: j.ok, score, detail: `${j.ok ? 'you won' : `not won: ${j.reason}`} — ${j.good} of ${j.yours} moves left the computer a losing position` };
     }
+    case 'code-guess': {
+      const it = p.interaction;
+      if (a.type !== 'code-guess' || it.type !== 'code-guess') return result(false);
+      const j = judgeGuesses({ symbols: it.symbols.length, length: it.length, repeats: it.repeats }, it.limit, a.code, r.guesses);
+      return { correct: j.ok, score: j.ok ? 1 : 0, detail: j.ok ? `cracked in ${plural(j.steps.length, 'guess', 'guesses')}` : `not cracked: ${j.reason}` };
+    }
     case 'ladder': {
       const it = p.interaction;
       if (a.type !== 'ladder' || it.type !== 'ladder') return result(false);
@@ -248,6 +256,8 @@ export function correctResponse(p: Puzzle): PlayerResponse {
       return { type: 'moves', moves: a.example.map((g) => g.slice()) };
     case 'game-play':
       return { type: 'game-play', moves: a.line.map((m) => [m[0], m[1]]) };
+    case 'code-guess':
+      return { type: 'code-guess', guesses: a.line.map((g) => g.slice()) };
   }
 }
 
@@ -312,6 +322,14 @@ export function wrongResponse(p: Puzzle): PlayerResponse | null {
       if (it.type !== 'game-play') return null;
       const bad = losingFirstMove(it.spec);
       return bad ? { type: 'game-play', moves: [bad] } : null;
+    }
+    case 'code-guess': {
+      // the same wrong code until the guesses run out
+      const it = p.interaction;
+      if (it.type !== 'code-guess') return null;
+      const wrong = [...a.code.slice(1), a.code[0]];
+      const other = wrong.join() !== a.code.join() ? wrong : a.code.map((s) => (s + 1) % it.symbols.length);
+      return { type: 'code-guess', guesses: Array.from({ length: it.limit }, () => other.slice()) };
     }
     case 'ladder': {
       // the right ladder with its last rung left out: the final step changes two or more letters

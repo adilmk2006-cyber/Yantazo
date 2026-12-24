@@ -111,7 +111,8 @@ function drawnCubeFaces(svg: Element): { top: string; left: string; right: strin
 function pickOption(p: Puzzle, scope: HTMLElement): HTMLLabelElement {
   const labels = [...scope.querySelectorAll<HTMLLabelElement>('label.choice')];
   expect(labels.length).toBeGreaterThan(1);
-  const svgOf = (l: HTMLElement) => norm(l.querySelector('svg')?.outerHTML ?? '');
+  // the whole drawing: one svg, or a drawing laid out as text with several small ones (a code)
+  const svgOf = (l: HTMLElement) => norm((l.querySelector('.viz-codeboard') ?? l.querySelector('svg'))?.outerHTML ?? '');
   const textOf = (l: HTMLElement) => l.querySelector('.choice-text')?.textContent ?? '';
   const note = (m: string) => methods.set(`${p.generator} ${p.interaction.type}`, m);
   if (p.explanation.answerVisual) {
@@ -349,6 +350,17 @@ function play(p: Puzzle, viaFallback = false) {
       }
       expect(within(area).getByText(/You win!$/)).toBeTruthy();
       methods.set(`${p.generator} ${p.interaction.type}`, 'your moves from the perfect game in the explanation, played with the radio buttons');
+      break;
+    }
+    case 'code-guess': {
+      // Enter the code named in the explanation with the symbol buttons, then check the guess.
+      if (it.type !== 'code-guess') throw new Error('bad interaction');
+      const m = /^The code is (.+)\.$/.exec(p.explanation.answer);
+      if (!m) throw new Error(`${p.id}: no code in the explanation`);
+      for (const s of m[1].split(', ')) fireEvent.click(within(area).getByRole('button', { name: s }));
+      fireEvent.click(within(area).getByRole('button', { name: 'Check guess' }));
+      expect(within(area).getByText(/^Cracked in 1 guess/)).toBeTruthy();
+      methods.set(`${p.generator} ${p.interaction.type}`, 'code from the explanation entered with the symbol buttons');
       break;
     }
     case 'ladder': {

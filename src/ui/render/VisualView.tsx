@@ -14,6 +14,7 @@ import { SumView } from './SumView';
 import { IconArrayView } from './IconArray';
 import { ClockFace } from './ClockFace';
 import { BallotsView } from './BallotsView';
+import { CodeBoardView } from './CodeBoardView';
 import { HeapsView } from './HeapsView';
 import { RankingsView } from './RankingsView';
 import { RoadsView } from './RoadsView';
@@ -448,6 +449,8 @@ export function VisualView({ v, size = 'md', label }: { v: Visual; size?: Visual
       return <ClockFace v={v} label={label} />;
     case 'ballots':
       return <BallotsView v={v} label={label} />;
+    case 'code-board':
+      return <CodeBoardView v={v} label={label} />;
     case 'rankings':
       return <RankingsView v={v} label={label} />;
     case 'roads':

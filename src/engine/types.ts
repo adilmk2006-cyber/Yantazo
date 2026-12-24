@@ -150,6 +150,7 @@ export type Visual =
   | BallotsVisual
   | RoadsVisual
   | RankingsVisual
+  | CodeBoardVisual
   | { kind: 'figure'; figure: Figure }
   | {
       kind: 'cells';
@@ -269,6 +270,18 @@ export interface RankingsVisual {
   left: { title: string; names: string[]; ranks: number[][] };
   right: { title: string; names: string[]; ranks: number[][] };
   pairs?: number[];
+}
+
+/**
+ * Guesses at a hidden code with their feedback (10.4). A row without a mark is
+ * just a code (answer options). `left`: codes that still fit after the row.
+ */
+export interface CodeBoardVisual {
+  kind: 'code-board';
+  symbols: string[];
+  rows: { code: number[]; mark?: { exact: number; near: number }; left?: number }[];
+  /** Also list every symbol with its name. */
+  legend?: boolean;
 }
 
 /** Heaps of counters for take-away games (G1): one row per heap, labelled A, B, …; `taken` greys out counters just removed. */
@@ -679,7 +692,18 @@ export type Interaction =
   | ExpressionInteraction
   | LadderInteraction
   | MovesInteraction
-  | GamePlayInteraction;
+  | GamePlayInteraction
+  | CodeGuessInteraction;
+
+/** Crack a hidden code (10.4): each guess gets feedback, worked out by the engine. Find the code within `limit` guesses. */
+export interface CodeGuessInteraction {
+  type: 'code-guess';
+  /** Names of the symbols, from `content/codeSymbols.ts`; codes and guesses use their numbers. */
+  symbols: string[];
+  length: number;
+  repeats: boolean;
+  limit: number;
+}
 
 /** Play a take-away game against the computer (G7): you move first from a winning position; the computer replies perfectly. Win within `limit` of your moves. */
 export interface GamePlayInteraction {
@@ -830,7 +854,9 @@ export type Answer =
   /** One best list of crossings (item ids per crossing), and its count or time. */
   | { type: 'moves'; example: string[][]; best: number }
   /** Your moves in one perfect game, [heap, amount] each; any winning game is accepted. */
-  | { type: 'game-play'; line: [number, number][] };
+  | { type: 'game-play'; line: [number, number][] }
+  /** The hidden code, and the guesses of one good game (the code itself last). */
+  | { type: 'code-guess'; code: number[]; line: number[][] };
 
 export type PlayerResponse =
   | { type: 'choice'; id: string; viaFallback?: boolean }
@@ -853,7 +879,9 @@ export type PlayerResponse =
   | { type: 'ladder'; rungs: string[] }
   | { type: 'moves'; moves: string[][] }
   /** Your moves, [heap, amount] each; the computer's replies follow from them. */
-  | { type: 'game-play'; moves: [number, number][] };
+  | { type: 'game-play'; moves: [number, number][] }
+  /** The player's guesses only. */
+  | { type: 'code-guess'; guesses: number[][] };
 
 export interface Explanation {
   /** Human readable statement of the correct answer. */

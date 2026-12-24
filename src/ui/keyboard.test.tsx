@@ -184,6 +184,11 @@ const SOURCE: Record<string, { gen: string; d: 1 | 2 | 3 | 4; seed: string }> = 
     d: 2,
     seed: 'kb-0',
   },
+  'code-guess': {
+    gen: 'game.cracker',
+    d: 2,
+    seed: 'kb-0',
+  },
 };
 
 function puzzleWith(kind: Interaction['type']): Puzzle {
@@ -272,7 +277,7 @@ function operate(el: HTMLElement): boolean {
 }
 
 /** Buttons that commit what has been chosen (cross the river, make a move, place a piece). */
-const ACTION = /cross|make move|play|place|confirm|go\b|next move|move\b/i;
+const ACTION = /cross|make move|check guess|play|place|confirm|go\b|next move|move\b/i;
 const isToggle = (el: HTMLElement) => el.hasAttribute('aria-pressed') || ['checkbox', 'radio'].includes((el as HTMLInputElement).type ?? '');
 /** Pressing a toggle that is already set would simply undo it. */
 const alreadySet = (el: HTMLElement) => el.getAttribute('aria-pressed') === 'true' || (el as HTMLInputElement).checked === true;
@@ -330,7 +335,7 @@ function answerByKeyboard(p: Puzzle): boolean {
   };
 
   // a game is only complete when it is over, so it may need many moves
-  const passes = p.interaction.type === 'game-play' ? 40 : 10;
+  const passes = ['game-play', 'code-guess'].includes(p.interaction.type) ? 40 : 10;
   for (let pass = 0; pass < passes && !canSubmit(); pass++) {
     const controls = answerControls();
     for (const el of controls) expect(keyboardReachable(el), `${p.interaction.type}: ${el.tagName}.${(el.className || '').toString().split(' ')[0]} is not keyboard reachable`).toBe(true);
@@ -371,6 +376,7 @@ describe('keyboard-only: every interaction type', () => {
     'grid-shade',
     'moves',
     'game-play',
+    'code-guess',
     'ladder',
     'expression',
     'mapping',

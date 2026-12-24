@@ -5,6 +5,8 @@
  */
 import { SKILLS } from './types';
 import { judgeMoves } from './curios/river';
+import { CODE_SYMBOLS } from './content/codeSymbols';
+import { isLegal, judgeGuesses } from './games/cracker';
 import { judgePlay, longestWin, losingFirstMove, wins } from './games/play';
 import { judgeLadder } from './codes/ladder';
 import { judge } from './curios/make24';
@@ -225,6 +227,19 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
       if (j.good !== j.yours) fail('the example game has a move that is not winning');
       if (it.limit < longestWin(it.spec)) fail('the move limit is shorter than some perfect games');
       if (!losingFirstMove(it.spec)) fail('every first move wins');
+      break;
+    }
+    case 'code-guess': {
+      if (ans.type !== 'code-guess') {
+        fail('code-guess interaction needs a code-guess answer');
+        break;
+      }
+      const spec = { symbols: it.symbols.length, length: it.length, repeats: it.repeats };
+      if (new Set(it.symbols).size !== it.symbols.length || it.symbols.some((s) => !(s in CODE_SYMBOLS))) fail('unknown or repeated symbols');
+      if (!isLegal(spec, ans.code)) fail('the hidden code is not a possible code');
+      const j = judgeGuesses(spec, it.limit, ans.code, ans.line);
+      if (!j.ok) fail(`the example game does not crack the code: ${j.reason}`);
+      if (hintText.includes(ans.code.map((s) => it.symbols[s]).join(', '))) fail('the hints give the code');
       break;
     }
     case 'ladder': {

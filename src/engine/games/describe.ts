@@ -1,5 +1,5 @@
 /** Screen-reader descriptions of the Games room pictures. */
-import type { BallotsVisual, DuelVisual, HatsVisual, GameTreeNodeV, GameTreeVisual, HeapsVisual, PayoffVisual, RankingsVisual, RoadsVisual } from '../types';
+import type { BallotsVisual, CodeBoardVisual, DuelVisual, HatsVisual, GameTreeNodeV, GameTreeVisual, HeapsVisual, PayoffVisual, RankingsVisual, RoadsVisual } from '../types';
 import { LETTERS, SKINS } from './nim';
 
 export function describeHeaps(v: HeapsVisual): string {
@@ -35,6 +35,15 @@ export function describeRankings(v: RankingsVisual): string {
   const side = (a: RankingsVisual['left'], b: RankingsVisual['left']) => `${a.title}. ${a.names.map((n, i) => `${n}: ${a.ranks[i].map((j) => b.names[j]).join(', then ')}`).join('; ')}.`;
   const pairs = v.pairs ? ` Pairs: ${v.pairs.map((j, i) => `${v.left.names[i]} with ${v.right.names[j]}`).join(', ')}.` : '';
   return `Ranked lists, best first. ${side(v.left, v.right)} ${side(v.right, v.left)}${pairs}`;
+}
+
+export const markText = (m: { exact: number; near: number }) => `${m.exact} exact, ${m.near} misplaced`;
+export const codeText = (symbols: readonly string[], code: readonly number[]) => code.map((s) => symbols[s]).join(', ');
+export function describeCodeBoard(v: CodeBoardVisual): string {
+  if (v.rows.length === 1 && !v.rows[0].mark) return codeText(v.symbols, v.rows[0].code);
+  const legend = v.legend ? `Symbols: ${v.symbols.join(', ')}. ` : '';
+  const rows = v.rows.map((r, i) => `Guess ${i + 1}: ${codeText(v.symbols, r.code)}${r.mark ? ` — ${markText(r.mark)}` : ''}${r.left === undefined ? '' : `, ${r.left} ${r.left === 1 ? 'code fits' : 'codes fit'}`}`);
+  return `${legend}${rows.join('. ')}${rows.length ? '.' : ''}`;
 }
 
 export function describePayoff(v: PayoffVisual): string {
