@@ -40,7 +40,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
-- [done] 9.3 — practice profile by week, month and all time (PENDING-93).
+- [done] 9.3 — practice profile by week, month and all time (0f93992).
   - Data: `CategoryStats.log` replaces `tiered`: 62 daily buckets, all-time totals, the first 30 days, and 12 weekly and 12 monthly snapshots (`src/state/practiceLog.ts`). Every visit saves each finished week and month that the days fully cover, so a break loses nothing.
   - One formula for all views, in `practiceProfile.ts`: the average of adaptive score × tier ÷ 4 over first attempts, × 100. Too few attempts, not played and never recorded are three different states, and none is drawn as 0.
   - Old profiles move over once: totals from `byDifficulty` (labelled as estimated before that date), days from the kept 40 results. The first-30-days comparison is hidden when it was not recorded. Old saves and backups with `tiered` still load.
