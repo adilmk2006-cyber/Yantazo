@@ -43,7 +43,7 @@ Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skip
 ## Item log (newest first)
 
 ### Bug fix (found during 10.7) — the solving clock ran at half speed
-- Commit: PENDING-CLOCK
+- Commit: 67bcfeb
 - What was wrong: since the first version, the clock on every puzzle lost about every second tick. In Chromium it showed 12 s after 24 real seconds. The time that had passed was worked out inside a React state updater, which can run after the "last tick" mark has already moved on. In timed mode a 120-second limit therefore lasted about 240 seconds, and the solving times that were saved are about half the real ones.
 - Found because the pipes test for running out of time never ran out.
 - Fix: the time that has passed is worked out before the updater. Measured again in Chromium: 24 s after 24 s, also with a 4× slower processor and on a busy page.
