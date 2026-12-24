@@ -4,6 +4,7 @@ import type { CubeSymbol, Puzzle, Visual } from '../../types';
 import type { Cell } from '../../spatial/poly';
 import { allNets, foldNet, isValidView, opposite, validViews } from '../../spatial/cube';
 import { listJoin, reject } from '../../util';
+import { variant, wording } from '../../wording';
 
 const SYMBOLS: CubeSymbol[] = ['circle', 'ring', 'cross', 'xmark', 'square', 'diamond', 'dots4', 'star4'];
 const SYMBOL_NAMES: Record<CubeSymbol, string> = {
@@ -28,12 +29,14 @@ export const spatialCube: GeneratorDef = {
   id: 'spatial.cube',
   category: 'spatial',
   // v2: corner handedness fixed (v1 marked mirror-image views as correct).
-  version: 2,
+  // v3: varied titles and prompts (E10).
+  version: 3,
   family: 'Cube nets',
   description: 'Fold a net into a cube: opposite faces and which views are possible.',
   weight: 1,
   candidates: 5,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const net = rng.pick(allNets());
     const faces = foldNet(net)!;
     const symbols = rng.sample(SYMBOLS, 6);
@@ -60,8 +63,8 @@ export const spatialCube: GeneratorDef = {
       const [ox, oy] = cellOf(opp);
       const collinear = (fx === ox && Math.abs(fy - oy) === 2) || (fy === oy && Math.abs(fx - ox) === 2);
       return {
-        title: 'Opposite faces',
-        prompt: `This net is folded into a cube. Which symbol ends up opposite the ${nm(f)}?`,
+        title: variant(w, ['Opposite faces', 'Across the cube', 'Which face is opposite?']),
+        prompt: variant(w, [`This net is folded into a cube. Which symbol ends up opposite the ${nm(f)}?`, `Fold this net into a cube. Which symbol lands on the face opposite the ${nm(f)}?`]),
         display: { blocks: [{ type: 'visual', visual: netVisual, size: 'lg' }] },
         interaction: { type: 'choice', choices: built.choices.map((c) => ({ ...c, visual: { kind: 'net', cells: [{ x: 0, y: 0, symbol: SYMBOLS.find((s) => SYMBOL_NAMES[s] === c.text)! }] } })) },
         answer: { type: 'choice', correct: built.correctId },
@@ -78,13 +81,19 @@ export const spatialCube: GeneratorDef = {
           steps: [
             `Every face touches four others and is opposite exactly one.`,
             `Folding this net pairs the faces as ${listJoin(pairs)} (computed by rolling a cube across the net).`,
-            collinear ? `The ${nm(f)} and the ${nm(opp)} lie two squares apart in a straight line of the net, which always makes them opposite.` : `The ${nm(f)} and the ${nm(opp)} are separated by a bend in the net, but after folding they still face each other.`,
+            collinear
+              ? `The ${nm(f)} and the ${nm(opp)} lie two squares apart in a straight line of the net, which always makes them opposite.`
+              : `The ${nm(f)} and the ${nm(opp)} are separated by a bend in the net, but after folding they still face each other.`,
           ],
           alternatives: built.alternatives,
           skills: ['spatial visualisation', 'mental rotation'],
         },
         metrics: { rules: 1, steps: 2, choices: 4 },
-        fingerprint: { structure: 'cube|opposite', features: ['cube:opposite', collinear ? 'layout:straight' : 'layout:bent'], detail: `${netVisual.cells.map((c) => `${c.x},${c.y},${c.symbol}`).join(';')}|${f}` },
+        fingerprint: {
+          structure: 'cube|opposite',
+          features: ['cube:opposite', collinear ? 'layout:straight' : 'layout:bent'],
+          detail: `${netVisual.cells.map((c) => `${c.x},${c.y},${c.symbol}`).join(';')}|${f}`,
+        },
         hidden: { net, symbols, mode } satisfies CubeHidden,
       };
     }
@@ -121,8 +130,11 @@ export const spatialCube: GeneratorDef = {
     );
     const [l, r, t] = correctView;
     return {
-      title: 'Fold the cube',
-      prompt: 'This net is folded into a cube (symbols may appear turned). Which option shows a view of that cube?',
+      title: variant(w, ['Fold the cube', 'Which cube?', 'From net to cube']),
+      prompt: variant(w, [
+        'This net is folded into a cube (symbols may appear turned). Which option shows a view of that cube?',
+        'Fold this net into a cube (symbols may appear turned). Which option shows a view of it?',
+      ]),
       display: { blocks: [{ type: 'visual', visual: netVisual, size: 'lg' }] },
       interaction: { type: 'choice', choices: built.choices, columns: nOpts },
       answer: { type: 'choice', correct: built.correctId },
@@ -144,7 +156,11 @@ export const spatialCube: GeneratorDef = {
         skills: ['spatial visualisation', 'mental rotation'],
       },
       metrics: { rules: 2, steps: 2 + nMirror, choices: nOpts },
-      fingerprint: { structure: `cube|view|${nMirror ? 'chiral' : 'pairs'}`, features: ['cube:view', nMirror ? 'trap:mirror' : 'trap:opposite'], detail: `${netVisual.cells.map((c) => `${c.x},${c.y},${c.symbol}`).join(';')}|${correctView.join(',')}` },
+      fingerprint: {
+        structure: `cube|view|${nMirror ? 'chiral' : 'pairs'}`,
+        features: ['cube:view', nMirror ? 'trap:mirror' : 'trap:opposite'],
+        detail: `${netVisual.cells.map((c) => `${c.x},${c.y},${c.symbol}`).join(';')}|${correctView.join(',')}`,
+      },
       hidden: { net, symbols, mode } satisfies CubeHidden,
     };
   },

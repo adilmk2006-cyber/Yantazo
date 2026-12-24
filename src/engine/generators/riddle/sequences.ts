@@ -8,6 +8,7 @@ import { buildChoices } from '../../generator';
 import type { Puzzle } from '../../types';
 import type { Rng } from '../../rng';
 import { reject } from '../../util';
+import { variant, wording } from '../../wording';
 
 interface Family {
   id: string;
@@ -83,12 +84,26 @@ export const FAMILIES: Family[] = [
   },
   {
     id: 'fib',
-    fit: (t) => (t.slice(2).every((x, i) => x === t[i] + t[i + 1]) ? (i) => { const s = t.slice(); while (s.length <= i) s.push(s[s.length - 1] + s[s.length - 2]); return s[i]; } : null),
+    fit: (t) =>
+      t.slice(2).every((x, i) => x === t[i] + t[i + 1])
+        ? (i) => {
+            const s = t.slice();
+            while (s.length <= i) s.push(s[s.length - 1] + s[s.length - 2]);
+            return s[i];
+          }
+        : null,
     describe: () => 'each term is the sum of the two before it',
   },
   {
     id: 'trib',
-    fit: (t) => (t.length >= 5 && t.slice(3).every((x, i) => x === t[i] + t[i + 1] + t[i + 2]) ? (i) => { const s = t.slice(); while (s.length <= i) s.push(s[s.length - 1] + s[s.length - 2] + s[s.length - 3]); return s[i]; } : null),
+    fit: (t) =>
+      t.length >= 5 && t.slice(3).every((x, i) => x === t[i] + t[i + 1] + t[i + 2])
+        ? (i) => {
+            const s = t.slice();
+            while (s.length <= i) s.push(s[s.length - 1] + s[s.length - 2] + s[s.length - 3]);
+            return s[i];
+          }
+        : null,
     describe: () => 'each term is the sum of the three before it',
   },
   {
@@ -98,7 +113,13 @@ export const FAMILIES: Family[] = [
       const p = (t[2] - t[1]) / (t[1] - t[0]);
       if (!isInt(p) || p < 2) return null;
       const q = t[1] - p * t[0];
-      return t.slice(1).every((x, i) => x === p * t[i] + q) ? (i) => { const s = t.slice(); while (s.length <= i) s.push(p * s[s.length - 1] + q); return s[i]; } : null;
+      return t.slice(1).every((x, i) => x === p * t[i] + q)
+        ? (i) => {
+            const s = t.slice();
+            while (s.length <= i) s.push(p * s[s.length - 1] + q);
+            return s[i];
+          }
+        : null;
     },
     describe: (t) => {
       const p = (t[2] - t[1]) / (t[1] - t[0]);
@@ -111,7 +132,13 @@ export const FAMILIES: Family[] = [
     fit: (t) => {
       const d = diffs(t);
       if (d.length < 3 || d[0] === d[1]) return null;
-      return d.every((x, i) => x === d[i % 2]) ? (i) => { const s = t.slice(); while (s.length <= i) s.push(s[s.length - 1] + d[(s.length - 1) % 2]); return s[i]; } : null;
+      return d.every((x, i) => x === d[i % 2])
+        ? (i) => {
+            const s = t.slice();
+            while (s.length <= i) s.push(s[s.length - 1] + d[(s.length - 1) % 2]);
+            return s[i];
+          }
+        : null;
     },
     describe: (t) => {
       const d = diffs(t);
@@ -141,7 +168,11 @@ export const FAMILIES: Family[] = [
       if (t.some((x) => x === 0)) return null;
       const r = t.slice(1).map((x, i) => x / t[i]);
       if (!r.every(isInt) || !allEq(diffs(r)) || diffs(r)[0] !== 1) return null;
-      return (i) => { const s = t.slice(); while (s.length <= i) s.push(s[s.length - 1] * (r[0] + s.length - 1)); return s[i]; };
+      return (i) => {
+        const s = t.slice();
+        while (s.length <= i) s.push(s[s.length - 1] * (r[0] + s.length - 1));
+        return s[i];
+      };
     },
     describe: (t) => `multiply by ${t[1] / t[0]}, then ${t[1] / t[0] + 1}, then ${t[1] / t[0] + 2}, …`,
   },
@@ -286,12 +317,14 @@ interface SeqHidden {
 export const riddleSequence: GeneratorDef = {
   id: 'riddle.sequence',
   category: 'riddle',
-  version: 1,
+  // v2: varied titles and prompts (E10).
+  version: 2,
   family: 'Number sequences',
   description: 'Find the rule behind a number sequence.',
   weight: 1.1,
   candidates: 5,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const fams = Object.keys(LEVEL).filter((f) => LEVEL[f] <= difficulty && (difficulty < 3 || LEVEL[f] >= 2));
     const fam = rng.pick(fams);
     const len = difficulty <= 2 ? 6 : 7;
@@ -309,7 +342,10 @@ export const riddleSequence: GeneratorDef = {
     const d = diffs(known);
     if (missing === len - 1) {
       traps.set(known[known.length - 1] + d[d.length - 1], `${known[known.length - 1] + d[d.length - 1]} repeats the last gap (${d[d.length - 1]}) instead of following the rule.`);
-      traps.set(known[known.length - 1] + 2 * d[d.length - 1] - d[d.length - 2], `${known[known.length - 1] + 2 * d[d.length - 1] - d[d.length - 2]} assumes the gaps change steadily, which does not fit every term.`);
+      traps.set(
+        known[known.length - 1] + 2 * d[d.length - 1] - d[d.length - 2],
+        `${known[known.length - 1] + 2 * d[d.length - 1] - d[d.length - 2]} assumes the gaps change steadily, which does not fit every term.`,
+      );
     }
     traps.set(answer + 1, `${answer + 1} is one too many.`);
     traps.set(answer - 1, `${answer - 1} is one too few.`);
@@ -323,20 +359,36 @@ export const riddleSequence: GeneratorDef = {
     );
     const display = shown.map((x) => (x === null ? '?' : String(x))).join(', ');
     return {
-      title: missing === len - 1 ? 'Next in the sequence' : 'Missing term',
-      prompt: missing === len - 1 ? `What number comes next?` : `What number replaces the question mark?`,
+      title: missing === len - 1 ? variant(w, ['Next in the sequence', 'What comes next?', 'Continue the pattern']) : variant(w, ['Missing term', 'Fill the gap', 'The missing number']),
+      prompt:
+        missing === len - 1
+          ? variant(w, ['What number comes next?', 'Which number continues the sequence?'])
+          : variant(w, ['What number replaces the question mark?', 'Which number belongs where the question mark is?']),
       display: { blocks: [{ type: 'text', text: display, tone: 'lead' }] },
       interaction: { type: 'number', placeholder: 'Number', fallback: built.choices },
       answer: { type: 'number', value: answer, fallbackCorrect: built.correctId },
       hints: [
         'Write down the differences between neighbouring terms.',
-        fam === 'interleave' ? 'Look at every other term.' : fam === 'fib' || fam === 'trib' ? 'Compare each term with the terms just before it — not only the one before.' : fam === 'geom' || fam === 'rec' || fam === 'growmul' ? 'Try ratios: how many times bigger is each term?' : fam === 'primes' ? 'These numbers have something special in common — what can’t you divide them by?' : 'If the differences are not constant, look at the differences of the differences.',
+        fam === 'interleave'
+          ? 'Look at every other term.'
+          : fam === 'fib' || fam === 'trib'
+            ? 'Compare each term with the terms just before it — not only the one before.'
+            : fam === 'geom' || fam === 'rec' || fam === 'growmul'
+              ? 'Try ratios: how many times bigger is each term?'
+              : fam === 'primes'
+                ? 'These numbers have something special in common — what can’t you divide them by?'
+                : 'If the differences are not constant, look at the differences of the differences.',
         `Rule type: ${RULE_TYPE[fam]}.`,
       ],
       explanation: {
         answer: `${answer}`,
         rule: `The rule: ${ruleText}.`,
-        steps: [`Sequence: ${terms.join(', ')}.`, `Rule: ${ruleText}.`, `So the ${missing === len - 1 ? 'next term' : 'missing term'} is ${answer}.`, 'Every other rule in the library that fits the visible terms gives the same answer.'],
+        steps: [
+          `Sequence: ${terms.join(', ')}.`,
+          `Rule: ${ruleText}.`,
+          `So the ${missing === len - 1 ? 'next term' : 'missing term'} is ${answer}.`,
+          'Every other rule in the library that fits the visible terms gives the same answer.',
+        ],
         alternatives: built.alternatives,
         skills: ['numerical reasoning', 'pattern recognition'],
       },
@@ -353,4 +405,3 @@ export const riddleSequence: GeneratorDef = {
     return [];
   },
 };
-

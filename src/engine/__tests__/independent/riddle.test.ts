@@ -53,7 +53,7 @@ describe('riddle.squares, counted from the drawn figure', () => {
     for (const p of puzzles) {
       const b = p.display.blocks[0];
       if (b.type !== 'visual' || b.visual.kind !== 'cells' || p.answer.type !== 'number') throw new Error('unexpected shape');
-      const squaresOnly = /How many squares/.test(p.prompt);
+      const squaresOnly = !/rectangle/.test(p.prompt); // both wordings name rectangles whenever rectangles are counted
       const drawnCount = countDrawn(b.visual.layers[0].cells, b.visual.w, b.visual.h, squaresOnly);
       if (drawnCount !== p.answer.value) wrong.push(`${p.id}: answer ${p.answer.value}, drawing shows ${drawnCount}`);
     }

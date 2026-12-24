@@ -13,6 +13,7 @@ import { buildChoices } from '../../generator';
 import type { Puzzle } from '../../types';
 import { capitalize, ORDINAL_WORDS, reject } from '../../util';
 import { ANAGRAM_CATEGORIES, CLUE_WORDS, LETTER_ANSWERS } from '../../content/wordlists';
+import { variant, wording } from '../../wording';
 
 export { riddleWhatAmI } from './whatami';
 
@@ -59,12 +60,14 @@ interface LetterHidden {
 export const riddleLetters: GeneratorDef = {
   id: 'riddle.letters',
   category: 'riddle',
-  version: 1,
+  // v2: varied titles and prompts (E10).
+  version: 2,
   family: 'Letter riddles',
   description: '“My first is in … but not in …” riddles with a provably unique answer.',
   weight: 0.9,
   candidates: 4,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const pool = LETTER_ANSWERS.filter(([w]) => (difficulty <= 2 ? w.length <= 5 : w.length >= 5));
     const [word, def] = rng.pick(pool);
     const pairs: [string, string][] = [];
@@ -96,8 +99,8 @@ export const riddleLetters: GeneratorDef = {
       rng,
     );
     return {
-      title: 'Letter riddle',
-      prompt: 'Each line gives one letter of a hidden word, in order. Find the word.',
+      title: variant(w, ['Letter riddle', 'My first is in…', 'Letter by letter']),
+      prompt: variant(w, ['Each line gives one letter of a hidden word, in order. Find the word.', 'Every line pins down one letter of a hidden word, in order. What is the word?']),
       display: { blocks: [{ type: 'list', items: [...lines, `My whole is ${def}.`] }] },
       interaction: { type: 'text', placeholder: 'The word', fallback: built.choices },
       answer: { type: 'text', canonical: word, accepted: [word], fallbackCorrect: built.correctId },
@@ -142,12 +145,14 @@ interface AnaHidden {
 export const riddleAnagram: GeneratorDef = {
   id: 'riddle.anagram',
   category: 'riddle',
-  version: 1,
+  // v2: varied titles and prompts (E10).
+  version: 2,
   family: 'Anagrams',
   description: 'Unscramble a word from a named category (checked against the whole category).',
   weight: 0.8,
   candidates: 5,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const catKey = rng.pick(Object.keys(ANAGRAM_CATEGORIES));
     const cat = ANAGRAM_CATEGORIES[catKey];
     const [lo, hi] = difficulty === 1 ? [4, 5] : difficulty === 2 ? [5, 6] : difficulty === 3 ? [6, 7] : [8, 11];
@@ -177,8 +182,8 @@ export const riddleAnagram: GeneratorDef = {
     );
     const mid = Math.floor(word.length / 2);
     return {
-      title: 'Anagram',
-      prompt: `Rearrange the letters to spell ${cat.label}.`,
+      title: variant(w, ['Anagram', 'Jumbled letters', 'Unscramble']),
+      prompt: variant(w, [`Rearrange the letters to spell ${cat.label}.`, `Unscramble these letters to find ${cat.label}.`]),
       display: { blocks: [{ type: 'visual', visual: { kind: 'tokens', tokens: scramble.toUpperCase().split(''), style: 'letter' }, size: 'md' }] },
       interaction: { type: 'text', placeholder: 'Unscrambled word', fallback: built.choices },
       answer: { type: 'text', canonical: word, accepted: [word], fallbackCorrect: built.correctId },

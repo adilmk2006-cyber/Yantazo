@@ -159,7 +159,7 @@ describe('spatial.assembly, re-solved with independent geometry', () => {
     const puzzles = samplePuzzles('spatial.assembly');
     expect(puzzles.length).toBeGreaterThan(100);
     for (const p of puzzles) {
-      expect(p.prompt).toMatch(/turned but not flipped/);
+      expect(p.prompt).toMatch(/turned but not flipped|turn pieces but not flip/);
       const block = p.display.blocks[0];
       if (block.type !== 'visual' || block.visual.kind !== 'cells') throw new Error('unexpected board');
       const board = block.visual;

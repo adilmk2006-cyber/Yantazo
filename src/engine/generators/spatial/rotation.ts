@@ -10,6 +10,7 @@ import type { Puzzle, Visual } from '../../types';
 import type { Cell } from '../../spatial/poly';
 import { bounds, hasRotationalSymmetry, isChiral, mirrorH, nearMiss, normalize, polyKey, randomPolyomino, rotateTimes, rotationKeys } from '../../spatial/poly';
 import { reject } from '../../util';
+import { variant, wording } from '../../wording';
 
 type Mode = 'rotate' | 'mirror' | 'compose' | 'analogy';
 
@@ -44,12 +45,14 @@ interface RotHidden {
 export const spatialRotation: GeneratorDef = {
   id: 'spatial.rotation',
   category: 'spatial',
-  version: 1,
+  // v2: varied titles and prompts (E10).
+  version: 2,
   family: 'Rotation & reflection',
   description: 'Mental rotation, mirror images, composed transformations and spatial analogies.',
   weight: 1.3,
   candidates: 5,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const size = difficulty === 1 ? 5 : difficulty === 2 ? 6 : difficulty === 3 ? 7 : 8;
     const base = randomPolyomino(rng, size, 4, 4);
     if (!isChiral(base) || hasRotationalSymmetry(base)) reject('shape must be chiral and rotation-asymmetric');
@@ -88,7 +91,11 @@ export const spatialRotation: GeneratorDef = {
       prompt = 'Which option is the same shape, only rotated? (Turning is allowed; flipping over is not.)';
       rule = `The correct option is the shape turned ${k === 1 ? '90° clockwise' : k === 2 ? '180°' : '90° anticlockwise'}.`;
       steps = [rule, 'The other options are reflections (or altered shapes). A reflection reverses the shape’s handedness, which rotation can never do.'];
-      hints = ['Pick a distinctive feature — an end, a notch or a corner — and follow it as you turn the shape.', 'Rotation keeps the shape’s handedness. Mirror images are the trap.', `The correct option is turned ${k === 2 ? 'half a turn' : 'a quarter turn'}.`];
+      hints = [
+        'Pick a distinctive feature — an end, a notch or a corner — and follow it as you turn the shape.',
+        'Rotation keeps the shape’s handedness. Mirror images are the trap.',
+        `The correct option is turned ${k === 2 ? 'half a turn' : 'a quarter turn'}.`,
+      ];
       ops = [`r${k}`];
     } else if (mode === 'mirror') {
       correct = mirrorH(base);
@@ -98,7 +105,11 @@ export const spatialRotation: GeneratorDef = {
       prompt = 'A mirror is placed along the right-hand side of the shape. Which option shows its reflection?';
       rule = 'A vertical mirror swaps left and right but keeps top and bottom where they are.';
       steps = [rule, 'Each square keeps its height and its distance from the mirror line, but on the opposite side.'];
-      hints = ['In a vertical mirror, things on the left appear on the right.', 'Nothing moves up or down in the reflection.', 'Check the top row of the shape first: it stays on top but reverses left to right.'];
+      hints = [
+        'In a vertical mirror, things on the left appear on the right.',
+        'Nothing moves up or down in the reflection.',
+        'Check the top row of the shape first: it stays on top but reverses left to right.',
+      ];
       ops = ['mh'];
     } else if (mode === 'compose') {
       const geo = rng.pick(['r90', 'r180', 'r270']);
@@ -118,7 +129,11 @@ export const spatialRotation: GeneratorDef = {
       const mid = byId(seq[0]).apply(base);
       display = [vis(base)];
       steps = [`After the first move (${byId(seq[0]).desc}) the shape looks like the intermediate picture.`, `Then ${byId(seq[1]).desc} to get the final answer.`];
-      hints = ['Do the moves one at a time — sketch the intermediate shape if it helps.', 'Order matters: flipping then turning is not the same as turning then flipping.', `After the first move, the shape occupies a ${bounds(mid).w}×${bounds(mid).h} box.`];
+      hints = [
+        'Do the moves one at a time — sketch the intermediate shape if it helps.',
+        'Order matters: flipping then turning is not the same as turning then flipping.',
+        `After the first move, the shape occupies a ${bounds(mid).w}×${bounds(mid).h} box.`,
+      ];
     } else {
       // analogy: A → B, C → ?
       const t = rng.pick(T);
@@ -138,7 +153,11 @@ export const spatialRotation: GeneratorDef = {
       prompt = 'The first shape is transformed into the second. Apply the same transformation to the third shape. Which option is the result?';
       rule = `The transformation is: ${t.desc}.`;
       steps = [`Shape 1 → shape 2: ${t.desc}. No other single rotation or flip produces shape 2.`, `Applying the same move to shape 3 gives the answer.`];
-      hints = ['Work out exactly what happened between the first two shapes before looking at the options.', 'Is it a turn or a flip? Check whether the shape’s handedness changed.', `It ${t.id.startsWith('r') ? 'is a rotation' : 'is a reflection'}.`];
+      hints = [
+        'Work out exactly what happened between the first two shapes before looking at the options.',
+        'Is it a turn or a flip? Check whether the shape’s handedness changed.',
+        `It ${t.id.startsWith('r') ? 'is a rotation' : 'is a reflection'}.`,
+      ];
     }
     if (distractors.length < nOpts - 1) reject('not enough distinct distractors');
     // Exactly-one check
@@ -150,7 +169,16 @@ export const spatialRotation: GeneratorDef = {
       rng,
     );
     return {
-      title: mode === 'rotate' ? 'Mental rotation' : mode === 'mirror' ? 'Mirror image' : mode === 'compose' ? 'Combined moves' : 'Spatial analogy',
+      title: variant(
+        w,
+        mode === 'rotate'
+          ? ['Mental rotation', 'Turn it round', 'Same shape, turned']
+          : mode === 'mirror'
+            ? ['Mirror image', 'In the mirror', 'Reflect it']
+            : mode === 'compose'
+              ? ['Combined moves', 'Two moves in a row', 'Move, then move again']
+              : ['Spatial analogy', 'Same change again', 'Shape analogy'],
+      ),
       prompt,
       display: { blocks: display.length === 1 ? [{ type: 'visual', visual: display[0], size: 'md', caption: 'Original shape' }] : [{ type: 'sequence', items: [...display, null] }] },
       interaction: { type: 'choice', choices: built.choices, columns: nOpts },

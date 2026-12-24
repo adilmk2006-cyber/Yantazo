@@ -9,6 +9,7 @@ import type { Puzzle } from '../../types';
 import type { Rng } from '../../rng';
 import { listJoin, numberWord, range, reject } from '../../util';
 import { pickNames } from '../../logic/names';
+import { variant, wording } from '../../wording';
 
 /* ---------------- knights & knaves ---------------- */
 
@@ -97,6 +98,7 @@ interface KnightHidden {
 }
 
 function buildKnights(rng: Rng, difficulty: number): ReturnType<GeneratorDef['generate']> {
+  const w = wording(rng);
   const n = difficulty === 1 ? 3 : difficulty === 2 ? 3 : difficulty === 3 ? 4 : 4;
   const names = pickNames(rng, n);
   const honest = range(n).map(() => rng.chance(0.5));
@@ -146,14 +148,19 @@ function buildKnights(rng: Rng, difficulty: number): ReturnType<GeneratorDef['ge
   const firstLiarStmt = statements.findIndex((st) => st.kind === 'liar' || st.kind === 'diff' || st.kind === 'same');
 
   return {
-    title: 'Truth-tellers and liars',
-    prompt: `Each of ${listJoin(names)} either always tells the truth or always lies. Select everyone who is a liar.`,
+    title: variant(w, ['Truth-tellers and liars', 'Who is lying?', 'Honest or not?']),
+    prompt: variant(w, [
+      `Each of ${listJoin(names)} either always tells the truth or always lies. Select everyone who is a liar.`,
+      `${listJoin(names)} each either always tell the truth or always lie. Select every liar.`,
+    ]),
     display: { blocks: [{ type: 'statements', items: names.map((nm, i) => ({ speaker: nm, text: texts[i] })) }] },
     interaction: { type: 'multi', choices: choices.choices, instruction: 'Select every liar (at least one person is lying).' },
     answer: { type: 'multi', correct: choices.correct },
     hints: [
       'A truth-teller’s statement must be true and a liar’s statement must be false — test each person both ways.',
-      firstLiarStmt >= 0 ? `${names[firstLiarStmt]}’s statement links two people. If those two were the same type, what would that imply?` : 'Count how many liars each possibility would create and compare with the statements about numbers.',
+      firstLiarStmt >= 0
+        ? `${names[firstLiarStmt]}’s statement links two people. If those two were the same type, what would that imply?`
+        : 'Count how many liars each possibility would create and compare with the statements about numbers.',
       `There are only ${2 ** n} combinations; try assuming ${names[0]} tells the truth and follow the consequences.`,
     ],
     explanation: {
@@ -241,6 +248,9 @@ function culpritCases(statements: CStatement[], n: number, trueCount: number): n
 }
 
 function buildCulprit(rng: Rng, difficulty: number): ReturnType<GeneratorDef['generate']> {
+  const w = wording(rng);
+  // Theme: what went missing (wording only — the logic is the same).
+  const item = variant(w, ['vault key', 'last slice of cake', 'class trophy', 'lighthouse key', 'golden ticket', 'museum map']);
   const n = difficulty <= 2 ? 4 : 5;
   const names = pickNames(rng, n);
   const trueCount = rng.chance(0.5) ? 1 : n - 1;
@@ -271,8 +281,8 @@ function buildCulprit(rng: Rng, difficulty: number): ReturnType<GeneratorDef['ge
   );
   const which = trueCount === 1 ? 'Exactly one of them is telling the truth.' : 'Exactly one of them is lying.';
   return {
-    title: 'Who took the vault key?',
-    prompt: `The vault key has vanished, and one of ${listJoin(names)} took it. Each makes one statement. ${which} Who took the key?`,
+    title: `Who took the ${item}?`,
+    prompt: `The ${item} has vanished, and one of ${listJoin(names)} took it. Each makes one statement. ${which} Who took the ${item}?`,
     display: { blocks: [{ type: 'statements', items: names.map((nm, i) => ({ speaker: nm, text: texts[i] })) }] },
     interaction: { type: 'choice', choices: built.choices, columns: n },
     answer: { type: 'choice', correct: built.correctId },
@@ -282,12 +292,11 @@ function buildCulprit(rng: Rng, difficulty: number): ReturnType<GeneratorDef['ge
       `Only one suspect gives exactly ${numberWord(trueCount)} true statement${trueCount === 1 ? '' : 's'}.`,
     ],
     explanation: {
-      answer: `Option ${built.correctLabel}: ${names[culprit]} took the key.`,
+      answer: `Option ${built.correctLabel}: ${names[culprit]} took the ${item}.`,
       rule: `${which} Test every suspect as the thief and count the true statements.`,
       steps: [
         ...range(n).map(
-          (c) =>
-            `If ${names[c]} took it: ${statements.map((st, s) => `${names[s]} ${cTruth(st, s, c) ? '✓' : '✗'}`).join(', ')} → ${counts[c]} true${counts[c] === trueCount ? ' ✔ matches' : ''}.`,
+          (c) => `If ${names[c]} took it: ${statements.map((st, s) => `${names[s]} ${cTruth(st, s, c) ? '✓' : '✗'}`).join(', ')} → ${counts[c]} true${counts[c] === trueCount ? ' ✔ matches' : ''}.`,
         ),
         `Only ${names[culprit]} as the thief gives exactly ${trueCount} true statement${trueCount === 1 ? '' : 's'}.`,
       ],
@@ -307,7 +316,8 @@ function buildCulprit(rng: Rng, difficulty: number): ReturnType<GeneratorDef['ge
 export const logicTruth: GeneratorDef = {
   id: 'logic.truth',
   category: 'logic',
-  version: 1,
+  // v2: varied titles and prompts (E10).
+  version: 2,
   family: 'Truth & lies',
   description: 'Truth-tellers and liars, or find the culprit when exactly one statement is true or false.',
   weight: 1,

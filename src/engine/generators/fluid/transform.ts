@@ -12,6 +12,7 @@ import type { Puzzle, Visual } from '../../types';
 import type { Rng } from '../../rng';
 import { LETTERS, capitalize, listJoin, mod, reject } from '../../util';
 import { shapeInfo } from '../../visual/shapes';
+import { variant, wording } from '../../wording';
 
 type Str = string[];
 
@@ -73,7 +74,15 @@ function baseOps(mode: 'letter' | 'symbol', alphabet: string[]): StrOp[] {
           });
       }
     for (const a of alphabet)
-      ops.push({ id: `del:${a}`, desc: `delete every ${symName(a, mode)}`, family: 'length', apply: (s) => { const o = s.filter((x) => x !== a); return o.length === s.length || o.length < 2 ? null : o; } });
+      ops.push({
+        id: `del:${a}`,
+        desc: `delete every ${symName(a, mode)}`,
+        family: 'length',
+        apply: (s) => {
+          const o = s.filter((x) => x !== a);
+          return o.length === s.length || o.length < 2 ? null : o;
+        },
+      });
   }
   return ops;
 }
@@ -166,15 +175,23 @@ const CONFIG = {
 export const fluidTransform: GeneratorDef = {
   id: 'fluid.transform',
   category: 'fluid',
-  version: 1,
+  // v2: varied titles and prompts (E10).
+  version: 2,
   family: 'Transformation rules',
   description: 'Infer a hidden multi-step transformation of symbol or letter strings and apply it.',
   weight: 1.3,
   candidates: 5,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const cfg = CONFIG[difficulty];
     const mode: 'letter' | 'symbol' = rng.chance(0.5) ? 'letter' : 'symbol';
-    const alphabet = mode === 'letter' ? (() => { const start = rng.int(0, 18); return LETTERS.slice(start, start + rng.int(5, 7)).split(''); })() : rng.sample(SYMBOLS, difficulty <= 2 ? 4 : 5);
+    const alphabet =
+      mode === 'letter'
+        ? (() => {
+            const start = rng.int(0, 18);
+            return LETTERS.slice(start, start + rng.int(5, 7)).split('');
+          })()
+        : rng.sample(SYMBOLS, difficulty <= 2 ? 4 : 5);
     const lib = baseOps(mode, alphabet);
     // the true rule: distinct families where possible so every step is visible
     const rule: StrOp[] = [];
@@ -237,7 +254,11 @@ export const fluidTransform: GeneratorDef = {
         why: why(`that rule turns ${fmt(failing.input)} into ${got ? fmt(got) : 'nothing valid'}, not ${fmt(failing.output)}`),
       });
     };
-    for (let i = 0; i < rule.length; i++) tryRule(rule.filter((_, j) => j !== i), (f) => `It skips the step "${rule[i].desc}" — ${f}.`);
+    for (let i = 0; i < rule.length; i++)
+      tryRule(
+        rule.filter((_, j) => j !== i),
+        (f) => `It skips the step "${rule[i].desc}" — ${f}.`,
+      );
     if (rule.length >= 2) tryRule(rule.slice().reverse(), (f) => `It applies the steps in the wrong order — ${f}.`);
     for (const alt of rng.shuffle(lib).slice(0, 40)) {
       if (distractors.length >= cfg.choices + 2) break;
@@ -264,12 +285,13 @@ export const fluidTransform: GeneratorDef = {
     const famWords = { order: 'rearranges the order', identity: 'changes which items appear', length: 'changes the length' };
 
     return {
-      title: 'Crack the transformation',
-      prompt: `Each input is turned into its output by the same hidden rule. Find the simplest rule that fits every example, then apply it to the last input.`,
+      title: variant(w, ['Crack the transformation', 'Input and output', 'The hidden change']),
+      prompt: variant(w, [
+        'Each input is turned into its output by the same hidden rule. Find the simplest rule that fits every example, then apply it to the last input.',
+        'The same hidden rule changes every input into its output. Find the simplest rule that fits them all, then use it on the last input.',
+      ]),
       display: {
-        blocks: [
-          { type: 'pairs', pairs: [...examples.map((e) => ({ input: tokens(e.input, mode), output: tokens(e.output, mode) })), { input: tokens(query, mode), output: null }] },
-        ],
+        blocks: [{ type: 'pairs', pairs: [...examples.map((e) => ({ input: tokens(e.input, mode), output: tokens(e.output, mode) })), { input: tokens(query, mode), output: null }] }],
       },
       interaction: { type: 'choice', choices: built.choices, columns: 2 },
       answer: { type: 'choice', correct: built.correctId },

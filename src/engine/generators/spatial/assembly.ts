@@ -9,6 +9,7 @@ import type { Puzzle, Visual } from '../../types';
 import type { Cell } from '../../spatial/poly';
 import { bounds, isChiral, mirrorH, nearMiss, normalize, polyKey, randomPolyomino, rotateTimes, rotationKeys } from '../../spatial/poly';
 import { reject } from '../../util';
+import { variant, wording } from '../../wording';
 
 function fits(piece: Cell[], hole: Cell[]): boolean {
   const target = polyKey(hole);
@@ -28,12 +29,14 @@ interface AsmHidden {
 export const spatialAssembly: GeneratorDef = {
   id: 'spatial.assembly',
   category: 'spatial',
-  version: 1,
+  // v2: varied titles and prompts (E10).
+  version: 2,
   family: 'Shape assembly',
   description: 'Find the piece that completes a shape (rotation allowed, flipping not).',
   weight: 0.9,
   candidates: 5,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const [W, H] = difficulty === 1 ? [3, 3] : difficulty === 2 ? [4, 3] : difficulty === 3 ? [4, 4] : [5, 4];
     const size = difficulty === 1 ? 3 : difficulty === 2 ? 4 : 5;
     // grow the missing region inside the rectangle (chiral pieces make mirror images a real trap)
@@ -69,10 +72,22 @@ export const spatialAssembly: GeneratorDef = {
       distractors.map((d) => ({ key: polyKey(d.cells), visual: vis(d.cells), reason: d.why })),
       rng,
     );
-    const board: Visual = { kind: 'cells', w: W, h: H, gridLines: true, layers: [{ cells: rest, style: 'solid' }, { cells: hole, style: 'ghost' }] };
+    const board: Visual = {
+      kind: 'cells',
+      w: W,
+      h: H,
+      gridLines: true,
+      layers: [
+        { cells: rest, style: 'solid' },
+        { cells: hole, style: 'ghost' },
+      ],
+    };
     return {
-      title: 'Complete the shape',
-      prompt: `Which piece fills the dashed gap to complete the ${W}×${H} rectangle? Pieces may be turned but not flipped over.`,
+      title: variant(w, ['Complete the shape', 'Fill the gap', 'The missing piece']),
+      prompt: variant(w, [
+        `Which piece fills the dashed gap to complete the ${W}×${H} rectangle? Pieces may be turned but not flipped over.`,
+        `Which piece completes the ${W}×${H} rectangle by filling the dashed gap? You may turn pieces but not flip them over.`,
+      ]),
       display: { blocks: [{ type: 'visual', visual: board, size: 'md' }] },
       interaction: { type: 'choice', choices: built.choices, columns: nOpts },
       answer: { type: 'choice', correct: built.correctId },

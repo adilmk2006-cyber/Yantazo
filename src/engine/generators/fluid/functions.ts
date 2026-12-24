@@ -8,6 +8,7 @@ import { buildChoices } from '../../generator';
 import type { Block, Puzzle } from '../../types';
 import type { Rng } from '../../rng';
 import { range, reject } from '../../util';
+import { variant, wording } from '../../wording';
 
 export interface NumRule {
   id: string;
@@ -35,77 +36,198 @@ const R = (a: number, b: number) => range(b - a + 1, a);
 
 const FAMILIES: Family[] = [
   {
-    id: 'lin', arity: 1, level: 1,
+    id: 'lin',
+    arity: 1,
+    level: 1,
     grid: R(1, 9).flatMap((a) => R(-12, 12).map((b) => [a, b])),
-    make: ([a, b]) => ({ id: `lin:${a},${b}`, arity: 1, params: [a, b], f: ([x]) => a * x + b, text: `multiply by ${a} then ${b >= 0 ? 'add' : 'subtract'} ${Math.abs(b)}`, calc: ([x]) => `${a} × ${x} ${signed(b)} = ${a * x + b}` }),
+    make: ([a, b]) => ({
+      id: `lin:${a},${b}`,
+      arity: 1,
+      params: [a, b],
+      f: ([x]) => a * x + b,
+      text: `multiply by ${a} then ${b >= 0 ? 'add' : 'subtract'} ${Math.abs(b)}`,
+      calc: ([x]) => `${a} × ${x} ${signed(b)} = ${a * x + b}`,
+    }),
   },
   {
-    id: 'sq', arity: 1, level: 2,
+    id: 'sq',
+    arity: 1,
+    level: 2,
     grid: R(-9, 9).map((b) => [b]),
-    make: ([b]) => ({ id: `sq:${b}`, arity: 1, params: [b], f: ([x]) => x * x + b, text: `square the number then ${b >= 0 ? 'add' : 'subtract'} ${Math.abs(b)}`, calc: ([x]) => `${x}² ${signed(b)} = ${x * x + b}` }),
+    make: ([b]) => ({
+      id: `sq:${b}`,
+      arity: 1,
+      params: [b],
+      f: ([x]) => x * x + b,
+      text: `square the number then ${b >= 0 ? 'add' : 'subtract'} ${Math.abs(b)}`,
+      calc: ([x]) => `${x}² ${signed(b)} = ${x * x + b}`,
+    }),
   },
   {
-    id: 'pron', arity: 1, level: 3,
+    id: 'pron',
+    arity: 1,
+    level: 3,
     grid: R(-3, 3).map((k) => [k]),
-    make: ([k]) => ({ id: `pron:${k}`, arity: 1, params: [k], f: ([x]) => x * (x + 1) + k, text: `multiply the number by the next number up${k ? `, then ${k > 0 ? 'add' : 'subtract'} ${Math.abs(k)}` : ''}`, calc: ([x]) => `${x} × ${x + 1}${k ? ` ${signed(k)}` : ''} = ${x * (x + 1) + k}` }),
+    make: ([k]) => ({
+      id: `pron:${k}`,
+      arity: 1,
+      params: [k],
+      f: ([x]) => x * (x + 1) + k,
+      text: `multiply the number by the next number up${k ? `, then ${k > 0 ? 'add' : 'subtract'} ${Math.abs(k)}` : ''}`,
+      calc: ([x]) => `${x} × ${x + 1}${k ? ` ${signed(k)}` : ''} = ${x * (x + 1) + k}`,
+    }),
   },
   {
-    id: 'cube', arity: 1, level: 4,
+    id: 'cube',
+    arity: 1,
+    level: 4,
     grid: R(-5, 5).map((b) => [b]),
-    make: ([b]) => ({ id: `cube:${b}`, arity: 1, params: [b], f: ([x]) => x * x * x + b, text: `cube the number${b ? ` then ${b > 0 ? 'add' : 'subtract'} ${Math.abs(b)}` : ''}`, calc: ([x]) => `${x}³${b ? ` ${signed(b)}` : ''} = ${x ** 3 + b}` }),
+    make: ([b]) => ({
+      id: `cube:${b}`,
+      arity: 1,
+      params: [b],
+      f: ([x]) => x * x * x + b,
+      text: `cube the number${b ? ` then ${b > 0 ? 'add' : 'subtract'} ${Math.abs(b)}` : ''}`,
+      calc: ([x]) => `${x}³${b ? ` ${signed(b)}` : ''} = ${x ** 3 + b}`,
+    }),
   },
   {
-    id: 'pow2', arity: 1, level: 3,
+    id: 'pow2',
+    arity: 1,
+    level: 3,
     grid: R(-5, 5).map((b) => [b]),
-    make: ([b]) => ({ id: `pow2:${b}`, arity: 1, params: [b], f: ([x]) => 2 ** x + b, text: `raise 2 to the power of the number${b ? ` then ${b > 0 ? 'add' : 'subtract'} ${Math.abs(b)}` : ''}`, calc: ([x]) => `2^${x}${b ? ` ${signed(b)}` : ''} = ${2 ** x + b}` }),
+    make: ([b]) => ({
+      id: `pow2:${b}`,
+      arity: 1,
+      params: [b],
+      f: ([x]) => 2 ** x + b,
+      text: `raise 2 to the power of the number${b ? ` then ${b > 0 ? 'add' : 'subtract'} ${Math.abs(b)}` : ''}`,
+      calc: ([x]) => `2^${x}${b ? ` ${signed(b)}` : ''} = ${2 ** x + b}`,
+    }),
   },
   {
-    id: 'sum', arity: 2, level: 1,
+    id: 'sum',
+    arity: 2,
+    level: 1,
     grid: R(-9, 9).map((k) => [k]),
-    make: ([k]) => ({ id: `sum:${k}`, arity: 2, params: [k], f: ([a, b]) => a + b + k, text: `add the two numbers${k ? ` then ${k > 0 ? 'add' : 'subtract'} ${Math.abs(k)}` : ''}`, calc: ([a, b]) => `${a} + ${b}${k ? ` ${signed(k)}` : ''} = ${a + b + k}` }),
+    make: ([k]) => ({
+      id: `sum:${k}`,
+      arity: 2,
+      params: [k],
+      f: ([a, b]) => a + b + k,
+      text: `add the two numbers${k ? ` then ${k > 0 ? 'add' : 'subtract'} ${Math.abs(k)}` : ''}`,
+      calc: ([a, b]) => `${a} + ${b}${k ? ` ${signed(k)}` : ''} = ${a + b + k}`,
+    }),
   },
   {
-    id: 'prod', arity: 2, level: 2,
+    id: 'prod',
+    arity: 2,
+    level: 2,
     grid: R(-9, 9).map((k) => [k]),
-    make: ([k]) => ({ id: `prod:${k}`, arity: 2, params: [k], f: ([a, b]) => a * b + k, text: `multiply the two numbers${k ? ` then ${k > 0 ? 'add' : 'subtract'} ${Math.abs(k)}` : ''}`, calc: ([a, b]) => `${a} × ${b}${k ? ` ${signed(k)}` : ''} = ${a * b + k}` }),
+    make: ([k]) => ({
+      id: `prod:${k}`,
+      arity: 2,
+      params: [k],
+      f: ([a, b]) => a * b + k,
+      text: `multiply the two numbers${k ? ` then ${k > 0 ? 'add' : 'subtract'} ${Math.abs(k)}` : ''}`,
+      calc: ([a, b]) => `${a} × ${b}${k ? ` ${signed(k)}` : ''} = ${a * b + k}`,
+    }),
   },
   {
-    id: 'sqplus', arity: 2, level: 3,
+    id: 'sqplus',
+    arity: 2,
+    level: 3,
     grid: [[0]],
     make: () => ({ id: 'sqplus', arity: 2, params: [], f: ([a, b]) => a * a + b, text: 'square the first number and add the second', calc: ([a, b]) => `${a}² + ${b} = ${a * a + b}` }),
   },
   {
-    id: 'diffsq', arity: 2, level: 4,
+    id: 'diffsq',
+    arity: 2,
+    level: 4,
     grid: [[0]],
-    make: () => ({ id: 'diffsq', arity: 2, params: [], f: ([a, b]) => a * a - b * b, text: 'subtract the square of the second number from the square of the first', calc: ([a, b]) => `${a}² − ${b}² = ${a * a - b * b}` }),
+    make: () => ({
+      id: 'diffsq',
+      arity: 2,
+      params: [],
+      f: ([a, b]) => a * a - b * b,
+      text: 'subtract the square of the second number from the square of the first',
+      calc: ([a, b]) => `${a}² − ${b}² = ${a * a - b * b}`,
+    }),
   },
   {
-    id: 'scaledsum', arity: 2, level: 2,
+    id: 'scaledsum',
+    arity: 2,
+    level: 2,
     grid: R(2, 5).map((m) => [m]),
-    make: ([m]) => ({ id: `scaledsum:${m}`, arity: 2, params: [m], f: ([a, b]) => (a + b) * m, text: `add the two numbers then multiply by ${m}`, calc: ([a, b]) => `(${a} + ${b}) × ${m} = ${(a + b) * m}` }),
+    make: ([m]) => ({
+      id: `scaledsum:${m}`,
+      arity: 2,
+      params: [m],
+      f: ([a, b]) => (a + b) * m,
+      text: `add the two numbers then multiply by ${m}`,
+      calc: ([a, b]) => `(${a} + ${b}) × ${m} = ${(a + b) * m}`,
+    }),
   },
   {
-    id: 'scaleddiff', arity: 2, level: 3,
+    id: 'scaleddiff',
+    arity: 2,
+    level: 3,
     grid: R(1, 5).map((m) => [m]),
-    make: ([m]) => ({ id: `scaleddiff:${m}`, arity: 2, params: [m], f: ([a, b]) => (a - b) * m, text: `subtract the second number from the first${m > 1 ? ` then multiply by ${m}` : ''}`, calc: ([a, b]) => `(${a} − ${b})${m > 1 ? ` × ${m}` : ''} = ${(a - b) * m}` }),
+    make: ([m]) => ({
+      id: `scaleddiff:${m}`,
+      arity: 2,
+      params: [m],
+      f: ([a, b]) => (a - b) * m,
+      text: `subtract the second number from the first${m > 1 ? ` then multiply by ${m}` : ''}`,
+      calc: ([a, b]) => `(${a} − ${b})${m > 1 ? ` × ${m}` : ''} = ${(a - b) * m}`,
+    }),
   },
   {
-    id: 'prodsum', arity: 2, level: 4,
+    id: 'prodsum',
+    arity: 2,
+    level: 4,
     grid: [[0]],
-    make: () => ({ id: 'prodsum', arity: 2, params: [], f: ([a, b]) => a * b + a + b, text: 'multiply the two numbers, then add both of them', calc: ([a, b]) => `${a} × ${b} + ${a} + ${b} = ${a * b + a + b}` }),
+    make: () => ({
+      id: 'prodsum',
+      arity: 2,
+      params: [],
+      f: ([a, b]) => a * b + a + b,
+      text: 'multiply the two numbers, then add both of them',
+      calc: ([a, b]) => `${a} × ${b} + ${a} + ${b} = ${a * b + a + b}`,
+    }),
   },
   {
-    id: 'firstmul', arity: 2, level: 3,
+    id: 'firstmul',
+    arity: 2,
+    level: 3,
     grid: R(2, 4).flatMap((m) => R(-3, 3).map((k) => [m, k])),
-    make: ([m, k]) => ({ id: `firstmul:${m},${k}`, arity: 2, params: [m, k], f: ([a, b]) => a * m + b + k, text: `multiply the first number by ${m} and add the second${k ? `, then ${k > 0 ? 'add' : 'subtract'} ${Math.abs(k)}` : ''}`, calc: ([a, b]) => `${a} × ${m} + ${b}${k ? ` ${signed(k)}` : ''} = ${a * m + b + k}` }),
+    make: ([m, k]) => ({
+      id: `firstmul:${m},${k}`,
+      arity: 2,
+      params: [m, k],
+      f: ([a, b]) => a * m + b + k,
+      text: `multiply the first number by ${m} and add the second${k ? `, then ${k > 0 ? 'add' : 'subtract'} ${Math.abs(k)}` : ''}`,
+      calc: ([a, b]) => `${a} × ${m} + ${b}${k ? ` ${signed(k)}` : ''} = ${a * m + b + k}`,
+    }),
   },
   {
-    id: 't-sum', arity: 3, level: 1,
+    id: 't-sum',
+    arity: 3,
+    level: 1,
     grid: R(-6, 6).map((k) => [k]),
-    make: ([k]) => ({ id: `t-sum:${k}`, arity: 3, params: [k], f: ([a, b, c]) => a + b + c + k, text: `add the three corner numbers${k ? ` then ${k > 0 ? 'add' : 'subtract'} ${Math.abs(k)}` : ''}`, calc: ([a, b, c]) => `${a} + ${b} + ${c}${k ? ` ${signed(k)}` : ''} = ${a + b + c + k}` }),
+    make: ([k]) => ({
+      id: `t-sum:${k}`,
+      arity: 3,
+      params: [k],
+      f: ([a, b, c]) => a + b + c + k,
+      text: `add the three corner numbers${k ? ` then ${k > 0 ? 'add' : 'subtract'} ${Math.abs(k)}` : ''}`,
+      calc: ([a, b, c]) => `${a} + ${b} + ${c}${k ? ` ${signed(k)}` : ''} = ${a + b + c + k}`,
+    }),
   },
   {
-    id: 't-abc', arity: 3, level: 2,
+    id: 't-abc',
+    arity: 3,
+    level: 2,
     grid: [[0], [1], [2]],
     make: ([o]) => {
       const fs = [
@@ -117,7 +239,9 @@ const FAMILIES: Family[] = [
     },
   },
   {
-    id: 't-perm', arity: 3, level: 3,
+    id: 't-perm',
+    arity: 3,
+    level: 3,
     grid: [[0], [1], [2]],
     make: ([o]) => {
       const fs = [
@@ -154,18 +278,20 @@ interface FnHidden {
 export const fluidFunction: GeneratorDef = {
   id: 'fluid.function',
   category: 'fluid',
-  version: 1,
+  // v2: varied titles and prompts (E10).
+  version: 2,
   family: 'Number machines',
   description: 'Infer a numeric rule from examples and apply it to a new input.',
   weight: 1,
   candidates: 6,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const arity = rng.pick<1 | 2 | 3>(difficulty === 1 ? [1, 2, 3] : [1, 2, 2, 3]);
     const fams = FAMILIES.filter((f) => f.arity === arity && f.level <= difficulty && (difficulty < 3 || f.level >= 2));
     if (!fams.length) reject('no family');
     const fam = rng.pick(fams);
     const rule = fam.make(rng.pick(fam.grid));
-    if (rule.id === 'lin:1,0' || rule.id === 'sum:0' && difficulty > 1) reject('trivial');
+    if (rule.id === 'lin:1,0' || (rule.id === 'sum:0' && difficulty > 1)) reject('trivial');
     const nEx = arity === 1 ? 3 : 3;
     const examples: { x: number[]; y: number }[] = [];
     const used = new Set<string>();
@@ -200,9 +326,7 @@ export const fluidFunction: GeneratorDef = {
     if (preds.size !== 1 || !preds.has(answer)) reject('ambiguous number rule');
 
     // Distractors: rules that fit some but not all examples, plus slips.
-    const near = lib
-      .filter((r) => !fits(r, examples) && fits(r, examples.slice(0, 1)) && r.f(query) !== answer)
-      .map((r) => ({ v: r.f(query), r }));
+    const near = lib.filter((r) => !fits(r, examples) && fits(r, examples.slice(0, 1)) && r.f(query) !== answer).map((r) => ({ v: r.f(query), r }));
     const distractors: { v: number; reason: string }[] = [];
     const seen = new Set([answer]);
     for (const { v, r } of rng.shuffle(near)) {
@@ -248,11 +372,17 @@ export const fluidFunction: GeneratorDef = {
     const featureWord = arity === 1 ? 'input' : arity === 2 ? 'pair of inputs' : 'triangle';
 
     return {
-      title: arity === 3 ? 'Number triangles' : 'Number machine',
+      title: arity === 3 ? variant(w, ['Number triangles', 'Triangle numbers', 'The middle number']) : variant(w, ['Number machine', 'Inside the machine', 'What does the machine do?']),
       prompt:
         arity === 3
-          ? 'The number in the middle of each triangle is calculated from its three corners in the same way. What number replaces the question mark?'
-          : `The machine turns each ${featureWord} into an output using one hidden rule. What does it output for the last row?`,
+          ? variant(w, [
+              'The number in the middle of each triangle is calculated from its three corners in the same way. What number replaces the question mark?',
+              'Each triangle’s middle number comes from its three corners by one rule. What replaces the question mark?',
+            ])
+          : variant(w, [
+              `The machine turns each ${featureWord} into an output using one hidden rule. What does it output for the last row?`,
+              `One hidden rule turns each ${featureWord} into its output. What comes out for the last row?`,
+            ]),
       display: { blocks },
       interaction: { type: 'number', placeholder: 'Your answer', fallback: built.choices },
       answer: { type: 'number', value: answer, fallbackCorrect: built.correctId },
@@ -268,7 +398,11 @@ export const fluidFunction: GeneratorDef = {
       explanation: {
         answer: `${answer}`,
         rule: `Rule: ${rule.text}.`,
-        steps: [...examples.map((e) => `Check: ${rule.calc(e.x)} ✓`), `Apply it: ${rule.calc(query)}.`, consistent.length > 1 ? 'Every other rule in the library that fits all examples gives the same result.' : 'No other rule in the library fits all of the examples.'],
+        steps: [
+          ...examples.map((e) => `Check: ${rule.calc(e.x)} ✓`),
+          `Apply it: ${rule.calc(query)}.`,
+          consistent.length > 1 ? 'Every other rule in the library that fits all examples gives the same result.' : 'No other rule in the library fits all of the examples.',
+        ],
         alternatives: built.alternatives,
         skills: ['fluid reasoning', 'numerical reasoning', 'rule induction'],
       },

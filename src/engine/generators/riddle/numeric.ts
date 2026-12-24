@@ -10,6 +10,7 @@ import type { Puzzle } from '../../types';
 import type { Rng } from '../../rng';
 import { range, reject } from '../../util';
 import { DAYS } from '../../logic/names';
+import { variant, wording } from '../../wording';
 
 interface Built {
   mechanism: string;
@@ -61,7 +62,11 @@ const legs: Template = (rng, d) => {
       `So there are ${(total - heads * la) / (lb - la)} ${b} and ${heads - (total - heads * la) / (lb - la)} ${a}.`,
     ],
     rule: `${a}: ${na} × ${la} = ${na * la}; ${b}: ${nb} × ${lb} = ${nb * lb}; total ${total}.`,
-    hints: [`Imagine every one of them were ${a}. How many ${part} would that give?`, `Each of the ${b} has ${lb - la} more ${part} than one of the ${a}.`, `The shortfall is ${total - heads * la} ${part}.`],
+    hints: [
+      `Imagine every one of them were ${a}. How many ${part} would that give?`,
+      `Each of the ${b} has ${lb - la} more ${part} than one of the ${a}.`,
+      `The shortfall is ${total - heads * la} ${part}.`,
+    ],
     check: () => {
       const sols = range(heads + 1).filter((x) => x * la + (heads - x) * lb === total);
       if (sols.length !== 1) return null;
@@ -72,7 +77,12 @@ const legs: Template = (rng, d) => {
 };
 
 const sumDiff: Template = (rng) => {
-  const items = rng.pick([['notebook', 'pen'], ['torch', 'battery'], ['map', 'compass'], ['lock', 'key']]);
+  const items = rng.pick([
+    ['notebook', 'pen'],
+    ['torch', 'battery'],
+    ['map', 'compass'],
+    ['lock', 'key'],
+  ]);
   const small = rng.int(1, 20) * 5;
   const diff = rng.int(4, 30) * 10;
   const total = small * 2 + diff;
@@ -83,11 +93,18 @@ const sumDiff: Template = (rng) => {
     answer: small,
     unit: 'p',
     traps: [
-      { value: total - diff, why: `subtracting the difference from the total gives ${total - diff}p, but then the ${items[0]} would cost ${total - diff + diff}p and the pair ${total - diff + total}p` },
+      {
+        value: total - diff,
+        why: `subtracting the difference from the total gives ${total - diff}p, but then the ${items[0]} would cost ${total - diff + diff}p and the pair ${total - diff + total}p`,
+      },
       { value: diff, why: 'that is the difference, not a price' },
       { value: small + 5, why: 'an arithmetic slip' },
     ],
-    steps: [`Call the ${items[1]}'s price x. Then the ${items[0]} costs x + ${diff}.`, `x + (x + ${diff}) = ${total}, so 2x = ${total - diff} and x = ${small}.`, `Check: ${small} + ${small + diff} = ${total}, and the difference is ${diff}.`],
+    steps: [
+      `Call the ${items[1]}'s price x. Then the ${items[0]} costs x + ${diff}.`,
+      `x + (x + ${diff}) = ${total}, so 2x = ${total - diff} and x = ${small}.`,
+      `Check: ${small} + ${small + diff} = ${total}, and the difference is ${diff}.`,
+    ],
     rule: `${items[1]} = (${total} − ${diff}) ÷ 2 = ${small}p.`,
     hints: ['The quick answer is a trap — check it against both conditions.', `If the ${items[1]} costs x, the ${items[0]} costs x + ${diff}.`, `Two ${items[1]}s plus ${diff}p make ${total}p.`],
     check: () => {
@@ -106,7 +123,12 @@ const ages: Template = (rng, d) => {
     const adult = kid * k;
     const m = (adult + n) / (kid + n);
     if (!Number.isInteger(m) || m < 2 || m === k) continue;
-    const names = rng.pick([['Mira', 'Teo'], ['Hana', 'Ivo'], ['Omar', 'Pia'], ['Rosa', 'Finn']]);
+    const names = rng.pick([
+      ['Mira', 'Teo'],
+      ['Hana', 'Ivo'],
+      ['Omar', 'Pia'],
+      ['Rosa', 'Finn'],
+    ]);
     return {
       mechanism: 'ages',
       level: d >= 3 ? 3 : 2,
@@ -117,7 +139,12 @@ const ages: Template = (rng, d) => {
         { value: adult + n, why: `that is ${names[0]}'s age in ${n} years` },
         { value: k * (kid + 1), why: `it would make ${names[1]} ${kid + 1}, which breaks the second condition` },
       ],
-      steps: [`Let ${names[1]} be x. Then ${names[0]} is ${k}x.`, `In ${n} years: ${k}x + ${n} = ${m}(x + ${n}).`, `${k}x + ${n} = ${m}x + ${m * n}, so ${k - m}x = ${m * n - n} and x = ${kid}.`, `${names[0]} is ${k} × ${kid} = ${adult}.`],
+      steps: [
+        `Let ${names[1]} be x. Then ${names[0]} is ${k}x.`,
+        `In ${n} years: ${k}x + ${n} = ${m}(x + ${n}).`,
+        `${k}x + ${n} = ${m}x + ${m * n}, so ${k - m}x = ${m * n - n} and x = ${kid}.`,
+        `${names[0]} is ${k} × ${kid} = ${adult}.`,
+      ],
       rule: `${names[1]} is ${kid}, so ${names[0]} is ${adult}.`,
       hints: [`Write ${names[1]}'s age as x.`, `In ${n} years both are ${n} years older: ${k}x + ${n} and x + ${n}.`, `Set ${k}x + ${n} equal to ${m} × (x + ${n}).`],
       check: () => {
@@ -147,7 +174,11 @@ const handshakes: Template = (rng): Built | null => {
         ],
         steps: [`With g guests there are g × (g − 1) ÷ 2 handshakes.`, `${n} × ${n - 1} ÷ 2 = ${h}.`],
         rule: `g(g − 1)/2 = ${h} gives g = ${n}.`,
-        hints: ['Each guest shakes hands with everyone except themselves.', 'Counting "everyone × (everyone − 1)" counts each handshake twice.', `Look for consecutive numbers whose product is ${h * 2}.`],
+        hints: [
+          'Each guest shakes hands with everyone except themselves.',
+          'Counting "everyone × (everyone − 1)" counts each handshake twice.',
+          `Look for consecutive numbers whose product is ${h * 2}.`,
+        ],
         check: () => {
           const s = range(60, 2).filter((g) => (g * (g - 1)) / 2 === h);
           return s.length === 1 ? s[0] : null;
@@ -240,9 +271,16 @@ const calendar: Template = (rng) => {
       { value: DAYS[(((today - target.off) % 7) + 7) % 7], why: 'this counts in the wrong direction' },
       { value: DAYS[today], why: 'that is today' },
     ].filter((t) => t.value !== ans),
-    steps: [`${anchor.phrase.charAt(0).toUpperCase() + anchor.phrase.slice(1)} is ${DAYS[known]}, so today is ${DAYS[today]}.`, `${target.phrase.charAt(0).toUpperCase() + target.phrase.slice(1)} is ${Math.abs(target.off)} day${Math.abs(target.off) > 1 ? 's' : ''} ${target.off > 0 ? 'after' : 'before'} today: ${ans}.`],
+    steps: [
+      `${anchor.phrase.charAt(0).toUpperCase() + anchor.phrase.slice(1)} is ${DAYS[known]}, so today is ${DAYS[today]}.`,
+      `${target.phrase.charAt(0).toUpperCase() + target.phrase.slice(1)} is ${Math.abs(target.off)} day${Math.abs(target.off) > 1 ? 's' : ''} ${target.off > 0 ? 'after' : 'before'} today: ${ans}.`,
+    ],
     rule: `Today is ${DAYS[today]}.`,
-    hints: ['Work out what day it is today first.', `${anchor.phrase} is ${Math.abs(anchor.off)} day${Math.abs(anchor.off) > 1 ? 's' : ''} ${anchor.off > 0 ? 'after' : 'before'} today.`, `Count ${Math.abs(target.off)} days ${target.off > 0 ? 'forward' : 'back'} from today.`],
+    hints: [
+      'Work out what day it is today first.',
+      `${anchor.phrase} is ${Math.abs(anchor.off)} day${Math.abs(anchor.off) > 1 ? 's' : ''} ${anchor.off > 0 ? 'after' : 'before'} today.`,
+      `Count ${Math.abs(target.off)} days ${target.off > 0 ? 'forward' : 'back'} from today.`,
+    ],
     check: () => {
       for (let t = 0; t < 7; t++) if ((((t + anchor.off) % 7) + 7) % 7 === known) return DAYS[(((t + target.off) % 7) + 7) % 7];
       return null;
@@ -267,7 +305,11 @@ const digits: Template = (rng) => {
       { value: num + 9, why: `its digits add up to ${Math.floor((num + 9) / 10) + ((num + 9) % 10)}, not ${S}` },
       { value: S * 10, why: 'a guess that only uses the digit sum' },
     ].filter((t) => t.value !== num && Number(t.value) >= 10 && Number(t.value) <= 99),
-    steps: [`Write the number as 10a + b. Reversing gives 10b + a, which is 9(a − b) smaller.`, `9(a − b) = ${D}, so a − b = ${a - b}; and a + b = ${S}.`, `So a = ${a}, b = ${b}: the number is ${num}.`],
+    steps: [
+      `Write the number as 10a + b. Reversing gives 10b + a, which is 9(a − b) smaller.`,
+      `9(a − b) = ${D}, so a − b = ${a - b}; and a + b = ${S}.`,
+      `So a = ${a}, b = ${b}: the number is ${num}.`,
+    ],
     rule: `a + b = ${S}, a − b = ${a - b}.`,
     hints: ['A two-digit number "ab" is worth 10a + b.', 'Reversing the digits always changes the number by a multiple of 9.', `The digits differ by ${D} ÷ 9.`],
     check: () => {
@@ -331,7 +373,11 @@ const snail: Template = (rng) => {
       { value: day + 1, why: 'this waits for a night that never matters' },
       { value: day - 1, why: `at the end of day ${day - 1} it is still below the top` },
     ],
-    steps: [`Each full day-and-night it gains ${up - down} m, except the last day, when it climbs out before slipping.`, `After ${day - 1} full days it is at ${(day - 1) * (up - down)} m.`, `On day ${day} it climbs ${up} m to ${(day - 1) * (up - down) + up} m ≥ ${depth} m and escapes.`],
+    steps: [
+      `Each full day-and-night it gains ${up - down} m, except the last day, when it climbs out before slipping.`,
+      `After ${day - 1} full days it is at ${(day - 1) * (up - down)} m.`,
+      `On day ${day} it climbs ${up} m to ${(day - 1) * (up - down) + up} m ≥ ${depth} m and escapes.`,
+    ],
     rule: `Escape on day ${day}.`,
     hints: ['Does the snail slide back after it has reached the top?', `It needs to start the final day within ${up} m of the top.`, `It must first get to ${depth - up} m or higher.`],
     check: () => {
@@ -360,9 +406,20 @@ const fence: Template = (rng) => {
       : `A straight fence is ${L} m long, with a post every ${s} m including one at each end. How many posts are there?`,
     answer: circular ? k : k + 1,
     traps: circular
-      ? [{ value: k + 1, why: 'on a loop the "extra" end post is the same as the first post' }, { value: k - 1, why: 'one gap too few' }, { value: L, why: 'that is the length, not the number of posts' }]
-      : [{ value: k, why: 'this counts the gaps between posts, not the posts — there is one more post than gaps' }, { value: k + 2, why: 'one post too many' }, { value: L, why: 'that is the length' }],
-    steps: [`There are ${L} ÷ ${s} = ${k} gaps between posts.`, circular ? 'On a closed loop, posts and gaps alternate all the way round, so there are as many posts as gaps.' : 'A straight fence has one more post than gaps.'],
+      ? [
+          { value: k + 1, why: 'on a loop the "extra" end post is the same as the first post' },
+          { value: k - 1, why: 'one gap too few' },
+          { value: L, why: 'that is the length, not the number of posts' },
+        ]
+      : [
+          { value: k, why: 'this counts the gaps between posts, not the posts — there is one more post than gaps' },
+          { value: k + 2, why: 'one post too many' },
+          { value: L, why: 'that is the length' },
+        ],
+    steps: [
+      `There are ${L} ÷ ${s} = ${k} gaps between posts.`,
+      circular ? 'On a closed loop, posts and gaps alternate all the way round, so there are as many posts as gaps.' : 'A straight fence has one more post than gaps.',
+    ],
     rule: circular ? `${k} gaps → ${k} posts.` : `${k} gaps → ${k + 1} posts.`,
     hints: ['Draw a short version first: a fence with 2 gaps.', 'Count posts and gaps separately.', circular ? 'On a loop, does the last gap end at a new post?' : 'Each end needs its own post.'],
     check: () => (circular ? L / s : L / s + 1),
@@ -495,12 +552,14 @@ interface NumHidden {
 export const riddleNumeric: GeneratorDef = {
   id: 'riddle.numeric',
   category: 'riddle',
-  version: 1,
+  // v2: varied titles and prompts (E10).
+  version: 2,
   family: 'Numerical teasers',
   description: 'Word problems with classic traps: intervals, doubling, pigeonholes, relative speed and more.',
   weight: 1.2,
   candidates: 6,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const pool = TEMPLATES.filter((x) => x.min <= difficulty && (difficulty < 4 || x.min >= 2));
     const tpl = rng.pick(pool);
     const b = tpl.t(rng, difficulty);
@@ -531,11 +590,15 @@ export const riddleNumeric: GeneratorDef = {
       rng,
     );
     return {
-      title: 'Brain teaser',
+      title: variant(w, ['Brain teaser', 'Number puzzle', 'Work it out']),
       prompt: b.text,
       display: { blocks: [{ type: 'text', text: b.text, tone: 'lead' }] },
-      interaction: isNum ? { type: 'number', placeholder: b.unit ? `Answer (${b.unit})` : 'Answer', fallback: built.choices } : { type: 'text', placeholder: 'Day of the week', fallback: built.choices },
-      answer: isNum ? { type: 'number', value: Number(b.answer), fallbackCorrect: built.correctId } : { type: 'text', canonical: ans, accepted: [ans, ans.slice(0, 3)], fallbackCorrect: built.correctId },
+      interaction: isNum
+        ? { type: 'number', placeholder: b.unit ? `Answer (${b.unit})` : 'Answer', fallback: built.choices }
+        : { type: 'text', placeholder: 'Day of the week', fallback: built.choices },
+      answer: isNum
+        ? { type: 'number', value: Number(b.answer), fallbackCorrect: built.correctId }
+        : { type: 'text', canonical: ans, accepted: [ans, ans.slice(0, 3)], fallbackCorrect: built.correctId },
       hints: b.hints,
       explanation: {
         answer: `${ans}${b.unit && isNum ? ` ${b.unit}` : ''}`,

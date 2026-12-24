@@ -17,6 +17,7 @@ import {
 import { figureKey } from '../../visual/shapes';
 import { capitalize, listJoin, range, reject } from '../../util';
 import { choiceCountFor, describeDeviation, describePanel, makePanelCtx } from './panel';
+import { variant, wording } from '../../wording';
 
 const ALL_KINDS: MatrixRuleKind[] = ['row-constant', 'progression', 'col-progression', 'distribute', 'arith-add', 'arith-sub', 'xor', 'or', 'and'];
 
@@ -77,12 +78,14 @@ function bottomRowHint(rule: MatrixRule, ctx: PanelCtx): string {
 export const visualMatrix: GeneratorDef = {
   id: 'visual.matrix',
   category: 'visual',
-  version: 1,
+  // v2: varied titles and prompts (E10).
+  version: 2,
   family: 'Matrix reasoning',
   description: '3×3 matrices whose rows and columns follow interacting attribute rules.',
   weight: 1.4,
   candidates: 8,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const cfg = CONFIG[difficulty];
     const layout = rng.pick(cfg.layouts);
     const roll = rng.next();
@@ -155,11 +158,7 @@ export const visualMatrix: GeneratorDef = {
           key: figureKey(renderPanel(c.values, ctx)),
           visual: fig(renderPanel(c.values, ctx)),
           reason:
-            capitalize(
-              c.wrong
-                .map((a) => `${describeDeviation(a, c.values[a]!, correct[a]!, ctx)}${ruleOf(a).kind === 'constant' ? ' (it is the same in every panel)' : ''}`)
-                .join('; also '),
-            ) + '.',
+            capitalize(c.wrong.map((a) => `${describeDeviation(a, c.values[a]!, correct[a]!, ctx)}${ruleOf(a).kind === 'constant' ? ' (it is the same in every panel)' : ''}`).join('; also ')) + '.',
         })),
       rng,
     );
@@ -172,7 +171,12 @@ export const visualMatrix: GeneratorDef = {
     });
     if (constants.length) {
       steps.push(
-        `Unchanged throughout: ${listJoin(constants.map((r) => { const d = attrDef(r.attr, ctx); return `${d.label} (${d.describe(r.values[0])})`; }))}.`,
+        `Unchanged throughout: ${listJoin(
+          constants.map((r) => {
+            const d = attrDef(r.attr, ctx);
+            return `${d.label} (${d.describe(r.values[0])})`;
+          }),
+        )}.`,
       );
     }
     const answerText = describePanel(correct, ctx);
@@ -184,8 +188,11 @@ export const visualMatrix: GeneratorDef = {
       .join(' ');
 
     return {
-      title: 'Complete the matrix',
-      prompt: 'Each row and column of the 3×3 grid follows the same hidden rules. Which option belongs in the empty bottom-right cell?',
+      title: variant(w, ['Complete the matrix', 'The missing panel', 'Finish the grid']),
+      prompt: variant(w, [
+        'Each row and column of the 3×3 grid follows the same hidden rules. Which option belongs in the empty bottom-right cell?',
+        'Every row and every column of this 3×3 grid follows the same hidden rules. Which option completes the bottom-right cell?',
+      ]),
       display: { blocks: [{ type: 'matrix', cols: 3, cells: [...cells.slice(0, 8).map(fig), null] }] },
       interaction: { type: 'choice', choices: built.choices, columns: built.choices.length > 4 ? 4 : 2 },
       answer: { type: 'choice', correct: built.correctId },
@@ -208,7 +215,10 @@ export const visualMatrix: GeneratorDef = {
         choices: built.choices.length,
       },
       fingerprint: {
-        structure: `m3|${layout}|${varyingRules.map((r) => `${r.attr}:${r.kind}`).sort().join('+')}`,
+        structure: `m3|${layout}|${varyingRules
+          .map((r) => `${r.attr}:${r.kind}`)
+          .sort()
+          .join('+')}`,
         features: [`layout:${layout}`, ...varyingRules.map((r) => `rule:${r.kind}`), ...varyingRules.map((r) => `attr:${r.attr}`)],
         detail: `${ctx.shapes.join(',')}|${rules.map((r) => r.values.join(',')).join('|')}`,
       },
@@ -226,8 +236,7 @@ export const visualMatrix: GeneratorDef = {
     }
     for (let i = 0; i < 8; i++) {
       const cell = block.cells[i];
-      if (!cell || cell.kind !== 'figure' || figureKey(cell.figure) !== figureKey(renderPanel(cellValues(h.rules, i), h.ctx)))
-        problems.push(`cell ${i} does not match its rule values`);
+      if (!cell || cell.kind !== 'figure' || figureKey(cell.figure) !== figureKey(renderPanel(cellValues(h.rules, i), h.ctx))) problems.push(`cell ${i} does not match its rule values`);
     }
     const expected = figureKey(renderPanel(cellValues(h.rules, 8), h.ctx));
     if (p.interaction.type !== 'choice' || p.answer.type !== 'choice') return [...problems, 'wrong interaction'];

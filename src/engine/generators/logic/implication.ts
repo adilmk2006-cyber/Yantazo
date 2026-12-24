@@ -9,6 +9,7 @@ import type { GeneratorDef } from '../../generator';
 import { buildChoices } from '../../generator';
 import type { Puzzle } from '../../types';
 import { capitalize, range, reject } from '../../util';
+import { variant, wording } from '../../wording';
 
 interface Prop {
   id: string;
@@ -71,12 +72,14 @@ interface ImplHidden {
 export const logicImplication: GeneratorDef = {
   id: 'logic.implication',
   category: 'logic',
-  version: 1,
+  // v2: varied titles and prompts (E10).
+  version: 2,
   family: 'Logical implication',
   description: 'Chains of if/then, either/or and only-if statements — which conclusion must follow?',
   weight: 0.9,
   candidates: 5,
   generate({ rng, difficulty }) {
+    const wd = wording(rng);
     const props = rng.sample(PROPS, difficulty === 4 ? 7 : 6);
     const words = (l: Lit) => (l.pos ? props[l.v].pos : props[l.v].neg);
     const steps = difficulty === 1 ? 1 : difficulty === 2 ? 2 : difficulty === 3 ? 3 : rng.int(3, 4);
@@ -174,8 +177,12 @@ export const logicImplication: GeneratorDef = {
     const usesOnlyIf = premises.some((p) => p.kind === 'if' && p.phrasing !== 'if');
 
     return {
-      title: 'What must be true?',
-      prompt: 'Assume every statement below is true. Which conclusion must also be true?',
+      title: variant(wd, ['What must be true?', 'What follows?', 'Draw the conclusion']),
+      prompt: variant(wd, [
+        'Assume every statement below is true. Which conclusion must also be true?',
+        'Take every statement below as true. Which conclusion is then certain?',
+        'If all the statements below are true, which conclusion follows for certain?',
+      ]),
       display: { blocks: [{ type: 'list', ordered: true, title: 'Premises', items: shuffled.map(premiseText) }] },
       interaction: { type: 'choice', choices: built.choices },
       answer: { type: 'choice', correct: built.correctId },

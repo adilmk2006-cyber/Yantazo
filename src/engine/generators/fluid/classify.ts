@@ -10,6 +10,7 @@ import type { GeneratorDef } from '../../generator';
 import { buildChoices } from '../../generator';
 import type { Figure, Glyph, Puzzle, ShapeKind, Visual } from '../../types';
 import { capitalize, reject } from '../../util';
+import { variant, wording } from '../../wording';
 
 interface Card {
   shape: number;
@@ -27,8 +28,7 @@ type Feature = 'shape' | 'shading' | 'size' | 'count';
 
 const UNIVERSE: Card[] = [];
 for (let shape = 0; shape < 4; shape++)
-  for (let shade = 0; shade < 3; shade++)
-    for (let count = 1; count <= 4; count++) for (let size = 0; size < 2; size++) UNIVERSE.push({ shape, shade, count, size });
+  for (let shade = 0; shade < 3; shade++) for (let count = 1; count <= 4; count++) for (let size = 0; size < 2; size++) UNIVERSE.push({ shape, shade, count, size });
 
 interface Lit {
   id: string;
@@ -87,9 +87,7 @@ function hypotheses(includePairs: boolean): Rule[] {
   if (!includePairs) return singles;
   if (!PAIR_CACHE) {
     PAIR_CACHE = [];
-    for (let i = 0; i < LITS.length; i++)
-      for (let j = i + 1; j < LITS.length; j++)
-        for (const op of ['and', 'or', 'xor'] as Op[]) PAIR_CACHE.push(pair(LITS[i], LITS[j], op));
+    for (let i = 0; i < LITS.length; i++) for (let j = i + 1; j < LITS.length; j++) for (const op of ['and', 'or', 'xor'] as Op[]) PAIR_CACHE.push(pair(LITS[i], LITS[j], op));
   }
   return [...singles, ...PAIR_CACHE];
 }
@@ -97,9 +95,21 @@ function hypotheses(includePairs: boolean): Rule[] {
 const CARD_POS: [number, number][][] = [
   [],
   [[50, 50]],
-  [[33, 50], [67, 50]],
-  [[50, 31], [31, 67], [69, 67]],
-  [[32, 32], [68, 32], [32, 68], [68, 68]],
+  [
+    [33, 50],
+    [67, 50],
+  ],
+  [
+    [50, 31],
+    [31, 67],
+    [69, 67],
+  ],
+  [
+    [32, 32],
+    [68, 32],
+    [32, 68],
+    [68, 68],
+  ],
 ];
 
 export function cardFigure(c: Card): Figure {
@@ -134,12 +144,14 @@ function verdictWords(r: Rule, c: Card): string {
 export const fluidClassify: GeneratorDef = {
   id: 'fluid.classify',
   category: 'fluid',
-  version: 1,
+  // v2: varied titles and prompts (E10).
+  version: 2,
   family: 'Rule induction',
   description: 'Work out which hidden rule sorts cards into accepted and rejected, then apply it.',
   weight: 1.1,
   candidates: 5,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     let rule: Rule;
     if (difficulty === 1) rule = single(rng.pick(LITS.filter((l) => l.simple && !l.id.startsWith('count=') && l.id !== 'even' && l.id !== 'odd')));
     else {
@@ -165,7 +177,13 @@ export const fluidClassify: GeneratorDef = {
     const usedKeys = new Set(optionKeys);
     const pool = UNIVERSE.filter((c) => !optionKeys.has(cardKey(c)));
     // seed with two accepted and two rejected examples
-    for (const c of [...rng.sample(pool.filter(rule.test), 2), ...rng.sample(pool.filter((c) => !rule.test(c)), 2)]) {
+    for (const c of [
+      ...rng.sample(pool.filter(rule.test), 2),
+      ...rng.sample(
+        pool.filter((c) => !rule.test(c)),
+        2,
+      ),
+    ]) {
       usedKeys.add(cardKey(c));
       examples.push({ card: c, accepted: rule.test(c) });
     }
@@ -216,8 +234,12 @@ export const fluidClassify: GeneratorDef = {
     const exampleIndex = (e: { card: Card }) => shown.indexOf(e as (typeof shown)[number]) + 1;
 
     return {
-      title: 'Find the sorting rule',
-      prompt: `A hidden rule sorts cards into ACCEPTED and REJECTED. Study the examples, then decide which new card would be ${question.toUpperCase()}.`,
+      title: variant(w, ['Find the sorting rule', 'Accepted or rejected?', 'The hidden sorting rule']),
+      prompt: variant(w, [
+        `A hidden rule sorts cards into ACCEPTED and REJECTED. Study the examples, then decide which new card would be ${question.toUpperCase()}.`,
+        `Some cards pass a secret test and some fail it. Work out the test from the examples: which new card would be ${question.toUpperCase()}?`,
+        `Every card below was ACCEPTED or REJECTED by one hidden rule. Which new card would be ${question.toUpperCase()}?`,
+      ]),
       display: {
         blocks: [
           {
@@ -233,7 +255,9 @@ export const fluidClassify: GeneratorDef = {
       hints: [
         'List what every accepted card has in common, then check whether any rejected card also has it.',
         features.length === 1 ? `Only one property matters: ${featureWord[features[0]]}.` : `Two properties matter: ${featureWord[features[0]]} and ${featureWord[features[1]]}.`,
-        rule.lits.length === 1 ? `Accepted cards are exactly those where something specific is true about ${featureWord[features[0]]}.` : `One part of the rule: a card ${rule.lits[0].vp}. Work out how the second part combines with it.`,
+        rule.lits.length === 1
+          ? `Accepted cards are exactly those where something specific is true about ${featureWord[features[0]]}.`
+          : `One part of the rule: a card ${rule.lits[0].vp}. Work out how the second part combines with it.`,
       ],
       explanation: {
         answer: `Option ${built.correctLabel}: ${describeCard(answerCard)}.`,
@@ -242,7 +266,9 @@ export const fluidClassify: GeneratorDef = {
         steps: [
           `Every accepted example satisfies "${rule.text}", and every rejected example does not.`,
           ...(tempting
-            ? [`A tempting simpler rule — "${tempting.h.text}" — fails on example #${exampleIndex(tempting.wrong[0])} (${describeCard(tempting.wrong[0].card)}), which is ${tempting.wrong[0].accepted ? 'accepted' : 'rejected'}.`]
+            ? [
+                `A tempting simpler rule — "${tempting.h.text}" — fails on example #${exampleIndex(tempting.wrong[0])} (${describeCard(tempting.wrong[0].card)}), which is ${tempting.wrong[0].accepted ? 'accepted' : 'rejected'}.`,
+              ]
             : []),
           `Option ${built.correctLabel} (${describeCard(answerCard)}): ${verdictWords(rule, answerCard)}, so it is ${question}.`,
           `The examples were chosen so that every rule in the library that fits them sorts the options the same way.`,
@@ -279,4 +305,3 @@ export const fluidClassify: GeneratorDef = {
     return [];
   },
 };
-

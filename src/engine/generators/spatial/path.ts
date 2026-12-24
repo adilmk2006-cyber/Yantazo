@@ -7,6 +7,7 @@ import type { GeneratorDef } from '../../generator';
 import type { Puzzle, Visual } from '../../types';
 import type { Rng } from '../../rng';
 import { LETTERS, reject } from '../../util';
+import { variant, wording } from '../../wording';
 
 type Dir = 0 | 1 | 2 | 3; // N E S W
 const DIR_NAMES = ['north', 'east', 'south', 'west'];
@@ -130,12 +131,14 @@ interface PathHidden {
 export const spatialPath: GeneratorDef = {
   id: 'spatial.path',
   category: 'spatial',
-  version: 1,
+  // v2: varied titles and prompts (E10).
+  version: 2,
   family: 'Grid navigation',
   description: 'Follow turning and movement instructions on a grid and find the end point.',
   weight: 0.9,
   candidates: 5,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const size = difficulty === 1 ? 4 : difficulty === 2 ? 5 : difficulty === 3 ? 5 : 6;
     const cols = size;
     const rows = size;
@@ -165,7 +168,11 @@ export const spatialPath: GeneratorDef = {
     if (turns) {
       const swapped = simulate(steps, start, facing, cols, rows, new Set(), true);
       const e = swapped.path[swapped.path.length - 1];
-      if (swapped.ok && (e[0] !== end[0] || e[1] !== end[1])) mistakes.push({ label: `Ending at ${cellName(e[0], e[1])}`, reason: 'comes from mixing up left and right. Turns are relative to the direction the walker is currently facing, not to the page.' });
+      if (swapped.ok && (e[0] !== end[0] || e[1] !== end[1]))
+        mistakes.push({
+          label: `Ending at ${cellName(e[0], e[1])}`,
+          reason: 'comes from mixing up left and right. Turns are relative to the direction the walker is currently facing, not to the page.',
+        });
     }
     if (steps.some((s) => s.kind === 'U')) {
       const ign = simulate(steps, start, facing, cols, rows, new Set(), false, true);
@@ -180,10 +187,16 @@ export const spatialPath: GeneratorDef = {
     const solved: Visual = { ...base, path: truth.path, end };
     const compass = difficulty >= 2 ? `Start facing ${DIR_NAMES[facing]}.` : '';
     return {
-      title: 'Follow the route',
-      prompt: `A walker starts on the marked square, facing the direction of the arrow (north is up). ${compass} Follow the instructions in order, then click the square where the walker ends.`,
+      title: variant(w, ['Follow the route', 'Where does the walk end?', 'Step by step']),
+      prompt: variant(w, [
+        `A walker starts on the marked square, facing the direction of the arrow (north is up). ${compass} Follow the instructions in order, then click the square where the walker ends.`,
+        `Start on the marked square, facing the way the arrow points (north is up). ${compass} Carry out the instructions in order, then click the square where the walk ends.`,
+      ]),
       display: {
-        blocks: [{ type: 'list', ordered: true, title: 'Instructions', items: steps.map((s) => stepText(s) + '.') }, ...(blockedList.length ? [{ type: 'text' as const, tone: 'note' as const, text: 'Shaded squares are pillars; the route never passes through them.' }] : [])],
+        blocks: [
+          { type: 'list', ordered: true, title: 'Instructions', items: steps.map((s) => stepText(s) + '.') },
+          ...(blockedList.length ? [{ type: 'text' as const, tone: 'note' as const, text: 'Shaded squares are pillars; the route never passes through them.' }] : []),
+        ],
       },
       interaction: { type: 'cell', base, rows, cols },
       answer: { type: 'cell', index: end[1] * cols + end[0] },

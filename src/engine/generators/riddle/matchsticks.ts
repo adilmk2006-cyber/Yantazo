@@ -11,6 +11,7 @@ import { buildChoices } from '../../generator';
 import type { Puzzle } from '../../types';
 import type { Rng } from '../../rng';
 import { reject } from '../../util';
+import { variant, wording } from '../../wording';
 
 /** Segment bit order: a b c d e f g (top, top-right, bottom-right, bottom, bottom-left, top-left, middle). */
 export const DIGIT_SEGMENTS: Record<string, string> = {
@@ -223,12 +224,14 @@ export const riddleMatchsticks: GeneratorDef = {
   category: 'riddle',
   // v3: moves inside one character (0 → 6) were missing from the move search, so
   // some puzzles had a second fix and some "needs two moves" reasons were wrong.
-  version: 3,
+  // v4: varied titles and prompts (E10).
+  version: 4,
   family: 'Matchstick equations',
   description: 'Move exactly one matchstick to make a false equation true.',
   weight: 1,
   candidates: 6,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     let setup: Setup | null = null;
     for (let t = 0; t < 12 && !setup; t++) setup = trySetup(rng, difficulty);
     if (!setup) reject('no single-move equation with strong distractors');
@@ -256,14 +259,18 @@ export const riddleMatchsticks: GeneratorDef = {
     );
     const moveText = describeMove(shown, fix);
     return {
-      title: 'Matchstick equation',
-      prompt: 'This equation made of matchsticks is wrong. Move exactly ONE matchstick to make it true. (The “=” sign cannot be changed, and no stick may be added or removed.) Several options are true equations — which one can you actually reach with a single move?',
+      title: variant(w, ['Matchstick equation', 'Move one match', 'Fix the sum']),
+      prompt: `${variant(w, ['This equation made of matchsticks is wrong.', 'These matchsticks spell out a false equation.'])} Move exactly ONE matchstick to make it true. (The “=” sign cannot be changed, and no stick may be added or removed.) Several options are true equations — which one can you actually reach with a single move?`,
       display: { blocks: [{ type: 'visual', visual: { kind: 'matchsticks', text: shown }, size: 'lg' }] },
       interaction: { type: 'choice', choices: built.choices, columns: 2 },
       answer: { type: 'choice', correct: built.correctId },
       hints: [
         'A stick can move within the same digit or to a different digit — or turn + into − and back.',
-        fix.from === fix.to ? 'The stick stays inside one character; only its position changes.' : truth[fix.to] === '+' || shown[fix.from] === '+' || truth[fix.from] === '-' ? 'Consider changing the operator.' : 'Take a stick from one character and give it to another.',
+        fix.from === fix.to
+          ? 'The stick stays inside one character; only its position changes.'
+          : truth[fix.to] === '+' || shown[fix.from] === '+' || truth[fix.from] === '-'
+            ? 'Consider changing the operator.'
+            : 'Take a stick from one character and give it to another.',
         `The stick to move comes from ${describeMove(shown, fix).match(/(?:of|from) (the [^ ]+ in the [a-z ]+|the (?:plus|minus) sign)/)?.[1] ?? 'one of the digits'}.`,
       ],
       explanation: {
@@ -290,7 +297,11 @@ export const riddleMatchsticks: GeneratorDef = {
   },
   verify(p: Puzzle) {
     const h = p.hidden as unknown as MatchHidden;
-    const sols = new Set(singleMoves(h.shown).filter((m) => evaluate(m.result)).map((m) => m.result));
+    const sols = new Set(
+      singleMoves(h.shown)
+        .filter((m) => evaluate(m.result))
+        .map((m) => m.result),
+    );
     if (sols.size !== 1 || !sols.has(h.solution)) return ['not exactly one fix'];
     if (p.interaction.type !== 'choice' || p.answer.type !== 'choice') return ['wrong interaction'];
     const ok = p.interaction.choices.filter((c) => c.visual?.kind === 'matchsticks' && evaluate(c.visual.text) && sols.has(c.visual.text));

@@ -5,6 +5,7 @@ import type { Puzzle } from '../../types';
 import type { Cell } from '../../spatial/poly';
 import { isConnected } from '../../spatial/poly';
 import { reject } from '../../util';
+import { variant, wording } from '../../wording';
 
 export function countShapes(cells: Cell[], W: number, H: number, squaresOnly: boolean): Map<string, number> {
   const has = new Set(cells.map(([x, y]) => `${x},${y}`));
@@ -31,7 +32,12 @@ function reachesOutside(start: Cell, missing: Cell[], W: number, H: number): boo
   while (stack.length) {
     const [x, y] = stack.pop()!;
     if (x === 0 || y === 0 || x === W - 1 || y === H - 1) return true;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    for (const [dx, dy] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
       const k = `${x + dx},${y + dy}`;
       if (gone.has(k) && !seen.has(k)) {
         seen.add(k);
@@ -73,13 +79,41 @@ export const riddleSquares: GeneratorDef = {
   category: 'riddle',
   // v2: a missing cell surrounded by other cells was invisible in the drawing but
   // still removed from the count; such figures are now rejected.
-  version: 2,
+  // v3: varied titles and prompts (E10).
+  version: 3,
   family: 'Counting figures',
   description: 'Count every square or rectangle hidden in a grid figure.',
   weight: 0.8,
   candidates: 5,
   generate({ rng, difficulty }) {
-    const [W, H] = difficulty === 1 ? rng.pick([[2, 2], [3, 2], [2, 3], [3, 3]]) : difficulty === 2 ? rng.pick([[3, 3], [4, 2], [2, 4], [3, 2]]) : difficulty === 3 ? rng.pick([[4, 3], [3, 4], [3, 3]]) : rng.pick([[4, 4], [5, 3], [4, 3], [3, 5]]);
+    const w = wording(rng);
+    const [W, H] =
+      difficulty === 1
+        ? rng.pick([
+            [2, 2],
+            [3, 2],
+            [2, 3],
+            [3, 3],
+          ])
+        : difficulty === 2
+          ? rng.pick([
+              [3, 3],
+              [4, 2],
+              [2, 4],
+              [3, 2],
+            ])
+          : difficulty === 3
+            ? rng.pick([
+                [4, 3],
+                [3, 4],
+                [3, 3],
+              ])
+            : rng.pick([
+                [4, 4],
+                [5, 3],
+                [4, 3],
+                [3, 5],
+              ]);
     const squaresOnly = difficulty === 1 ? W * H > 6 || rng.chance(0.6) : difficulty === 2 ? rng.chance(0.6) : difficulty === 3 ? rng.chance(0.5) : W * H > 12;
     const all: Cell[] = [];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) all.push([x, y]);
@@ -107,15 +141,28 @@ export const riddleSquares: GeneratorDef = {
     const seen = new Set([total]);
     const d = traps.filter((t) => t.v > 0 && !seen.has(t.v) && (seen.add(t.v), true)).slice(0, 3);
     if (d.length < 3) reject('not enough distractors');
-    const built = buildChoices({ key: String(total), text: String(total) }, d.map((t) => ({ key: String(t.v), text: String(t.v), reason: `${t.v}: ${t.why}.` })), rng);
+    const built = buildChoices(
+      { key: String(total), text: String(total) },
+      d.map((t) => ({ key: String(t.v), text: String(t.v), reason: `${t.v}: ${t.why}.` })),
+      rng,
+    );
     const breakdown = [...counts.entries()].map(([k, v]) => `${k}: ${v}`);
     return {
-      title: squaresOnly ? 'How many squares?' : 'How many rectangles?',
-      prompt: `How many ${what} of any size can you find in this figure?`,
+      title: squaresOnly ? variant(w, ['How many squares?', 'Count the squares', 'Squares within squares']) : variant(w, ['How many rectangles?', 'Count the rectangles', 'Rectangles everywhere']),
+      prompt: variant(w, [
+        `How many ${what} of any size can you find in this figure?`,
+        squaresOnly
+          ? 'Count every square in the figure, large and small. How many are there?'
+          : 'Count every rectangle in the figure, large and small — squares count as rectangles too. How many are there?',
+      ]),
       display: { blocks: [{ type: 'visual', visual: { kind: 'cells', w: W, h: H, gridLines: true, layers: [{ cells, style: 'outline' }] }, size: 'md' }] },
       interaction: { type: 'number', placeholder: 'Count', fallback: built.choices },
       answer: { type: 'number', value: total, fallbackCorrect: built.correctId },
-      hints: ['Count by size: first the smallest, then larger ones made of several small cells.', `There are ${unit} of the smallest size.`, `List every size from 1×1 up to ${squaresOnly ? `${Math.min(W, H)}×${Math.min(W, H)}` : `${W}×${H}`} and count each separately.`],
+      hints: [
+        'Count by size: first the smallest, then larger ones made of several small cells.',
+        `There are ${unit} of the smallest size.`,
+        `List every size from 1×1 up to ${squaresOnly ? `${Math.min(W, H)}×${Math.min(W, H)}` : `${W}×${H}`} and count each separately.`,
+      ],
       explanation: {
         answer: `${total}`,
         rule: `Count each size separately and add: ${breakdown.join(', ')}.`,
@@ -124,7 +171,11 @@ export const riddleSquares: GeneratorDef = {
         skills: ['visual attention', 'numerical reasoning', 'spatial visualisation'],
       },
       metrics: { rules: 1, steps: counts.size, choices: 4 },
-      fingerprint: { structure: `count|${squaresOnly ? 'sq' : 'rect'}|${W}x${H}|${missingCount}`, features: [squaresOnly ? 'count:squares' : 'count:rectangles', `missing:${missingCount}`], detail: JSON.stringify(missing) },
+      fingerprint: {
+        structure: `count|${squaresOnly ? 'sq' : 'rect'}|${W}x${H}|${missingCount}`,
+        features: [squaresOnly ? 'count:squares' : 'count:rectangles', `missing:${missingCount}`],
+        detail: JSON.stringify(missing),
+      },
       hidden: { cells, W, H, squaresOnly } satisfies SqHidden,
     };
   },

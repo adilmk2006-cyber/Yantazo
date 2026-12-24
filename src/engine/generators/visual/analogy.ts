@@ -11,6 +11,7 @@ import { figureKey, flipFigure, mirrorFigure, rotateFigure, shapeInfo, PLAIN_SHA
 import { slotXY } from '../../visual/attributes';
 import { capitalize, reject } from '../../util';
 import type { Rng } from '../../rng';
+import { variant, wording } from '../../wording';
 
 type Cat = 'geometry' | 'shade' | 'size' | 'shape' | 'dot';
 
@@ -49,21 +50,45 @@ const GEOMETRY: Op[] = [
 ];
 
 const SHADE_OPS: Op[] = [
-  { id: 'darken', cat: 'shade', desc: 'make every shape one shade darker (outlined → dotted → striped → solid)', apply: (f) => mapGlyphs(f, (g) => (g.shade >= 3 ? null : { ...g, shade: g.shade + 1 })) },
+  {
+    id: 'darken',
+    cat: 'shade',
+    desc: 'make every shape one shade darker (outlined → dotted → striped → solid)',
+    apply: (f) => mapGlyphs(f, (g) => (g.shade >= 3 ? null : { ...g, shade: g.shade + 1 })),
+  },
   { id: 'lighten', cat: 'shade', desc: 'make every shape one shade lighter', apply: (f) => mapGlyphs(f, (g) => (g.shade <= 0 ? null : { ...g, shade: g.shade - 1 })) },
   { id: 'invert', cat: 'shade', desc: 'invert the shading (outlined ↔ solid, dotted ↔ striped)', apply: (f) => mapGlyphs(f, (g) => ({ ...g, shade: 3 - g.shade })) },
 ];
 
 const SIZE_OPS: Op[] = [
-  { id: 'grow', cat: 'size', desc: 'make every shape one size larger', apply: (f) => mapGlyphs(f, (g) => { const i = SIZES.indexOf(g.r); return i < 0 || i >= SIZES.length - 1 ? null : { ...g, r: SIZES[i + 1] }; }) },
-  { id: 'shrink', cat: 'size', desc: 'make every shape one size smaller', apply: (f) => mapGlyphs(f, (g) => { const i = SIZES.indexOf(g.r); return i <= 0 ? null : { ...g, r: SIZES[i - 1] }; }) },
+  {
+    id: 'grow',
+    cat: 'size',
+    desc: 'make every shape one size larger',
+    apply: (f) =>
+      mapGlyphs(f, (g) => {
+        const i = SIZES.indexOf(g.r);
+        return i < 0 || i >= SIZES.length - 1 ? null : { ...g, r: SIZES[i + 1] };
+      }),
+  },
+  {
+    id: 'shrink',
+    cat: 'size',
+    desc: 'make every shape one size smaller',
+    apply: (f) =>
+      mapGlyphs(f, (g) => {
+        const i = SIZES.indexOf(g.r);
+        return i <= 0 ? null : { ...g, r: SIZES[i - 1] };
+      }),
+  },
 ];
 
 const DOT_OP: Op = {
   id: 'dot',
   cat: 'dot',
   desc: 'add a small solid dot in the centre',
-  apply: (f) => (f.glyphs.some((g) => isDot(g) || (Math.abs(g.x - 50) < 1 && Math.abs(g.y - 50) < 1)) ? null : { ...f, glyphs: [...f.glyphs, { shape: 'circle', x: 50, y: 50, r: DOT_R, rot: 0, shade: 3 }] }),
+  apply: (f) =>
+    f.glyphs.some((g) => isDot(g) || (Math.abs(g.x - 50) < 1 && Math.abs(g.y - 50) < 1)) ? null : { ...f, glyphs: [...f.glyphs, { shape: 'circle', x: 50, y: 50, r: DOT_R, rot: 0, shade: 3 }] },
 };
 
 function swapOp(from: ShapeKind, to: ShapeKind): Op {
@@ -176,12 +201,14 @@ function catHint(cats: Cat[]): string {
 export const visualAnalogy: GeneratorDef = {
   id: 'visual.analogy',
   category: 'visual',
-  version: 1,
+  // v2: varied titles and prompts (E10).
+  version: 2,
   family: 'Visual analogies',
   description: '2×2 analogies where row and column transformations combine.',
   weight: 1,
   candidates: 6,
   generate({ rng, difficulty }) {
+    const w = wording(rng);
     const nRow = difficulty >= 3 ? 2 : 1;
     const nCol = difficulty === 4 ? 2 : 1;
     const cats = rng.shuffle<Cat>(['geometry', 'shade', 'size', 'shape', 'dot']);
@@ -226,10 +253,15 @@ export const visualAnalogy: GeneratorDef = {
     for (const from of shapesSeen) for (const to of shapesSeen) if (from !== to) swaps.push(swapOp(from, to));
     const singles: Op[] = [...GEOMETRY, ...SHADE_OPS, ...SIZE_OPS, DOT_OP, ...swaps];
     const library: Op[] = [...singles];
-    for (let i = 0; i < singles.length; i++)
-      for (let j = 0; j < singles.length; j++) if (singles[i].cat !== singles[j].cat) library.push(compose([singles[i], singles[j]]));
-    const fitsB = library.filter((o) => { const r = o.apply(base); return r && figureKey(r) === keyB; });
-    const fitsC = library.filter((o) => { const r = o.apply(base); return r && figureKey(r) === keyC; });
+    for (let i = 0; i < singles.length; i++) for (let j = 0; j < singles.length; j++) if (singles[i].cat !== singles[j].cat) library.push(compose([singles[i], singles[j]]));
+    const fitsB = library.filter((o) => {
+      const r = o.apply(base);
+      return r && figureKey(r) === keyB;
+    });
+    const fitsC = library.filter((o) => {
+      const r = o.apply(base);
+      return r && figureKey(r) === keyC;
+    });
     const predictions = new Set<string>();
     for (const t of fitsB)
       for (const u of fitsC) {
@@ -278,8 +310,11 @@ export const visualAnalogy: GeneratorDef = {
     );
 
     return {
-      title: 'Complete the analogy',
-      prompt: 'The top-left panel changes into the top-right panel in one way, and into the bottom-left panel in another way. Which option completes the square?',
+      title: variant(w, ['Complete the analogy', 'Two changes at once', 'Finish the square']),
+      prompt: variant(w, [
+        'The top-left panel changes into the top-right panel in one way, and into the bottom-left panel in another way. Which option completes the square?',
+        'Going right, the top-left panel changes in one way; going down, it changes in another. Which option shows both changes together?',
+      ]),
       display: { blocks: [{ type: 'matrix', cols: 2, cells: [figVisual(base), figVisual(B), figVisual(C), null] }] },
       interaction: { type: 'choice', choices: built.choices, columns: 4 },
       answer: { type: 'choice', correct: built.correctId },
