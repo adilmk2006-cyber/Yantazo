@@ -33,13 +33,22 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 6: done on improve/phase-6-redesign (from improve/phase-5b-heist) — the full visual redesign, 6a–6d, with a checkpoint after each (reports below). Nothing pushed or merged to main.
 - Phase 7: done on improve/phase-7-mysteries (from improve/phase-6-redesign; confirmed by the owner: "do everything one go", 2026-12-24) — verify-case, notebook, present evidence, floor plans, five new cases, new formats, and Checkpoint 7 (report below). Nothing pushed or merged to main.
 - Phase 8: done on improve/phase-8-release (from improve/phase-7-mysteries) — hardening, accessibility pass, README and the final report (below). Nothing pushed or merged to main.
-- Phase 9: in progress on improve/phase-9-features (from improve/phase-8-release) — player features: 9.1, 9.2, 9.3 done.
+- Phase 9: in progress on improve/phase-9-features (from improve/phase-8-release) — player features: 9.1–9.4 done.
 - Phases 10–12: not started (new puzzles; show, sound and looks; optional extras).
 
 ## Baseline (Phase 9)
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
+- [done] 9.4 — share a puzzle and challenge a friend (PENDING-94).
+  - Links: `#/p/<code>` and `#/challenge/<code>` (`src/state/share.ts`): base64url JSON plus a 4-character checksum. Length, checksum, types, characters and generator ids are checked before anything is built. A bad link gets a friendly page, and a broken `%` in an address no longer stops the app from starting.
+  - "Share puzzle" is on the result view only, and never on a heist door, because heist answers open its lock.
+  - Challenges start from a finished session, a finished Daily, or Home → Challenges (which also opens pasted links). The friend's results stay hidden until the last puzzle is done, then both are shown side by side and can be sent back.
+  - From a file on disk the link shows only `mindvault.html#…`: the folder would not help a friend and can contain the player's name. A note explains who can open it.
+  - Saved: new key `challenges` (last 20), `DailyRecord.detail` (hints and time per result), `mode: 'heist'` on recent entries. New attempt modes `shared` and `challenge`, with no XP multiplier.
+  - "Already played" is judged from the saved records (latest attempts, Dailies, heists, challenges), so a puzzle that has dropped off those lists counts as new.
+  - Build: the mystery case texts have their own chunk, because the main one had passed 500 kB.
+  - Tests: 18 for the codes and records, 10 for the screens, including a challenge played there and back by two players. Suite: 3066 passed, 2 skipped.
 - [done] 9.3 — practice profile by week, month and all time (0f93992).
   - Data: `CategoryStats.log` replaces `tiered`: 62 daily buckets, all-time totals, the first 30 days, and 12 weekly and 12 monthly snapshots (`src/state/practiceLog.ts`). Every visit saves each finished week and month that the days fully cover, so a break loses nothing.
   - One formula for all views, in `practiceProfile.ts`: the average of adaptive score × tier ÷ 4 over first attempts, × 100. Too few attempts, not played and never recorded are three different states, and none is drawn as 0.

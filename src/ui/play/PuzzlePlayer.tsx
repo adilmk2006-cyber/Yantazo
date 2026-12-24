@@ -11,6 +11,7 @@ import type { AttemptRecord, Outcome, RecordResult } from '../../state/progress'
 import { useGame } from '../GameContext';
 import { Blocks } from '../render/BlockView';
 import { VisualView } from '../render/VisualView';
+import { SharePuzzle } from '../components/ShareLink';
 import { Icon } from '../components/Icon';
 import { TierBadge } from '../components/TierBadge';
 import { useReducedMotion } from '../hooks';
@@ -414,7 +415,17 @@ export function PuzzlePlayer(props: PlayerProps) {
       )}
 
       {phase === 'result' && result && (
-        <ResultPanel puzzle={puzzle} response={response} result={result} hintsUsed={hints} elapsed={elapsed} nextRef={nextRef} onNext={props.onNext} nextLabel={props.nextLabel} />
+        <ResultPanel
+          puzzle={puzzle}
+          response={response}
+          result={result}
+          hintsUsed={hints}
+          elapsed={elapsed}
+          nextRef={nextRef}
+          onNext={props.onNext}
+          nextLabel={props.nextLabel}
+          canShare={mode !== 'heist'}
+        />
       )}
     </article>
   );
@@ -659,6 +670,7 @@ function ResultPanel({
   nextRef,
   onNext,
   nextLabel,
+  canShare,
 }: {
   puzzle: Puzzle;
   response: PlayerResponse | null;
@@ -668,6 +680,8 @@ function ResultPanel({
   nextRef: React.RefObject<HTMLButtonElement | null>;
   onNext(): void;
   nextLabel?: string;
+  /** The doors of a heist are not shared, because their answers open its lock. */
+  canShare: boolean;
 }) {
   const ex = puzzle.explanation;
   const [allSteps, setAllSteps] = useState(ex.steps.length <= 8);
@@ -866,6 +880,7 @@ function ResultPanel({
         <button type="button" className="btn btn-primary" onClick={onNext} ref={nextRef}>
           {nextLabel ?? 'Next puzzle'} <Icon name="arrow" />
         </button>
+        {canShare && <SharePuzzle puzzle={puzzle} />}
       </div>
     </section>
   );

@@ -71,6 +71,8 @@ export default defineConfig(({ mode }) =>
           // the Curiosity Wing's generators and solvers
           if (/\/src\/engine\/(generators\/wing|grids|codes|chance|curios)\//.test(id)) return 'wing';
           if (id.includes('/src/engine/')) return 'engine';
+          // the written mystery cases: text only, and Home lists them
+          if (id.includes('/src/mysteries/')) return 'cases';
           return undefined;
         },
       },

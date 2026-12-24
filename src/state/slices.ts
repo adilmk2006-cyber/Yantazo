@@ -5,6 +5,8 @@
  */
 import type { HistoryEntry } from '../engine/diversity';
 import type { DeckState } from '../engine/wording';
+import type { Challenge } from './challenges';
+import { sanitizeChallenges } from './challenges';
 import type { HeistStore } from './heistPlay';
 import { emptyHeists, sanitizeHeists } from './heistPlay';
 import type { Profile } from './progress';
@@ -23,6 +25,7 @@ export interface Slices {
   cases: Record<string, CaseProgress>;
   decks: Record<string, DeckState>;
   heists: HeistStore;
+  challenges: Challenge[];
   meta: AppMeta;
 }
 export type SliceKey = keyof Slices;
@@ -44,6 +47,7 @@ export const SLICES: { readonly [K in SliceKey]: SliceDef<Slices[K]> } = {
   cases: { empty: () => ({}), sanitize: sanitizeCases },
   decks: { empty: () => ({}), sanitize: sanitizeDecks },
   heists: { empty: emptyHeists, sanitize: sanitizeHeists },
+  challenges: { empty: () => [], sanitize: sanitizeChallenges },
   meta: { empty: emptyMeta, sanitize: sanitizeMeta },
 };
 

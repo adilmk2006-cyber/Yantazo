@@ -57,6 +57,7 @@ function played(): Slices {
     cases: { 'glass-orchid': { ...emptyCaseProgress(), inspected: ['letter'], notes: { ada: 'Lied about 9 pm' }, solved: true, firstResult: 'correct', presented: ['ada:letter'] } },
     decks: { 'riddle.classic.2': { seed: 'x1', position: 3, version: 1, size: 12 } },
     heists: { weekly: [startHeist(heistPlan('2027-W09'), 11)], practice: null },
+    challenges: [{ id: '', at: 5, role: 'sent', nick: 'Sam', me: 'Ada', refs: [ref], mine: [{ outcome: 'correct', hints: 1, secs: 41 }], theirs: [{ outcome: 'incorrect', hints: 0, secs: 60 }] }],
     meta: { backupDay: 9000, reminderDay: 9010 },
   });
 }

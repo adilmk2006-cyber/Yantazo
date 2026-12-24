@@ -259,6 +259,15 @@ export function Home() {
         </div>
       </section>
 
+      <a className="card challenge-strip" href={href('/challenge')}>
+        <Icon name="user" size={22} />
+        <span>
+          <strong>Challenge a friend</strong>
+          <span className="muted small">Send puzzles you have played, then compare how you both did.</span>
+        </span>
+        <Icon name="arrow" />
+      </a>
+
       <section className="progress-strip" aria-label="Your progress">
         <a className="ps-level" href={href('/dashboard')}>
           <span className="ps-level-badge" aria-hidden="true">

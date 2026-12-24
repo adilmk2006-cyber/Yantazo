@@ -935,3 +935,160 @@
   border: 1px solid var(--line-2);
   border-radius: var(--radius-1);
 }
+
+/* ---------- share and challenge links (Phase 9.4) ---------- */
+.share-link {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+.share-link-row {
+  display: block;
+  width: 100%;
+}
+input.copy-box {
+  min-height: 40px;
+}
+.share-link p,
+.nick-field span {
+  margin: 0;
+}
+.nick-field {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 24rem;
+  margin: var(--space-3) 0;
+}
+.nick-field input {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-1);
+}
+.challenge-builder fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.challenge-builder legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+.pick-list,
+.challenge-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pick-list {
+  max-height: 22rem;
+  overflow-y: auto;
+}
+.pick-list label,
+.challenge-list a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+}
+.pick-list label {
+  cursor: pointer;
+}
+.pick-list label.is-on {
+  border-color: var(--cyan);
+}
+.pick-list input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.pick-list label > span:nth-of-type(1),
+.challenge-list a > span:first-child {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.result-text {
+  display: inline-grid;
+  gap: 2px;
+}
+.challenge-screen .actions,
+.challenge-screen .panel {
+  margin-top: var(--space-4);
+}
+.challenge-screen > .btn {
+  margin-top: var(--space-4);
+}
+.challenge-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.challenge-table .outcome {
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.challenge-table th,
+.challenge-table td {
+  padding: var(--space-2);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 640px) {
+  .challenge-table th,
+  .challenge-table td {
+    padding-inline: var(--space-1);
+  }
+  .challenge-table .outcome {
+    gap: 2px;
+    padding-inline: 5px;
+  }
+}
+.challenge-table th .small,
+.challenge-table tfoot .small {
+  display: block;
+  font-weight: 400;
+}
+.challenge-verdict {
+  font-size: var(--text-lg);
+}
+.open-link {
+  display: grid;
+  gap: var(--space-2);
+}
+.open-link-row {
+  display: flex;
+  gap: var(--space-2);
+}
+.open-link-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.challenge-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  margin-bottom: var(--space-4);
+  color: var(--ink);
+  text-decoration: none;
+}
+.challenge-strip > span {
+  display: grid;
+  flex: 1 1 auto;
+}

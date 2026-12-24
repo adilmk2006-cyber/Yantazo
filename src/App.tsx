@@ -12,6 +12,7 @@ import { Dashboard } from './ui/screens/Dashboard';
 import { HeistScreen } from './ui/screens/Heist';
 import { HistoryScreen } from './ui/screens/History';
 import { ReplayScreen } from './ui/screens/Replay';
+import { ChallengeScreen, SharedPuzzleScreen } from './ui/screens/Shared';
 import { SettingsScreen } from './ui/screens/Settings';
 import { openWingRooms } from './ui/sessionConfig';
 import { TabBar, TopNav } from './ui/components/Navigation';
@@ -83,6 +84,12 @@ function Shell() {
       break;
     case 'replay':
       screen = <ReplayScreen refKey={route.segments[1] ?? ''} />;
+      break;
+    case 'p':
+      screen = <SharedPuzzleScreen key={route.segments[1]} code={route.segments[1] ?? ''} />;
+      break;
+    case 'challenge':
+      screen = <ChallengeScreen key={route.segments[1] ?? ''} code={route.segments[1] ?? null} />;
       break;
     case 'settings':
       screen = <SettingsScreen />;

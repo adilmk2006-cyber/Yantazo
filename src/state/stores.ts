@@ -83,6 +83,8 @@ export interface RecentPuzzle {
   timeMs: number;
   at: number;
   replay: boolean;
+  /** Set for heist doors, which are never offered for a challenge. */
+  mode?: 'heist';
 }
 
 export function pushBounded<T>(list: readonly T[], item: T, limit: number): T[] {
@@ -121,6 +123,7 @@ export function sanitizeRecent(raw: unknown): RecentPuzzle[] | null {
       timeMs: num(x.timeMs),
       at: num(x.at),
       replay: !!x.replay,
+      ...(x.mode === 'heist' ? { mode: 'heist' as const } : {}),
     }))
     .slice(-LIMITS.recentPuzzles);
 }
@@ -217,7 +220,11 @@ export interface DailyRecord {
   refs?: PuzzleRef[];
   /** Indices of stored refs that an update retired: shown as retired, never counted. */
   retired?: number[];
+  /** Hints and whole seconds of each result (Phase 9.4), for challenges and share cards. */
+  detail?: ({ h: number; t: number } | null)[];
 }
+
+const cleanDetail = (d: Record<string, unknown>) => ({ h: int(d.h, 0, 0, 3), t: int(d.t, 0, 0, 86_400) });
 
 export function sanitizeDaily(raw: unknown): DailyRecord[] | null {
   if (!Array.isArray(raw)) return null;
@@ -228,6 +235,7 @@ export function sanitizeDaily(raw: unknown): DailyRecord[] | null {
       const rec: DailyRecord = { date: x.date as string, results, completed: !!x.completed, xp: Number.isFinite(x.xp) ? (x.xp as number) : 0 };
       if (Array.isArray(x.refs) && x.refs.length === results.length && x.refs.every(isRef)) rec.refs = (x.refs as PuzzleRef[]).map(plainRef);
       if (Array.isArray(x.retired)) rec.retired = [...new Set((x.retired as unknown[]).filter((i): i is number => Number.isInteger(i) && (i as number) >= 0 && (i as number) < results.length))];
+      if (Array.isArray(x.detail)) rec.detail = results.map((_, i) => (isObject((x.detail as unknown[])[i]) ? cleanDetail((x.detail as Record<string, unknown>[])[i]) : null));
       return rec;
     })
     .slice(-LIMITS.dailyDays);

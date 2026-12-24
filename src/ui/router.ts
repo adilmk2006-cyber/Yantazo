@@ -7,11 +7,20 @@ export interface Route {
   query: URLSearchParams;
 }
 
+/** Links come from anywhere, so a broken % sequence is kept as it is instead of throwing. */
+function decodePart(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
 function parse(): Route {
   const raw = window.location.hash.replace(/^#/, '') || '/';
   const [p, q] = raw.split('?');
   const path = p.startsWith('/') ? p : `/${p}`;
-  return { path, segments: path.split('/').filter(Boolean).map(decodeURIComponent), query: new URLSearchParams(q ?? '') };
+  return { path, segments: path.split('/').filter(Boolean).map(decodePart), query: new URLSearchParams(q ?? '') };
 }
 
 export function useRoute(): Route {

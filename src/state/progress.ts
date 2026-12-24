@@ -31,7 +31,7 @@ export interface AttemptRecord {
   replay: boolean;
   /** Observation practice mode (re-viewing allowed) is tracked separately too. */
   practice?: boolean;
-  mode: 'endless' | 'wing' | 'daily' | 'saved' | 'history' | 'heist';
+  mode: 'endless' | 'wing' | 'daily' | 'saved' | 'history' | 'heist' | 'shared' | 'challenge';
 }
 
 export interface Tally {

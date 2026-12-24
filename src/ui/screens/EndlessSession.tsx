@@ -17,6 +17,8 @@ import { PuzzlePlayer } from '../play/PuzzlePlayer';
 import { loadConfig } from '../sessionConfig';
 import type { Section } from '../sessionConfig';
 import { Icon } from '../components/Icon';
+import { ChallengeButton } from '../components/ChallengeBuilder';
+import { toResult } from '../../state/challenges';
 import { href, navigate } from '../router';
 
 type Counts = Record<Outcome, number>;
@@ -27,6 +29,7 @@ interface Played {
   category: Category;
   difficulty: Difficulty;
   outcome: Outcome;
+  hintsUsed: number;
   timeMs: number;
 }
 const zero = (): Counts => ({ correct: 0, incorrect: 0, revealed: 0, skipped: 0 });
@@ -221,6 +224,7 @@ export function EndlessSession({ section = 'endless' }: { section?: Section }) {
               <Icon name="back" /> Review mistakes ({mistakes.length})
             </button>
           )}
+          <ChallengeButton candidates={played.map((x) => ({ ...x, result: toResult(x) }))} />
           <a className="btn btn-ghost" href={href(setupPath)}>
             Change settings
           </a>
@@ -338,7 +342,7 @@ export function EndlessSession({ section = 'endless' }: { section?: Section }) {
               nextLabel={atLimit ? 'See session summary' : 'Next puzzle'}
               onFinished={(rec, res) => {
                 setCounts((c) => ({ ...c, [rec.outcome]: c[rec.outcome] + 1 }));
-                setPlayed((l) => [...l, { ref: rec.ref, title: rec.title, category: rec.category, difficulty: rec.difficulty, outcome: rec.outcome, timeMs: rec.timeMs }]);
+                setPlayed((l) => [...l, { ref: rec.ref, title: rec.title, category: rec.category, difficulty: rec.difficulty, outcome: rec.outcome, hintsUsed: rec.hintsUsed, timeMs: rec.timeMs }]);
                 setNote(null);
                 setXp((x) => x + res.xp);
                 // prepare the next puzzle while the explanation is being read
@@ -361,6 +365,7 @@ export function EndlessSession({ section = 'endless' }: { section?: Section }) {
                     category: puzzle.category,
                     difficulty: puzzle.difficulty,
                     outcome: 'skipped',
+                    hintsUsed: 0,
                     timeMs: 0,
                   },
                 ]);

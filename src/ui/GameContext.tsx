@@ -3,6 +3,8 @@
  * (via the defensive wrapper) whenever it changes; storage failures are shown
  * as a non-blocking notice and never interrupt play.
  */
+import type { Challenge } from '../state/challenges';
+import { putChallenge } from '../state/challenges';
 import type { HeistRecord, HeistStore } from '../state/heistPlay';
 import { heistOpened, putHeist } from '../state/heistPlay';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -44,7 +46,7 @@ interface GameState {
   isSaved(ref: PuzzleRef): boolean;
   removeSaved(ref: PuzzleRef): void;
   addSession(s: SessionSummary): void;
-  setDailyResult(date: string, index: number, outcome: DailyRecord['results'][number], size: number, xp: number): void;
+  setDailyResult(date: string, index: number, outcome: DailyRecord['results'][number], size: number, xp: number, detail?: { hints: number; timeMs: number }): void;
   /** Stores the day's refs the first time it is opened, and which of them an update retired. */
   openDaily(date: string, refs: PuzzleRef[], retired: number[]): void;
   updateCase(id: string, fn: (c: CaseProgress) => CaseProgress): void;
@@ -53,6 +55,9 @@ interface GameState {
   saveHeist(h: HeistRecord): void;
   /** Applies the final-lock reward for an opened heist (bonus XP, counters, achievements). */
   rewardHeist(h: HeistRecord, streak: number): { xp: number; unlocked: AchievementDef[] };
+  /** Friendly challenges (Phase 9.4): the last 20 sent or received. */
+  challenges: Challenge[];
+  saveChallenge(c: Challenge): void;
   mysterySolved(perfect: boolean, firstTime: boolean): void;
   resetHistory(): void;
   /** Deals authored-pool items without repeats; pass to generatePuzzle as `decks`. */
@@ -108,6 +113,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [cases, setCases] = usePersisted('cases', onFail);
   const [deckState, setDeckState] = usePersisted('decks', onFail);
   const [heists, setHeists] = usePersisted('heists', onFail);
+  const [challenges, setChallenges] = usePersisted('challenges', onFail);
   const [meta, setMetaState] = usePersisted('meta', onFail);
   const heistsRef = useRef(heists);
   heistsRef.current = heists;
@@ -170,7 +176,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
         setRecent((r) =>
           pushBounded(
             r,
-            { ref: rec.ref, title: rec.title, family: rec.family, category: rec.category, outcome: rec.outcome, hintsUsed: rec.hintsUsed, timeMs: rec.timeMs, at: Date.now(), replay: rec.replay },
+            {
+              ref: rec.ref,
+              title: rec.title,
+              family: rec.family,
+              category: rec.category,
+              outcome: rec.outcome,
+              hintsUsed: rec.hintsUsed,
+              timeMs: rec.timeMs,
+              at: Date.now(),
+              replay: rec.replay,
+              ...(rec.mode === 'heist' ? { mode: 'heist' as const } : {}),
+            },
             LIMITS.recentPuzzles,
           ),
         );
@@ -225,20 +242,23 @@ export function GameProvider({ children }: { children: ReactNode }) {
     [setProfile, announce],
   );
 
+  const saveChallenge = useCallback((c: Challenge) => setChallenges((l) => putChallenge(l, c)), [setChallenges]);
+
   const dailyRef = useRef(daily);
   dailyRef.current = daily;
 
   const setDailyResult = useCallback(
-    (date: string, index: number, outcome: DailyRecord['results'][number], size: number, xp: number) => {
+    (date: string, index: number, outcome: DailyRecord['results'][number], size: number, xp: number, detail?: { hints: number; timeMs: number }) => {
       const list = dailyRef.current;
       const existing: DailyRecord = list.find((d) => d.date === date) ?? { date, results: new Array(size).fill(null), completed: false, xp: 0 };
       if (existing.results[index]) return; // only the first result of the day counts
       const results = existing.results.slice();
       results[index] = outcome;
+      const marks = results.map((_, i) => (i === index ? (detail ? { h: detail.hints, t: Math.round(detail.timeMs / 1000) } : null) : (existing.detail?.[i] ?? null)));
       const completed = dailyComplete({ results, retired: existing.retired });
       const next = pushBounded(
         list.filter((d) => d.date !== date),
-        { ...existing, results, completed, xp: existing.xp + xp },
+        { ...existing, results, completed, xp: existing.xp + xp, detail: marks },
         LIMITS.dailyDays,
       );
       dailyRef.current = next;
@@ -309,6 +329,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     cases: [cases, setCases],
     decks: [deckState, setDeckState],
     heists: [heists, setHeists],
+    challenges: [challenges, setChallenges],
     meta: [meta, setMetaState],
   };
   const allRef = useRef(all);
@@ -386,6 +407,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
       heists,
       saveHeist,
       rewardHeist,
+      challenges,
+      saveChallenge,
       mysterySolved,
       resetHistory,
       decks,
@@ -423,6 +446,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
       heists,
       saveHeist,
       rewardHeist,
+      challenges,
+      saveChallenge,
       mysterySolved,
       resetHistory,
       decks,

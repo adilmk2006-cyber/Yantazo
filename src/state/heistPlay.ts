@@ -89,6 +89,13 @@ export function startHeist(plan: HeistPlan, now: number): HeistRecord {
   };
 }
 
+/** Every puzzle in the saved heists, backups included, and whether it has been attempted. */
+export function heistPuzzles(store: HeistStore): { ref: PuzzleRef; tried: boolean }[] {
+  return [...store.weekly, ...(store.practice ? [store.practice] : [])].flatMap((h) =>
+    h.stages.flatMap((s, i) => [s.ref, ...s.backups].map((ref, k) => ({ ref, tried: k < h.results[i].current || (k === h.results[i].current && earned(h.results[i])) }))),
+  );
+}
+
 export const earned = (r: StageResult) => r.status === 'solved' || r.status === 'revealed';
 export const fragmentsEarned = (h: HeistRecord) => h.results.filter(earned).length;
 export const allFragments = (h: HeistRecord) => h.results.every(earned);
