@@ -6,6 +6,7 @@
  */
 import { judgeMoves } from './curios/river';
 import { playMines, safePresses } from './grids/mines';
+import { playLights } from './curios/lights';
 import { judgeGuesses } from './games/cracker';
 import { judgePlay, losingFirstMove } from './games/play';
 import { judgeLadder } from './codes/ladder';
@@ -193,6 +194,12 @@ export function checkResponse(p: Puzzle, r: PlayerResponse): CheckResult {
       const opened = g.shown.filter(Boolean).length - it.open.length;
       return { correct: ok, score: ok ? 1 : 0, detail: ok ? 'every safe cell opened' : `${g.boom !== null ? 'opened a mine' : 'not finished'}: ${opened} of ${safe} safe cells` };
     }
+    case 'grid-press': {
+      const it = p.interaction;
+      if (a.type !== 'grid-press' || it.type !== 'grid-press') return result(false);
+      const g = playLights(it, it.lights, r.presses);
+      return { correct: g.solved, score: g.solved ? 1 : 0, detail: g.solved ? `Solved in ${plural(r.presses.length, 'press', 'presses')} (fewest: ${a.fewest})` : `${plural(g.on, 'light')} still on` };
+    }
     case 'ladder': {
       const it = p.interaction;
       if (a.type !== 'ladder' || it.type !== 'ladder') return result(false);
@@ -270,6 +277,8 @@ export function correctResponse(p: Puzzle): PlayerResponse {
       return { type: 'code-guess', guesses: a.line.map((g) => g.slice()) };
     case 'mines':
       return { type: 'mines', moves: p.interaction.type === 'mines' ? safePresses(p.interaction, a.mines) : [] };
+    case 'grid-press':
+      return { type: 'grid-press', presses: a.example.slice() };
   }
 }
 
@@ -345,6 +354,8 @@ export function wrongResponse(p: Puzzle): PlayerResponse | null {
     }
     case 'mines':
       return { type: 'mines', moves: [[a.mines[0], 0]] };
+    case 'grid-press':
+      return { type: 'grid-press', presses: a.example.slice(1) };
     case 'ladder': {
       // the right ladder with its last rung left out: the final step changes two or more letters
       if (a.example.length < 4) return null;

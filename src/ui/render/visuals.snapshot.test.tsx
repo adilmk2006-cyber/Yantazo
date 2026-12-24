@@ -41,6 +41,7 @@ describe('visual regression: every visual kind', () => {
         'icon-array',
         'illusion',
         'lattice',
+        'lights',
         'magic',
         'matchsticks',
         'minefield',

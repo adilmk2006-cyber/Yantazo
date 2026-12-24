@@ -74,7 +74,7 @@ function SymbolMark({ it, s, className }: { it: GridEntryInteraction; s: string;
 }
 
 export function GridEntryInput({ interaction: it, value, onChange, disabled, hintsEnabled = true }: GridEntryProps) {
-  useShortcutScope(...(disabled ? [] : (['grid-entry', 'grid'] as const)));
+  useShortcutScope(...(disabled ? [] : (['grid-entry', 'grid', 'grid-edit'] as const)));
   const size = it.rows * it.cols;
   const cells: Cells = value?.type === 'grid-entry' && value.cells.length === size ? value.cells : it.givens;
   const [notes, setNotes] = useState<Notes>(() => Array.from({ length: size }, () => []));
@@ -189,13 +189,13 @@ export function GridEntryInput({ interaction: it, value, onChange, disabled, hin
       move(to);
       return;
     }
-    if (hit(e, 'grid.redo') || hit(e, 'grid.undo')) {
+    if (hit(e, 'grid-edit.redo') || hit(e, 'grid-edit.undo')) {
       e.preventDefault();
-      if (hit(e, 'grid.redo')) redo();
+      if (hit(e, 'grid-edit.redo')) redo();
       else undo();
       return;
     }
-    if (hit(e, 'grid.clear')) {
+    if (hit(e, 'grid-edit.clear')) {
       e.preventDefault();
       clear(cur);
       return;
@@ -219,7 +219,7 @@ export function GridEntryInput({ interaction: it, value, onChange, disabled, hin
   return (
     <div className="grid-entry">
       <p className="input-instruction" id={helpId}>
-        Select a cell, then type a symbol or use the buttons. Arrow keys move, {keyLabel('grid.clear')} clears, {keyLabel('grid-entry.notes')} switches notes, {keyLabel('grid.undo')} undoes.{' '}
+        Select a cell, then type a symbol or use the buttons. Arrow keys move, {keyLabel('grid-edit.clear')} clears, {keyLabel('grid-entry.notes')} switches notes, {keyLabel('grid-edit.undo')} undoes.{' '}
         {left === 0 ? 'Every cell is filled.' : `${left} cell${left === 1 ? '' : 's'} left.`}
       </p>
       {it.edges && describeEdges(it.edges) && <p className="sr-only">{describeEdges(it.edges)}</p>}

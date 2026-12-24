@@ -26,10 +26,12 @@ import { RiverInput } from './RiverInput';
 import { GamePlayInput } from './GamePlayInput';
 import { judgeGuesses, leftAfter } from '../../engine/games/cracker';
 import { codeText, markText } from '../../engine/games/describe';
-import { plural } from '../../engine/util';
+import { listJoin, plural } from '../../engine/util';
 import { CodeGuessInput } from './CodeGuessInput';
 import { playMines } from '../../engine/grids/mines';
 import { finalField, MinesInput, MinesPath } from './MinesInput';
+import { playLights } from '../../engine/curios/lights';
+import { LightsInput, pressedBoard } from './LightsInput';
 import { judgePlay, moveText } from '../../engine/games/play';
 import { judgeMoves } from '../../engine/curios/river';
 import { ScaleSandbox } from './ScaleSandbox';
@@ -95,10 +97,14 @@ function isComplete(p: Puzzle, r: PlayerResponse | null): boolean {
       return p.interaction.type === 'game-play' && judgePlay(p.interaction.spec, r.moves, p.interaction.limit).over;
     case 'code-guess': {
       const it = p.interaction;
-      return it.type === 'code-guess' && p.answer.type === 'code-guess' && judgeGuesses({ symbols: it.symbols.length, length: it.length, repeats: it.repeats }, it.limit, p.answer.code, r.guesses).over;
+      return (
+        it.type === 'code-guess' && p.answer.type === 'code-guess' && judgeGuesses({ symbols: it.symbols.length, length: it.length, repeats: it.repeats }, it.limit, p.answer.code, r.guesses).over
+      );
     }
     case 'mines':
       return p.interaction.type === 'mines' && p.answer.type === 'mines' && playMines(p.interaction, p.answer.mines, r.moves).over;
+    case 'grid-press':
+      return p.interaction.type === 'grid-press' && playLights(p.interaction, p.interaction.lights, r.presses).solved;
     case 'mapping': {
       // a typed message, or a full table
       if (r.text?.trim()) return true;
@@ -532,6 +538,8 @@ export function AnswerInput({
       return <CodeGuessInput interaction={it} code={puzzle.answer.type === 'code-guess' ? puzzle.answer.code : []} value={value} onChange={onChange} disabled={disabled} />;
     case 'mines':
       return <MinesInput interaction={it} mines={puzzle.answer.type === 'mines' ? puzzle.answer.mines : NO_MINES} value={value} onChange={onChange} disabled={disabled} />;
+    case 'grid-press':
+      return <LightsInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'ladder':
       return <LadderInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'expression':
@@ -667,6 +675,12 @@ function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
       if (g.boom !== null) return `you opened ${gridCellName(g.boom, it.cols)}, which was a mine.`;
       return g.won ? 'every safe cell opened, without touching a mine.' : 'the field below, with some safe cells still closed.';
     }
+    case 'grid-press': {
+      if (it.type !== 'grid-press') return null;
+      const g = playLights(it, it.lights, r.presses);
+      const list = g.presses.flatMap((n, i) => (n ? [`${gridCellName(i, it.cols)}${n > 1 ? ` (${n} times)` : ''}`] : []));
+      return `${plural(r.presses.length, 'press', 'presses')}${list.length ? `: ${listJoin(list)}` : ''}. ${g.solved ? 'Every light is off.' : `${plural(g.on, 'light is', 'lights are')} still on.`}`;
+    }
     case 'ladder': {
       if (it.type !== 'ladder') return null;
       const j = judgeLadder(it.from, it.to, r.rungs, it.maxSteps);
@@ -770,7 +784,9 @@ function ResultPanel({
                 ? guessBoard(puzzle, response)
                 : it.type === 'mines' && puzzle.answer.type === 'mines' && response?.type === 'mines' && result.outcome !== 'revealed'
                   ? finalField(it, puzzle.answer.mines, response.moves)
-                  : null;
+                  : it.type === 'grid-press' && response?.type === 'grid-press' && response.presses.length > 0
+                    ? pressedBoard(it, response.presses)
+                    : null;
   const wrongCount = yourGrid
     ? yourGrid.kind === 'cipher'
       ? yourGrid.words.flat().filter((c) => c.wrong).length
@@ -840,7 +856,9 @@ function ResultPanel({
                           ? 'Your guesses, and how many codes still fitted after each'
                           : yourGrid.kind === 'minefield'
                             ? 'Your field, with every mine shown'
-                        : 'Your grid'}
+                            : yourGrid.kind === 'lights'
+                              ? 'Your presses, on the starting board'
+                              : 'Your grid'}
                 {wrongCount
                   ? yourGrid.kind === 'cipher'
                     ? ' (wrong letters crossed)'

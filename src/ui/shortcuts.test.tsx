@@ -84,9 +84,11 @@ describe('the shortcuts dialog', () => {
     expect(listed()).toEqual(idsOf('global'));
     cleanup();
     const cases: [Puzzle, Scope[]][] = [
-      [puzzle('wing.sudoku', 1), ['grid-entry', 'grid']],
-      [puzzle('wing.nonogram', 1), ['grid-shade', 'grid']],
-      [puzzle('wing.suspects', 1), ['suspect-grid', 'grid']],
+      [puzzle('wing.sudoku', 1), ['grid-entry', 'grid', 'grid-edit']],
+      [puzzle('wing.nonogram', 1), ['grid-shade', 'grid', 'grid-edit']],
+      [puzzle('wing.suspects', 1), ['suspect-grid', 'grid', 'grid-edit']],
+      [puzzle('wing.mines', 1), ['mines', 'grid']], // nothing to undo in a minefield
+      [puzzle('wing.lights', 1, (p) => p.interaction.type === 'grid-press'), ['grid-press', 'grid']],
       [puzzle('wing.cryptarithm', 3, (p) => p.interaction.type === 'mapping'), ['sum-bench']],
       [puzzle('wing.cipher', 1, (p) => p.interaction.type === 'mapping'), ['cipher']],
     ];
@@ -94,7 +96,7 @@ describe('the shortcuts dialog', () => {
       play(p);
       press('?');
       const got = listed();
-      for (const s of ['grid-entry', 'grid-shade', 'suspect-grid', 'grid', 'sum-bench', 'cipher'] as const) {
+      for (const s of ['grid-entry', 'grid-shade', 'suspect-grid', 'mines', 'grid-press', 'grid', 'grid-edit', 'sum-bench', 'cipher'] as const) {
         const want = scopes.includes(s);
         for (const id of idsOf(s)) expect(got.includes(id), `${p.generator}: ${id}`).toBe(want);
       }
@@ -107,7 +109,7 @@ describe('the shortcuts dialog', () => {
   it('prints each entry’s own keys and description, with the keys spelled out for screen readers', () => {
     play(puzzle('wing.sudoku', 1));
     press('?');
-    const undo = dialog()!.querySelector('[data-shortcut="grid.undo"]')!;
+    const undo = dialog()!.querySelector('[data-shortcut="grid-edit.undo"]')!;
     expect(undo.querySelector('dd')!.textContent).toBe('Undo');
     expect([...undo.querySelectorAll('kbd')].map((k) => k.textContent)).toEqual(['Ctrl', 'Z']);
     expect(undo.querySelector('.sr-only')!.textContent).toBe('Control + Z');
@@ -176,12 +178,12 @@ describe('the registry', () => {
   it('matches keys the way the grids always did', () => {
     expect(hit({ key: 'F' }, 'grid-shade.fill')).toBe(true);
     expect(hit({ key: 'f', ctrlKey: true }, 'grid-shade.fill')).toBe(false);
-    expect(hit({ key: 'z', ctrlKey: true }, 'grid.undo')).toBe(true);
-    expect(hit({ key: 'z', metaKey: true }, 'grid.undo')).toBe(true);
-    expect(hit({ key: 'Z', ctrlKey: true, shiftKey: true }, 'grid.undo')).toBe(false);
-    expect(hit({ key: 'Z', ctrlKey: true, shiftKey: true }, 'grid.redo')).toBe(true);
-    expect(hit({ key: 'z' }, 'grid.undo')).toBe(false);
-    expect(keyLabel('grid.undo')).toBe('Ctrl+Z');
+    expect(hit({ key: 'z', ctrlKey: true }, 'grid-edit.undo')).toBe(true);
+    expect(hit({ key: 'z', metaKey: true }, 'grid-edit.undo')).toBe(true);
+    expect(hit({ key: 'Z', ctrlKey: true, shiftKey: true }, 'grid-edit.undo')).toBe(false);
+    expect(hit({ key: 'Z', ctrlKey: true, shiftKey: true }, 'grid-edit.redo')).toBe(true);
+    expect(hit({ key: 'z' }, 'grid-edit.undo')).toBe(false);
+    expect(keyLabel('grid-edit.undo')).toBe('Ctrl+Z');
     // a 3 × 4 grid, from cell 5 (row 2, column 2) and from the corners
     const go = (key: string, cur: number, ctrlKey = false) => gridMove({ key, ctrlKey }, cur, 3, 4);
     expect(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].map((k) => go(k, 5))).toEqual([1, 9, 4, 6, 4, 7]);

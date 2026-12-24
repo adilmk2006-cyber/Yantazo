@@ -61,6 +61,7 @@ import { gameKnowledge } from './games/knowledge';
 import { gameHats } from './games/hats';
 import { gamePlay } from './games/play';
 import { gameCracker } from './games/cracker';
+import { wingLights } from './wing/lights';
 import { wingMines } from './wing/mines';
 import { gameMatching } from './games/matching';
 import { gameTraffic } from './games/traffic';
@@ -147,4 +148,5 @@ export const GENERATORS: GeneratorDef[] = [
   gameMatching,
   gameCracker,
   wingMines,
+  wingLights,
 ];

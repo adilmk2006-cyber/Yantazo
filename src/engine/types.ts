@@ -152,6 +152,7 @@ export type Visual =
   | RankingsVisual
   | CodeBoardVisual
   | MinefieldVisual
+  | LightsVisual
   | { kind: 'figure'; figure: Figure }
   | {
       kind: 'cells';
@@ -285,6 +286,20 @@ export interface MinefieldVisual {
   cols: number;
   total: number;
   cells: string;
+}
+
+/**
+ * A Lights Out board (10.6), one character per cell: `.` off, `o` dim, `*` on
+ * (or bright). `presses`: how often each cell is pressed, drawn as a frame.
+ * `tags`: letters of the answer options.
+ */
+export interface LightsVisual {
+  kind: 'lights';
+  rows: number;
+  cols: number;
+  cells: string;
+  presses?: number[];
+  tags?: { cell: number; text: string }[];
 }
 
 /**
@@ -709,7 +724,21 @@ export type Interaction =
   | MovesInteraction
   | GamePlayInteraction
   | CodeGuessInteraction
-  | MinesInteraction;
+  | MinesInteraction
+  | GridPressInteraction;
+
+/** Lights Out (10.6): a press moves the cell and its neighbours one state on; get every light off. */
+export interface GridPressInteraction {
+  type: 'grid-press';
+  rows: number;
+  cols: number;
+  shape: 'plus' | 'x';
+  /** The left edge touches the right one, and the top the bottom. */
+  wrap: boolean;
+  states: 2 | 3;
+  /** Lights at the start: 0 is off. */
+  lights: number[];
+}
 
 /** No-guess Minesweeper (10.5): open every safe cell. The cells in `open` are open from the start. */
 export interface MinesInteraction {
@@ -884,7 +913,9 @@ export type Answer =
   /** The hidden code, and the guesses of one good game (the code itself last). */
   | { type: 'code-guess'; code: number[]; line: number[][] }
   /** Where the mines are. */
-  | { type: 'mines'; mines: number[] };
+  | { type: 'mines'; mines: number[] }
+  /** The fewest presses, and one way to do it. Any presses that turn every light off are right. */
+  | { type: 'grid-press'; fewest: number; example: number[] };
 
 export type PlayerResponse =
   | { type: 'choice'; id: string; viaFallback?: boolean }
@@ -911,7 +942,9 @@ export type PlayerResponse =
   /** The player's guesses only. */
   | { type: 'code-guess'; guesses: number[][] }
   /** What the player did, in order: [cell, 0] presses a cell, [cell, 1] puts a flag on it or takes it off. */
-  | { type: 'mines'; moves: [number, 0 | 1][] };
+  | { type: 'mines'; moves: [number, 0 | 1][] }
+  /** The cells pressed, in order. */
+  | { type: 'grid-press'; presses: number[] };
 
 export interface Explanation {
   /** Human readable statement of the correct answer. */

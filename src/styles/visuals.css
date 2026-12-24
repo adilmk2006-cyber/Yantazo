@@ -740,3 +740,108 @@
   width: min(100%, 20rem);
   max-width: none;
 }
+
+/* ---------- Lights Out (10.6) ---------- */
+.lt-board {
+  fill: var(--bg);
+}
+.lt-cell {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 0.3;
+}
+.lt-on {
+  fill: var(--amber);
+  stroke: var(--amber);
+  stroke-width: 0.5;
+}
+.lt-off {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 0.6;
+}
+.lt-rays {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+.lt-sun {
+  fill: var(--bg);
+}
+.lt-moon {
+  fill: var(--ink-2);
+}
+.lt-press {
+  fill: none;
+  stroke: var(--viz-select);
+  stroke-width: 0.9;
+}
+.lt-tag {
+  fill: var(--panel-ink, var(--bg));
+  stroke: var(--ink-2);
+  stroke-width: 0.3;
+}
+.lt-text {
+  fill: var(--ink);
+  font-size: 3.2px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.lights-count {
+  margin: 0 0 var(--space-2);
+}
+.lights-grid {
+  width: min(100%, calc(var(--lt-cols) * 64px));
+  margin-inline: auto;
+  border: 2px solid var(--ink-2);
+  user-select: none;
+}
+.lights-row {
+  display: grid;
+  grid-template-columns: repeat(var(--lt-cols), minmax(0, 1fr));
+}
+.lights-cell {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line-2);
+  outline: none;
+  cursor: pointer;
+}
+.lights-cell svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lights-cell.is-reach {
+  outline: 2px dashed var(--ink-2);
+  outline-offset: -4px;
+}
+.lights-cell:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 4px var(--viz-select);
+}
+.lights-n {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1.15rem;
+  padding: 1px 3px;
+  text-align: center;
+  background: var(--bg);
+  border: 1px solid var(--ink-2);
+  border-radius: 0 0 0 var(--radius-1);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.lights .row-actions,
+.mines .gs-tools {
+  margin-top: var(--space-2);
+}
+.lights-status {
+  min-height: 3em;
+  margin: var(--space-2) 0;
+}

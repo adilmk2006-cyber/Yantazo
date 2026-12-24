@@ -34,6 +34,7 @@ import { CalendarMonth } from './CalendarMonth';
 import { NumGridView } from './NumGrid';
 import { PixelsView } from './Pixels';
 import { MinefieldView } from './Minefield';
+import { LightsView } from './Lights';
 import { ChanceView } from './Chance';
 
 export type VisualSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -450,6 +451,8 @@ export function VisualView({ v, size = 'md', label }: { v: Visual; size?: Visual
       return <ClockFace v={v} label={label} />;
     case 'ballots':
       return <BallotsView v={v} label={label} />;
+    case 'lights':
+      return <LightsView v={v} size={size} label={label} />;
     case 'minefield':
       return <MinefieldView v={v} size={size} label={label} />;
     case 'code-board':

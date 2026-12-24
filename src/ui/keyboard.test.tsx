@@ -184,6 +184,11 @@ const SOURCE: Record<string, { gen: string; d: 1 | 2 | 3 | 4; seed: string }> = 
     d: 2,
     seed: 'kb-0',
   },
+  'grid-press': {
+    gen: 'wing.lights',
+    d: 1,
+    seed: 'kb-0',
+  },
   mines: {
     gen: 'wing.mines',
     d: 1,
@@ -328,7 +333,8 @@ function answerByKeyboard(p: Puzzle): boolean {
     for (let r = 0; r < rows.length && !canSubmit(); r++) {
       for (let c = 0; c < cols; c++) {
         const cell = (document.activeElement as HTMLElement) ?? start;
-        key(cell, fill);
+        // on a board of lights every press changes its neighbours, so only the cells of a solution are pressed
+        if (p.answer.type !== 'grid-press' || p.answer.example.includes(r * cols + c)) key(cell, fill);
         touched++;
         if (c < cols - 1) act(() => fireEvent.keyDown((document.activeElement as HTMLElement) ?? cell, { key: 'ArrowRight' }));
       }
@@ -383,6 +389,7 @@ describe('keyboard-only: every interaction type', () => {
     'game-play',
     'code-guess',
     'mines',
+    'grid-press',
     'ladder',
     'expression',
     'mapping',

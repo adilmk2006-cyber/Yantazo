@@ -32,7 +32,7 @@ export function suspectCardLabel(it: GridShadeInteraction, cells: readonly Mark[
 }
 
 export function SuspectGridInput({ interaction: it, value, onChange, disabled }: SuspectGridProps) {
-  useShortcutScope(...(disabled ? [] : (['suspect-grid', 'grid'] as const)));
+  useShortcutScope(...(disabled ? [] : (['suspect-grid', 'grid', 'grid-edit'] as const)));
   const n = it.rows * it.cols;
   const people = it.people!;
   const fixed = useMemo(() => it.fixed ?? new Array<Mark>(n).fill(null), [it.fixed, n]);
@@ -103,9 +103,9 @@ export function SuspectGridInput({ interaction: it, value, onChange, disabled }:
       move(to);
       return;
     }
-    if (hit(e, 'grid.redo') || hit(e, 'grid.undo')) {
+    if (hit(e, 'grid-edit.redo') || hit(e, 'grid-edit.undo')) {
       e.preventDefault();
-      if (hit(e, 'grid.redo')) redo();
+      if (hit(e, 'grid-edit.redo')) redo();
       else undo();
       return;
     }
@@ -118,7 +118,7 @@ export function SuspectGridInput({ interaction: it, value, onChange, disabled }:
     } else if (hit(e, 'suspect-grid.tool')) {
       e.preventDefault();
       toggle(cur, tool);
-    } else if (hit(e, 'grid.clear')) {
+    } else if (hit(e, 'grid-edit.clear')) {
       e.preventDefault();
       set(cur, null);
     }
@@ -128,7 +128,7 @@ export function SuspectGridInput({ interaction: it, value, onChange, disabled }:
     <div className="suspect-grid">
       <p className="input-instruction" id={helpId}>
         Select a person, then press {keyLabel('suspect-grid.criminal')} for criminal or {keyLabel('suspect-grid.innocent')} for innocent — or tap with the tool chosen below. Arrow keys move,{' '}
-        {keyLabel('grid.clear')} clears. {crims} criminal{crims === 1 ? '' : 's'}, {inn} innocent, {left} not marked.
+        {keyLabel('grid-edit.clear')} clears. {crims} criminal{crims === 1 ? '' : 's'}, {inn} innocent, {left} not marked.
       </p>
       <div className="sg-layout">
         <div className="sg-main">

@@ -6,6 +6,7 @@
 import { SKILLS } from './types';
 import { judgeMoves } from './curios/river';
 import { CODE_SYMBOLS } from './content/codeSymbols';
+import { playLights, reachOf } from './curios/lights';
 import { countMines, playMines, safePresses, solveMines } from './grids/mines';
 import { isLegal, judgeGuesses } from './games/cracker';
 import { judgePlay, longestWin, losingFirstMove, wins } from './games/play';
@@ -254,6 +255,17 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
       if (!solveMines(it, countMines(it.rows, it.cols, ans.mines))) fail('the field needs a guess');
       const g = playMines(it, ans.mines, safePresses(it, ans.mines));
       if (!g.won || !g.legal) fail('opening every safe cell does not win');
+      break;
+    }
+    case 'grid-press': {
+      if (ans.type !== 'grid-press') {
+        fail('grid-press interaction needs a grid-press answer');
+        break;
+      }
+      if (it.lights.length !== it.rows * it.cols || it.lights.some((v) => !Number.isInteger(v) || v < 0 || v >= it.states)) fail('the lights do not match the board');
+      if (!it.lights.some(Boolean)) fail('every light is already off');
+      if (it.wrap && reachOf(it, 0).length !== 5) fail('the board is too small to wrap around');
+      if (!playLights(it, it.lights, ans.example).solved || ans.example.length !== ans.fewest) fail('the example does not turn every light off in the fewest presses');
       break;
     }
     case 'ladder': {

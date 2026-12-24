@@ -57,7 +57,7 @@ export function shadeCellLabel(i: number, cols: number, m: Mark): string {
 }
 
 export function GridShadeInput({ interaction: it, value, onChange, disabled, hintsEnabled = true }: GridShadeProps) {
-  useShortcutScope(...(disabled ? [] : (['grid-shade', 'grid'] as const)));
+  useShortcutScope(...(disabled ? [] : (['grid-shade', 'grid', 'grid-edit'] as const)));
   const size = it.rows * it.cols;
   const cells: Mark[] = value?.type === 'grid-shade' && value.cells.length === size ? value.cells : new Array(size).fill(null);
   const [past, setPast] = useState<Mark[][]>([]);
@@ -123,9 +123,9 @@ export function GridShadeInput({ interaction: it, value, onChange, disabled, hin
       move(to);
       return;
     }
-    if (hit(e, 'grid.redo') || hit(e, 'grid.undo')) {
+    if (hit(e, 'grid-edit.redo') || hit(e, 'grid-edit.undo')) {
       e.preventDefault();
-      if (hit(e, 'grid.redo')) redo();
+      if (hit(e, 'grid-edit.redo')) redo();
       else undo();
       return;
     }
@@ -135,7 +135,7 @@ export function GridShadeInput({ interaction: it, value, onChange, disabled, hin
     } else if (hit(e, 'grid-shade.cross')) {
       e.preventDefault();
       toggle(cur, 'off');
-    } else if (hit(e, 'grid.clear')) {
+    } else if (hit(e, 'grid-edit.clear')) {
       e.preventDefault();
       setCell(cur, null);
     }

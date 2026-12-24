@@ -1,5 +1,5 @@
 /** Screen-reader text for one-stroke drawings and bridge maps: every line or bridge, and the counts when shown. */
-import type { BridgesVisual, CalendarVisual, ClockVisual, GraphVisual } from '../types';
+import type { BridgesVisual, CalendarVisual, ClockVisual, GraphVisual, LightsVisual } from '../types';
 import { dial, mirror } from './clock';
 import { MONTHS, WEEKDAYS } from './calendar';
 import { MAPS } from '../content/onestroke';
@@ -126,4 +126,17 @@ export function describeVenn(v: import('../types').VennVisual): string {
     return `A Venn diagram of ${v.sets.join(', ')}.${empty.length ? ` Ruled out (shaded): ${empty.join('; ')}.` : ' Nothing is ruled out.'}${some.length ? ` Someone must be in: ${some.join('; ')}.` : ''}`;
   }
   return `A Venn diagram of ${v.sets.length} overlapping groups — ${v.sets.join(', ')} — inside a box for everyone asked.${filled ? ` ${filled}.` : ''}${asked}`;
+}
+
+/** "4 by 4 board of lights. Row 1: on, off, on, pressed once, off. …" */
+export function describeLights(v: LightsVisual): string {
+  const three = v.cells.includes('o');
+  const state = (x: string) => (x === '.' ? 'off' : x === 'o' ? 'dim' : three ? 'bright' : 'on');
+  const cell = (i: number) => {
+    const n = v.presses?.[i] ?? 0;
+    const tag = v.tags?.find((t) => t.cell === i);
+    return `${state(v.cells[i])}${n ? (n === 1 ? ' and pressed' : n === 2 ? ' and pressed twice' : ` and pressed ${n} times`) : ''}${tag ? ` (marked ${tag.text})` : ''}`;
+  };
+  const rows = Array.from({ length: v.rows }, (_, r) => `Row ${r + 1}: ${Array.from({ length: v.cols }, (_, c) => cell(r * v.cols + c)).join(', ')}.`);
+  return `${v.rows} by ${v.cols} board of lights. ${rows.join(' ')}`;
 }

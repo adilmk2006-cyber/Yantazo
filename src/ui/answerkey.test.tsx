@@ -363,6 +363,19 @@ function play(p: Puzzle, viaFallback = false) {
       methods.set(`${p.generator} ${p.interaction.type}`, 'code from the explanation entered with the symbol buttons');
       break;
     }
+    case 'grid-press': {
+      // Press the cells in the order the explanation names them.
+      if (it.type !== 'grid-press') throw new Error('bad interaction');
+      const named = p.explanation.steps.flatMap((s) => {
+        const m = /^Press R(\d+)C(\d+)\./.exec(s);
+        return m ? [`Row ${m[1]}, column ${m[2]}, `] : [];
+      });
+      expect(p.explanation.answer).toMatch(new RegExp(`^${named.length} press`));
+      for (const n of named) fireEvent.click(within(area).getAllByRole('gridcell').find((c) => c.getAttribute('aria-label')!.startsWith(n))!);
+      expect(within(area).getByText(/Every light is off\./)).toBeTruthy();
+      methods.set(`${p.generator} ${p.interaction.type}`, 'the presses named in the explanation');
+      break;
+    }
     case 'mines': {
       // Open every cell the explanation does not name as a mine.
       if (it.type !== 'mines') throw new Error('bad interaction');

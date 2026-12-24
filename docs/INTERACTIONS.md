@@ -130,6 +130,26 @@ A polite live region announces each change. The result view shows the
 player's marks as `persons` cards (wrong ones outlined and crossed) beside
 the solution.
 
+### `grid-press` — Lights Out *(built, 10.6)*
+
+```ts
+interaction: { type: 'grid-press'; rows: number; cols: number; shape: 'plus' | 'x'; wrap: boolean; states: 2 | 3; lights: number[] }   // 0 is off
+answer:   { type: 'grid-press'; fewest: number; example: number[] }
+response: { type: 'grid-press'; presses: number[] }   // cells, in the order they were pressed
+```
+
+A press moves the cell and its neighbours (straight or diagonal, across the
+edges when `wrap`) one state on: on ↔ off, or off → dim → bright → off.
+`playLights` (`curios/lights.ts`) replays the presses; any list of up to 500
+that ends with every light off is right, and the result reads “Solved in N
+presses (fewest: M)”. `score` is 1 or 0. Complete when every light is off, so
+an unfinished board cannot be submitted by accident. Input
+(`ui/play/LightsInput.tsx`): the grid contract above; Enter or Space presses,
+Backspace or Ctrl+Z takes the last press back; “Take back a press” and “Start
+again” buttons. The cells a press would switch are outlined around the cell
+with the focus or under the mouse, and a small number counts the presses of
+each cell. On, dim and off differ in fill and icon (sun, half, moon).
+
 ### `grid-rotate` — pipes (no family planned yet; design only)
 
 ```ts
