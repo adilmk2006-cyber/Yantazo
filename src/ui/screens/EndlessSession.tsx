@@ -4,7 +4,8 @@
  * memory use stays flat no matter how long the session runs.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Category, Difficulty, Puzzle } from '../../engine/types';
+import type { Category, Difficulty, Puzzle, PuzzleRef } from '../../engine/types';
+import { refKey } from '../../state/stores';
 import { CATEGORY_INFO, DIFFICULTY_NAMES } from '../../engine/types';
 import { generatePuzzle } from '../../engine/registry';
 import { pickCategory } from '../../engine/diversity';
@@ -19,6 +20,15 @@ import { Icon } from '../components/Icon';
 import { href, navigate } from '../router';
 
 type Counts = Record<Outcome, number>;
+/** One line per puzzle played in this session (for the summary). */
+interface Played {
+  ref: PuzzleRef;
+  title: string;
+  category: Category;
+  difficulty: Difficulty;
+  outcome: Outcome;
+  timeMs: number;
+}
 const zero = (): Counts => ({ correct: 0, incorrect: 0, revealed: 0, skipped: 0 });
 
 export function EndlessSession({ section = 'endless' }: { section?: Section }) {
@@ -31,6 +41,10 @@ export function EndlessSession({ section = 'endless' }: { section?: Section }) {
   const [counts, setCounts] = useState<Counts>(zero);
   const [xp, setXp] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [played, setPlayed] = useState<Played[]>([]);
+  const [note, setNote] = useState<string | null>(null);
+  const [showMistakes, setShowMistakes] = useState(false);
+  const streakAtStart = useRef(game.profile.streak.current);
   const [sessionId, setSessionId] = useState(() => randomSeed(8));
   const startedAt = useRef(Date.now());
   const prefetched = useRef<Puzzle | null>(null);
@@ -115,6 +129,10 @@ export function EndlessSession({ section = 'endless' }: { section?: Section }) {
     prefetched.current = null;
     setCounts(zero());
     setXp(0);
+    setPlayed([]);
+    setNote(null);
+    setShowMistakes(false);
+    streakAtStart.current = game.profile.streak.current;
     startedAt.current = Date.now();
     setPaused(false);
     setSessionId(randomSeed(8));
@@ -127,8 +145,16 @@ export function EndlessSession({ section = 'endless' }: { section?: Section }) {
 
   if (status === 'summary') {
     const answered = counts.correct + counts.incorrect + counts.revealed;
+    const mistakes = played.filter((x) => x.outcome === 'incorrect' || x.outcome === 'revealed');
+    const hardest = played.filter((x) => x.outcome === 'correct').sort((a, b) => b.difficulty - a.difficulty || b.timeMs - a.timeMs)[0];
+    const byCat = [...new Set(played.map((x) => x.category))].map((c) => {
+      const mine = played.filter((x) => x.category === c && x.outcome !== 'skipped');
+      return { c, n: mine.length, ok: mine.filter((x) => x.outcome === 'correct').length };
+    });
+    const streakNow = game.profile.streak.current;
+    const total = Math.max(1, done);
     return (
-      <div className="screen narrow">
+      <div className="screen narrow session-summary">
         <h1>Session complete</h1>
         <div className="summary-grid">
           <Stat label="Solved" value={counts.correct} />
@@ -136,20 +162,91 @@ export function EndlessSession({ section = 'endless' }: { section?: Section }) {
           <Stat label="Revealed" value={counts.revealed} />
           <Stat label="Skipped" value={counts.skipped} />
           <Stat label="Accuracy" value={answered ? `${Math.round((counts.correct / answered) * 100)}%` : '—'} />
-          <Stat label="XP earned" value={xp} />
+          <Stat label="XP earned" value={`+${xp}`} />
         </div>
-        <p className="muted">Skipped puzzles are not counted as wrong answers.</p>
+        <section className="panel" aria-labelledby="outcomes-h">
+          <h2 id="outcomes-h">How it went</h2>
+          <div className="outcome-bar" aria-hidden="true">
+            {(['correct', 'incorrect', 'revealed', 'skipped'] as const).map((o) => (counts[o] ? <span key={o} className={`ob-${o}`} style={{ width: `${(counts[o] / total) * 100}%` }} /> : null))}
+          </div>
+          <ul className="outcome-legend">
+            <li className="ob-correct">
+              <Icon name="check" size={14} /> {counts.correct} solved
+            </li>
+            <li className="ob-incorrect">
+              <Icon name="cross" size={14} /> {counts.incorrect} missed
+            </li>
+            <li className="ob-revealed">
+              <Icon name="unlock" size={14} /> {counts.revealed} revealed
+            </li>
+            <li className="ob-skipped">
+              <Icon name="skip" size={14} /> {counts.skipped} skipped
+            </li>
+          </ul>
+          {byCat.length > 1 && (
+            <>
+              <h3>By {section === 'wing' ? 'room' : 'category'}</h3>
+              <ul className="cat-bars">
+                {byCat.map((x) => (
+                  <li key={x.c} className={`cat-${x.c}`}>
+                    <span className="cat-bars-name">{CATEGORY_INFO[x.c].name}</span>
+                    <span className="cp-bar" aria-hidden="true">
+                      <span style={{ width: `${x.n ? (x.ok / x.n) * 100 : 0}%` }} />
+                    </span>
+                    <span className="small">
+                      {x.ok} of {x.n}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <dl className="kv summary-facts">
+            <dt>Correct-answer streak</dt>
+            <dd>
+              {streakAtStart.current} → {streakNow}
+              {streakNow > streakAtStart.current ? ' (up)' : streakNow < streakAtStart.current ? ' (reset by a miss)' : ''}
+            </dd>
+            <dt>Hardest puzzle solved</dt>
+            <dd>{hardest ? `${hardest.title} — ${DIFFICULTY_NAMES[hardest.difficulty]}` : 'None this time'}</dd>
+          </dl>
+          <p className="muted small">Skipped puzzles are not counted as wrong answers.</p>
+        </section>
         <div className="actions">
           <button type="button" className="btn btn-primary" onClick={restart}>
             <Icon name="restart" /> New session with the same settings
           </button>
-          <a className="btn btn-secondary" href={href(setupPath)}>
+          {mistakes.length > 0 && (
+            <button type="button" className="btn btn-secondary" onClick={() => setShowMistakes((v) => !v)} aria-expanded={showMistakes} aria-controls="mistakes">
+              <Icon name="back" /> Review mistakes ({mistakes.length})
+            </button>
+          )}
+          <a className="btn btn-ghost" href={href(setupPath)}>
             Change settings
           </a>
           <a className="btn btn-ghost" href={href('/dashboard')}>
             View progress
           </a>
         </div>
+        {showMistakes && (
+          <section id="mistakes" className="panel" aria-label="Mistakes to review">
+            <ul className="mistake-list">
+              {mistakes.map((m, i) => (
+                <li key={i}>
+                  <span>
+                    <strong>{m.title}</strong>
+                    <span className="muted small">
+                      {CATEGORY_INFO[m.category].name} · {DIFFICULTY_NAMES[m.difficulty]} · {m.outcome === 'revealed' ? 'revealed' : 'missed'}
+                    </span>
+                  </span>
+                  <a className="btn btn-secondary" href={href(`/replay/${encodeURIComponent(refKey(m.ref))}`)}>
+                    Try it again
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     );
   }
@@ -158,29 +255,45 @@ export function EndlessSession({ section = 'endless' }: { section?: Section }) {
 
   return (
     <div className="screen play">
-      <div className="session-bar" role="region" aria-label="Session controls">
-        <div className="session-info">
-          <strong>{cats}</strong>
-          <span className="muted">{config.difficulty === 'adaptive' ? 'Adaptive difficulty' : DIFFICULTY_NAMES[config.difficulty]}</span>
-          <span className="session-count">
-            {done + (status === 'playing' ? 1 : 0)}
-            {config.length ? ` / ${config.length}` : ''} <span className="muted">{config.length ? '' : '· no limit'}</span>
-          </span>
-          <span className="session-score" aria-label="Session results">
-            <Icon name="check" /> {counts.correct} <Icon name="cross" /> {counts.incorrect + counts.revealed} <Icon name="skip" /> {counts.skipped}
-          </span>
+      <div className="session-bar session-strip" role="region" aria-label="Session controls">
+        <div className="session-strip-row">
+          <div className="session-info">
+            <strong>{cats}</strong>
+            <span className="muted">{config.difficulty === 'adaptive' ? 'Adaptive difficulty' : DIFFICULTY_NAMES[config.difficulty]}</span>
+            <span className="session-count">
+              Puzzle {done + (status === 'playing' ? 1 : 0)} {config.length ? `of ${config.length}` : <span aria-label="of an unlimited session">· ∞</span>}
+            </span>
+            <span className="session-score" aria-label={`Session results: ${counts.correct} solved, ${counts.incorrect + counts.revealed} not solved, ${counts.skipped} skipped`}>
+              <Icon name="check" /> {counts.correct} <Icon name="cross" /> {counts.incorrect + counts.revealed} <Icon name="skip" /> {counts.skipped}
+            </span>
+          </div>
+          <div className="row-actions">
+            <button type="button" className="btn btn-ghost" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
+              <Icon name={paused ? 'play' : 'pause'} /> {paused ? 'Resume' : 'Pause'}
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={restart}>
+              <Icon name="restart" /> Restart
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={end}>
+              End session
+            </button>
+          </div>
         </div>
-        <div className="row-actions">
-          <button type="button" className="btn btn-ghost" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
-            <Icon name={paused ? 'play' : 'pause'} /> {paused ? 'Resume' : 'Pause'}
-          </button>
-          <button type="button" className="btn btn-ghost" onClick={restart}>
-            <Icon name="restart" /> Restart
-          </button>
-          <button type="button" className="btn btn-ghost" onClick={end}>
-            End session
-          </button>
+        <div
+          className={`session-progress${config.length ? '' : ' is-endless'}`}
+          role={config.length ? 'progressbar' : undefined}
+          aria-label={config.length ? 'Session progress' : undefined}
+          aria-valuemin={config.length ? 0 : undefined}
+          aria-valuemax={config.length ?? undefined}
+          aria-valuenow={config.length ? done : undefined}
+        >
+          <span style={config.length ? { width: `${(done / config.length) * 100}%` } : undefined} />
         </div>
+        {note && (
+          <p className="session-note" role="status">
+            {note}
+          </p>
+        )}
       </div>
 
       {status === 'generating' && (
@@ -225,6 +338,8 @@ export function EndlessSession({ section = 'endless' }: { section?: Section }) {
               nextLabel={atLimit ? 'See session summary' : 'Next puzzle'}
               onFinished={(rec, res) => {
                 setCounts((c) => ({ ...c, [rec.outcome]: c[rec.outcome] + 1 }));
+                setPlayed((l) => [...l, { ref: rec.ref, title: rec.title, category: rec.category, difficulty: rec.difficulty, outcome: rec.outcome, timeMs: rec.timeMs }]);
+                setNote(null);
                 setXp((x) => x + res.xp);
                 // prepare the next puzzle while the explanation is being read
                 window.setTimeout(() => {
@@ -238,6 +353,18 @@ export function EndlessSession({ section = 'endless' }: { section?: Section }) {
               onNext={next}
               onSkip={() => {
                 setCounts((c) => ({ ...c, skipped: c.skipped + 1 }));
+                setPlayed((l) => [
+                  ...l,
+                  {
+                    ref: { generator: puzzle.generator, version: puzzle.version, difficulty: puzzle.difficulty, seed: puzzle.seed },
+                    title: puzzle.title,
+                    category: puzzle.category,
+                    difficulty: puzzle.difficulty,
+                    outcome: 'skipped',
+                    timeMs: 0,
+                  },
+                ]);
+                setNote(`Skipped “${puzzle.title}” — skipping is not counted as a wrong answer.`);
                 if (config.length !== null && done + 1 >= config.length) {
                   setStatus('summary');
                   return;

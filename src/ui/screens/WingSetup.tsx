@@ -38,7 +38,15 @@ export function WingSetup({ preset }: { preset: string | null }) {
     return (
       <div className="screen narrow">
         <h1>The Curiosity Wing</h1>
-        <EmptyState icon="curios" title="Opening soon" action={<a className="ui-btn ui-btn-primary" href={href('/endless')}>Go to Endless Reasoning</a>}>
+        <EmptyState
+          icon="curios"
+          title="Opening soon"
+          action={
+            <a className="ui-btn ui-btn-primary" href={href('/endless')}>
+              Go to Endless Reasoning
+            </a>
+          }
+        >
           The first rooms of the Curiosity Wing are still being built. Endless Reasoning and the murder mysteries are open in the meantime.
         </EmptyState>
       </div>
@@ -93,13 +101,17 @@ export function WingSetup({ preset }: { preset: string | null }) {
           })}
         </div>
         <p className="muted small" role="status">
-          {cfg.categories.length === 0 ? 'Pick at least one room.' : cfg.categories.length === 1 ? 'One room: puzzles rotate between its families.' : 'Several rooms: the same room never comes up twice in a row.'}
+          {cfg.categories.length === 0
+            ? 'Pick at least one room.'
+            : cfg.categories.length === 1
+              ? 'One room: puzzles rotate between its families.'
+              : 'Several rooms: the same room never comes up twice in a row.'}
         </p>
       </section>
 
       <SessionSettings cfg={cfg} set={set} />
 
-      <StartBar onStart={start} disabled={!cfg.categories.length} />
+      <StartBar onStart={start} disabled={!cfg.categories.length} cfg={cfg} unit="room" />
     </div>
   );
 }

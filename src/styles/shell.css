@@ -1,0 +1,304 @@
+/* ==========================================================================
+   Phase 6a — shell and navigation. Uses the design tokens only.
+   ========================================================================== */
+
+.topbar {
+  gap: var(--space-4);
+  padding: var(--space-2) clamp(var(--space-3), 3vw, var(--space-6));
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border-bottom: var(--elev-1-border);
+  min-height: 60px;
+}
+.topbar.is-narrow {
+  justify-content: center;
+  min-height: 52px;
+}
+.brand {
+  min-height: 40px;
+  gap: var(--space-2);
+  letter-spacing: 0.2em;
+}
+.brand span {
+  display: inline;
+}
+.brand-vault {
+  color: var(--amber);
+}
+.topnav {
+  flex: 1;
+  overflow: visible;
+}
+.topnav .nav {
+  align-items: center;
+  gap: var(--space-1);
+}
+.topnav .nav a,
+.menu-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-2);
+  border: 1px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--dur-state) var(--ease),
+    background var(--dur-state) var(--ease);
+}
+.topnav .nav a:hover,
+.menu-btn:hover {
+  color: var(--ink);
+  background: var(--panel);
+}
+/* active: a filled tile, a fine border and a bar underneath (shape and colour) */
+.topnav .nav a.is-active,
+.topnav .menu-btn.is-active {
+  color: var(--ink);
+  background: var(--panel-2);
+  border-color: var(--line-2);
+  box-shadow: none;
+}
+.topnav .nav a.is-active::after,
+.topnav .menu-btn.is-active::after {
+  content: '';
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--amber);
+}
+/* labels: full on wide screens; a short label under the icon on tablets */
+.nav-short {
+  display: none;
+}
+.topbar nav.topnav {
+  overflow: visible;
+}
+@media (max-width: 1179px) {
+  .topnav .nav a,
+  .topnav .menu-btn {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 56px;
+    min-height: 48px;
+    padding: var(--space-1) var(--space-2);
+    font-size: 0.7rem;
+  }
+  .topnav .nav-label,
+  .topnav .menu-caret {
+    display: none;
+  }
+  .topnav .nav-short {
+    display: inline;
+  }
+  .topnav .nav a.is-active::after,
+  .topnav .menu-btn.is-active::after {
+    left: var(--space-2);
+    right: var(--space-2);
+  }
+}
+@media (max-width: 899px) {
+  .topbar:not(.is-narrow) .brand > span {
+    display: none;
+  }
+}
+.tabbar .nav-short {
+  display: none;
+}
+
+/* menus */
+.menu {
+  position: relative;
+}
+.menu-caret {
+  transform: rotate(90deg);
+  opacity: 0.7;
+}
+.menu-caret.above {
+  transform: rotate(-90deg);
+}
+.menu.is-open .menu-caret.below {
+  transform: rotate(-90deg);
+}
+.menu.is-open .menu-caret.above {
+  transform: rotate(90deg);
+}
+.menu-list {
+  position: absolute;
+  z-index: var(--z-overlay);
+  min-width: 190px;
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  background: var(--panel);
+  border: var(--elev-3-border);
+  border-radius: var(--radius-3);
+  box-shadow: var(--elev-3-shadow);
+  animation: menu-in var(--dur-state) var(--ease);
+}
+.menu-list[hidden] {
+  display: none;
+}
+.menu-below {
+  top: calc(100% + var(--space-2));
+  right: 0;
+}
+.menu-above {
+  bottom: calc(100% + var(--space-2));
+  right: 0;
+}
+.menu-list a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-2);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.menu-list a:hover {
+  background: var(--panel-2);
+  color: var(--ink);
+}
+.menu-list a.is-active {
+  background: var(--panel-2);
+  color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--amber);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* bottom tab bar (narrow screens) */
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  background: color-mix(in srgb, var(--bg-2) 94%, transparent);
+  border-top: var(--elev-1-border);
+  padding: 0 var(--space-1) env(safe-area-inset-bottom);
+}
+.tabbar > ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tabbar > ul > li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.tabbar .tab,
+.tabbar .menu-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 58px;
+  padding: var(--space-1) 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.7rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tabbar .menu-btn .nav-label {
+  display: inline;
+}
+.tabbar .menu-caret {
+  display: none;
+}
+.tabbar .tab .icon,
+.tabbar .menu-btn .icon {
+  width: 22px;
+  height: 22px;
+  padding: 3px;
+  box-sizing: content-box;
+  border-radius: var(--radius-2);
+}
+.tabbar .tab.is-active,
+.tabbar .menu-btn.is-active {
+  color: var(--ink);
+}
+.tabbar .tab.is-active .icon,
+.tabbar .menu-btn.is-active .icon {
+  background: var(--panel-2);
+  color: var(--amber);
+}
+/* active: a bar along the top edge as well as the filled icon tile */
+.tabbar .tab.is-active::before,
+.tabbar .menu-btn.is-active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 25%;
+  right: 25%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--amber);
+}
+.tabbar .tab-label,
+.tabbar .nav-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tabbar .menu {
+  position: static;
+}
+.tabbar .menu-above {
+  right: var(--space-2);
+  bottom: calc(100% + var(--space-2));
+}
+.tabbar-spacer {
+  height: calc(66px + env(safe-area-inset-bottom));
+}
+[data-layout='narrow'] .toasts {
+  bottom: calc(76px + env(safe-area-inset-bottom));
+}
+
+/* links inside a menu are rows, whatever the bar around them looks like */
+.topnav .nav .menu-list a,
+.tabbar .menu-list a {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  font-size: var(--text-sm);
+  box-sizing: border-box;
+}
+.topnav .nav .menu-list a.is-active::after {
+  content: none;
+}
+.topnav .nav .menu-list a.is-active,
+.tabbar .menu-list a.is-active {
+  background: var(--panel-2);
+  box-shadow: inset 3px 0 0 var(--amber);
+}

@@ -64,7 +64,11 @@ export function EndlessSetup({ preset }: { preset: string | null }) {
                 <Icon name={CATEGORY_INFO[c].icon} size={22} />
                 <span>
                   <strong>{CATEGORY_INFO[c].name}</strong>
-                  <span className="muted small">{generatorsFor(c).map((g) => g.family).join(' · ')}</span>
+                  <span className="muted small">
+                    {generatorsFor(c)
+                      .map((g) => g.family)
+                      .join(' · ')}
+                  </span>
                 </span>
               </label>
             );
@@ -81,7 +85,7 @@ export function EndlessSetup({ preset }: { preset: string | null }) {
 
       <SessionSettings cfg={cfg} set={set} />
 
-      <StartBar onStart={start} disabled={!cfg.categories.length} />
+      <StartBar onStart={start} disabled={!cfg.categories.length} cfg={cfg} />
     </div>
   );
 }

@@ -14,21 +14,22 @@ import { HistoryScreen } from './ui/screens/History';
 import { ReplayScreen } from './ui/screens/Replay';
 import { SettingsScreen } from './ui/screens/Settings';
 import { openWingRooms } from './ui/sessionConfig';
+import { TabBar, TopNav } from './ui/components/Navigation';
+import type { NavItem } from './ui/components/Navigation';
+import { NARROW, useMediaQuery } from './ui/hooks';
 
 const MysteryList = lazy(() => import('./ui/mysteries/MysteryList'));
 const CaseScreen = lazy(() => import('./ui/mysteries/CaseScreen'));
 
-const NAV = [
-  { path: '/', label: 'Home', icon: 'home' },
-  { path: '/endless', label: 'Endless', icon: 'infinity' },
-  { path: '/curiosities', label: 'Curiosity Wing', icon: 'curios', wing: true },
-  { path: '/mysteries', label: 'Mysteries', icon: 'mystery' },
-  { path: '/daily', label: 'Daily', icon: 'calendar' },
-  { path: '/heist', label: 'Heist', icon: 'vault' },
-  { path: '/dashboard', label: 'Progress', icon: 'chart' },
-  { path: '/history', label: 'History', icon: 'history' },
-  { path: '/settings', label: 'Settings', icon: 'gear' },
-];
+const HOME: NavItem = { path: '/', label: 'Home', icon: 'home' };
+const ENDLESS: NavItem = { path: '/endless', label: 'Endless', icon: 'infinity' };
+const WING: NavItem = { path: '/curiosities', label: 'Curiosity Wing', short: 'Wing', icon: 'curios' };
+const MYSTERIES: NavItem = { path: '/mysteries', label: 'Mysteries', icon: 'mystery' };
+const DAILY: NavItem = { path: '/daily', label: 'Daily', icon: 'calendar' };
+const HEIST: NavItem = { path: '/heist', label: 'Heist', icon: 'vault' };
+const PROGRESS: NavItem = { path: '/dashboard', label: 'Progress', icon: 'chart' };
+const HISTORY: NavItem = { path: '/history', label: 'History', icon: 'history' };
+const SETTINGS: NavItem = { path: '/settings', label: 'Settings', icon: 'gear' };
 
 function Shell() {
   const route = useRoute();
@@ -45,7 +46,12 @@ function Shell() {
 
   const first = route.segments[0] ?? '';
   const wingOpen = openWingRooms().length > 0;
-  const active = (p: string) => (p === '/' ? first === '' : `/${first}` === p || (p === '/endless' && first === 'play'));
+  const active = (p: string) => (p === '/' ? first === '' : `/${first}` === p || (p === '/endless' && first === 'play') || (p === '/history' && first === 'replay'));
+  const narrow = useMediaQuery(NARROW);
+  useEffect(() => {
+    document.documentElement.dataset.layout = narrow ? 'narrow' : 'wide';
+  }, [narrow]);
+  const sections = [HOME, ENDLESS, ...(wingOpen ? [WING] : []), MYSTERIES];
 
   let screen: React.ReactNode;
   switch (first) {
@@ -105,23 +111,14 @@ function Shell() {
       >
         Skip to content
       </a>
-      <header className="topbar">
+      <header className={`topbar${narrow ? ' is-narrow' : ''}`}>
         <a className="brand" href={href('/')} aria-label="MINDVAULT home">
           <Icon name="vault" size={22} />
-          <span>MINDVAULT</span>
+          <span>
+            MIND<span className="brand-vault">VAULT</span>
+          </span>
         </a>
-        <nav aria-label="Main">
-          <ul className="nav">
-            {NAV.filter((n) => !n.wing || wingOpen).map((n) => (
-              <li key={n.path}>
-                <a href={href(n.path)} className={active(n.path) ? 'is-active' : undefined} aria-current={active(n.path) ? 'page' : undefined}>
-                  <Icon name={n.icon} />
-                  <span className="nav-label">{n.label}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {!narrow && <TopNav primary={[...sections, DAILY, HEIST, PROGRESS]} more={[HISTORY, SETTINGS]} isActive={active} />}
       </header>
       {game.storageWarning && (
         <div className="banner banner-warning" role="status">
@@ -146,6 +143,8 @@ function Shell() {
           </div>
         ))}
       </div>
+      {narrow && <TabBar tabs={sections} challenges={[DAILY, HEIST]} more={[PROGRESS, HISTORY, SETTINGS]} isActive={active} />}
+      {narrow && <div className="tabbar-spacer" aria-hidden="true" />}
       <footer className="footer">
         <p>MINDVAULT generates every endless puzzle locally from verified rule systems. Statistics are for practice and fun — they are not an IQ score or a validated measure of intelligence.</p>
       </footer>

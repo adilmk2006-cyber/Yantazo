@@ -38,7 +38,12 @@ export function ChoiceGrid({
 }) {
   const hasVisual = choices.some((c) => c.visual);
   return (
-    <fieldset className={`choices ${hasVisual ? 'choices-visual' : 'choices-text'}${look === 'cards' ? ' choices-cards' : ''}`} style={columns && hasVisual ? ({ '--cols': columns } as React.CSSProperties) : undefined} data-cols={!hasVisual && columns === 1 ? 1 : undefined} disabled={disabled}>
+    <fieldset
+      className={`choices ${hasVisual ? 'choices-visual' : 'choices-text'}${look === 'cards' ? ' choices-cards' : ''}`}
+      style={columns && hasVisual ? ({ '--cols': columns } as React.CSSProperties) : undefined}
+      data-cols={!hasVisual && columns === 1 ? 1 : undefined}
+      disabled={disabled}
+    >
       <legend className="sr-only">{multi ? 'Select all that apply' : 'Choose one option'}</legend>
       {choices.map((c) => {
         const isSel = selected.includes(c.id);
@@ -53,8 +58,13 @@ export function ChoiceGrid({
             {c.visual && <VisualView v={c.visual} size="sm" />}
             {c.text && <span className="choice-text">{c.text}</span>}
             <span className="sr-only">{`Option ${c.label}${c.text ? `: ${c.text}` : ''}`}</span>
-            {correctIds && isRight && <span className="choice-flag">✓ correct</span>}
-            {correctIds && isSel && !isRight && <span className="choice-flag">✗ your choice</span>}
+            {!correctIds && isSel && (
+              <span className="choice-flag flag-selected" aria-hidden="true">
+                ✓ Selected
+              </span>
+            )}
+            {correctIds && isRight && <span className="choice-flag flag-correct">{isSel ? '✓ Correct — your answer' : '✓ Correct answer'}</span>}
+            {correctIds && isSel && !isRight && <span className="choice-flag flag-wrong">✗ Your answer</span>}
           </label>
         );
       })}
@@ -64,7 +74,17 @@ export function ChoiceGrid({
 
 export function ChoiceInput({ interaction, value, onChange, disabled, correctId }: InputProps<'choice'>) {
   const sel = value?.type === 'choice' ? [value.id] : [];
-  return <ChoiceGrid name="choice" choices={interaction.choices} columns={interaction.columns} selected={sel} onSelect={(id) => onChange({ type: 'choice', id })} disabled={disabled} correctIds={correctId ? [correctId] : undefined} />;
+  return (
+    <ChoiceGrid
+      name="choice"
+      choices={interaction.choices}
+      columns={interaction.columns}
+      selected={sel}
+      onSelect={(id) => onChange({ type: 'choice', id })}
+      disabled={disabled}
+      correctIds={correctId ? [correctId] : undefined}
+    />
+  );
 }
 
 export function MultiInput({ interaction, value, onChange, disabled, correctIds }: InputProps<'multi'> & { correctIds?: string[] }) {
@@ -89,7 +109,19 @@ export function MultiInput({ interaction, value, onChange, disabled, correctIds 
   );
 }
 
-function FallbackToggle({ fallback, value, onChange, disabled, render }: { fallback?: Choice[]; value: PlayerResponse | null; onChange(r: PlayerResponse | null): void; disabled: boolean; render: () => React.ReactNode }) {
+function FallbackToggle({
+  fallback,
+  value,
+  onChange,
+  disabled,
+  render,
+}: {
+  fallback?: Choice[];
+  value: PlayerResponse | null;
+  onChange(r: PlayerResponse | null): void;
+  disabled: boolean;
+  render: () => React.ReactNode;
+}) {
   const [useFallback, setUseFallback] = useState(value?.type === 'choice');
   return (
     <div>
@@ -107,7 +139,13 @@ function FallbackToggle({ fallback, value, onChange, disabled, render }: { fallb
         </button>
       )}
       {useFallback && fallback && (
-        <ChoiceGrid name="fallback" choices={fallback} selected={value?.type === 'choice' ? [value.id] : []} onSelect={(id) => onChange({ type: 'choice', id, viaFallback: true })} disabled={disabled} />
+        <ChoiceGrid
+          name="fallback"
+          choices={fallback}
+          selected={value?.type === 'choice' ? [value.id] : []}
+          onSelect={(id) => onChange({ type: 'choice', id, viaFallback: true })}
+          disabled={disabled}
+        />
       )}
     </div>
   );
@@ -197,7 +235,11 @@ export function OrderInput({ interaction, value, onChange, disabled }: InputProp
           </label>
         ))}
       </div>
-      {dup && <p className="warn" role="status">Someone is placed twice — each person goes in exactly one position.</p>}
+      {dup && (
+        <p className="warn" role="status">
+          Someone is placed twice — each person goes in exactly one position.
+        </p>
+      )}
     </div>
   );
 }
@@ -331,7 +373,12 @@ export function CellInput({ interaction, value, onChange, disabled, correctIndex
     return (
       <div className="cell-input">
         <PathGrid v={base} size="lg" onCell={disabled ? undefined : (i) => onChange({ type: 'cell', index: i })} selected={correctIndex ?? sel} />
-        {sel !== null && <p className="input-instruction">Selected: {String.fromCharCode(65 + (sel % interaction.cols))}{Math.floor(sel / interaction.cols) + 1}</p>}
+        {sel !== null && (
+          <p className="input-instruction">
+            Selected: {String.fromCharCode(65 + (sel % interaction.cols))}
+            {Math.floor(sel / interaction.cols) + 1}
+          </p>
+        )}
       </div>
     );
   }
@@ -400,7 +447,13 @@ export function GlyphInput({ interaction, value, onChange, disabled, correct }: 
   };
   return (
     <div className="glyph-input">
-      <FigureView figure={correct ? { ...interaction.figure, glyphs: interaction.figure.glyphs.map((g, i) => ({ ...g, highlight: correct.includes(i) })) } : interaction.figure} size="lg" onGlyph={disabled ? undefined : toggle} selected={sel} label="Changed scene" />
+      <FigureView
+        figure={correct ? { ...interaction.figure, glyphs: interaction.figure.glyphs.map((g, i) => ({ ...g, highlight: correct.includes(i) })) } : interaction.figure}
+        size="lg"
+        onGlyph={disabled ? undefined : toggle}
+        selected={sel}
+        label="Changed scene"
+      />
       <p className="input-instruction" role="status">
         {sel.length} of {interaction.count} selected
       </p>
@@ -430,8 +483,17 @@ export function InvestigationInput({ interaction, value, onChange, disabled, cor
           );
         })}
       </div>
-      <p className="input-instruction">{asked.length} question{asked.length === 1 ? '' : 's'} asked. When you are ready, choose the explanation:</p>
-      <ChoiceGrid name="explain" choices={interaction.choices} selected={value?.type === 'choice' ? [value.id] : []} onSelect={(id) => onChange({ type: 'choice', id })} disabled={disabled} correctIds={correctId ? [correctId] : undefined} />
+      <p className="input-instruction">
+        {asked.length} question{asked.length === 1 ? '' : 's'} asked. When you are ready, choose the explanation:
+      </p>
+      <ChoiceGrid
+        name="explain"
+        choices={interaction.choices}
+        selected={value?.type === 'choice' ? [value.id] : []}
+        onSelect={(id) => onChange({ type: 'choice', id })}
+        disabled={disabled}
+        correctIds={correctId ? [correctId] : undefined}
+      />
     </div>
   );
 }

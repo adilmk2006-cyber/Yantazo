@@ -6,12 +6,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkResponse } from '../../engine/answers';
 import type { CheckResult, CipherVisual, GridShadeInteraction, MappingInteraction, PersonsVisual, PlayerResponse, Puzzle, SumVisual, Visual } from '../../engine/types';
-import { CATEGORY_INFO, DIFFICULTY_NAMES } from '../../engine/types';
+import { CATEGORY_INFO } from '../../engine/types';
 import type { AttemptRecord, Outcome, RecordResult } from '../../state/progress';
 import { useGame } from '../GameContext';
 import { Blocks } from '../render/BlockView';
 import { VisualView } from '../render/VisualView';
 import { Icon } from '../components/Icon';
+import { TierBadge } from '../components/TierBadge';
+import { useReducedMotion } from '../hooks';
 import { AssignInput, CellInput, ChoiceGrid, ChoiceInput, GlyphInput, InvestigationInput, MultiInput, NumberInput, OpenInput, OrderInput, SequenceInput, TextInput } from './inputs';
 import { GridEntryInput } from './GridEntry';
 import { GridShadeInput } from './GridShade';
@@ -177,6 +179,13 @@ export function PuzzlePlayer(props: PlayerProps) {
     [puzzle, hints, elapsed, replay, practice, mode, game, props],
   );
 
+  // the last 15 seconds are announced once, politely
+  const [timeNote, setTimeNote] = useState('');
+  const lowNow = !!timeLimitSec && phase === 'solve' && timeLimitSec * 1000 - elapsed < 15000;
+  useEffect(() => {
+    if (lowNow) setTimeNote('15 seconds left.');
+  }, [lowNow]);
+
   // timed mode
   useEffect(() => {
     if (timeLimitSec && phase === 'solve' && elapsed >= timeLimitSec * 1000) finish('incorrect', null, { timedOut: true });
@@ -224,6 +233,7 @@ export function PuzzlePlayer(props: PlayerProps) {
   const saved = game.isSaved({ generator: puzzle.generator, version: puzzle.version, difficulty: puzzle.difficulty, seed: puzzle.seed });
   const info = CATEGORY_INFO[puzzle.category];
   const remaining = timeLimitSec ? timeLimitSec * 1000 - elapsed : null;
+  const low = remaining !== null && remaining < 15000 && phase === 'solve';
 
   return (
     <article className={`player cat-${puzzle.category}`} aria-labelledby={`title-${puzzle.id}`}>
@@ -232,17 +242,21 @@ export function PuzzlePlayer(props: PlayerProps) {
           <span className={`cat-chip chip-${puzzle.category}`}>
             <Icon name={info.icon} /> {info.short}
           </span>
+          <TierBadge d={puzzle.difficulty} />
           <span className="meta-pill">{puzzle.family}</span>
-          <span className="meta-pill">{DIFFICULTY_NAMES[puzzle.difficulty]}</span>
           {replay && <span className="meta-pill pill-replay">Replay</span>}
           {props.headerExtra}
         </div>
         <div className="player-tools">
           {phase !== 'memorize' && (
-            <span className={`timer${remaining !== null && remaining < 15000 ? ' is-low' : ''}`} aria-live="off" title={remaining !== null ? 'Time remaining' : 'Time spent'}>
+            <span className={`timer${low ? ' is-low' : ''}`} aria-live="off" title={remaining !== null ? 'Time remaining' : 'Time spent'}>
               <Icon name="clock" /> {remaining !== null ? formatTime(remaining) : formatTime(elapsed)}
+              {low && <span className="timer-note">left</span>}
             </span>
           )}
+          <span className="sr-only" aria-live="polite">
+            {timeNote}
+          </span>
           <button
             type="button"
             className={`icon-btn${saved ? ' is-on' : ''}`}
@@ -406,22 +420,32 @@ export function PuzzlePlayer(props: PlayerProps) {
   );
 }
 
+const HINT_NAMES = ['Nudge', 'Clue', 'Big clue'];
+const HINT_BUTTONS = ['Show a hint: the nudge', 'Stronger hint: the clue', 'Stronger hint: the big clue'];
+
+/** Three stacked hint cards; the ones not yet shown are locked slots, so the progression is visible. */
 function HintPanel({ hints, shown, enabled, onMore }: { hints: string[]; shown: number; enabled: boolean; onMore(): void }) {
   if (!enabled) return <p className="muted small">Hints are switched off for this session.</p>;
+  const slots = hints.slice(0, 3);
   return (
     <div className="hints">
-      {shown > 0 && (
-        <ol className="hint-list" aria-live="polite">
-          {hints.slice(0, shown).map((h, i) => (
-            <li key={i}>
-              <span className="hint-tag">Hint {i + 1}</span> {h}
-            </li>
-          ))}
-        </ol>
-      )}
-      {shown < 3 && (
+      <ol className="hint-stack" aria-label="Hints">
+        {slots.map((h, i) => (
+          <li key={i} className={`hint-card${i < shown ? ' is-shown' : ' is-locked'}`} aria-live={i < shown ? 'polite' : undefined}>
+            <span className="hint-tag">
+              <Icon name={i < shown ? 'bulb' : 'lock'} size={14} /> {HINT_NAMES[i]}
+            </span>
+            {i < shown ? (
+              <span className="hint-body">{h}</span>
+            ) : (
+              <span className="hint-body muted small">{i === shown ? 'Ready when you are.' : `Unlocks after the ${HINT_NAMES[i - 1].toLowerCase()}.`}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+      {shown < slots.length && (
         <button type="button" className="btn btn-ghost" onClick={onMore}>
-          <Icon name="bulb" /> {shown === 0 ? 'Show a hint' : 'Stronger hint'} ({shown}/3)
+          <Icon name="bulb" /> {HINT_BUTTONS[shown]} ({shown}/{slots.length})
         </button>
       )}
     </div>
@@ -691,14 +715,20 @@ function ResultPanel({
           : 0
     : 0;
 
+  const tone = result.outcome === 'correct' ? 'correct' : result.outcome === 'revealed' ? 'revealed' : result.timedOut ? 'timeout' : result.check && result.check.score > 0 ? 'partial' : 'incorrect';
+  const sub = tone === 'correct' ? null : tone === 'revealed' ? '— this attempt counts as not solved' : '— see why below';
   return (
-    <section className={`result result-${result.outcome}`} aria-live="polite" aria-labelledby="result-heading">
+    <section className={`result result-${result.outcome} tone-${tone}`} aria-live="polite" aria-labelledby="result-heading">
       <div className="result-head">
+        <ResultMark tone={tone} />
         <h3 id="result-heading">
-          <Icon name={result.outcome === 'correct' ? 'check' : result.outcome === 'revealed' ? 'unlock' : 'cross'} /> {headline}
+          <span className="result-headline">{headline}</span>
+          {sub && <span className="result-sub"> {sub}</span>}
         </h3>
         <div className="result-stats">
-          <span>+{result.xp} XP</span>
+          <span className="result-xp">
+            +<CountUp to={result.xp} /> XP
+          </span>
           <span>
             {hintsUsed} hint{hintsUsed === 1 ? '' : 's'}
           </span>
@@ -773,8 +803,10 @@ function ResultPanel({
       {it.type === 'cell' && puzzle.answer.type === 'cell' && <CellInput interaction={it} value={response} onChange={() => undefined} disabled correctIndex={puzzle.answer.index} />}
 
       <div className="explain">
-        <h4>Why</h4>
-        <p>{ex.rule}</p>
+        <div className="rule-box">
+          <h4>Why</h4>
+          <p>{ex.rule}</p>
+        </div>
         <h4>Step by step</h4>
         <ol className="steps">
           {steps.map((s, i) => (
@@ -787,25 +819,38 @@ function ResultPanel({
           </button>
         )}
         {ex.alternatives.length > 0 && (
-          <>
-            <h4>Why the alternatives fail</h4>
+          <details className="alternatives-box" open={ex.alternatives.length <= 3}>
+            <summary>
+              <h4>Why the alternatives fail</h4>
+              <span className="muted small">
+                {ex.alternatives.length} option{ex.alternatives.length === 1 ? '' : 's'}
+              </span>
+            </summary>
             <ul className="alternatives">
               {ex.alternatives.map((a, i) => {
                 // Name the option's text too, so the list reads naturally even
                 // when the player typed an answer and never saw the options.
                 const text = a.choiceId ? optionText(puzzle, a.choiceId) : null;
+                const vis = a.choiceId ? optionVisual(puzzle, a.choiceId) : null;
                 return (
-                  <li key={i}>
-                    <strong>
-                      {a.label}
-                      {text && !a.label.includes(text) ? ` (“${text}”)` : ''}:
-                    </strong>{' '}
-                    {a.reason}
+                  <li key={i} className={vis ? 'has-visual' : undefined}>
+                    {vis && (
+                      <span className="alt-visual">
+                        <VisualView v={vis} size="sm" />
+                      </span>
+                    )}
+                    <span>
+                      <strong>
+                        {a.label}
+                        {text && !a.label.includes(text) ? ` (“${text}”)` : ''}:
+                      </strong>{' '}
+                      {a.reason}
+                    </span>
                   </li>
                 );
               })}
             </ul>
-          </>
+          </details>
         )}
         <h4>Skills practised</h4>
         <ul className="skills">
@@ -823,6 +868,53 @@ function ResultPanel({
         </button>
       </div>
     </section>
+  );
+}
+
+function optionVisual(puzzle: Puzzle, choiceId: string): Visual | null {
+  const i = puzzle.interaction;
+  const list = i.type === 'choice' || i.type === 'investigation' ? i.choices : undefined;
+  return list?.find((x) => x.id === choiceId)?.visual ?? null;
+}
+
+/** The result's mark: a tick drawn in, a cross, an open lock, a clock or a half circle — each a different shape. */
+function ResultMark({ tone }: { tone: 'correct' | 'incorrect' | 'revealed' | 'timeout' | 'partial' }) {
+  return (
+    <svg className={`result-mark mark-${tone}`} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+      <circle cx="20" cy="20" r="17" className="rm-ring" />
+      {tone === 'correct' && <path d="M12 20.5 l5.5 5.5 l11 -12" className="rm-draw" pathLength={1} />}
+      {tone === 'incorrect' && <path d="M14 14 l12 12 M26 14 l-12 12" className="rm-line" />}
+      {tone === 'revealed' && <path d="M14 19 h12 v9 h-12 z M17 19 v-3 a3.5 3.5 0 0 1 7 -1" className="rm-line" />}
+      {tone === 'timeout' && <path d="M20 12 v8 l5 4" className="rm-line" />}
+      {tone === 'partial' && <path d="M20 3 a17 17 0 0 1 0 34 z" className="rm-fill" />}
+    </svg>
+  );
+}
+
+/** Counts up to a number over about 400 ms (at once with reduced motion). */
+function CountUp({ to }: { to: number }) {
+  const reduced = useReducedMotion();
+  const [n, setN] = useState(reduced ? to : 0);
+  useEffect(() => {
+    if (reduced || to <= 0 || typeof window.requestAnimationFrame !== 'function') {
+      setN(to);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - start) / 400);
+      setN(Math.round(to * (1 - (1 - k) ** 3)));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [to, reduced]);
+  return (
+    <>
+      <span aria-hidden="true">{n}</span>
+      <span className="sr-only">{to}</span>
+    </>
   );
 }
 

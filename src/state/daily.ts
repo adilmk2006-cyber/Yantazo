@@ -24,6 +24,8 @@ import { CATEGORIES } from '../engine/types';
 
 export const DAILY_SIZE = 5;
 const RAMP: Difficulty[] = [1, 2, 2, 3, 4];
+/** The tier of each daily slot (read-only; shown as pips on Home and Daily). */
+export const DAILY_RAMP: readonly Difficulty[] = RAMP;
 const SEEDS_PER_SLOT = 200;
 
 export interface PoolEpoch {

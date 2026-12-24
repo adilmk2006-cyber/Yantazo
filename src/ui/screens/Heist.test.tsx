@@ -249,7 +249,7 @@ describe('Vault Heist on the Home page', () => {
     window.location.hash = '#/';
     render(<App />);
     await settle();
-    const card = document.querySelector('a.heist-card') as HTMLAnchorElement;
+    const card = document.querySelector('.heist-card') as HTMLElement;
     expect(card.textContent).toMatch(/Vault Heist/);
     expect(card.textContent).toMatch(/doors and a final lock/);
     expect(card.previousElementSibling?.className).toContain('daily-card');
