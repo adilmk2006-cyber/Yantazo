@@ -180,6 +180,43 @@ describe('puzzle player', () => {
   });
 });
 
+describe('the solving clock', () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+  const player = (limit: number | null) => {
+    render(
+      <GameProvider>
+        <PuzzlePlayer puzzle={firstPuzzle('fluid.equations', 1)} hintsEnabled timeLimitSec={limit} replay={false} mode="endless" onNext={() => {}} />
+      </GameProvider>,
+    );
+  };
+  const timedOut = () => document.querySelector('.result.tone-timeout') !== null;
+  /** The timer ticks four times a second; React may draw after every tick or only after many. */
+  const everyTick = (ms: number) => {
+    for (let t = 0; t < ms; t += 250) act(() => void vi.advanceTimersByTime(250));
+  };
+  const allAtOnce = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
+
+  it.each([
+    ['drawn after every tick', everyTick],
+    ['many ticks drawn together', allAtOnce],
+  ])('a 30 second limit is 30 real seconds (%s)', (_, pass) => {
+    player(30);
+    pass(29_000);
+    expect(timedOut()).toBe(false);
+    pass(1_250);
+    expect(timedOut()).toBe(true);
+  });
+
+  it('shows real seconds', () => {
+    player(null);
+    everyTick(24_000);
+    expect(document.querySelector('.player')!.textContent).toContain('0:24');
+    allAtOnce(41_000);
+    expect(document.querySelector('.player')!.textContent).toContain('1:05');
+  });
+});
+
 describe('app shell', () => {
   it('renders the home screen with both parts of the game', () => {
     window.location.hash = '#/';

@@ -166,8 +166,10 @@ export function PuzzlePlayer(props: PlayerProps) {
     let last = Date.now();
     const t = window.setInterval(() => {
       const now = Date.now();
-      if (document.visibilityState === 'visible') setElapsed((e) => e + (now - last));
+      // worked out here, not in the updater: React may run that later, when `last` has already moved on
+      const passed = now - last;
       last = now;
+      if (document.visibilityState === 'visible') setElapsed((e) => e + passed);
     }, 250);
     return () => window.clearInterval(t);
   }, [phase, paused]);
