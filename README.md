@@ -3,7 +3,9 @@
 An endless reasoning and puzzle game that runs entirely in the browser, plus a separate campaign of hand-written murder mysteries.
 
 - **Endless Reasoning**: puzzles are generated on demand from seeded rule systems. Each one is checked for a single defensible answer before you see it, and comes with three progressive hints and a full explanation.
-- **Murder Mysteries**: six authored cases. Each has a victim, four or five suspects, statements, evidence, red herrings, an evidence board, a timeline and an accusation. Every case is checked by a formal verifier so that the full evidence points to exactly one culprit.
+- **The Curiosity Wing**: five rooms of classic puzzles, paradoxes, codes, mechanisms and games — sudoku, nonograms, Monty Hall, ciphers, river crossings, payoff matrices and more — generated and checked like everything else.
+- **Murder Mysteries**: eleven authored cases, including whodunits, a howdunit, a two-culprit case, a "prove it" case where the killer is known from the start, and one where you must decide whether there was a murder at all. Every case is checked by a formal verifier.
+- **The Vault Heist**: a new weekly heist with five to seven doors, each a puzzle, and a final lock built from the key fragments you earn.
 
 Statistics in MINDVAULT are practice statistics. They are **not** an IQ score or a validated measure of intelligence.
 
@@ -31,7 +33,7 @@ Single-file build:
 npm run build:single # builds dist-single/index.html and copies it to mindvault.html
 ```
 
-`mindvault.html` is the whole game in one self-contained file (about 780 KB, 250 KB gzipped): every script, style and the icon are inlined, and it makes no network requests. Open it straight from disk (`file://`) or send it to someone. Progress is saved in the browser's local storage for that file. It has no service worker or install manifest — it doesn't need them. A built copy is committed at the repo root; rebuild it after changing the game.
+`mindvault.html` is the whole game in one self-contained file (about 854 KB): every script, style and the icon are inlined, and it makes no network requests. The script and stylesheet are stored deflate-compressed inside the page and unpacked at start-up — the page they unpack to is about 2.0 MB — so the file is already close to its compressed size. Open it straight from disk (`file://`) or send it to someone. Progress is saved in the browser's local storage for that file. It has no service worker or install manifest — it doesn't need them. A built copy is committed at the repo root; rebuild it after changing the game.
 
 Offline play: in a production build, a service worker precaches every built file on the first visit. After that the whole game works without a network, including the mysteries and puzzle generation. The dev server does not register the service worker.
 
@@ -39,19 +41,34 @@ Offline play: in a production build, a service worker precaches every built file
 
 ### Endless Reasoning
 
-There are 34 generator families across seven categories:
+There are 72 generator families across twelve categories — 40 in Endless Reasoning and 32 in the Curiosity Wing.
 
-| Category | Families |
-|---|---|
-| Visual patterns | 3×3 matrices (Raven-style attribute rules), 2×2 visual analogies, visual sequences, odd one out |
-| Fluid reasoning | symbol transformation rules, number machines, rule induction (accepted/rejected cards), symbol equations |
-| Logic & deduction | ordering, round-table seating, weekly schedules, logic grids, truth-tellers and liars, logical implication |
-| Spatial | rotation & reflection, paper folding, cube nets, grid navigation, shape assembly |
-| Observation & memory | sequence recall, location memory, spot the difference, change detection, detail recall, comparing records |
-| Riddles & teasers | number sequences, numerical teasers, matchstick equations, counting figures, "What am I?", letter riddles, anagrams, classic riddles |
-| Lateral thinking | yes/no investigation scenarios, multiple-choice explanations, free-text explanations with self-comparison |
+| Category             | Families                                                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Visual patterns      | 3×3 matrices (Raven-style attribute rules), 2×2 visual analogies, visual sequences, odd one out                                      |
+| Fluid reasoning      | symbol transformation rules, number machines, rule induction (accepted/rejected cards), symbol equations                             |
+| Logic & deduction    | ordering, round-table seating, weekly schedules, logic grids, truth-tellers and liars, logical implication                           |
+| Spatial              | rotation & reflection, paper folding, cube nets, grid navigation, shape assembly                                                     |
+| Observation & memory | sequence recall, location memory, spot the difference, change detection, detail recall, comparing records                            |
+| Riddles & teasers    | number sequences, numerical teasers, matchstick equations, counting figures, "What am I?", letter riddles, anagrams, classic riddles |
+| Lateral thinking     | yes/no investigation scenarios, multiple-choice explanations, free-text explanations with self-comparison                            |
+
+### The Curiosity Wing
+
+A second wing of five rooms, opened alongside Endless Reasoning. Its puzzles are built and verified by the same engine but are drawn from the classics rather than from abstract rule systems.
+
+| Room                | Families                                                                                                                                                              |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Grid Classics       | mini sudoku, skyscrapers, KenKen, nonograms, kakuro, magic squares and triangles, suspect grids                                                                       |
+| Chance & Paradox    | Monty Hall and friends, the Wason selection task, the base-rate trap, Simpson's paradox                                                                               |
+| Codes & Wordplay    | substitution ciphers, cryptarithms, word ladders, word squares and wordplay                                                                                           |
+| Curios & Mechanisms | one-stroke drawings and bridges, clocks, calendars, make 24, the counterfeit coin, river crossings, gears and belts, domino tilings, measured illusions, Venn regions |
+| Games & Strategy    | take-away games, payoff matrices, backward induction, truels, who-knows-what, hat puzzles, and "beat the computer" where you play the game out                        |
+
+Rooms open as you play; each has its own accent, illustration and room card.
 
 **Puzzle contents.** Every puzzle has:
+
 - an id, seed and generator version;
 - a category and difficulty;
 - instructions and locally drawn SVG visuals;
@@ -63,27 +80,58 @@ There are 34 generator families across seven categories:
 **Play options:** Show Hint, Reveal Answer (which ends the attempt as unsolved), Skip (not counted as wrong), Pause (hides the puzzle and stops the timer), Save, and Replay.
 
 **Session setup.** Choose a single category or mix any of them. Mixed play never repeats a category twice in a row. Other options:
+
 - a fixed difficulty, or adaptive difficulty tracked separately for each category;
 - timed or untimed;
 - hints on or off;
 - a session of 10, 25 or unlimited puzzles.
 
-**Daily challenge.** Five puzzles from different categories, rising in difficulty. They are derived from the date, so everyone running the same version of the game gets the same set.
+**Daily challenge.** Five puzzles from different categories, rising in difficulty. They are derived from the date, so everyone running the same version of the game gets the same set. The day's puzzle references are stored the first time you open it, so an update can never change the day under you.
+
+### The Vault Heist
+
+A weekly heist, generated from the ISO week:
+
+- five to seven doors, each a puzzle from a different category, in a rising difficulty ramp, mixing Endless and Wing rooms;
+- one of eight themes (museum, liner, clockwork, orbital station, tomb, observatory, mint, library), with its own map, door shapes and lines; consecutive weeks never share a theme or a lock;
+- a key fragment for every door you open, and a **final lock** — a combination dial, a route through rooms, or a word lock — whose clues are exactly those fragments. The lock is built so that the fragments together leave exactly one answer, every fragment is needed, and without them there are at least a thousand codes (or fifty candidates) to choose from;
+- a wrong answer trips the alarm and a backup puzzle takes the door's place; revealing an answer earns the fragment but marks the heist assisted; three attempts at the final lock;
+- stage attempts earn ordinary XP, and opening the vault adds a flat bonus. A practice heist can be played at any time for half XP.
+
+The week's puzzles and lock are stored the first time you open the heist, so updates cannot change a heist in progress.
+
+### Your progress
+
+A Progress screen with a level ring, personal bests, accuracy by category and tier as small multiples, solving times kept apart from accuracy, the families you practise most, and a badge per achievement. The **practice profile** is a radar chart of your recent tiered results per category, all-time against the last 30 days, with the same numbers in a table for screen readers.
 
 **Difficulty tiers:** Initiate, Analyst, Investigator, Mastermind. Each tier changes rule count, number of distractors, depth of the deduction chain, grid size and exposure time, calibrated per family.
 
 ### Murder Mysteries
 
-| # | Case | Setting |
-|---|---|---|
-| 1 | The Keeper of Gull Rock | a tidal-island lighthouse museum and a rising sea |
-| 2 | The Silent Auction | a gallery charity gala and an office door that logs every code |
-| 3 | Cue Thirty-Four | a theatre dress rehearsal and a falling counterweight |
-| 4 | Death Under the Perseids | a mountain observatory during a meteor shower |
-| 5 | The Northern Star | an overnight sleeper train with a locked connecting door |
-| 6 | The Victoria House | a tropical glasshouse and a thermometer that noticed every door |
+| #   | Case                     | Setting                                                         | Format                         |
+| --- | ------------------------ | --------------------------------------------------------------- | ------------------------------ |
+| 1   | The Keeper of Gull Rock  | a tidal-island lighthouse museum and a rising sea               | whodunit                       |
+| 2   | The Silent Auction       | a gallery charity gala and an office door that logs every code  | whodunit                       |
+| 3   | Cue Thirty-Four          | a theatre dress rehearsal and a falling counterweight           | whodunit                       |
+| 4   | Death Under the Perseids | a mountain observatory during a meteor shower                   | whodunit                       |
+| 5   | The Northern Star        | an overnight sleeper train with a locked connecting door        | whodunit                       |
+| 6   | The Victoria House       | a tropical glasshouse and a thermometer that noticed every door | whodunit                       |
+| 7   | Tracks in the Snow       | a snowbound alpine chalet and a sauna hut across the yard       | whodunit (footprints)          |
+| 8   | The Long Think           | an international chess open and a twenty-three-minute move      | prove it (the killer is known) |
+| 9   | Dead Air                 | a local radio station and a pre-recorded interview              | two culprits                   |
+| 10  | The Lost Hour            | an overnight crossing on the night the clocks go back           | accident or murder?            |
+| 11  | The Night Shift          | a hospital ward, a locked drug cabinet and an infusion pump     | howdunit                       |
 
-**Investigation.** Interview suspects, inspect evidence, and pin items to the board. Pair a statement with a piece of evidence to test whether they contradict each other. Not every lie is a confession: the red herrings are deliberate. Then accuse a culprit, name the method and pick your key evidence.
+**Investigation.** Interview suspects, inspect evidence, and pin items to the board. Pair a statement with a piece of evidence to test whether they contradict each other — a confirmed contradiction gets a red tag, a lie about something else gets a "not the murder" marker. Not every lie is a confession: the red herrings are deliberate.
+
+Also:
+
+- **Present evidence** to a suspect to unlock what they did not volunteer; some evidence only turns up once someone mentions it.
+- A **means / motive / opportunity notebook** that fills itself from what you have found, and never shows you anything you have not.
+- A **floor plan** for the cases that turn on where people were, placing people by evidence (filled markers) and by their own claims (hollow ones).
+- A **timeline** rail that keeps undiscovered entries as locked placeholders and marks the crossing of midnight.
+
+Then accuse: name the culprit (or culprits, or nobody), the method and your key evidence.
 
 **Scoring.** Your first accusation in each case is recorded separately from replays. You can replay a case, or give up and read the full solution.
 
@@ -103,11 +151,15 @@ src/
     logic/             CSP solver (solution counting + narrated deduction)
     spatial/           polyominoes, cube nets and folding
     content/           authored riddles, lateral cases, word lists
-    generators/        the 34 generator families, by category
-  mysteries/           case data, types and the formal case verifier
-  state/               storage wrapper, progression, persisted collections, daily set
+    generators/        the 72 generator families, by category
+    heist/             the Vault Heist's final locks (combination, route, word)
+  mysteries/           case data, types, the formal case verifier and its report
+  state/               storage wrapper, progression, persisted collections, daily set, heist plan and play
   ui/                  React screens, puzzle player, inputs, SVG renderers
-  styles/global.css
+    art/               original SVG illustrations (case covers, badges, category art)
+    mysteries/         the case screens: board, notebook, floor plan, accusation
+  styles/              design tokens, then one stylesheet per area
+  scripts/verify-case.mjs   the npm run verify:case command
 build/sw-template.js   service worker template (vite.config.ts fills in the file list)
 ```
 
@@ -121,6 +173,9 @@ build/sw-template.js   service worker template (vite.config.ts fills in the file
    - Truth-teller and implication puzzles are checked exhaustively over all assignments.
    - Cube nets are checked by folding.
    - Matchstick equations enumerate every possible single move.
+   - Grid classics (sudoku, skyscrapers, KenKen, kakuro, nonograms, magic squares) are re-solved by an exhaustive or constraint solver that must find exactly one solution.
+   - Chance puzzles are checked by enumerating the whole sample space, and the games by backward induction over the full game tree.
+   - Cipher, word-ladder and word-square puzzles are re-derived against the word list.
 4. **Shared check.** `validatePuzzle()` then enforces the general contract:
    - exactly one correct option, and a reason for every distractor;
    - hints that don't leak the answer;
@@ -141,10 +196,12 @@ build/sw-template.js   service worker template (vite.config.ts fills in the file
 
 ### Accessibility
 
-- Shading is always encoded twice, as a pattern and a colour.
-- Every interaction works from the keyboard.
-- Screen-reader labels describe the visuals and options.
-- Optional settings: larger text, high contrast, reduced motion (which follows the system setting by default) and longer memorisation time.
+- Shading is always encoded twice, as a pattern and a colour, and no state is shown by colour alone: selected, correct, wrong, locked and alarmed all differ in shape, border style or wording too.
+- Every interaction works from the keyboard, including the grids, the cipher bench, the investigation board and the heist's locks. Grids use roving focus with arrow keys, Home and End.
+- Screen-reader labels describe the visuals and options; charts also publish their numbers as a table.
+- Touch targets are at least 40 px, and no screen scrolls sideways at 390 px.
+- Animation is capped at 400 ms, apart from a few one-off moments (a completed day, a verdict stamp, the vault opening) which stay under 1.2 s. All of it stops under reduced motion.
+- Optional settings: larger text (checked at 390 px), high contrast, reduced motion (which follows the system setting by default) and longer memorisation time.
 
 ## Testing
 
@@ -152,10 +209,15 @@ build/sw-template.js   service worker template (vite.config.ts fills in the file
 npm test                      # all unit, generator and UI tests (Vitest)
 npm run typecheck             # tsc -b
 MV_SEEDS=200 npm test         # generator sweep with 200 seeds per generator per difficulty
+VARIETY=1 npm test -- variety # variety report: yield, distinct puzzles, structures, p95 time per generator
 PROBE=logic npm test -- probe # rejection-rate report for generators whose id starts with "logic"
+npm run verify:case -- all    # verify every mystery case and print a report (one id also works)
 ```
 
+`npm run verify:case` prints, for the chosen case: the verifier's verdict and any problems, the murder window, each suspect's means, access, verified whereabouts and unaccounted time, the candidates the evidence leaves against the expected answer, which methods survive the evidence, how many statements and items are unlocked by others, each elimination and whether the evidence it cites really excludes that suspect, and every contradiction with whether it holds. It exits non-zero if any case fails.
+
 What the suites cover:
+
 - **Generators** (`src/engine/__tests__/gen.*.test.ts`). Every generator is run at every difficulty over many seeds; the default is 40, and `MV_SEEDS` raises it. Each accepted puzzle must:
   - pass the shared validator;
   - accept its correct response and reject a wrong one;
@@ -163,6 +225,7 @@ What the suites cover:
   - rebuild identically from its reference.
 
   Generators must also stay productive and varied.
+
 - **Core** (`core.test.ts`):
   - RNG reproducibility;
   - free-text matching;
@@ -174,11 +237,18 @@ What the suites cover:
   - integrity of the authored content;
   - surface-cue checks: the correct written option must not be systematically the longest, and matchstick options include true equations that can't be reached in one move.
 - **Diversity** (`diversity.test.ts`): history bounds and novelty scoring.
-- **Mysteries** (`src/mysteries/mysteries.test.ts`): each case passes the formal verifier, which checks that:
-  - exactly one suspect could have committed the murder in the time window;
-  - every listed contradiction really holds;
+- **Mysteries** (`src/mysteries/mysteries.test.ts`, `report.test.ts`): each case passes the formal verifier, which checks that:
+  - the evidence leaves exactly the suspects the case's format expects — one culprit, two, or nobody at all;
+  - every listed contradiction really holds between a statement's structured claim and a piece of evidence;
   - each elimination cites the evidence that excludes the suspect;
-  - the culprit is exposed by at least one contradiction.
+  - every expected culprit is caught in a lie by the evidence;
+  - every statement and piece of evidence can actually be reached through the unlock chain (an unlock cycle fails);
+  - where evidence rules methods in or out, exactly the true method survives;
+  - a "prove it" culprit's own alibi covers the whole window and is broken by the key evidence;
+  - floor plans name real rooms and cover every place mentioned in a fact or claim.
+- **Visual regression** (`src/ui/render/visuals.snapshot.test.tsx`): every visual kind and block type is rendered from fixed fixtures at two sizes and compared with stored SVG snapshots, so a refactor cannot silently change a diagram.
+- **Keyboard** (`src/ui/keyboard.test.tsx`): one puzzle of every interaction type is answered and submitted using key events only, checking as it goes that every enabled control is reachable — a native control, tabindex 0, or a correct roving-focus set. It also walks Settings, the practice-profile chart and a whole mystery by keyboard.
+- **The Vault Heist** (`src/state/heistPlay.test.ts`, `src/ui/screens/Heist.test.tsx`): the plan's rules and determinism, the lock rules over 200 weeks with an independent checker, the rewards and achievements, an `xpFor` snapshot proving existing modes are unchanged, and a fixture heist played from the landing page to the opened vault by keyboard for each lock type.
 - **State** (`src/state/state.test.ts`):
   - XP and levels;
   - first attempts kept separate from replays and practice;
@@ -194,7 +264,8 @@ What the suites cover:
   - the memorise phase;
   - home and navigation, and starting a session;
   - a full mystery accusation flow, with the first result kept separate;
-  - the screen error boundary.
+  - the screen error boundary;
+  - the redesign itself (`redesign.test.tsx`, `Screens6d.test.tsx`, `CaseScreen.test.tsx`, `Phase7.test.tsx`): navigation and its menus, hint cards, outcome states, Home, the session summary, the achievement badges, History's filters and its "unavailable after an update" state, Settings' confirmation dialogs, the investigation board, the notebook, the floor plan and every case format.
 
 ## Known limitations
 
@@ -205,4 +276,5 @@ What the suites cover:
   - Adaptive play promotes when your average over the last six first attempts is at least 0.78, with at least five attempts.
   - It demotes when that average is 0.3 or below.
 - **Daily-challenge consistency.** The set is consistent for a given app version. A generator version bump changes it, and older saved references from that generator are reported as unavailable rather than silently altered.
-- **The mysteries are a finite campaign by design.**
+- **The mysteries are a finite campaign by design.** Eleven cases, hand-written and verified; they do not regenerate.
+- **A heist's backup puzzles can reuse a door's own generator.** Backups are drawn first from generators the week uses nowhere else; where a category has none left at that tier, the backup comes from the door's own generator with a different seed (about 9% of backups).

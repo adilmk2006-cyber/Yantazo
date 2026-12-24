@@ -256,9 +256,15 @@
   min-width: 0;
 }
 .continue-list strong {
+  /* one line normally, but let it wrap rather than clip at large text sizes */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+html[data-text-size='large'] .continue-list strong,
+html[data-text-size='xlarge'] .continue-list strong {
+  white-space: normal;
+  overflow: visible;
 }
 
 /* the three entrances */
