@@ -40,7 +40,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
-- [done] 9.7 — first-time tour (PENDING-97).
+- [done] 9.7 — first-time tour (d8d6a6f).
   - Home offers "Take a 1-minute tour?" when the game is first opened with no recorded activity. The offer waits until the tour is finished or skipped, then never returns. It is a card on Home only, so it never covers a shared puzzle or a challenge, and it is still there afterwards. Settings has "Replay tutorial".
   - Five short pages (what MINDVAULT is, where to play, getting stuck, XP, Settings), then one fixed easy puzzle. A guide box points in turn at the question, the options, the hints and the explanation.
   - The guided puzzle uses the normal player with a new `unrecorded` option: no XP, nothing saved, no save or share button. A test compares everything stored before and after.
