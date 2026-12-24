@@ -9,6 +9,7 @@ import { usageBytes } from '../../state/storage';
 import { useGame } from '../GameContext';
 import { Dialog, SegmentedControl, Toggle } from '../primitives';
 import { Icon } from '../components/Icon';
+import { BackupPanel } from '../components/BackupPanel';
 
 export function SettingsScreen() {
   const game = useGame();
@@ -97,6 +98,7 @@ export function SettingsScreen() {
           Everything is stored on this device only ({(usageBytes() / 1024).toFixed(1)} KB used). Puzzles are stored as seeds, not copies.{' '}
           {game.persistent ? '' : 'Storage is currently unavailable, so data lasts only for this tab.'}
         </p>
+        <BackupPanel />
         <div className="danger-row">
           <div>
             <strong>Recent-puzzle memory</strong>

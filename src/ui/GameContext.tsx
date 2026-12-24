@@ -4,36 +4,22 @@
  * as a non-blocking notice and never interrupt play.
  */
 import type { HeistRecord, HeistStore } from '../state/heistPlay';
-import { emptyHeists, heistOpened, putHeist, sanitizeHeists } from '../state/heistPlay';
+import { heistOpened, putHeist } from '../state/heistPlay';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { HistoryEntry } from '../engine/diversity';
-import type { DeckProvider, DeckState } from '../engine/wording';
+import type { DeckProvider } from '../engine/wording';
 import { drawFromDeck } from '../engine/wording';
 import { randomSeed } from '../engine/rng';
 import { historyEntryFor, pushHistory } from '../engine/diversity';
 import type { Puzzle, PuzzleRef } from '../engine/types';
 import type { AchievementDef, AttemptRecord, Profile, RecordResult } from '../state/progress';
-import { checkAchievements, emptyProfile, recordAttempt, recordDailyCompletion, sanitizeProfile } from '../state/progress';
+import { checkAchievements, dayNumber, recordAttempt, recordDailyCompletion } from '../state/progress';
+import type { SliceKey, Slices } from '../state/slices';
+import { SLICES, SLICE_KEYS } from '../state/slices';
 import { clearAll, lastStorageError, load, onQuotaPressure, save, storageIsPersistent } from '../state/storage';
-import type { CaseProgress, DailyRecord, RecentPuzzle, SavedPuzzle, SessionSummary, Settings } from '../state/stores';
-import {
-  DEFAULT_SETTINGS,
-  LIMITS,
-  dailyComplete,
-  emptyCaseProgress,
-  pushBounded,
-  refKey,
-  MAX_DECKS,
-  sanitizeCases,
-  sanitizeDaily,
-  sanitizeDecks,
-  sanitizeHistory,
-  sanitizeRecent,
-  sanitizeSaved,
-  sanitizeSessions,
-  sanitizeSettings,
-} from '../state/stores';
+import type { AppMeta, CaseProgress, DailyRecord, RecentPuzzle, SavedPuzzle, SessionSummary, Settings } from '../state/stores';
+import { LIMITS, MAX_DECKS, dailyComplete, emptyCaseProgress, pushBounded, refKey } from '../state/stores';
 
 export interface Toast {
   id: number;
@@ -72,6 +58,13 @@ interface GameState {
   /** Deals authored-pool items without repeats; pass to generatePuzzle as `decks`. */
   decks: DeckProvider;
   resetAll(): void;
+  /** Everything that is saved, as it stands now (for a backup). */
+  snapshot(): Slices;
+  /** Replaces all progress with imported data. */
+  replaceAll(data: Slices): void;
+  meta: AppMeta;
+  /** Notes that a backup was exported, or that the reminder was dismissed. */
+  noteBackup(kind: 'saved' | 'dismissed'): void;
   toasts: Toast[];
   pushToast(t: Omit<Toast, 'id'>): void;
   dismissToast(id: number): void;
@@ -87,8 +80,9 @@ export function useGame(): GameState {
   return v;
 }
 
-function usePersisted<T>(key: string, fallback: T, sanitize: (raw: unknown) => T | null, onFail: () => void) {
-  const [value, setValue] = useState<T>(() => load(key, fallback, sanitize));
+/** One saved slice: loaded through its sanitiser, stored again whenever it changes. */
+function usePersisted<K extends SliceKey>(key: K, onFail: () => void) {
+  const [value, setValue] = useState<Slices[K]>(() => load<Slices[K]>(key, SLICES[key].empty(), SLICES[key].sanitize));
   const first = useRef(true);
   useEffect(() => {
     if (first.current) {
@@ -103,16 +97,17 @@ function usePersisted<T>(key: string, fallback: T, sanitize: (raw: unknown) => T
 export function GameProvider({ children }: { children: ReactNode }) {
   const [storageWarning, setStorageWarning] = useState<string | null>(null);
   const onFail = useCallback(() => setStorageWarning(lastStorageError() ?? 'Saving failed; progress is kept for this session only.'), []);
-  const [settings, setSettingsState] = usePersisted<Settings>('settings', DEFAULT_SETTINGS, sanitizeSettings, onFail);
-  const [profile, setProfile] = usePersisted<Profile>('profile', emptyProfile(), sanitizeProfile, onFail);
-  const [history, setHistory] = usePersisted<HistoryEntry[]>('history', [], sanitizeHistory, onFail);
-  const [recent, setRecent] = usePersisted<RecentPuzzle[]>('recent', [], sanitizeRecent, onFail);
-  const [saved, setSaved] = usePersisted<SavedPuzzle[]>('saved', [], sanitizeSaved, onFail);
-  const [sessions, setSessions] = usePersisted<SessionSummary[]>('sessions', [], sanitizeSessions, onFail);
-  const [daily, setDaily] = usePersisted<DailyRecord[]>('daily', [], sanitizeDaily, onFail);
-  const [cases, setCases] = usePersisted<Record<string, CaseProgress>>('cases', {}, sanitizeCases, onFail);
-  const [deckState, setDeckState] = usePersisted<Record<string, DeckState>>('decks', {}, sanitizeDecks, onFail);
-  const [heists, setHeists] = usePersisted<HeistStore>('heists', emptyHeists(), sanitizeHeists, onFail);
+  const [settings, setSettingsState] = usePersisted('settings', onFail);
+  const [profile, setProfile] = usePersisted('profile', onFail);
+  const [history, setHistory] = usePersisted('history', onFail);
+  const [recent, setRecent] = usePersisted('recent', onFail);
+  const [saved, setSaved] = usePersisted('saved', onFail);
+  const [sessions, setSessions] = usePersisted('sessions', onFail);
+  const [daily, setDaily] = usePersisted('daily', onFail);
+  const [cases, setCases] = usePersisted('cases', onFail);
+  const [deckState, setDeckState] = usePersisted('decks', onFail);
+  const [heists, setHeists] = usePersisted('heists', onFail);
+  const [meta, setMeta] = usePersisted('meta', onFail);
   const heistsRef = useRef(heists);
   heistsRef.current = heists;
   const deckRef = useRef(deckState);
@@ -301,21 +296,52 @@ export function GameProvider({ children }: { children: ReactNode }) {
     deckRef.current = {};
     setDeckState({});
   }, [setHistory, setDeckState]);
+  /** Every slice's value and setter; the type makes a missing key a compile error. */
+  const all: { [K in SliceKey]: readonly [Slices[K], (v: Slices[K]) => void] } = {
+    settings: [settings, setSettingsState],
+    profile: [profile, setProfile],
+    history: [history, setHistory],
+    recent: [recent, setRecent],
+    saved: [saved, setSaved],
+    sessions: [sessions, setSessions],
+    daily: [daily, setDaily],
+    cases: [cases, setCases],
+    decks: [deckState, setDeckState],
+    heists: [heists, setHeists],
+    meta: [meta, setMeta],
+  };
+  const allRef = useRef(all);
+  allRef.current = all;
+  /** Replaces everything, in storage and in memory, so no older state is left to overwrite it. */
+  const replaceAll = useCallback(
+    (data: Slices) => {
+      clearAll();
+      let ok = true;
+      const put = <K extends SliceKey>(k: K) => {
+        ok = save(k, data[k]) && ok;
+        allRef.current[k][1](data[k]);
+      };
+      SLICE_KEYS.forEach(put);
+      profileRef.current = data.profile;
+      dailyRef.current = data.daily;
+      heistsRef.current = data.heists;
+      deckRef.current = data.decks;
+      if (!ok) onFail();
+    },
+    [onFail],
+  );
   const resetAll = useCallback(() => {
+    const empty = {} as Record<SliceKey, unknown>;
+    for (const k of SLICE_KEYS) empty[k] = SLICES[k].empty();
+    replaceAll(empty as unknown as Slices);
     clearAll();
-    setSettingsState(DEFAULT_SETTINGS);
-    setProfile(emptyProfile());
-    setHistory([]);
-    setRecent([]);
-    setSaved([]);
-    setSessions([]);
-    setDaily([]);
-    setCases({});
-    deckRef.current = {};
-    setDeckState({});
-    heistsRef.current = emptyHeists();
-    setHeists(emptyHeists());
-  }, [setSettingsState, setProfile, setHistory, setRecent, setSaved, setSessions, setDaily, setCases, setDeckState, setHeists]);
+  }, [replaceAll]);
+  const snapshot = useCallback((): Slices => {
+    const out = {} as Record<SliceKey, unknown>;
+    for (const k of SLICE_KEYS) out[k] = allRef.current[k][0];
+    return out as unknown as Slices;
+  }, []);
+  const noteBackup = useCallback((kind: 'saved' | 'dismissed') => setMeta((m) => ({ ...m, [kind === 'saved' ? 'backupDay' : 'reminderDay']: dayNumber() })), [setMeta]);
 
   const value = useMemo<GameState>(
     () => ({
@@ -344,6 +370,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
       resetHistory,
       decks,
       resetAll,
+      snapshot,
+      replaceAll,
+      meta,
+      noteBackup,
       toasts,
       pushToast,
       dismissToast,
@@ -376,6 +406,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
       resetHistory,
       decks,
       resetAll,
+      snapshot,
+      replaceAll,
+      meta,
+      noteBackup,
       toasts,
       pushToast,
       dismissToast,

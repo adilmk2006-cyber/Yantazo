@@ -6,6 +6,7 @@
  */
 import type { Category, Difficulty, PuzzleRef } from '../engine/types';
 import { ALL_CATEGORIES, CATEGORIES, WING_CATEGORIES } from '../engine/types';
+import { int, isObj, num, record } from './clean';
 
 export type Outcome = 'correct' | 'incorrect' | 'revealed' | 'skipped';
 
@@ -162,41 +163,75 @@ export function emptyProfile(now = Date.now()): Profile {
 export function sanitizeProfile(raw: unknown): Profile | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const base = emptyProfile();
-  const r = raw as Partial<Profile>;
-  const out: Profile = { ...base, ...r, version: 1, categories: { ...base.categories } };
-  for (const c of ALL_CATEGORIES) {
-    const s = (r.categories as Record<string, Partial<CategoryStats>> | undefined)?.[c];
-    if (s && typeof s === 'object') {
-      out.categories[c] = { ...emptyStats(), ...s, byDifficulty: { ...emptyStats().byDifficulty, ...(s.byDifficulty ?? {}) } } as CategoryStats;
-      const cs = out.categories[c];
-      cs.recent = Array.isArray(cs.recent) ? cs.recent.filter((x) => typeof x === 'number').slice(-RECENT_LIMIT) : [];
-      cs.window = Array.isArray(cs.window) ? cs.window.filter((x) => typeof x === 'number').slice(-WINDOW) : [];
-      if (![1, 2, 3, 4].includes(cs.level)) cs.level = 1;
-      // Phase 5: profiles saved before the practice profile have no list yet
-      cs.tiered = Array.isArray(cs.tiered)
-        ? cs.tiered
-            .filter(validTierPoint)
-            .map((t) => ({ d: t.d, s: t.s, day: t.day }))
-            .slice(-TIERED_LIMIT)
-        : [];
-      if (!cs.families || typeof cs.families !== 'object' || Array.isArray(cs.families)) cs.families = {};
-    }
-  }
-  if (typeof out.xp !== 'number' || !Number.isFinite(out.xp)) out.xp = 0;
-  out.streak = { ...base.streak, ...(r.streak ?? {}) };
-  out.daily = { ...base.daily, ...(r.daily ?? {}) };
-  out.achievements = { ...(r.achievements ?? {}) };
+  const r = raw as Record<string, unknown>;
+  const out = base;
+  out.createdAt = num(r.createdAt, base.createdAt);
+  out.xp = num(r.xp);
+  const cats = isObj(r.categories) ? r.categories : {};
+  for (const c of ALL_CATEGORIES) if (isObj(cats[c])) out.categories[c] = sanitizeStats(cats[c] as Record<string, unknown>);
+  const streak = isObj(r.streak) ? r.streak : {};
+  out.streak = { current: int(streak.current), best: int(streak.best) };
+  out.achievements = record(r.achievements, 200, (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null));
+  out.totalSolved = int(r.totalSolved);
+  out.noHintLogic = int(r.noHintLogic);
+  const d = isObj(r.daily) ? r.daily : {};
+  out.daily = {
+    lastDate: typeof d.lastDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.lastDate) ? d.lastDate : null,
+    streak: int(d.streak),
+    best: int(d.best),
+    completed: int(d.completed),
+  };
+  out.mysteriesSolved = int(r.mysteriesSolved);
+  out.mysteriesPerfect = int(r.mysteriesPerfect);
+  out.saved = int(r.saved);
   // Phase 5B: profiles from before the Vault Heist have no heist counters yet
-  const h = (r as { heist?: Partial<HeistStats> }).heist;
-  const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0);
+  const h = isObj(r.heist) ? r.heist : {};
   out.heist = {
-    opened: num(h?.opened),
-    clean: num(h?.clean),
-    masterThief: num(h?.masterThief),
-    bestStreak: num(h?.bestStreak),
-    bonusLog: Array.isArray(h?.bonusLog) ? h!.bonusLog.filter((e) => e && typeof e.id === 'string' && typeof e.xp === 'number' && typeof e.at === 'number').slice(-20) : [],
+    opened: Math.floor(num(h.opened)),
+    clean: Math.floor(num(h.clean)),
+    masterThief: Math.floor(num(h.masterThief)),
+    bestStreak: Math.floor(num(h.bestStreak)),
+    bonusLog: (Array.isArray(h.bonusLog) ? h.bonusLog : [])
+      .filter((e): e is { id: string; xp: number; at: number } => isObj(e) && typeof e.id === 'string' && e.id.length <= 60 && Number.isFinite(e.xp) && Number.isFinite(e.at))
+      .map((e) => ({ id: e.id, xp: e.xp, at: e.at }))
+      .slice(-20),
   };
   return out;
+}
+
+const tally = (x: unknown): Tally => (isObj(x) ? { attempts: int(x.attempts), correct: int(x.correct) } : emptyTally());
+
+function sanitizeStats(s: Record<string, unknown>): CategoryStats {
+  const tiers = isObj(s.byDifficulty) ? s.byDifficulty : {};
+  const nums = (x: unknown, limit: number) => (Array.isArray(x) ? x.filter((v): v is number => typeof v === 'number' && Number.isFinite(v)).slice(-limit) : []);
+  const tier = (x: unknown): x is Difficulty => [1, 2, 3, 4].includes(x as number);
+  return {
+    attempts: int(s.attempts),
+    correct: int(s.correct),
+    partialScore: num(s.partialScore),
+    hintsUsed: int(s.hintsUsed),
+    reveals: int(s.reveals),
+    skips: int(s.skips),
+    answeredTimeMs: num(s.answeredTimeMs),
+    answered: int(s.answered),
+    fastestCorrectMs: typeof s.fastestCorrectMs === 'number' && Number.isFinite(s.fastestCorrectMs) && s.fastestCorrectMs >= 0 ? s.fastestCorrectMs : null,
+    byDifficulty: { 1: tally(tiers[1]), 2: tally(tiers[2]), 3: tally(tiers[3]), 4: tally(tiers[4]) },
+    families: record(s.families, 200, (v) => (isObj(v) ? tally(v) : null)),
+    recent: nums(s.recent, RECENT_LIMIT),
+    currentStreak: int(s.currentStreak),
+    bestStreak: int(s.bestStreak),
+    maxSolved: tier(s.maxSolved) ? s.maxSolved : 0,
+    selfAssessed: int(s.selfAssessed),
+    replay: tally(s.replay),
+    practice: tally(s.practice),
+    level: tier(s.level) ? s.level : 1,
+    window: nums(s.window, WINDOW),
+    // Phase 5: profiles saved before the practice profile have no list yet
+    tiered: (Array.isArray(s.tiered) ? s.tiered : [])
+      .filter(validTierPoint)
+      .map((t) => ({ d: t.d, s: t.s, day: t.day }))
+      .slice(-TIERED_LIMIT),
+  };
 }
 
 export const BASE_XP: Record<Difficulty, number> = { 1: 10, 2: 20, 3: 35, 4: 55 };

@@ -859,3 +859,41 @@
   align-items: center;
   min-height: 40px;
 }
+
+/* ---------- backup (Phase 9.1) ---------- */
+.backup-panel {
+  margin-bottom: var(--space-3);
+}
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ui-table th,
+.ui-table td {
+  padding: var(--space-2);
+  border-bottom: var(--elev-1-border);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.reminder-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+}
+.reminder-card > div:first-of-type {
+  flex: 1 1 260px;
+}
+.reminder-card h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.reminder-card p {
+  margin: var(--space-1) 0 0;
+}
+.reminder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

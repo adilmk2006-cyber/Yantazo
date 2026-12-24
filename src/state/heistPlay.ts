@@ -17,15 +17,18 @@
  *    does not count towards the weekly streak.
  */
 import type { Category, Difficulty, PuzzleRef } from '../engine/types';
-import { CATEGORIES, WING_CATEGORIES } from '../engine/types';
-import type { MetaAttempt, MetaDef } from '../engine/heist/meta';
-import { checkMeta } from '../engine/heist/meta';
+import { ALL_CATEGORIES, CATEGORIES, WING_CATEGORIES } from '../engine/types';
+import type { ComboClue, MetaAttempt, MetaDef, WordClue } from '../engine/heist/meta';
+import { SHAPE_NAMES, checkMeta } from '../engine/heist/meta';
+import type { ClueSpec } from '../engine/logic/positional';
 import type { MapStyle } from '../engine/content/heistThemes';
 import { HEIST_THEMES } from '../engine/content/heistThemes';
 import type { HeistPlan } from './heist';
 import { isWeekId, prevWeekId } from './heist';
 import type { AchievementDef, Profile } from './progress';
 import { BASE_XP, checkAchievements } from './progress';
+import { isObj, num, strings } from './clean';
+import { isRef, plainRef } from './stores';
 
 export type StageStatus = 'locked' | 'open' | 'alarmed' | 'jammed' | 'solved' | 'revealed';
 
@@ -221,36 +224,101 @@ export function putHeist(store: HeistStore, h: HeistRecord): HeistStore {
   return { ...store, weekly };
 }
 
-const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
-const isRef = (x: unknown): x is PuzzleRef =>
-  isObj(x) && typeof x.generator === 'string' && typeof x.seed === 'string' && typeof x.version === 'number' && [1, 2, 3, 4].includes(x.difficulty as number);
 const STATUSES: StageStatus[] = ['locked', 'open', 'alarmed', 'jammed', 'solved', 'revealed'];
+const PLAIN_CLUES = ['before', 'justBefore', 'adjacent', 'notAdjacent', 'end', 'notEnd', 'between'];
+const PARAM_CLUES = ['at', 'notAt', 'gap', 'gapAfter'];
+const text = (x: unknown, max: number): x is string => typeof x === 'string' && x.length > 0 && x.length <= max;
+const below = (x: unknown, n: number): x is number => Number.isInteger(x) && (x as number) >= 0 && (x as number) < n;
+const isPermutation = (x: unknown, n: number): x is number[] => Array.isArray(x) && x.length === n && x.every((v) => below(v, n)) && new Set(x).size === n;
 
-function validMeta(m: unknown, n: number): m is MetaDef {
-  if (!isObj(m)) return false;
-  if (m.type === 'combo') return Array.isArray(m.clues) && m.clues.length === n && Array.isArray(m.answer) && typeof m.base === 'number' && typeof m.length === 'number';
-  if (m.type === 'route') return Array.isArray(m.clues) && m.clues.length === n && Array.isArray(m.rooms) && Array.isArray(m.texts) && Array.isArray(m.answer);
-  if (m.type === 'word') return Array.isArray(m.clues) && m.clues.length === n && Array.isArray(m.letters) && m.letters.length === n && typeof m.answer === 'string' && Array.isArray(m.doors);
-  return false;
+/** Checks every field of a stored final lock (it may come from an imported file) and returns a clean copy. */
+function cleanMeta(m: unknown, n: number): MetaDef | null {
+  if (!isObj(m) || !Array.isArray(m.clues) || m.clues.length !== n || !m.clues.every(isObj)) return null;
+  const clues = m.clues as Record<string, unknown>[];
+  if (m.type === 'combo') {
+    const base = m.symbols === 'digits' ? 10 : m.symbols === 'shapes' ? SHAPE_NAMES.length : 0;
+    const length = m.length;
+    if (!base || m.base !== base || (length !== 4 && length !== 5)) return null;
+    const code = (x: unknown): x is number[] => Array.isArray(x) && x.length === length && x.every((v) => below(v, base));
+    if (!code(m.answer)) return null;
+    const ok = clues.every((c) => {
+      switch (c.kind) {
+        case 'tried':
+          return code(c.guess) && below(c.exact, length + 1) && below(c.near, length + 1);
+        case 'odd':
+          return below(c.pos, length) && typeof c.odd === 'boolean';
+        case 'sum':
+          return below(c.total, 100);
+        case 'distinct':
+          return true;
+        case 'is':
+        case 'isnt':
+          return below(c.pos, length) && below(c.sym, base);
+        case 'greater':
+          return below(c.a, length) && below(c.b, length);
+        case 'count':
+          return below(c.sym, base) && below(c.n, length + 1);
+        default:
+          return false;
+      }
+    });
+    return ok ? { type: 'combo', symbols: m.symbols as 'digits' | 'shapes', base, length, clues: clues as unknown as ComboClue[], answer: m.answer } : null;
+  }
+  if (m.type === 'route') {
+    const k = Array.isArray(m.rooms) ? m.rooms.length : 0;
+    if (k < 5 || k > 6 || !(m.rooms as unknown[]).every((r) => text(r, 60)) || !isPermutation(m.answer, k)) return null;
+    if (!Array.isArray(m.texts) || m.texts.length !== n || !m.texts.every((t) => text(t, 300))) return null;
+    const ok = clues.every(
+      (c) =>
+        (PLAIN_CLUES.includes(c.kind as string) || (PARAM_CLUES.includes(c.kind as string) && below(c.param, k + 1))) &&
+        Array.isArray(c.items) &&
+        c.items.length > 0 &&
+        c.items.length <= k &&
+        c.items.every((v) => below(v, k)),
+    );
+    return ok ? { type: 'route', rooms: m.rooms as string[], clues: clues as unknown as ClueSpec[], texts: m.texts as string[], answer: m.answer } : null;
+  }
+  if (m.type === 'word') {
+    const letters = (x: unknown, count: number) => typeof x === 'string' && new RegExp(`^[A-Z]{${count}}$`).test(x);
+    if (!letters(m.answer, n) || !letters(m.word, n) || !Array.isArray(m.letters) || m.letters.length !== n || !m.letters.every((l) => letters(l, 1))) return null;
+    if (!Array.isArray(m.doors) || m.doors.length !== n || !m.doors.every((d) => text(d, 60))) return null;
+    const ok = clues.every((c) => {
+      if (c.kind === 'first' || c.kind === 'last') return true;
+      if (c.kind === 'nth') return below(c.k, n);
+      return ['rightAfter', 'rightBefore', 'twoAfter', 'before', 'after', 'apart'].includes(c.kind as string) && below(c.ref, n);
+    });
+    return ok ? { type: 'word', word: m.word as string, letters: m.letters as string[], clues: clues as unknown as WordClue[], doors: m.doors as string[], answer: m.answer as string } : null;
+  }
+  return null;
 }
 
 function sanitizeRecord(x: unknown): HeistRecord | null {
-  if (!isObj(x) || typeof x.id !== 'string') return null;
+  if (!isObj(x) || !text(x.id, 60)) return null;
   const stages = Array.isArray(x.stages) ? x.stages : null;
   const results = Array.isArray(x.results) ? x.results : null;
   if (!stages || !results || stages.length < 5 || stages.length > 7 || results.length !== stages.length) return null;
-  if (!stages.every((s) => isObj(s) && isRef(s.ref) && Array.isArray(s.backups) && s.backups.every(isRef) && typeof s.door === 'string')) return null;
+  const okStage = (s: unknown) =>
+    isObj(s) &&
+    isRef(s.ref) &&
+    Array.isArray(s.backups) &&
+    s.backups.length <= MAX_BACKUPS &&
+    s.backups.every(isRef) &&
+    text(s.door, 60) &&
+    ALL_CATEGORIES.includes(s.category as Category) &&
+    [1, 2, 3, 4].includes(s.difficulty as number);
+  if (!stages.every(okStage)) return null;
   if (!results.every((r) => isObj(r) && STATUSES.includes(r.status as StageStatus) && typeof r.current === 'number' && r.current >= 0 && r.current <= MAX_BACKUPS)) return null;
-  if (!validMeta(x.meta, stages.length) || !Array.isArray(x.fragments) || x.fragments.length !== stages.length) return null;
+  const meta = cleanMeta(x.meta, stages.length);
+  if (!meta || !Array.isArray(x.fragments) || x.fragments.length !== stages.length || !x.fragments.every((f) => typeof f === 'string')) return null;
   if (!HEIST_THEMES.some((t) => t.id === x.theme)) return null;
   const practice = x.practice === true || !isWeekId(x.id);
   return {
     id: x.id,
     practice,
     theme: x.theme as MapStyle,
-    stages: stages as HeistRecord['stages'],
-    meta: x.meta as MetaDef,
-    fragments: (x.fragments as unknown[]).map(String),
+    stages: (stages as HeistRecord['stages']).map((s) => ({ door: s.door, category: s.category, difficulty: s.difficulty, ref: plainRef(s.ref), backups: s.backups.map(plainRef) })),
+    meta,
+    fragments: (x.fragments as string[]).map((f) => f.slice(0, 300)),
     results: (results as Record<string, unknown>[]).map((r, i) => ({
       status: r.status as StageStatus,
       current: Math.min(r.current as number, (stages[i] as { backups: unknown[] }).backups.length),
@@ -260,10 +328,10 @@ function sanitizeRecord(x: unknown): HeistRecord | null {
       ...(r.swapped === true ? { swapped: true } : {}),
     })),
     metaAttempts: typeof x.metaAttempts === 'number' ? Math.max(0, Math.min(META_ATTEMPTS, x.metaAttempts)) : 0,
-    metaLog: Array.isArray(x.metaLog) ? x.metaLog.map(String).slice(-META_ATTEMPTS) : [],
+    metaLog: strings(x.metaLog, META_ATTEMPTS, 400),
     assisted: x.assisted === true,
-    startedAt: typeof x.startedAt === 'number' ? x.startedAt : 0,
-    completedAt: typeof x.completedAt === 'number' ? x.completedAt : null,
+    startedAt: num(x.startedAt),
+    completedAt: typeof x.completedAt === 'number' ? num(x.completedAt) : null,
     sealed: x.sealed === true,
     late: x.late === true,
   };

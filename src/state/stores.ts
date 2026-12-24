@@ -10,6 +10,7 @@ import { HISTORY_LIMITS } from '../engine/diversity';
 import type { Outcome } from './progress';
 import { isObject } from './storage';
 import type { DeckState } from '../engine/wording';
+import { int, num, record, str, strings } from './clean';
 
 export const LIMITS = {
   recentPuzzles: 100,
@@ -33,6 +34,8 @@ export interface Settings {
   defaultHints: boolean;
   defaultTimed: boolean;
   timerSeconds: number;
+  /** Phase 9.1: suggest a backup after every 30 days. */
+  backupReminder: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -45,20 +48,25 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultHints: true,
   defaultTimed: false,
   timerSeconds: 120,
+  backupReminder: true,
 };
 
 export function sanitizeSettings(raw: unknown): Settings | null {
   if (!isObject(raw)) return null;
-  const s = { ...DEFAULT_SETTINGS, ...raw } as Settings;
-  if (!['system', 'on', 'off'].includes(s.reducedMotion)) s.reducedMotion = 'system';
-  if (!['normal', 'large', 'xlarge'].includes(s.textSize)) s.textSize = 'normal';
-  s.exposureMultiplier = Math.min(3, Math.max(0.5, Number(s.exposureMultiplier) || 1));
-  s.timerSeconds = Math.min(600, Math.max(20, Number(s.timerSeconds) || 120));
-  s.highContrast = !!s.highContrast;
-  s.observationPractice = !!s.observationPractice;
-  s.confirmReveal = s.confirmReveal !== false;
-  s.defaultHints = s.defaultHints !== false;
-  s.defaultTimed = !!s.defaultTimed;
+  // only known fields are kept, each one checked
+  const one = <T>(v: unknown, allowed: readonly T[], fallback: T): T => (allowed.includes(v as T) ? (v as T) : fallback);
+  const s: Settings = {
+    reducedMotion: one(raw.reducedMotion, ['system', 'on', 'off'] as const, 'system'),
+    textSize: one(raw.textSize, ['normal', 'large', 'xlarge'] as const, 'normal'),
+    highContrast: !!raw.highContrast,
+    exposureMultiplier: Math.min(3, Math.max(0.5, Number(raw.exposureMultiplier) || 1)),
+    observationPractice: !!raw.observationPractice,
+    confirmReveal: raw.confirmReveal !== false,
+    defaultHints: raw.defaultHints !== false,
+    defaultTimed: !!raw.defaultTimed,
+    timerSeconds: Math.min(600, Math.max(20, Number(raw.timerSeconds) || 120)),
+    backupReminder: raw.backupReminder !== false,
+  };
   return s;
 }
 
@@ -81,20 +89,56 @@ export function pushBounded<T>(list: readonly T[], item: T, limit: number): T[] 
   return next.length > limit ? next.slice(next.length - limit) : next;
 }
 
-function isRef(x: unknown): x is PuzzleRef {
-  return isObject(x) && typeof x.generator === 'string' && typeof x.seed === 'string' && typeof x.version === 'number' && [1, 2, 3, 4].includes(x.difficulty as number);
+const OUTCOMES: readonly Outcome[] = ['correct', 'incorrect', 'revealed', 'skipped'];
+
+/** A well-formed puzzle reference with bounded text (whether the generator still exists is checked when it is opened). */
+export function isRef(x: unknown): x is PuzzleRef {
+  return (
+    isObject(x) &&
+    typeof x.generator === 'string' &&
+    x.generator.length <= 60 &&
+    typeof x.seed === 'string' &&
+    x.seed.length <= 120 &&
+    typeof x.version === 'number' &&
+    [1, 2, 3, 4].includes(x.difficulty as number)
+  );
 }
+export const plainRef = (r: PuzzleRef): PuzzleRef => ({ generator: r.generator, version: r.version, difficulty: r.difficulty, seed: r.seed });
+const isCategory = (c: unknown): c is Category => ALL_CATEGORIES.includes(c as Category);
 
 export function sanitizeRecent(raw: unknown): RecentPuzzle[] | null {
   if (!Array.isArray(raw)) return null;
-  return raw.filter((x) => isObject(x) && isRef(x.ref) && ALL_CATEGORIES.includes(x.category as Category)).slice(-LIMITS.recentPuzzles) as RecentPuzzle[];
+  return raw
+    .filter((x): x is Record<string, unknown> & { ref: PuzzleRef; category: Category } => isObject(x) && isRef(x.ref) && isCategory(x.category) && OUTCOMES.includes(x.outcome as Outcome))
+    .map((x) => ({
+      ref: plainRef(x.ref),
+      title: str(x.title, 160, 'Puzzle'),
+      family: str(x.family, 80),
+      category: x.category,
+      outcome: x.outcome as Outcome,
+      hintsUsed: int(x.hintsUsed, 0, 0, 3),
+      timeMs: num(x.timeMs),
+      at: num(x.at),
+      replay: !!x.replay,
+    }))
+    .slice(-LIMITS.recentPuzzles);
 }
 
 export function sanitizeHistory(raw: unknown): HistoryEntry[] | null {
   if (!Array.isArray(raw)) return null;
   return raw
-    .filter((e) => isObject(e) && typeof e.k === 'string' && typeof e.s === 'string' && ALL_CATEGORIES.includes(e.c as Category))
-    .map((e) => ({ ...(e as unknown as HistoryEntry), f: Array.isArray((e as HistoryEntry).f) ? (e as HistoryEntry).f.slice(0, HISTORY_LIMITS.featuresPerEntry) : [] }))
+    .filter((e): e is Record<string, unknown> => isObject(e) && typeof e.k === 'string' && typeof e.s === 'string' && isCategory(e.c))
+    .map((e) => ({
+      k: str(e.k, 400),
+      s: str(e.s, 400),
+      g: str(e.g, 60),
+      c: e.c as Category,
+      d: ([1, 2, 3, 4].includes(e.d as number) ? e.d : 1) as Difficulty,
+      v: num(e.v, 1),
+      seed: str(e.seed, 120),
+      f: strings(e.f, HISTORY_LIMITS.featuresPerEntry),
+      t: num(e.t),
+    }))
     .slice(-LIMITS.structural);
 }
 
@@ -110,7 +154,10 @@ export interface SavedPuzzle {
 
 export function sanitizeSaved(raw: unknown): SavedPuzzle[] | null {
   if (!Array.isArray(raw)) return null;
-  return raw.filter((x) => isObject(x) && isRef(x.ref)).slice(-LIMITS.saved) as SavedPuzzle[];
+  return raw
+    .filter((x): x is Record<string, unknown> & { ref: PuzzleRef; category: Category } => isObject(x) && isRef(x.ref) && isCategory(x.category))
+    .map((x) => ({ ref: plainRef(x.ref), title: str(x.title, 160, 'Puzzle'), family: str(x.family, 80), category: x.category, savedAt: num(x.savedAt) }))
+    .slice(-LIMITS.saved);
 }
 
 export function refKey(r: PuzzleRef): string {
@@ -132,9 +179,26 @@ export interface SessionSummary {
   xp: number;
 }
 
+const SESSION_MODES: readonly SessionSummary['mode'][] = ['endless', 'wing', 'daily', 'saved'];
+
 export function sanitizeSessions(raw: unknown): SessionSummary[] | null {
   if (!Array.isArray(raw)) return null;
-  return raw.filter((x) => isObject(x) && typeof x.id === 'string' && isObject(x.counts)).slice(-LIMITS.sessions) as SessionSummary[];
+  return raw
+    .filter((x): x is Record<string, unknown> & { id: string; counts: Record<string, unknown> } => isObject(x) && typeof x.id === 'string' && isObject(x.counts))
+    .map((x) => ({
+      id: str(x.id, 60),
+      mode: SESSION_MODES.includes(x.mode as SessionSummary['mode']) ? (x.mode as SessionSummary['mode']) : 'endless',
+      startedAt: num(x.startedAt),
+      endedAt: num(x.endedAt),
+      categories: Array.isArray(x.categories) ? [...new Set(x.categories.filter(isCategory))] : [],
+      difficulty: [1, 2, 3, 4].includes(x.difficulty as number) ? (x.difficulty as Difficulty) : ('adaptive' as const),
+      timed: !!x.timed,
+      hints: x.hints !== false,
+      counts: { correct: int(x.counts.correct), incorrect: int(x.counts.incorrect), revealed: int(x.counts.revealed), skipped: int(x.counts.skipped) },
+      xp: num(x.xp),
+    }))
+    .filter((x) => x.categories.length > 0)
+    .slice(-LIMITS.sessions);
 }
 
 /* ---------------- daily challenge ---------------- */
@@ -154,17 +218,14 @@ export interface DailyRecord {
   retired?: number[];
 }
 
-const OUTCOMES: readonly Outcome[] = ['correct', 'incorrect', 'revealed', 'skipped'];
-
 export function sanitizeDaily(raw: unknown): DailyRecord[] | null {
   if (!Array.isArray(raw)) return null;
   return raw
-    .filter((x) => isObject(x) && typeof x.date === 'string' && Array.isArray(x.results))
+    .filter((x) => isObject(x) && typeof x.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && Array.isArray(x.results))
     .map((x) => {
-      const results = (x.results as unknown[]).map((r) => (OUTCOMES.includes(r as Outcome) ? (r as Outcome) : null));
+      const results = (x.results as unknown[]).slice(0, 20).map((r) => (OUTCOMES.includes(r as Outcome) ? (r as Outcome) : null));
       const rec: DailyRecord = { date: x.date as string, results, completed: !!x.completed, xp: Number.isFinite(x.xp) ? (x.xp as number) : 0 };
-      if (Array.isArray(x.refs) && x.refs.length === results.length && x.refs.every(isRef))
-        rec.refs = (x.refs as PuzzleRef[]).map((r) => ({ generator: r.generator, version: r.version, difficulty: r.difficulty, seed: r.seed }));
+      if (Array.isArray(x.refs) && x.refs.length === results.length && x.refs.every(isRef)) rec.refs = (x.refs as PuzzleRef[]).map(plainRef);
       if (Array.isArray(x.retired)) rec.retired = [...new Set((x.retired as unknown[]).filter((i): i is number => Number.isInteger(i) && (i as number) >= 0 && (i as number) < results.length))];
       return rec;
     })
@@ -228,22 +289,47 @@ export function emptyCaseProgress(): CaseProgress {
   };
 }
 
+const FIRST: readonly CaseProgress['firstResult'][] = ['correct', 'incorrect', 'revealed'];
+
 export function sanitizeCases(raw: unknown): Record<string, CaseProgress> | null {
   if (!isObject(raw)) return null;
-  const out: Record<string, CaseProgress> = {};
-  for (const [k, v] of Object.entries(raw)) {
-    if (!isObject(v)) continue;
-    const base = emptyCaseProgress();
-    out[k] = {
-      ...base,
-      ...(v as Partial<CaseProgress>),
-      accusations: Array.isArray(v.accusations) ? (v.accusations as Accusation[]).slice(-20) : [],
-      notes: isObject(v.notes) ? (v.notes as Record<string, string>) : {},
-      timelinePlaced: isObject(v.timelinePlaced) ? (v.timelinePlaced as Record<string, string>) : {},
-      presented: Array.isArray(v.presented) ? (v.presented as unknown[]).filter((x): x is string => typeof x === 'string' && x.includes(':') && x.length < 120).slice(-200) : [],
-    };
-  }
-  return out;
+  const text = (max: number) => (v: unknown) => (typeof v === 'string' ? str(v, max) : null);
+  const nameOrNull = (v: unknown) => (typeof v === 'string' ? str(v, 80) : null);
+  return record(
+    raw,
+    60,
+    (v): CaseProgress | null =>
+      isObject(v)
+        ? {
+            inspected: strings(v.inspected, 100),
+            interviewed: strings(v.interviewed, 100),
+            contradictions: strings(v.contradictions, 100),
+            notes: record(v.notes, 200, text(4000)),
+            board: strings(v.board, 200),
+            timelinePlaced: record(v.timelinePlaced, 200, text(120)),
+            accusations: (Array.isArray(v.accusations) ? v.accusations : [])
+              .filter((a): a is Record<string, unknown> => isObject(a) && typeof a.culprit === 'string')
+              .map((a) => ({
+                culprit: str(a.culprit, 200),
+                method: nameOrNull(a.method),
+                evidence: nameOrNull(a.evidence),
+                correct: !!a.correct,
+                methodCorrect: !!a.methodCorrect,
+                evidenceCorrect: !!a.evidenceCorrect,
+                at: num(a.at),
+              }))
+              .slice(-20),
+            solved: !!v.solved,
+            revealed: !!v.revealed,
+            firstResult: FIRST.includes(v.firstResult as CaseProgress['firstResult']) ? (v.firstResult as CaseProgress['firstResult']) : null,
+            replays: int(v.replays),
+            replayCorrect: int(v.replayCorrect),
+            replaying: !!v.replaying,
+            presented: strings(v.presented, 200).filter((x) => x.includes(':')),
+          }
+        : null,
+    60,
+  );
 }
 
 /* ---------------- shuffled decks for authored pools ---------------- */
@@ -253,14 +339,28 @@ export const MAX_DECKS = 40;
 /** Deck state per pool and tier: only a seed and a position are stored, never the list. */
 export function sanitizeDecks(raw: unknown): Record<string, DeckState> | null {
   if (!isObject(raw)) return null;
-  const out: Record<string, DeckState> = {};
-  for (const [id, v] of Object.entries(raw).slice(-MAX_DECKS)) {
-    if (!isObject(v) || typeof v.seed !== 'string' || v.seed.length > 40) continue;
+  return record(raw, MAX_DECKS, (v): DeckState | null => {
+    if (!isObject(v) || typeof v.seed !== 'string' || v.seed.length > 40) return null;
     const position = Number(v.position);
     const version = Number(v.version);
     const size = Number(v.size);
-    if (![position, version, size].every((n) => Number.isInteger(n) && n >= 0) || size === 0 || position > size) continue;
-    out[id] = { seed: v.seed, position, version, size };
-  }
-  return out;
+    if (![position, version, size].every((n) => Number.isInteger(n) && n >= 0) || size === 0 || position > size) return null;
+    return { seed: v.seed, position, version, size };
+  });
+}
+
+/* ---------------- app notes: reminders and one-off prompts (Phase 9) ---------------- */
+
+export interface AppMeta {
+  /** dayNumber() of the last exported backup, or null. */
+  backupDay: number | null;
+  /** dayNumber() on which the backup reminder was last dismissed, or null. */
+  reminderDay: number | null;
+}
+export const emptyMeta = (): AppMeta => ({ backupDay: null, reminderDay: null });
+
+export function sanitizeMeta(raw: unknown): AppMeta | null {
+  if (!isObject(raw)) return null;
+  const day = (x: unknown) => (Number.isInteger(x) && (x as number) >= 0 && (x as number) < 100_000 ? (x as number) : null);
+  return { backupDay: day(raw.backupDay), reminderDay: day(raw.reminderDay) };
 }

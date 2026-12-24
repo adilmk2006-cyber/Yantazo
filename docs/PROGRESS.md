@@ -1,5 +1,5 @@
 # MINDVAULT improvement programme — progress
-Last updated: 2026-12-24 (Phase 8 — release)
+Last updated: 2026-12-24 (Phase 9 — player features)
 
 ## Phase 0 audit (written before any change)
 1. `spatial.cube`: `foldNet()` rolls the cube on top of the paper, so the stamped faces are the print folded inward (mirror image of a real net). `verify()` reuses `foldNet`/`isValidView`, so it agrees with the bug → 1.1.
@@ -33,8 +33,19 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 6: done on improve/phase-6-redesign (from improve/phase-5b-heist) — the full visual redesign, 6a–6d, with a checkpoint after each (reports below). Nothing pushed or merged to main.
 - Phase 7: done on improve/phase-7-mysteries (from improve/phase-6-redesign; confirmed by the owner: "do everything one go", 2026-12-24) — verify-case, notebook, present evidence, floor plans, five new cases, new formats, and Checkpoint 7 (report below). Nothing pushed or merged to main.
 - Phase 8: done on improve/phase-8-release (from improve/phase-7-mysteries) — hardening, accessibility pass, README and the final report (below). Nothing pushed or merged to main.
+- Phase 9: in progress on improve/phase-9-features (from improve/phase-8-release) — player features: 9.1 done.
+- Phases 10–12: not started (new puzzles; show, sound and looks; optional extras).
+
+## Baseline (Phase 9)
+Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
+- [done] 9.1 — back up and restore progress (PENDING-91).
+  - `src/state/slices.ts` is the one list of saved keys, each with its empty value and sanitiser. `GameContext` loads, saves, resets and replaces from it, and the backup exports and imports from it; leaving a key out is a type error.
+  - Export: `mindvault-backup-YYYY-MM-DD.json` with format marker, schema, app version, date, every saved value and a `hashString` checksum over JSON with sorted keys. Import: size, format and schema checks → checksum warning → sanitisers → preview beside the current progress → optional safety copy → confirmation → storage and memory replaced together.
+  - New saved key `meta` (day of the last backup, day the reminder was dismissed) and new setting `backupReminder`.
+  - Every sanitiser now checks each field, because a file can hold anything. They used to copy unknown fields through; now only known fields of the right type and a bounded size survive (`src/state/clean.ts`). Forty weeks of real heist records, covering all three lock types, pass through unchanged.
+  - Tests: 12 in `backup.test.ts` (round trip, checksum, bad files, unknown keys, Phase 8 and schema-0 data, one field at a time corrupted, size caps, reminder) and 8 in `BackupPanel.test.tsx` (preview, confirm, cancel, plain text, memory replaced with storage, reminder). Suite: 3002 passed, 2 skipped.
 - [done] Phase 8 — final hardening and release.
   - Checks: all six commands run on the final code; figures are in the final report below.
   - Offline: the service worker precaches all 15 built entries. With the network cut, Home, the archive, a case, a freshly generated puzzle and the heist page work with no errors.
