@@ -363,6 +363,23 @@ function play(p: Puzzle, viaFallback = false) {
       methods.set(`${p.generator} ${p.interaction.type}`, 'code from the explanation entered with the symbol buttons');
       break;
     }
+    case 'mines': {
+      // Open every cell the explanation does not name as a mine.
+      if (it.type !== 'mines') throw new Error('bad interaction');
+      const m = /^The (\d+) mines are at (.+)\. Every other cell is safe\.$/.exec(p.explanation.answer);
+      if (!m) throw new Error(`${p.id}: no mines in the explanation`);
+      const mines = new Set([...m[2].matchAll(/R(\d+)C(\d+)/g)].map((x) => `Row ${x[1]}, column ${x[2]}`));
+      expect(mines.size).toBe(Number(m[1]));
+      const cells = within(area).getAllByRole('gridcell');
+      expect(cells.filter((c) => c.tabIndex === 0), `${p.id}: the field is one tab stop`).toHaveLength(1);
+      for (const c of cells) {
+        const name = c.getAttribute('aria-label')!;
+        if (name.endsWith(', closed') && !mines.has(name.replace(', closed', ''))) fireEvent.click(c);
+      }
+      expect(within(area).getByText(/^Every safe cell is open/)).toBeTruthy();
+      methods.set(`${p.generator} ${p.interaction.type}`, 'every cell opened except the mines named in the explanation');
+      break;
+    }
     case 'ladder': {
       // Type each rung of the example ladder from the explanation into its box.
       if (it.type !== 'ladder') throw new Error('bad interaction');

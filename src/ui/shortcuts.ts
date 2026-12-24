@@ -19,6 +19,7 @@ export const SCOPES = {
   'cipher-wheel': 'Cipher wheel',
   'sum-bench': 'Letter sums',
   'code-guess': 'Code lock',
+  mines: 'Minefield',
   options: 'Tabs and button groups',
   global: 'Everywhere',
 } as const;
@@ -45,6 +46,8 @@ export const SHORTCUTS = [
   { id: 'suspect-grid.criminal', scope: 'suspect-grid', keys: ['c'], text: 'Mark the person as a criminal' },
   { id: 'suspect-grid.innocent', scope: 'suspect-grid', keys: ['i'], text: 'Mark the person as innocent' },
   { id: 'suspect-grid.tool', scope: 'suspect-grid', keys: [' '], text: 'Mark the person with the chosen tool' },
+  { id: 'mines.open', scope: 'mines', keys: ['Enter', ' '], text: 'Open the cell, or the neighbours of a number that has all its flags' },
+  { id: 'mines.flag', scope: 'mines', keys: ['f'], text: 'Put a flag on the cell, or take it off' },
   { id: 'grid.up', scope: 'grid', keys: ['ArrowUp'], text: 'Move up', loose: true },
   { id: 'grid.down', scope: 'grid', keys: ['ArrowDown'], text: 'Move down', loose: true },
   { id: 'grid.left', scope: 'grid', keys: ['ArrowLeft'], text: 'Move left', loose: true },

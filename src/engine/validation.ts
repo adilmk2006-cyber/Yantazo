@@ -6,6 +6,7 @@
 import { SKILLS } from './types';
 import { judgeMoves } from './curios/river';
 import { CODE_SYMBOLS } from './content/codeSymbols';
+import { countMines, playMines, safePresses, solveMines } from './grids/mines';
 import { isLegal, judgeGuesses } from './games/cracker';
 import { judgePlay, longestWin, losingFirstMove, wins } from './games/play';
 import { judgeLadder } from './codes/ladder';
@@ -240,6 +241,19 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
       const j = judgeGuesses(spec, it.limit, ans.code, ans.line);
       if (!j.ok) fail(`the example game does not crack the code: ${j.reason}`);
       if (hintText.includes(ans.code.map((s) => it.symbols[s]).join(', '))) fail('the hints give the code');
+      break;
+    }
+    case 'mines': {
+      if (ans.type !== 'mines') {
+        fail('mines interaction needs a mines answer');
+        break;
+      }
+      const size = it.rows * it.cols;
+      if (new Set(ans.mines).size !== ans.mines.length || ans.mines.length !== it.total || ans.mines.some((m) => !Number.isInteger(m) || m < 0 || m >= size)) fail('the mines do not match their number');
+      if (it.open.some((i) => ans.mines.includes(i))) fail('a mine is open at the start');
+      if (!solveMines(it, countMines(it.rows, it.cols, ans.mines))) fail('the field needs a guess');
+      const g = playMines(it, ans.mines, safePresses(it, ans.mines));
+      if (!g.won || !g.legal) fail('opening every safe cell does not win');
       break;
     }
     case 'ladder': {

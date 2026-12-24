@@ -1,5 +1,5 @@
 /** Screen-reader descriptions for grid visuals (kept in the engine so they are tested). */
-import type { MagicVisual, NumGridVisual, PersonsVisual, PixelsVisual } from '../types';
+import type { MagicVisual, MinefieldVisual, NumGridVisual, PersonsVisual, PixelsVisual } from '../types';
 import { magicLetters, magicLines } from './magic';
 
 const cell = (i: number, cols: number) => `R${Math.floor(i / cols) + 1}C${(i % cols) + 1}`;
@@ -66,6 +66,22 @@ export function describePixels(v: PixelsVisual): string {
   const rows = Array.from({ length: v.rows }, (_, r) => `row ${r + 1}: ${runText(v.cells.slice(r * v.cols, (r + 1) * v.cols))}`);
   const wrong = v.wrong?.length ? ` Wrong cells: ${v.wrong.map((i) => cell(i, v.cols)).join(', ')}.` : '';
   return `${head} ${rows.join('; ')}.${wrong}`;
+}
+
+const MINE_WORDS: Record<string, string> = {
+  '#': 'closed',
+  '0': 'empty',
+  F: 'flag',
+  M: 'mine',
+  X: 'mine that was opened',
+  W: 'wrong flag',
+  S: 'closed, certainly safe',
+  D: 'closed, certainly a mine',
+};
+/** "9 by 9 field with 10 mines. Row 1: closed, 1, empty, …" */
+export function describeMinefield(v: MinefieldVisual): string {
+  const rows = Array.from({ length: v.rows }, (_, r) => `Row ${r + 1}: ${[...v.cells.slice(r * v.cols, (r + 1) * v.cols)].map((x) => MINE_WORDS[x] ?? x).join(', ')}.`);
+  return `${v.rows} by ${v.cols} field with ${v.total} mines. ${rows.join(' ')}`;
 }
 
 /** "Row 1: Ada (baker), criminal; Ben (farmer), innocent. …" with wrong marks named. */

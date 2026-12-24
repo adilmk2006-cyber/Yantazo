@@ -5,6 +5,7 @@
  * handed back to the player for self-comparison instead of being guessed.
  */
 import { judgeMoves } from './curios/river';
+import { playMines, safePresses } from './grids/mines';
 import { judgeGuesses } from './games/cracker';
 import { judgePlay, losingFirstMove } from './games/play';
 import { judgeLadder } from './codes/ladder';
@@ -183,6 +184,15 @@ export function checkResponse(p: Puzzle, r: PlayerResponse): CheckResult {
       const j = judgeGuesses({ symbols: it.symbols.length, length: it.length, repeats: it.repeats }, it.limit, a.code, r.guesses);
       return { correct: j.ok, score: j.ok ? 1 : 0, detail: j.ok ? `cracked in ${plural(j.steps.length, 'guess', 'guesses')}` : `not cracked: ${j.reason}` };
     }
+    case 'mines': {
+      const it = p.interaction;
+      if (a.type !== 'mines' || it.type !== 'mines') return result(false);
+      const g = playMines(it, a.mines, r.moves);
+      const ok = g.won && g.legal;
+      const safe = it.rows * it.cols - a.mines.length - it.open.length;
+      const opened = g.shown.filter(Boolean).length - it.open.length;
+      return { correct: ok, score: ok ? 1 : 0, detail: ok ? 'every safe cell opened' : `${g.boom !== null ? 'opened a mine' : 'not finished'}: ${opened} of ${safe} safe cells` };
+    }
     case 'ladder': {
       const it = p.interaction;
       if (a.type !== 'ladder' || it.type !== 'ladder') return result(false);
@@ -258,6 +268,8 @@ export function correctResponse(p: Puzzle): PlayerResponse {
       return { type: 'game-play', moves: a.line.map((m) => [m[0], m[1]]) };
     case 'code-guess':
       return { type: 'code-guess', guesses: a.line.map((g) => g.slice()) };
+    case 'mines':
+      return { type: 'mines', moves: p.interaction.type === 'mines' ? safePresses(p.interaction, a.mines) : [] };
   }
 }
 
@@ -331,6 +343,8 @@ export function wrongResponse(p: Puzzle): PlayerResponse | null {
       const other = wrong.join() !== a.code.join() ? wrong : a.code.map((s) => (s + 1) % it.symbols.length);
       return { type: 'code-guess', guesses: Array.from({ length: it.limit }, () => other.slice()) };
     }
+    case 'mines':
+      return { type: 'mines', moves: [[a.mines[0], 0]] };
     case 'ladder': {
       // the right ladder with its last rung left out: the final step changes two or more letters
       if (a.example.length < 4) return null;

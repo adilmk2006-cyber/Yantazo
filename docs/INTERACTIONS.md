@@ -332,6 +332,28 @@ Backspace clears one. Marks are filled pegs and hollow rings with the same in
 words, and are read out in a polite live region. After the game the result
 shows the player's guesses with how many codes still fitted after each.
 
+### `mines` — no-guess Minesweeper *(built, 10.5)*
+
+```ts
+interaction: { type: 'mines'; rows: number; cols: number; total: number; open: number[] }   // open: cells open at the start
+answer:   { type: 'mines'; mines: number[] }
+response: { type: 'mines'; moves: [cell: number, 0 | 1][] }   // 0 presses a cell, 1 puts up or takes down a flag
+```
+
+The response holds only what the player did. `playMines` (`grids/mines.ts`)
+replays it: a press opens a closed cell (and spreads from empty cells) or,
+on a number with as many flags around it as it says, its other neighbours;
+a flagged cell cannot be pressed. Opening a mine ends the attempt; opening
+every safe cell wins it. Moves outside the field or after the end make the
+answer wrong. `score` is 1 or 0. Complete when the attempt is over. Every
+field can be finished without a guess: `solveMines` only takes certain steps,
+and its hardest technique is the tier. Input (`ui/play/MinesInput.tsx`): the
+grid contract above (one Tab stop, arrows, Home/End), Enter or Space opens, F
+flags; right-click or a held touch flags too, or the “Place flags” tool. On a
+phone, fields wider than eight cells start with “Bigger cells” on, because a
+slip would end the attempt. After a mine the result shows the field just
+before it, with the cells that were certain and why.
+
 ## Visual kinds (F3)
 
 Every kind is SVG in `VisualView.tsx`, in the existing style (same stroke

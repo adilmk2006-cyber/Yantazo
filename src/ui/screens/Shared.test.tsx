@@ -20,6 +20,7 @@ import { todayString } from '../../state/progress';
 import { challengeCode, puzzleCode } from '../../state/share';
 import { setStorageBackend } from '../../state/storage';
 import type { KeyValueStore } from '../../state/storage';
+import { saveConfig } from '../sessionConfig';
 
 class MapStore implements KeyValueStore {
   map = new Map<string, string>();
@@ -263,11 +264,8 @@ describe('a challenge between two players', () => {
 
 describe('where a challenge can start', () => {
   it('a finished session', async () => {
-    store.setItem('x', '');
-    window.sessionStorage.setItem(
-      'mindvault.session.endless',
-      JSON.stringify({ section: 'endless', categories: ['logic'], difficulty: 1, length: null, timed: false, timerSeconds: 120, hints: true }),
-    );
+    // logic only: a random memory puzzle would start with "I'm ready" and no Reveal button
+    saveConfig({ section: 'endless', categories: ['logic'], difficulty: 1, length: null, timed: false, timerSeconds: 120, hints: true });
     await open('#/play');
     await screen.findByRole('button', { name: /Reveal answer/ }, { timeout: 5000 });
     await click(/Reveal answer/);

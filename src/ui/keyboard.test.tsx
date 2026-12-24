@@ -184,6 +184,11 @@ const SOURCE: Record<string, { gen: string; d: 1 | 2 | 3 | 4; seed: string }> = 
     d: 2,
     seed: 'kb-0',
   },
+  mines: {
+    gen: 'wing.mines',
+    d: 1,
+    seed: 'kb-0',
+  },
   'code-guess': {
     gen: 'game.cracker',
     d: 2,
@@ -377,6 +382,7 @@ describe('keyboard-only: every interaction type', () => {
     'moves',
     'game-play',
     'code-guess',
+    'mines',
     'ladder',
     'expression',
     'mapping',

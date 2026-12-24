@@ -43,6 +43,7 @@ describe('visual regression: every visual kind', () => {
         'lattice',
         'magic',
         'matchsticks',
+        'minefield',
         'net',
         'num-triangle',
         'numgrid',

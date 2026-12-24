@@ -28,6 +28,8 @@ import { judgeGuesses, leftAfter } from '../../engine/games/cracker';
 import { codeText, markText } from '../../engine/games/describe';
 import { plural } from '../../engine/util';
 import { CodeGuessInput } from './CodeGuessInput';
+import { playMines } from '../../engine/grids/mines';
+import { finalField, MinesInput, MinesPath } from './MinesInput';
 import { judgePlay, moveText } from '../../engine/games/play';
 import { judgeMoves } from '../../engine/curios/river';
 import { ScaleSandbox } from './ScaleSandbox';
@@ -95,6 +97,8 @@ function isComplete(p: Puzzle, r: PlayerResponse | null): boolean {
       const it = p.interaction;
       return it.type === 'code-guess' && p.answer.type === 'code-guess' && judgeGuesses({ symbols: it.symbols.length, length: it.length, repeats: it.repeats }, it.limit, p.answer.code, r.guesses).over;
     }
+    case 'mines':
+      return p.interaction.type === 'mines' && p.answer.type === 'mines' && playMines(p.interaction, p.answer.mines, r.moves).over;
     case 'mapping': {
       // a typed message, or a full table
       if (r.text?.trim()) return true;
@@ -476,6 +480,8 @@ function HintPanel({ hints, shown, enabled, onMore }: { hints: string[]; shown: 
   );
 }
 
+const NO_MINES: number[] = [];
+
 export function AnswerInput({
   puzzle,
   value,
@@ -524,6 +530,8 @@ export function AnswerInput({
       return <GamePlayInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'code-guess':
       return <CodeGuessInput interaction={it} code={puzzle.answer.type === 'code-guess' ? puzzle.answer.code : []} value={value} onChange={onChange} disabled={disabled} />;
+    case 'mines':
+      return <MinesInput interaction={it} mines={puzzle.answer.type === 'mines' ? puzzle.answer.mines : NO_MINES} value={value} onChange={onChange} disabled={disabled} />;
     case 'ladder':
       return <LadderInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'expression':
@@ -653,6 +661,12 @@ function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
       const last = v.rows[v.rows.length - 1];
       return `the ${plural(v.rows.length, 'guess', 'guesses')} below. The last was ${codeText(it.symbols, last.code)}, which earned ${markText(last.mark!)}.`;
     }
+    case 'mines': {
+      if (it.type !== 'mines' || puzzle.answer.type !== 'mines') return null;
+      const g = playMines(it, puzzle.answer.mines, r.moves);
+      if (g.boom !== null) return `you opened ${gridCellName(g.boom, it.cols)}, which was a mine.`;
+      return g.won ? 'every safe cell opened, without touching a mine.' : 'the field below, with some safe cells still closed.';
+    }
     case 'ladder': {
       if (it.type !== 'ladder') return null;
       const j = judgeLadder(it.from, it.to, r.rungs, it.maxSteps);
@@ -754,7 +768,9 @@ function ResultPanel({
               ? playerSum(it, puzzle.answer.solution, response.map)
               : it.type === 'code-guess'
                 ? guessBoard(puzzle, response)
-                : null;
+                : it.type === 'mines' && puzzle.answer.type === 'mines' && response?.type === 'mines' && result.outcome !== 'revealed'
+                  ? finalField(it, puzzle.answer.mines, response.moves)
+                  : null;
   const wrongCount = yourGrid
     ? yourGrid.kind === 'cipher'
       ? yourGrid.words.flat().filter((c) => c.wrong).length
@@ -822,6 +838,8 @@ function ResultPanel({
                         ? 'Your digits'
                         : yourGrid.kind === 'code-board'
                           ? 'Your guesses, and how many codes still fitted after each'
+                          : yourGrid.kind === 'minefield'
+                            ? 'Your field, with every mine shown'
                         : 'Your grid'}
                 {wrongCount
                   ? yourGrid.kind === 'cipher'
@@ -843,6 +861,10 @@ function ResultPanel({
           </div>
         )}
       </div>
+
+      {it.type === 'mines' && puzzle.answer.type === 'mines' && response?.type === 'mines' && result.outcome !== 'revealed' && (
+        <MinesPath interaction={it} mines={puzzle.answer.mines} moves={response.moves} />
+      )}
 
       {choiceList && correctChoice && (
         <ChoiceGrid

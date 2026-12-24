@@ -151,6 +151,7 @@ export type Visual =
   | RoadsVisual
   | RankingsVisual
   | CodeBoardVisual
+  | MinefieldVisual
   | { kind: 'figure'; figure: Figure }
   | {
       kind: 'cells';
@@ -270,6 +271,20 @@ export interface RankingsVisual {
   left: { title: string; names: string[]; ranks: number[][] };
   right: { title: string; names: string[]; ranks: number[][] };
   pairs?: number[];
+}
+
+/**
+ * A Minesweeper field (10.5), one character per cell: `#` closed, `0`–`8`
+ * open, `F` flag, `M` mine, `X` the mine that was opened, `W` a flag where
+ * there is no mine, `S` closed but certainly safe, `D` closed but certainly a
+ * mine.
+ */
+export interface MinefieldVisual {
+  kind: 'minefield';
+  rows: number;
+  cols: number;
+  total: number;
+  cells: string;
 }
 
 /**
@@ -693,7 +708,18 @@ export type Interaction =
   | LadderInteraction
   | MovesInteraction
   | GamePlayInteraction
-  | CodeGuessInteraction;
+  | CodeGuessInteraction
+  | MinesInteraction;
+
+/** No-guess Minesweeper (10.5): open every safe cell. The cells in `open` are open from the start. */
+export interface MinesInteraction {
+  type: 'mines';
+  rows: number;
+  cols: number;
+  /** How many mines there are; the player is told. */
+  total: number;
+  open: number[];
+}
 
 /** Crack a hidden code (10.4): each guess gets feedback, worked out by the engine. Find the code within `limit` guesses. */
 export interface CodeGuessInteraction {
@@ -856,7 +882,9 @@ export type Answer =
   /** Your moves in one perfect game, [heap, amount] each; any winning game is accepted. */
   | { type: 'game-play'; line: [number, number][] }
   /** The hidden code, and the guesses of one good game (the code itself last). */
-  | { type: 'code-guess'; code: number[]; line: number[][] };
+  | { type: 'code-guess'; code: number[]; line: number[][] }
+  /** Where the mines are. */
+  | { type: 'mines'; mines: number[] };
 
 export type PlayerResponse =
   | { type: 'choice'; id: string; viaFallback?: boolean }
@@ -881,7 +909,9 @@ export type PlayerResponse =
   /** Your moves, [heap, amount] each; the computer's replies follow from them. */
   | { type: 'game-play'; moves: [number, number][] }
   /** The player's guesses only. */
-  | { type: 'code-guess'; guesses: number[][] };
+  | { type: 'code-guess'; guesses: number[][] }
+  /** What the player did, in order: [cell, 0] presses a cell, [cell, 1] puts a flag on it or takes it off. */
+  | { type: 'mines'; moves: [number, 0 | 1][] };
 
 export interface Explanation {
   /** Human readable statement of the correct answer. */
