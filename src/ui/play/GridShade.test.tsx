@@ -108,6 +108,13 @@ describe('grid-shade input', () => {
     expect(solved.classList.contains('is-reveal')).toBe(true);
   });
 
+  it('names the cells in the theme of the puzzle, also in the plural', () => {
+    let p = puzzle(1);
+    for (let i = 1; (p.interaction as GridShadeInteraction).cellNoun !== 'stitch'; i++) p = puzzle(1, i);
+    const { area } = play(p);
+    expect(area.querySelector('.input-instruction')!.textContent).toContain('a run of filled stitches in that row or column');
+  });
+
   it('labels clues as row and column headers and cells by state, and announces changes', () => {
     const p = puzzle(2);
     const { area, cells, it } = play(p);

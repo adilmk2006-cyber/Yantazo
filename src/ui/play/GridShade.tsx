@@ -9,6 +9,7 @@
  */
 import { useId, useMemo, useRef, useState } from 'react';
 import type { GridShadeInteraction, PlayerResponse } from '../../engine/types';
+import { nounPlural } from '../../engine/util';
 import { gridMove, hit, useShortcutScope } from '../shortcuts';
 
 type Mark = 'on' | 'off' | null;
@@ -184,7 +185,7 @@ export function GridShadeInput({ interaction: it, value, onChange, disabled, hin
     if (!changed) return;
     setPast((p) => [...p.slice(-199), d.snapshot]);
     setFuture([]);
-    setSaid(`${d.target === 'on' ? 'Filled' : d.target === 'off' ? 'Crossed out' : 'Cleared'} ${changed} ${noun}${changed === 1 ? '' : 's'}.`);
+    setSaid(`${d.target === 'on' ? 'Filled' : d.target === 'off' ? 'Crossed out' : 'Cleared'} ${changed} ${changed === 1 ? noun : nounPlural(noun)}.`);
   };
 
   const clueText = (clue: number[]) => (clue.length ? clue.join(' ') : '0');
@@ -195,7 +196,7 @@ export function GridShadeInput({ interaction: it, value, onChange, disabled, hin
   return (
     <div className="grid-shade">
       <p className="input-instruction" id={helpId}>
-        Each number is a run of filled {noun}s in that row or column, in order, with at least one gap between runs. Space fills, X crosses out, Backspace clears, arrows move; or tap and drag with the
+        Each number is a run of filled {nounPlural(noun)} in that row or column, in order, with at least one gap between runs. Space fills, X crosses out, Backspace clears, arrows move; or tap and drag with the
         tool below. {filled} filled so far.
       </p>
       <div className={`gs-scroll${zoom ? ' is-zoomed' : ''}`}>

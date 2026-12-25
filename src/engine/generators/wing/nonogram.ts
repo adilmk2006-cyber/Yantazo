@@ -13,7 +13,7 @@
 import type { GeneratorDef } from '../../generator';
 import type { Difficulty, GridShadeInteraction, PixelsVisual, Puzzle, Skill } from '../../types';
 import type { Rng } from '../../rng';
-import { reject } from '../../util';
+import { nounPlural, reject } from '../../util';
 import { variant, wording } from '../../wording';
 import { PIXEL_ART } from '../../content/pixelart';
 import { countNonoSolutions, nonoLogicSolve, picClues } from '../../grids/nonogram';
@@ -200,7 +200,8 @@ interface NonoHidden {
 export const wingNonogram: GeneratorDef = {
   id: 'wing.nonogram',
   category: 'grids',
-  version: 1,
+  // v2: "stitches" was spelt "stitchs". The deck of pictures is unchanged and keeps its own version.
+  version: 2,
   family: 'Nonogram',
   description: 'Shade the grid from the row and column numbers to reveal a hidden picture — drawn pictures and generated shapes.',
   weight: 1,
@@ -246,7 +247,7 @@ export const wingNonogram: GeneratorDef = {
     const first = logic!.steps[0];
     const key = probes[0] ?? logic!.steps.find((s) => !s.fresh) ?? logic!.steps[Math.min(2, logic!.steps.length - 1)];
     const rules = [
-      `The numbers beside each row and above each column give the runs of filled ${T.noun}s in that line, in order.`,
+      `The numbers beside each row and above each column give the runs of filled ${nounPlural(T.noun)} in that line, in order.`,
       `Runs are separated by at least one empty ${T.noun}; a 0 means the line is empty.`,
       'The finished grid shows a picture.',
     ];
@@ -261,7 +262,7 @@ export const wingNonogram: GeneratorDef = {
       prompt: variant(w, [
         `${T.reveal} so that every row and column matches its numbers.`,
         `Shade the grid from the numbers around it; a picture appears when every line fits.`,
-        `Each number is a run of filled ${T.noun}s. Work out the whole ${rows}×${cols} grid.`,
+        `Each number is a run of filled ${nounPlural(T.noun)}. Work out the whole ${rows}×${cols} grid.`,
       ]),
       display: { blocks: [{ type: 'list', title: 'Rules', items: rules }] },
       interaction,

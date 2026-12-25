@@ -31,7 +31,8 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 export const wingProbability: GeneratorDef = {
   id: 'wing.probability',
   category: 'chance',
-  version: 1,
+  // v2: "two sixes" was spelt "two sixs", and "an 8" was "a 8".
+  version: 2,
   family: 'Monty Hall and friends',
   description: 'Doors, dice, cards, coins and families — exact chances, with the classic wrong answers explained.',
   weight: 1,

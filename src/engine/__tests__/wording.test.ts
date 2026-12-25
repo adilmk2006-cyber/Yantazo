@@ -4,6 +4,7 @@ import { deckId, deckIndexFromSeed, deckOrder, deckSeed, drawFromDeck, variant, 
 import type { DeckState } from '../wording';
 import { GENERATORS } from '../generators';
 import { buildPuzzle, generatePuzzle, regeneratePuzzle } from '../registry';
+import { RejectCandidate, nounPlural } from '../util';
 import { AUTHORED_RIDDLES } from '../content/riddles';
 import { sanitizeDecks } from '../../state/stores';
 
@@ -97,5 +98,45 @@ describe('riddle.classic through a deck', () => {
     // seeds without a deck prefix take the original rng.pick path
     const p = buildPuzzle(def, 'pre-deck-seed', 2);
     expect(eligible(2).map((r) => r.id)).toContain((p.hidden as { id: string }).id);
+  });
+});
+
+describe('plurals of nouns that are filled in later', () => {
+  it('takes "es" after a hissing sound and "s" otherwise', () => {
+    expect(['stitch', 'cross', 'six', 'patch', 'dish'].map(nounPlural)).toEqual(['stitches', 'crosses', 'sixes', 'patches', 'dishes']);
+    expect(['tile', 'pixel', 'square', 'ace', '8'].map(nounPlural)).toEqual(['tiles', 'pixels', 'squares', 'aces', '8s']);
+  });
+
+  /** The text of the first puzzles of a family that match. */
+  const find = (id: string, want: RegExp, tiers: readonly (1 | 2 | 3 | 4)[] = [1, 2, 3, 4]) => {
+    const def = GENERATORS.find((g) => g.id === id)!;
+    for (const d of tiers)
+      for (let k = 0; k < 400; k++) {
+        try {
+          const text = JSON.stringify(buildPuzzle(def, `pl-${k}`, d));
+          if (want.test(text)) return text;
+        } catch (e) {
+          if (!(e instanceof RejectCandidate)) throw e;
+        }
+      }
+    return null;
+  };
+
+  it('three families spell theirs right since their last version', () => {
+    expect(find('wing.nonogram', /runs of filled stitches in that line/, [1])).toBeTruthy();
+    expect(find('fluid.transform', /swap (?:\w+ and crosses|crosses and \w+) wherever/)).toBeTruthy();
+    expect(find('wing.probability', /as if two sixes could never happen together/)).toBeTruthy();
+    expect(find('wing.probability', /every roll is an 8/)).toBeTruthy();
+  });
+
+  it('puzzles saved before that are refused, not changed', () => {
+    for (const [generator, version] of [
+      ['wing.nonogram', 1],
+      ['fluid.transform', 2],
+      ['wing.probability', 1],
+    ] as const) {
+      expect(regeneratePuzzle({ generator, version, difficulty: 2, seed: 'pl-0' }), generator).toBeNull();
+      expect(GENERATORS.find((g) => g.id === generator)!.version, generator).toBe(version + 1);
+    }
   });
 });

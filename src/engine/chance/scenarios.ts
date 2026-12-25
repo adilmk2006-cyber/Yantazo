@@ -11,6 +11,7 @@ import type { Frac } from './frac';
 import { frac, mul, show, sub } from './frac';
 import type { CardProp, Rank, Scenario, Suit } from './enumerate';
 import { RANKS, SUITS } from './enumerate';
+import { nounPlural } from '../util';
 
 export interface Wrong {
   f: Frac;
@@ -263,14 +264,14 @@ function atLeastOneSix(rng: Rng): Built {
     question: `What is the chance of at least one ${top}?`,
     answer: ans,
     wrong: [
-      { f: frac(n, d), reason: `adds 1/${d} for each roll, as if two ${top}s could never happen together${n === d ? ` — it would make a ${top} certain` : ''}` },
+      { f: frac(n, d), reason: `adds 1/${d} for each roll, as if two ${nounPlural(top)} could never happen together${n === d ? ` — it would make ${article(top)} ${top} certain` : ''}` },
       { f: frac(1, d), reason: 'is the chance for a single roll' },
-      { f: frac(1, d ** n), reason: `is the chance that every roll is a ${top}` },
-      { f: sub(frac(1), frac(1, d ** n)), reason: `takes away the chance that every roll is a ${top} — but the opposite of "at least one" is "none", not "all"` },
+      { f: frac(1, d ** n), reason: `is the chance that every roll is ${article(top)} ${top}` },
+      { f: sub(frac(1), frac(1, d ** n)), reason: `takes away the chance that every roll is ${article(top)} ${top} — but the opposite of "at least one" is "none", not "all"` },
     ],
     steps: [`Easier: the chance of no ${top} at all.`, `Each roll misses with ${d - 1}/${d}, independently, so none in ${n} rolls is (${d - 1}/${d})^${n} = ${show(none)}.`, `At least one ${top} is everything else: 1 − ${show(none)} = ${show(ans)}.`],
     rule: '"At least one" is the opposite of "none": 1 − P(none), and independent chances multiply.',
-    hints: ['Think about the opposite event.', `What is the chance one roll is not a ${top}?`, `Multiply that ${n} times, then take it away from 1.`],
+    hints: ['Think about the opposite event.', `What is the chance one roll is not ${article(top)} ${top}?`, `Multiply that ${n} times, then take it away from 1.`],
     visual: { kind: 'chance', scene: 'dice', dice: Array.from({ length: n }, (_, k) => ({ face: null, label: `roll ${k + 1}` })) },
     structure: `at-least-one|d${d === 6 ? 6 : 'other'}`,
     skills: PROB,

@@ -95,6 +95,11 @@ export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
+/** The plural of a noun that is filled in later: "tile" → "tiles", "stitch" → "stitches", "six" → "sixes", "8" → "8s". */
+export function nounPlural(noun: string): string {
+  return /(?:s|x|z|ch|sh)$/i.test(noun) ? `${noun}es` : `${noun}s`;
+}
+
 export const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
 export function numberWord(n: number): string {

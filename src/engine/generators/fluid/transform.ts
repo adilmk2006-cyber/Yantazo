@@ -10,7 +10,7 @@ import type { GeneratorDef } from '../../generator';
 import { buildChoices } from '../../generator';
 import type { Puzzle, Visual } from '../../types';
 import type { Rng } from '../../rng';
-import { LETTERS, capitalize, listJoin, mod, reject } from '../../util';
+import { LETTERS, capitalize, listJoin, mod, nounPlural, reject } from '../../util';
 import { shapeInfo } from '../../visual/shapes';
 import { variant, wording } from '../../wording';
 
@@ -68,7 +68,7 @@ function baseOps(mode: 'letter' | 'symbol', alphabet: string[]): StrOp[] {
         if (a < b)
           ops.push({
             id: `swap:${a}<>${b}`,
-            desc: `swap ${symName(a, mode)}s and ${symName(b, mode)}s wherever they appear`,
+            desc: `swap ${nounPlural(symName(a, mode))} and ${nounPlural(symName(b, mode))} wherever they appear`,
             family: 'identity',
             apply: (s) => s.map((x) => (x === a ? b : x === b ? a : x)),
           });
@@ -175,8 +175,8 @@ const CONFIG = {
 export const fluidTransform: GeneratorDef = {
   id: 'fluid.transform',
   category: 'fluid',
-  // v2: varied titles and prompts (E10).
-  version: 2,
+  // v2: varied titles and prompts (E10). v3: "crosses" was spelt "crosss".
+  version: 3,
   family: 'Transformation rules',
   description: 'Infer a hidden multi-step transformation of symbol or letter strings and apply it.',
   weight: 1.3,
