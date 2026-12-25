@@ -45,9 +45,10 @@ function Shell() {
     const root = document.documentElement;
     root.dataset.textSize = settings.textSize;
     root.dataset.contrast = settings.highContrast ? 'high' : 'normal';
+    root.dataset.palette = settings.palette;
     const reduce = settings.reducedMotion === 'on' || (settings.reducedMotion === 'system' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
     root.dataset.motion = reduce ? 'reduced' : 'full';
-  }, [settings.textSize, settings.highContrast, settings.reducedMotion]);
+  }, [settings.textSize, settings.highContrast, settings.palette, settings.reducedMotion]);
 
   const first = route.segments[0] ?? '';
   const wingOpen = openWingRooms().length > 0;

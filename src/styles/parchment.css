@@ -66,6 +66,54 @@
   color: var(--ink);
 }
 
+/* the same inks for the two safe colour palettes (see tokens.css) */
+html[data-palette='red-green'] .is-parchment {
+  --cyan: #1c5b85;
+  --purple: #5329b0;
+  --amber: #38210d;
+  --green: #1b24ec;
+  --red: #8c4305;
+  --pink: #8e2a57;
+  --blue: #2e2f7e;
+  --teal: #553b20;
+  --gold: #4f3800;
+  --coral: #7c4c26;
+  --lilac: #5149a0;
+  --mint: #335c72;
+  --sky: #263f6a;
+  --amber-ink: #311d0b;
+  --amber-ink-2: #311d0b;
+  --red-ink: #7b3b04;
+  --green-ink: #1820d0;
+  --green-ink-2: #1820d0;
+  --purple-ink: #49249b;
+  --cyan-ink: #195075;
+  --cyan-ink-2: #195075;
+}
+html[data-palette='blue-yellow'] .is-parchment {
+  --cyan: #0d2c3c;
+  --purple: #69337d;
+  --amber: #6a2400;
+  --green: #066356;
+  --red: #b20014;
+  --pink: #8b256a;
+  --blue: #42304a;
+  --teal: #0c4b29;
+  --gold: #744521;
+  --coral: #9a340f;
+  --lilac: #533d6b;
+  --mint: #04614d;
+  --sky: #134250;
+  --amber-ink: #5d2000;
+  --amber-ink-2: #5d2000;
+  --red-ink: #9d0012;
+  --green-ink: #05574c;
+  --green-ink-2: #05574c;
+  --purple-ink: #5c2d6e;
+  --cyan-ink: #0b2735;
+  --cyan-ink-2: #0b2735;
+}
+
 /* the sheet that a whole screen lies on: foxed towards the edges */
 .screen.is-parchment {
   padding: clamp(var(--space-3), 3vw, var(--space-6));

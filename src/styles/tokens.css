@@ -5,7 +5,7 @@
    ========================================================================== */
 
 :root {
-  /* ---- colour identity (unchanged) ---- */
+  /* ---- surfaces, lines and ink; the colours with a meaning are in the palettes below ---- */
   --bg: #0a0f1e;
   --bg-2: #0d1426;
   --panel: #111a2f;
@@ -16,25 +16,7 @@
   --ink: #e7edf8;
   --ink-2: #c7d2e8;
   --muted: #93a2c3;
-  --cyan: #4fd6e8;
-  --purple: #a88bff;
-  --amber: #f5b84d;
-  --green: #6ee7a8;
-  --red: #ff7d8d;
-  --pink: #ff8fb8;
-  --blue: #7aa6ff;
-  --teal: #5eead4;
-  /* Curiosity Wing room accents (each paired with its own icon) */
-  --gold: #e6c36a;
-  --coral: #ff9e7a;
-  --lilac: #c9a6ff;
-  --mint: #8fe3c0;
-  --sky: #8cc8ff;
   --cat: var(--cyan);
-  --shade-0: #5ad4e6;
-  --shade-1: #6ee7a8;
-  --shade-2: #b49cff;
-  --shade-3: #f7b955;
 
   /* ---- spacing (4 px base) ---- */
   --space-1: 4px;
@@ -95,33 +77,18 @@
   --ease: cubic-bezier(0.2, 0, 0, 1);
 
   /* ---- puzzle visuals (Phase 6b): one stroke scale in screen pixels, whatever size a diagram is drawn at ---- */
-  /* charts: the main shape and what it is compared with */
-  --chart-main: var(--cyan);
-  --chart-compare: var(--amber);
-
   --viz-stroke-thin: 1px;
   --viz-stroke: 1.75px;
   --viz-stroke-bold: 2.75px;
   --viz-ink: var(--ink-2);
   --viz-soft: var(--muted);
-  --viz-highlight: var(--amber);
-  --viz-select: var(--cyan);
-  --viz-wrong: var(--red);
   --viz-label-weight: var(--weight-semibold);
   /* cube faces: top lightest, left mid, right darkest (a light from above-left) */
   --viz-face-top: #34507f;
   --viz-face-left: #243a63;
   --viz-face-right: #18284a;
 
-  /* ---- tints for text on dark surfaces (Phase 6d token sweep) ---- */
-  --amber-ink: #ffd99a;
-  --amber-ink-2: #ffe0a6;
-  --red-ink: #ffc2ca;
-  --green-ink: #bdf5d6;
-  --green-ink-2: #c4f7dc;
-  --purple-ink: #d6c9ff;
-  --cyan-ink: #8be7f3;
-  --cyan-ink-2: #b9f1f8;
+  /* ---- fixed tones: text on buttons, shadows, brand and logo ---- */
   --white: #ffffff;
   --ink-dark: #111827;
   --shadow-ink: #000000;
@@ -168,15 +135,6 @@
   --map-wood: #c9a26b;
   --map-planks: #7a5a30;
   --card-red: #b3261e;
-  /* categorical swatches (always shown with their names) */
-  --swatch-0: #e05d5d;
-  --swatch-1: #e9a23b;
-  --swatch-2: #e3d24a;
-  --swatch-3: #5cbf6a;
-  --swatch-4: #4aa8d8;
-  --swatch-5: #7b6be0;
-  --swatch-6: #d066b8;
-  --swatch-7: #9a9a9a;
 
   /* breakpoints (media queries cannot read variables; use these values):
      390 small phone · 430 large phone · 768 tablet · 1024 laptop · 1280 desktop */
@@ -187,6 +145,151 @@
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   --focus: 0 0 0 3px var(--amber);
   color-scheme: dark;
+}
+
+/* ---- colour palettes (Settings → Colour palette, 11.4) ----
+   Every palette gives a value to the same set of variables (palettes.test.ts).
+   In the two safe palettes the colours that are compared with each other keep
+   apart when seen with that colour vision: right, wrong, highlight and
+   selected; the four puzzle shades; the two chart lines; the categories.
+   Colour never carries a meaning alone: marks, patterns and words stay. */
+:root,
+html[data-palette='standard'] {
+  /* accents: categories and rooms; green = right, red = wrong, amber = highlight, cyan = selected */
+  --cyan: #4fd6e8;
+  --purple: #a88bff;
+  --amber: #f5b84d;
+  --green: #6ee7a8;
+  --red: #ff7d8d;
+  --pink: #ff8fb8;
+  --blue: #7aa6ff;
+  --teal: #5eead4;
+  --gold: #e6c36a;
+  --coral: #ff9e7a;
+  --lilac: #c9a6ff;
+  --mint: #8fe3c0;
+  --sky: #8cc8ff;
+  /* puzzle shading (each shade also has its own pattern) */
+  --shade-0: #5ad4e6;
+  --shade-1: #6ee7a8;
+  --shade-2: #b49cff;
+  --shade-3: #f7b955;
+  /* charts and marks inside drawings */
+  --chart-main: var(--cyan);
+  --chart-compare: var(--amber);
+  --viz-highlight: var(--amber);
+  --viz-select: var(--cyan);
+  --viz-wrong: var(--red);
+  /* tints for text on dark surfaces */
+  --amber-ink: #ffd99a;
+  --amber-ink-2: #ffe0a6;
+  --red-ink: #ffc2ca;
+  --green-ink: #bdf5d6;
+  --green-ink-2: #c4f7dc;
+  --purple-ink: #d6c9ff;
+  --cyan-ink: #8be7f3;
+  --cyan-ink-2: #b9f1f8;
+  /* swatches of named colours, always shown with their names */
+  --swatch-0: #e05d5d;
+  --swatch-1: #e9a23b;
+  --swatch-2: #e3d24a;
+  --swatch-3: #5cbf6a;
+  --swatch-4: #4aa8d8;
+  --swatch-5: #7b6be0;
+  --swatch-6: #d066b8;
+  --swatch-7: #9a9a9a;
+}
+/* red and green look alike: right is blue, wrong is orange */
+html[data-palette='red-green'] {
+  /* accents: categories and rooms; green = right, red = wrong, amber = highlight, cyan = selected */
+  --cyan: #a7d0fd;
+  --purple: #9b9ffd;
+  --amber: #ffeb3d;
+  --green: #6290c9;
+  --red: #ff7f34;
+  --pink: #ffcec1;
+  --blue: #6883fe;
+  --teal: #cdb4b9;
+  --gold: #eae293;
+  --coral: #ec9a4e;
+  --lilac: #abb8ff;
+  --mint: #a9ddf6;
+  --sky: #6c9df6;
+  /* puzzle shading (each shade also has its own pattern) */
+  --shade-0: #90e5f2;
+  --shade-1: #4c8bf7;
+  --shade-2: #df8950;
+  --shade-3: #fddf6d;
+  /* charts and marks inside drawings */
+  --chart-main: var(--cyan);
+  --chart-compare: var(--amber);
+  --viz-highlight: var(--amber);
+  --viz-select: var(--cyan);
+  --viz-wrong: var(--red);
+  /* tints for text on dark surfaces */
+  --amber-ink: #fff6a8;
+  --amber-ink-2: #fff8bb;
+  --red-ink: #ffc5a4;
+  --green-ink: #b8cde7;
+  --green-ink-2: #c8d8ec;
+  --purple-ink: #d2d4fe;
+  --cyan-ink: #d7eafe;
+  --cyan-ink-2: #e5f1fe;
+  /* swatches of named colours, always shown with their names */
+  --swatch-0: #de5a5b;
+  --swatch-1: #e9a027;
+  --swatch-2: #e3d145;
+  --swatch-3: #57c777;
+  --swatch-4: #44addf;
+  --swatch-5: #7a6ae1;
+  --swatch-6: #c55aad;
+  --swatch-7: #9d9c9d;
+}
+/* blue and green, and yellow and pink, look alike: right stays green, wrong stays red, set further apart from the rest */
+html[data-palette='blue-yellow'] {
+  /* accents: categories and rooms; green = right, red = wrong, amber = highlight, cyan = selected */
+  --cyan: #73f7ff;
+  --purple: #cb9ff9;
+  --amber: #febd7f;
+  --green: #8ab77e;
+  --red: #fc6d88;
+  --pink: #ff89c5;
+  --blue: #5ea0d2;
+  --teal: #08c5c9;
+  --gold: #fde6ac;
+  --coral: #ff8b61;
+  --lilac: #dcb5e7;
+  --mint: #46dab7;
+  --sky: #b0dbed;
+  /* puzzle shading (each shade also has its own pattern) */
+  --shade-0: #b1f1ff;
+  --shade-1: #3abe9b;
+  --shade-2: #ff7bb1;
+  --shade-3: #f8cc8b;
+  /* charts and marks inside drawings */
+  --chart-main: var(--cyan);
+  --chart-compare: var(--amber);
+  --viz-highlight: var(--amber);
+  --viz-select: var(--cyan);
+  --viz-wrong: var(--red);
+  /* tints for text on dark surfaces */
+  --amber-ink: #ffe1c5;
+  --amber-ink-2: #ffe8d2;
+  --red-ink: #febdc9;
+  --green-ink: #cadfc5;
+  --green-ink-2: #d6e6d2;
+  --purple-ink: #e8d4fc;
+  --cyan-ink: #c0fbff;
+  --cyan-ink-2: #d5fdff;
+  /* swatches of named colours, always shown with their names */
+  --swatch-0: #e25e5d;
+  --swatch-1: #eaa33f;
+  --swatch-2: #dece45;
+  --swatch-3: #68ca72;
+  --swatch-4: #45a1cf;
+  --swatch-5: #7969df;
+  --swatch-6: #cc67b8;
+  --swatch-7: #9a9b9c;
 }
 
 html[data-text-size='large'] {

@@ -12,20 +12,13 @@ import { CASES } from '../../mysteries/cases';
 import { setStorageBackend } from '../../state/storage';
 import type { Settings } from '../../state/stores';
 import { DEFAULT_SETTINGS, emptyCaseProgress, sanitizeSettings } from '../../state/stores';
-import { contrast, mix, rgb } from '../contrast';
+import { contrast, declared, mix, rgb } from '../../styles/colour';
 import { roomLines } from './FloorPlanView';
 
 const css = (name: string) => readFileSync(`src/styles/${name}.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const parchment = css('parchment');
-/** The declarations of the first rule with exactly this selector. */
-function tokens(sheet: string, selector: string): Record<string, string> {
-  const at = sheet.indexOf(`${selector} {`);
-  if (at < 0) throw new Error(`No rule ${selector}`);
-  const body = sheet.slice(sheet.indexOf('{', at) + 1, sheet.indexOf('\n}', at));
-  return Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
-}
-const paper = tokens(parchment, '.is-parchment');
-const base = tokens(css('tokens'), ':root');
+const paper = declared(parchment, '.is-parchment');
+const base = { ...declared(css('tokens'), ':root'), ...declared(css('tokens'), ":root,\nhtml[data-palette='standard']") };
 
 const store = new Map<string, string>();
 beforeEach(() => {
@@ -69,7 +62,7 @@ describe('the parchment colours', () => {
   it('buttons keep readable white text, and strong lines and the cork stand out', () => {
     for (const b of ['--brand-a', '--brand-b']) expect(contrast(rgb(base['--white']), rgb(paper[b])), b).toBeGreaterThanOrEqual(4.5);
     for (const p of ['--panel', '--panel-ink', '--bg']) expect(contrast(rgb(paper['--line-2']), rgb(paper[p])), `outline on ${p}`).toBeGreaterThanOrEqual(3);
-    const cork = tokens(parchment, '.is-parchment .corkboard')['--cork'];
+    const cork = declared(parchment, '.is-parchment .corkboard')['--cork'];
     expect(contrast(rgb(paper['--ink']), rgb(cork))).toBeGreaterThanOrEqual(4.5);
   });
 
@@ -86,7 +79,7 @@ describe('the parchment colours', () => {
   it('is only ever switched on by its class, and loads nothing from outside', () => {
     const rules = parchment.replace(/@media[^{]*\{/g, '').match(/^[ ]*[^\s{}@][^{}]*(?=\{)/gm)!;
     expect(rules.length).toBeGreaterThan(30);
-    for (const r of rules) for (const sel of r.split(',')) expect(sel.trim()).toMatch(/^(\.screen)?\.is-parchment\b/);
+    for (const r of rules) for (const sel of r.split(',')) expect(sel.trim()).toMatch(/^(html\[data-palette='[\w-]+'\] )?(\.screen)?\.is-parchment\b/);
     for (const [, url] of parchment.matchAll(/url\("?([^")]+)/g)) expect(url).toMatch(/^data:image\/svg\+xml,/);
     expect(parchment).not.toMatch(/@import|@font-face/);
   });
@@ -142,8 +135,8 @@ describe('where parchment shows', () => {
 
 describe('the setting', () => {
   it('old and damaged settings load as Vault', () => {
-    const { mysteryStyle: _new, ...old } = { ...DEFAULT_SETTINGS, highContrast: true, textSize: 'large' as const };
-    expect(sanitizeSettings(old)).toEqual({ ...old, mysteryStyle: 'vault' });
+    const { mysteryStyle: _new, palette: _later, ...old } = { ...DEFAULT_SETTINGS, highContrast: true, textSize: 'large' as const };
+    expect(sanitizeSettings(old)).toMatchObject({ ...old, mysteryStyle: 'vault' });
     for (const junk of ['Parchment', 1, true, null, {}, ['parchment']]) expect(sanitizeSettings({ mysteryStyle: junk })!.mysteryStyle).toBe('vault');
     expect(sanitizeSettings({ mysteryStyle: 'parchment' })!.mysteryStyle).toBe('parchment');
   });

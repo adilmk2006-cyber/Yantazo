@@ -518,7 +518,7 @@ function Board({ c, prog, update }: { c: MysteryCase; prog: CaseProgress; update
   return (
     <div className="board">
       <p className="muted small">
-        Choose a statement, then a piece of evidence, then test the pair. Pinned items come first. A confirmed contradiction gets a red tag; a lie that hides something other than the murder gets a
+        Choose a statement, then a piece of evidence, then test the pair. Pinned items come first. A confirmed contradiction gets a “contradiction” tag; a lie that hides something other than the murder gets a
         “not the murder” marker.
       </p>
       <div className={`corkboard${narrow ? ' is-stacked' : ''}`} ref={boardRef}>

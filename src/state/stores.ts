@@ -48,6 +48,8 @@ export interface Settings {
   vibration: boolean;
   /** Phase 11.3: how the Murder Mysteries look. */
   mysteryStyle: 'vault' | 'parchment';
+  /** Phase 11.4: colours that stay apart with a colour-vision deficiency. */
+  palette: 'standard' | 'red-green' | 'blue-yellow';
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -68,6 +70,7 @@ export const DEFAULT_SETTINGS: Settings = {
   soundRewards: true,
   vibration: false,
   mysteryStyle: 'vault',
+  palette: 'standard',
 };
 
 export function sanitizeSettings(raw: unknown): Settings | null {
@@ -93,6 +96,7 @@ export function sanitizeSettings(raw: unknown): Settings | null {
     soundRewards: raw.soundRewards !== false,
     vibration: raw.vibration === true,
     mysteryStyle: one(raw.mysteryStyle, ['vault', 'parchment'] as const, 'vault'),
+    palette: one(raw.palette, ['standard', 'red-green', 'blue-yellow'] as const, 'standard'),
   };
   return s;
 }

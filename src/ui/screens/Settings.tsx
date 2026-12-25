@@ -91,6 +91,34 @@ export function SettingsScreen() {
           label="High contrast"
           description="Brighter outlines and text. Shading is always shown with patterns as well as colour."
         />
+        <div className="field">
+          <span className="field-label">Colour palette</span>
+          <SegmentedControl
+            label="Colour palette"
+            value={s.palette}
+            onChange={(v) => game.setSettings({ palette: v })}
+            options={[
+              { value: 'standard', label: 'Standard' },
+              { value: 'red-green', label: 'Red-green safe' },
+              { value: 'blue-yellow', label: 'Blue-yellow safe' },
+            ]}
+          />
+          <ul className="palette-sample" aria-label="Sample of this palette">
+            <li className="is-right">
+              <Icon name="check" size={14} /> Right
+            </li>
+            <li className="is-wrong">
+              <Icon name="cross" size={14} /> Wrong
+            </li>
+            <li className="is-highlight">
+              <Icon name="bulb" size={14} /> Highlighted
+            </li>
+            <li className="is-selected">Selected</li>
+          </ul>
+          <span className="field-help">
+            The safe palettes keep right and wrong, categories, charts and puzzle shading apart if you confuse red with green, or blue with yellow. Every colour also has a mark, a pattern or a word.
+          </span>
+        </div>
         <label className="field">
           <span className="field-label">Memorisation time: ×{s.exposureMultiplier.toFixed(2)}</span>
           <input type="range" min={0.5} max={3} step={0.25} value={s.exposureMultiplier} onChange={(e) => game.setSettings({ exposureMultiplier: Number(e.target.value) })} />

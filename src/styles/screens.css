@@ -1162,3 +1162,37 @@ textarea.copy-box {
     position: static;
   }
 }
+
+/* a sample line under the colour palette choice (11.4) */
+.palette-sample {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-1) 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+.palette-sample li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-3);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+}
+.palette-sample .is-right {
+  color: var(--green);
+}
+.palette-sample .is-wrong {
+  color: var(--red);
+}
+.palette-sample .is-highlight {
+  color: var(--amber);
+  border-style: dashed;
+}
+.palette-sample .is-selected {
+  color: var(--cyan);
+  border-width: 2px;
+}
