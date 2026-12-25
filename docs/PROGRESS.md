@@ -35,7 +35,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 8: done on improve/phase-8-release (from improve/phase-7-mysteries) — hardening, accessibility pass, README and the final report (below). Nothing pushed or merged to main.
 - Phase 9: done on improve/phase-9-features (from improve/phase-8-release) — player features 9.1–9.7 and Checkpoint 9 (report below). Pushed to its own branch; nothing merged to main.
 - Phase 10: done on improve/phase-10-puzzles (from improve/phase-9-features) — seven new puzzle families, 10.1–10.7, a fix for the solving clock, and Checkpoint 10 (report below). Pushed to its own branch; nothing merged to main.
-- Phase 11: in progress on improve/phase-11-show-me (from improve/phase-10-puzzles) — 11.1 to 11.4 done; Checkpoint 11 to do.
+- Phase 11: finished on improve/phase-11-show-me (from improve/phase-10-puzzles) — 11.1 to 11.4 and Checkpoint 11 done.
 - Phase 12: not started (optional extras).
 
 ## Baseline (Phase 9)
@@ -220,6 +220,29 @@ Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skip
 - [done] phase0.baseline — numbers and audit recorded
 
 ## Checkpoint reports (newest first)
+
+```
+PHASE 11 CHECKPOINT — SHOW, SOUND AND LOOKS
+Branch: improve/phase-11-show-me (from improve/phase-10-puzzles; pushed to its own branch, nothing merged to main)   Commits: 17d0503 (11.1), 0f15659 (11.2), 2e65b61 (11.3), a59778f (11.4)
+npm test:            4439/4441, 2 skipped, 0 failed (4365/4367 before the phase)
+MV_SEEDS=200 sweep:  pass (15456/15458, 2 skipped: probe and the VARIETY report)
+npm run typecheck:   clean
+npm run build:       ok (no warnings)
+npm run build:single: ok, mindvault.html = 1001 KB (1,024,978 bytes, up from 988,234; limit 1.6 MB)
+Offline / file://:   the packed file, opened from disk: all 22 answer types with and without the browser's own unpacking (0 problems); backup, restore, links, share card, three profile views, review and tour with every network request blocked (0 errors, 0 requests); "Show me" for 16 families in 3 set-ups by keyboard (48 of 48); sound off, on, and the Sound settings
+Older data:          progress made in the Phase 8 file opens in this one, and was exported, wiped and restored with the same content
+New generators:      none
+Variety:             no generator changed, so the Phase 10 numbers stand
+New interactions:    none that answer a puzzle; "Show me" has its own controls (Space, left and right arrows)
+New modes:           none
+New saved data:      seven settings: sound, soundVolume, soundInterface, soundRewards, vibration, mysteryStyle, palette. Each has a default, a sanitiser and a test with older data. Everything new is off, or as before, by default
+New screens:         none; Settings has a Sound section, a Mystery style and a Colour palette
+Accessibility:       203 mystery screens in Parchment measured for contrast in a browser, none below AA; safe palettes chosen and tested with simulated colour vision; no sideways scroll and no target under 40 px on phones
+Found and fixed:     XP from an opened vault or a solved mystery was silent; results were read out as one long block; one case scrolled sideways on phones; two floor plan labels were cut off or overprinted; short pop-ups had their text in the middle
+Dropped or deferred: nothing
+Not verified:        how the ten sounds sound to the ear, and the palettes with real colour-blind players
+Open questions for the owner: one new one, the wording of misère Nim explanations — under decisions
+```
 
 ```
 PHASE 10 CHECKPOINT — NEW PUZZLES
