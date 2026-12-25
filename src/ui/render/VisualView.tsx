@@ -167,7 +167,7 @@ function PaperView({ v, size }: { v: Extract<Visual, { kind: 'paper' }>; size: V
   );
 }
 
-function SymbolInBox({ s, letter, rot }: { s: CubeSymbol; letter?: string; rot?: number }) {
+export function SymbolInBox({ s, letter, rot }: { s: CubeSymbol; letter?: string; rot?: number }) {
   if (letter)
     return (
       <text
@@ -187,7 +187,7 @@ function SymbolInBox({ s, letter, rot }: { s: CubeSymbol; letter?: string; rot?:
   return <path d={shapePath(cubeSymbolShape(s))} transform="translate(0.5 0.5) scale(0.3)" className="cube-symbol" fillRule="evenodd" vectorEffect="non-scaling-stroke" />;
 }
 
-const SYMBOL_LABEL: Record<CubeSymbol, string> = { circle: 'disc', ring: 'ring', cross: 'plus', xmark: 'cross', square: 'square', diamond: 'diamond', dots4: 'four dots', star4: 'star' };
+export const SYMBOL_LABEL: Record<CubeSymbol, string> = { circle: 'disc', ring: 'ring', cross: 'plus', xmark: 'cross', square: 'square', diamond: 'diamond', dots4: 'four dots', star4: 'star' };
 
 function CubeView({ v, size }: { v: Extract<Visual, { kind: 'cube' }>; size: VisualSize }) {
   const faces: { m: string; pts: string; s: CubeSymbol; cls: string; side: 'top' | 'left' | 'right' }[] = [
@@ -266,7 +266,7 @@ function TokensView({ v, size }: { v: Extract<Visual, { kind: 'tokens' }>; size:
   );
 }
 
-const SEG_GEOM: Record<string, [number, number, number, number]> = {
+const SEG_GEOM: Record<string, StickLine> = {
   a: [4, 2, 22, 2],
   b: [24, 4, 24, 23],
   c: [24, 29, 24, 48],
@@ -276,46 +276,42 @@ const SEG_GEOM: Record<string, [number, number, number, number]> = {
   g: [4, 26, 22, 26],
 };
 
+export type StickLine = [number, number, number, number];
+const MATCH_STEP = 34;
+/** The sticks of one character, in its own box. */
+const charSticks = (ch: string): StickLine[] =>
+  ch === '='
+    ? [
+        [5, 20, 22, 20],
+        [5, 32, 22, 32],
+      ]
+    : ch === '+' || ch === '-'
+      ? [[4, 26, 23, 26], ...(ch === '+' ? [[13.5, 16, 13.5, 36] as StickLine] : [])]
+      : (DIGIT_SEGMENTS[ch] ?? '').split('').map((s) => SEG_GEOM[s]);
+/** Every stick of a matchstick equation, where the drawing puts it. */
+export const stickLines = (text: string): StickLine[] => text.split('').flatMap((ch, i) => charSticks(ch).map(([a, b, c, d]): StickLine => [a + i * MATCH_STEP, b, c + i * MATCH_STEP, d]));
+export const matchWidth = (text: string) => text.length * MATCH_STEP + 4;
+
 function MatchView({ v, size }: { v: Extract<Visual, { kind: 'matchsticks' }>; size: VisualSize }) {
-  const cw = 34;
   return (
     <svg
-      viewBox={`-4 -4 ${v.text.length * cw + 4} 62`}
+      viewBox={`-4 -4 ${matchWidth(v.text)} 62`}
       className={`viz-match viz-match-${size}`}
       role="img"
       aria-label={`Matchstick equation ${v.text.replace('-', ' minus ').replace('+', ' plus ').replace('=', ' equals ')}`}
     >
-      {v.text.split('').map((ch, i) => {
-        const x0 = i * cw;
-        if (ch === '=')
-          return (
-            <g key={i} transform={`translate(${x0} 0)`}>
-              <Stick x1={5} y1={20} x2={22} y2={20} />
-              <Stick x1={5} y1={32} x2={22} y2={32} />
-            </g>
-          );
-        if (ch === '+' || ch === '-')
-          return (
-            <g key={i} transform={`translate(${x0} 0)`}>
-              <Stick x1={4} y1={26} x2={23} y2={26} />
-              {ch === '+' && <Stick x1={13.5} y1={16} x2={13.5} y2={36} />}
-            </g>
-          );
-        const segs = DIGIT_SEGMENTS[ch] ?? '';
-        return (
-          <g key={i} transform={`translate(${x0} 0)`}>
-            {segs.split('').map((s) => {
-              const [x1, y1, x2, y2] = SEG_GEOM[s];
-              return <Stick key={s} x1={x1} y1={y1} x2={x2} y2={y2} />;
-            })}
-          </g>
-        );
-      })}
+      {v.text.split('').map((ch, i) => (
+        <g key={i} transform={`translate(${i * MATCH_STEP} 0)`}>
+          {charSticks(ch).map(([x1, y1, x2, y2], k) => (
+            <Stick key={k} x1={x1} y1={y1} x2={x2} y2={y2} />
+          ))}
+        </g>
+      ))}
     </svg>
   );
 }
 
-function Stick({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: number }) {
+export function Stick({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: number }) {
   return (
     <g>
       <line x1={x1} y1={y1} x2={x2} y2={y2} className="stick" />

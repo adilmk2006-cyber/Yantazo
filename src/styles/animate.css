@@ -1,0 +1,355 @@
+/* ==========================================================================
+   Drawings of the "Show me" player (11.1). Colours come from the same tokens
+   as the puzzle drawings.
+   ========================================================================== */
+.sm-face,
+.sm-line {
+  stroke: var(--viz-ink);
+  stroke-width: var(--viz-stroke);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.sm-face {
+  fill: var(--viz-face-top);
+}
+/* the unprinted side */
+.sm-face.is-back {
+  fill: var(--panel-2);
+}
+.sm-face.is-marked {
+  stroke: var(--viz-highlight);
+  stroke-width: var(--viz-stroke-bold);
+}
+.sm-shade {
+  fill: var(--shadow-ink);
+  pointer-events: none;
+}
+
+/* folded paper */
+.sm-paper {
+  width: min(100%, 18rem);
+}
+.sm-paper .sm-flap {
+  fill: color-mix(in srgb, var(--viz-face-top) 45%, var(--ink-2));
+}
+.sm-paper .sm-flap.is-over {
+  fill: color-mix(in srgb, var(--viz-face-top) 70%, var(--ink-2));
+}
+.sm-hole,
+.sm-cut {
+  fill: var(--panel-ink);
+  stroke: var(--viz-highlight);
+  stroke-width: var(--viz-stroke);
+  vector-effect: non-scaling-stroke;
+}
+.sm-axis text,
+.sm-label {
+  fill: var(--viz-soft);
+  font-size: 11px;
+}
+
+/* shapes made of squares */
+.sm-dot {
+  fill: var(--viz-highlight);
+  stroke: var(--ink-dark);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.sm-mirror {
+  stroke: var(--viz-highlight);
+  stroke-width: var(--viz-stroke-bold);
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+}
+.sm-arrow {
+  fill: none;
+  stroke: var(--viz-soft);
+  stroke-width: var(--viz-stroke);
+  vector-effect: non-scaling-stroke;
+}
+
+/* a walk on a grid */
+.sm-walk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: center;
+}
+.sm-layers {
+  position: relative;
+  width: min(100%, 17rem);
+}
+.sm-layers > .viz {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+.sm-layers > .sm-over {
+  position: absolute;
+  inset: 0;
+}
+.sm-token circle {
+  fill: var(--viz-highlight);
+}
+.sm-token path {
+  fill: var(--ink-dark);
+}
+.sm-lines {
+  margin: 0;
+  padding-left: 1.8em;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+.sm-lines .is-done {
+  color: var(--muted);
+}
+.sm-lines .is-now {
+  color: var(--amber-ink);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* on a phone only the instruction being carried out and its neighbours, so the buttons stay in view */
+@media (max-width: 599px) {
+  .sm-lines li:not(.is-near) {
+    display: none;
+  }
+}
+
+/* matchsticks */
+.sm-moved .stick {
+  stroke: var(--viz-select);
+  stroke-width: 4.6;
+}
+/* where it came from */
+.sm-was {
+  stroke: var(--viz-select);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 2;
+}
+
+/* matrices and sequences: one rule at a time */
+.sm-matrix {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 21rem);
+  margin: 0 auto;
+}
+.sm-cell {
+  position: relative;
+  padding: 7px 7px 20px;
+  min-width: 0;
+}
+.sm-matrix .sm-cell {
+  aspect-ratio: 1 / 1.16;
+}
+.sm-cell .viz {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sm-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.sm-row .sm-cell {
+  width: clamp(76px, 15%, 116px);
+  border-radius: var(--radius-sm);
+}
+.sm-row .sm-cell.is-lit {
+  box-shadow: inset 0 0 0 2px var(--viz-highlight);
+}
+.sm-tag {
+  position: absolute;
+  inset: auto 2px 4px;
+  text-align: center;
+  font-size: 0.72rem;
+  line-height: 1.1;
+  font-weight: var(--weight-semibold);
+  color: var(--amber-ink);
+}
+.sm-tag.is-index {
+  color: var(--muted);
+  font-weight: 400;
+}
+.sm-bands {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sm-band {
+  fill: none;
+  stroke: var(--viz-highlight);
+  stroke-width: 2.5px;
+  vector-effect: non-scaling-stroke;
+}
+.sm-gap {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  aspect-ratio: 1;
+  border: 2px dashed var(--line-2);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.sm-gap ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.sm-q {
+  font-size: 1.1rem;
+  line-height: 1.1;
+  font-weight: var(--weight-semibold);
+  color: var(--amber-ink);
+}
+.sm-mask {
+  width: 1.6rem;
+  margin: 0 auto;
+}
+.sm-mask rect {
+  fill: none;
+  stroke: var(--viz-soft);
+  stroke-width: 0.35;
+}
+.sm-mask rect.is-on {
+  fill: var(--viz-ink);
+}
+
+/* grids that are filled in line by line */
+.sm-grid-bg {
+  fill: var(--panel-ink);
+}
+.sm-line-lit {
+  fill: color-mix(in srgb, var(--viz-highlight) 26%, transparent);
+  stroke: var(--viz-highlight);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.sm-clue {
+  fill: var(--ink);
+  font-size: 6px;
+  text-anchor: middle;
+}
+.sm-px {
+  fill: var(--viz-ink);
+}
+.sm-px.is-new {
+  fill: var(--viz-highlight);
+}
+.sm-px-off {
+  fill: var(--viz-soft);
+}
+.sm-px-off.is-new {
+  fill: var(--viz-highlight);
+}
+.sm-rule {
+  stroke: var(--line-2);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.sm-rule.is-five {
+  stroke: var(--viz-soft);
+}
+.sm-lights,
+.sm-mines {
+  width: min(100%, 19rem);
+}
+.sm-reach,
+.sm-from {
+  fill: none;
+  stroke: var(--viz-highlight);
+  stroke-width: 2.5px;
+  stroke-dasharray: 5 3;
+  vector-effect: non-scaling-stroke;
+}
+.sm-from {
+  stroke-dasharray: none;
+}
+.sm-settled {
+  fill: color-mix(in srgb, var(--viz-highlight) 30%, var(--panel-ink)) !important;
+}
+.sm-right {
+  fill: color-mix(in srgb, var(--viz-highlight) 45%, var(--panel-ink)) !important;
+}
+
+/* working beside a drawing */
+.sm-heaps {
+  flex: 1 1 15rem;
+}
+.sm-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+.sm-notes.is-sums {
+  font-family: var(--mono);
+  white-space: pre;
+}
+.sm-notes .is-now {
+  color: var(--amber-ink);
+  font-weight: var(--weight-semibold);
+}
+
+/* gears */
+.gr-gear.is-lit .gr-body {
+  stroke: var(--viz-highlight);
+  stroke-width: var(--viz-stroke-bold);
+}
+.gr-link circle {
+  fill: var(--viz-highlight);
+}
+.gr-link path {
+  fill: none;
+  stroke: var(--ink-dark);
+  stroke-width: 1.5;
+}
+
+/* doors */
+.sm-bar {
+  fill: var(--viz-highlight);
+}
+.sm-chance {
+  fill: var(--ink);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+/* traffic */
+.sm-roads {
+  width: min(100%, 30rem);
+  margin: 0 auto;
+}
+.sm-roads > .viz {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+.sm-flow {
+  stroke: color-mix(in srgb, var(--viz-select) 45%, transparent);
+  stroke-linecap: round;
+}
+.sm-way {
+  stroke: var(--viz-highlight);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 4;
+}
+.sm-car {
+  fill: var(--viz-ink);
+  stroke: var(--ink-dark);
+  stroke-width: 0.8;
+}

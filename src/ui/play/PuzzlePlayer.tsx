@@ -3,7 +3,7 @@
  * skip, save) → result with the correct answer, rule, step-by-step solution,
  * why alternatives fail and the skills involved.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkResponse } from '../../engine/answers';
 import type { CheckResult, CipherVisual, CodeBoardVisual, GridShadeInteraction, MappingInteraction, PersonsVisual, PlayerResponse, Puzzle, SumVisual, Visual } from '../../engine/types';
 import { CATEGORY_INFO } from '../../engine/types';
@@ -42,6 +42,9 @@ import { judge } from '../../engine/curios/make24';
 import { CipherBench } from './CipherBench';
 import { symbolName } from '../../engine/codes/describe';
 import { gridCellName, gridEntryVisual, gridWrongCells } from '../../engine/grids/entry';
+import { canShow } from '../animate/available';
+
+const ShowMe = lazy(() => import('../animate/ShowMe'));
 
 export interface PlayerProps {
   puzzle: Puzzle;
@@ -760,6 +763,14 @@ function ResultPanel({
 }) {
   const ex = puzzle.explanation;
   const [allSteps, setAllSteps] = useState(ex.steps.length <= 8);
+  const [showing, setShowing] = useState(false);
+  const [shownStep, setShownStep] = useState<number | null>(null);
+  const showBtn = useRef<HTMLButtonElement>(null);
+  const showUsed = useRef(false);
+  // closing the player puts the focus back on its button
+  useEffect(() => {
+    if (!showing && showUsed.current) showBtn.current?.focus();
+  }, [showing]);
   const headline =
     result.outcome === 'correct'
       ? result.check?.selfAssessed
@@ -875,7 +886,7 @@ function ResultPanel({
                               ? 'Your presses, on the starting board'
                               : yourGrid.kind === 'pipes'
                                 ? 'Your pipes'
-                              : 'Your grid'}
+                                : 'Your grid'}
                 {wrongCount
                   ? yourGrid.kind === 'cipher'
                     ? ' (wrong letters crossed)'
@@ -915,6 +926,26 @@ function ResultPanel({
       {it.type === 'glyphs' && puzzle.answer.type === 'glyphs' && <GlyphInput interaction={it} value={response} onChange={() => undefined} disabled correct={puzzle.answer.indices} />}
       {it.type === 'cell' && puzzle.answer.type === 'cell' && <CellInput interaction={it} value={response} onChange={() => undefined} disabled correctIndex={puzzle.answer.index} />}
 
+      {canShow(puzzle) &&
+        (showing ? (
+          <Suspense fallback={<p className="muted">Getting the pictures ready…</p>}>
+            <ShowMe puzzle={puzzle} onStep={setShownStep} onClose={() => setShowing(false)} />
+          </Suspense>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-secondary show-me-open"
+            ref={showBtn}
+            onClick={() => {
+              showUsed.current = true;
+              setAllSteps(true);
+              setShowing(true);
+            }}
+          >
+            <Icon name="play" /> Show me
+          </button>
+        ))}
+
       <div className="explain">
         <div className="rule-box">
           <h4>Why</h4>
@@ -923,7 +954,9 @@ function ResultPanel({
         <h4>Step by step</h4>
         <ol className="steps">
           {steps.map((s, i) => (
-            <li key={i}>{s}</li>
+            <li key={i} className={shownStep === i ? 'is-shown' : undefined} aria-current={shownStep === i ? 'step' : undefined}>
+              {s}
+            </li>
           ))}
         </ol>
         {!allSteps && (

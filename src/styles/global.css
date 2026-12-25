@@ -4751,6 +4751,11 @@ input.sb-in:focus-visible {
 .gr-word {
   font-size: 8.5px;
   fill: var(--muted);
+  /* an edge in the background colour keeps labels readable on top of a gear or a belt */
+  paint-order: stroke;
+  stroke: var(--panel-ink);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
 }
 .gr-word {
   font-weight: 700;

@@ -23,6 +23,7 @@ export const SCOPES = {
   'sum-bench': 'Letter sums',
   'code-guess': 'Code lock',
   mines: 'Minefield',
+  show: 'Show me',
   options: 'Tabs and button groups',
   global: 'Everywhere',
 } as const;
@@ -85,6 +86,9 @@ export const SHORTCUTS = [
   { id: 'sum-bench.delete', scope: 'sum-bench', keys: ['Delete'], text: 'Clear the letter and stay', loose: true },
   { id: 'code-guess.type', scope: 'code-guess', keys: [], typed: '1–8', text: 'Put that symbol in the chosen position and move on' },
   { id: 'code-guess.back', scope: 'code-guess', keys: ['Backspace', 'Delete'], text: 'Clear the position; if it is empty, clear the one before' },
+  { id: 'show.play', scope: 'show', keys: [' '], text: 'Play or pause' },
+  { id: 'show.back', scope: 'show', keys: ['ArrowLeft'], text: 'One step back' },
+  { id: 'show.forward', scope: 'show', keys: ['ArrowRight'], text: 'One step forward' },
   { id: 'options.next', scope: 'options', keys: ['ArrowRight'], text: 'Next option', loose: true },
   { id: 'options.previous', scope: 'options', keys: ['ArrowLeft'], text: 'Previous option', loose: true },
   { id: 'options.first', scope: 'options', keys: ['Home'], text: 'First option', loose: true },

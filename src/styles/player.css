@@ -544,3 +544,84 @@
     white-space: nowrap;
   }
 }
+
+/* ---------- "Show me" (11.1): the solution played on the puzzle's drawing ---------- */
+.show-me-open {
+  margin-top: var(--space-4);
+}
+.show-me {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-3);
+  background: var(--panel-ink);
+}
+.show-me:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+}
+.sm-stage {
+  display: grid;
+  place-items: center;
+  min-height: 11rem;
+}
+.sm-svg {
+  display: block;
+  width: min(100%, 26rem);
+  height: auto;
+  max-height: 60vh;
+  overflow: visible;
+}
+.sm-caption {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+  min-height: 3em;
+  margin: var(--space-3) 0;
+  color: var(--ink);
+}
+.sm-count {
+  flex: none;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.sm-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.sm-btn {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+.sm-btn[aria-disabled='true'] {
+  opacity: 0.5;
+}
+.sm-play {
+  min-width: 6.5rem;
+}
+.sm-close {
+  margin-left: auto;
+}
+.player .steps > li.is-shown {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--amber) 12%, transparent);
+  box-shadow: 0 0 0 var(--space-1) color-mix(in srgb, var(--amber) 12%, transparent);
+  border-radius: var(--radius-1);
+}
+.player .steps > li.is-shown::before {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: var(--ink-dark);
+}
+@media (forced-colors: active) {
+  .player .steps > li.is-shown {
+    outline: 2px solid;
+  }
+}

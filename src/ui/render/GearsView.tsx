@@ -41,17 +41,38 @@ function arrow(cx: number, cy: number, r: number, dir: 'cw' | 'acw'): string {
   return `M${cx + rr * Math.cos(s)},${cy + rr * Math.sin(s)} A${rr},${rr} 0 0 ${sweep} ${ex},${ey} M${h1[0]},${h1[1]} L${ex},${ey} L${h2[0]},${h2[1]}`;
 }
 
-export function GearsView({ v, label }: { v: GearsVisual; label?: string }) {
-  const xs = v.gears.flatMap((g) => [g.x - g.r, g.x + g.r]);
+/** Used by "Show me" only: how far each gear has turned, and what is lit up. */
+export interface GearsPlay {
+  /** Degrees, clockwise. */
+  angles: readonly number[];
+  gears: readonly number[];
+  /** Links in view, as numbers into `links`. */
+  links: readonly number[];
+}
+const reverses = (kind: GearsVisual['links'][number]['kind']) => kind === 'mesh' || kind === 'crossed';
+
+export function GearsView({ v, label, play }: { v: GearsVisual; label?: string; play?: GearsPlay }) {
+  const axlePairs = v.links.filter((l) => l.kind === 'axle').map((l) => (v.gears[l.a].r < v.gears[l.b].r ? { small: l.a, big: l.b } : { small: l.b, big: l.a }));
+  const onAxleTop = new Set(axlePairs.map((x) => x.small));
+  const topOf = new Map(axlePairs.map((x) => [x.big, x.small]));
+  /** What is written over a gear: its direction and speed. */
+  const word = (i: number) => {
+    const t = v.turns[i];
+    if (!t || onAxleTop.has(i) || !(v.speeds?.[i] || t === 'jam' || i === 0 || v.speeds === undefined)) return null;
+    // in a show the arrows give the directions, and only the gear being explained is written out in full
+    if (play && t !== 'jam' && play.gears[play.gears.length - 1] !== i) return v.speeds?.[i] ?? null;
+    return `${t === 'jam' ? 'jams' : t === 'cw' ? 'clockwise' : 'anticlockwise'}${v.speeds?.[i] ? `, ${v.speeds[i]}` : ''}`;
+  };
+  const axleNote = (i: number) => (topOf.has(i) ? `${v.gears[topOf.get(i)!].name} on the same axle: ${v.gears[topOf.get(i)!].teeth} teeth` : '');
+  // room for the gears and for their labels, which can be wider; a show keeps one frame for all its pictures
+  const half = (i: number) => Math.max(v.gears[i].r, ...[axleNote(i), play && !onAxleTop.has(i) ? 'anticlockwise, 888' : (word(i) ?? '')].map((t) => t.length * 2.4 - 18));
+  const xs = v.gears.flatMap((g, i) => [g.x - half(i), g.x + half(i)]);
   const ys = v.gears.flatMap((g) => [g.y - g.r, g.y + g.r]);
   const pad = 22;
   const minX = Math.min(...xs) - pad;
   const minY = Math.min(...ys) - pad;
   const W = Math.max(...xs) - Math.min(...xs) + 2 * pad;
   const H = Math.max(...ys) - Math.min(...ys) + 2 * pad + 14;
-  const axlePairs = v.links.filter((l) => l.kind === 'axle').map((l) => (v.gears[l.a].r < v.gears[l.b].r ? { small: l.a, big: l.b } : { small: l.b, big: l.a }));
-  const onAxleTop = new Set(axlePairs.map((x) => x.small));
-  const topOf = new Map(axlePairs.map((x) => [x.big, x.small]));
   // draw bigger gears first so smaller ones on the same axle sit on top
   const order = v.gears.map((_, i) => i).sort((a, b) => v.gears[b].r - v.gears[a].r);
   return (
@@ -76,34 +97,56 @@ export function GearsView({ v, label }: { v: GearsVisual; label?: string }) {
         const g = v.gears[i];
         const t = v.turns[i];
         return (
-          <g key={i} className={`gr-gear${onAxleTop.has(i) ? ' is-top' : ''}${t === 'jam' ? ' is-jam' : ''}`} data-gear={g.name} data-turn={t ?? ''}>
-            <path d={toothPath(g.x, g.y, g.r, g.teeth)} className="gr-body" />
+          <g key={i} className={`gr-gear${onAxleTop.has(i) ? ' is-top' : ''}${t === 'jam' ? ' is-jam' : ''}${play?.gears.includes(i) ? ' is-lit' : ''}`} data-gear={g.name} data-turn={t ?? ''}>
+            <path d={toothPath(g.x, g.y, g.r, g.teeth)} className="gr-body" transform={play ? `rotate(${play.angles[i].toFixed(1)} ${g.x} ${g.y})` : undefined} />
             <circle cx={g.x} cy={g.y} r={2.2} className="gr-hub" />
             {t === 'cw' || t === 'acw' ? <path d={arrow(g.x, g.y, g.r, t)} className="gr-arrow" /> : null}
             <text x={g.x} y={g.y + 4 + (onAxleTop.has(i) ? 0 : topOf.has(i) ? g.r * 0.72 : g.r * 0.32)} textAnchor="middle" className="gr-name">
               {g.name}
             </text>
-            {!onAxleTop.has(i) && (
-              <text x={g.x} y={g.y + g.r + 11} textAnchor="middle" className="gr-teeth">
-                {g.teeth} teeth
-              </text>
-            )}
-            {topOf.has(i) && (
-              <text x={g.x} y={g.y + g.r + 21} textAnchor="middle" className="gr-teeth">
-                {v.gears[topOf.get(i)!].name} on the same axle: {v.gears[topOf.get(i)!].teeth} teeth
-              </text>
-            )}
           </g>
         );
       })}
-      {v.turns.map((t, i) =>
-        t && !onAxleTop.has(i) && (v.speeds?.[i] || t === 'jam' || i === 0 || v.speeds === undefined) ? (
-          <text key={`w${i}`} x={v.gears[i].x} y={v.gears[i].y - v.gears[i].r - 4} textAnchor="middle" className="gr-word">
-            {t === 'jam' ? 'jams' : t === 'cw' ? 'clockwise' : 'anticlockwise'}
-            {v.speeds?.[i] ? `, ${v.speeds[i]}` : ''}
+      {/* labels lie on top, so that no neighbouring gear hides a number */}
+      {v.gears.map((g, i) => (
+        <g key={`t${i}`}>
+          {!onAxleTop.has(i) && (
+            <text x={g.x} y={g.y + g.r + 11} textAnchor="middle" className="gr-teeth">
+              {g.teeth} teeth
+            </text>
+          )}
+          {topOf.has(i) && (
+            <text x={g.x} y={g.y + g.r + 21} textAnchor="middle" className="gr-teeth">
+              {axleNote(i)}
+            </text>
+          )}
+        </g>
+      ))}
+      {v.gears.map((g, i) =>
+        word(i) ? (
+          <text key={`w${i}`} x={g.x} y={g.y - g.r - 4} textAnchor="middle" className="gr-word">
+            {word(i)}
           </text>
         ) : null,
       )}
+      {play?.links.map((k) => {
+        const l = v.links[k];
+        const [p, q] = [v.gears[l.a], v.gears[l.b]];
+        const d = Math.hypot(q.x - p.x, q.y - p.y);
+        const between = (t: number, side = 0): [number, number] => [
+          p.x + (q.x - p.x) * t - (side * (q.y - p.y) * (p.r + q.r)) / 2 / (d || 1),
+          p.y + (q.y - p.y) * t + (side * (q.x - p.x) * (p.r + q.r)) / 2 / (d || 1),
+        ];
+        const free = (at: [number, number]) => Math.min(...v.gears.map((g, i) => (i === l.a || i === l.b ? Infinity : Math.hypot(g.x - at[0], g.y - at[1]) - g.r)));
+        // on the edge of the smaller gear, on the clearer run of an open belt, or where the gears or the belt's runs meet
+        const [x, y] = l.kind === 'axle' ? [p.x + Math.min(p.r, q.r), p.y] : l.kind === 'open' ? [between(0.5, 1), between(0.5, -1)].sort((m, n) => free(n) - free(m))[0] : between(p.r / (p.r + q.r));
+        return (
+          <g key={`l${k}`} className="gr-link" data-link-mark={reverses(l.kind) ? 'reversed' : 'same'}>
+            <circle cx={x} cy={y} r={8} />
+            <path d={reverses(l.kind) ? `M${x - 4} ${y - 2}h8l-2.5 -2.5M${x + 4} ${y + 2}h-8l2.5 2.5` : `M${x - 4} ${y - 2}h8M${x - 4} ${y + 2}h8`} />
+          </g>
+        );
+      })}
     </svg>
   );
 }

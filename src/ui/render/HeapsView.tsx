@@ -7,9 +7,10 @@ import type { HeapsVisual } from '../../engine/types';
 import { describeHeaps } from '../../engine/games/describe';
 import { LETTERS } from '../../engine/games/nim';
 
-const STEP = 26;
+/** Distance from one counter to the next. */
+export const STEP = 26;
 
-function Item({ skin, x, gone }: { skin: HeapsVisual['skin']; x: number; gone: boolean }) {
+export function HeapItem({ skin, x, gone }: { skin: HeapsVisual['skin']; x: number; gone: boolean }) {
   const cls = `hp-item hp-${skin}${gone ? ' is-gone' : ''}`;
   const cross = gone ? <path d={`M${x - 6} -6 L${x + 6} 6 M${x + 6} -6 L${x - 6} 6`} className="hp-cross" /> : null;
   if (skin === 'matchsticks')
@@ -57,7 +58,7 @@ export function HeapsView({ v, label }: { v: HeapsVisual; label?: string }) {
             </text>
           )}
           {Array.from({ length: h + (v.taken?.[i] ?? 0) }, (_, k) => (
-            <Item key={k} skin={v.skin} x={44 + k * STEP} gone={k >= h} />
+            <HeapItem key={k} skin={v.skin} x={44 + k * STEP} gone={k >= h} />
           ))}
           {h === 0 && !v.taken?.[i] && (
             <text x={44} y={5} className="hp-empty">

@@ -3,13 +3,16 @@
  * new road is dashed and tagged "new", a closed one is dashed with a cross and
  * tagged "closed", so neither relies on colour.
  */
+import type { ReactNode } from 'react';
 import type { RoadsVisual } from '../../engine/types';
 import type { VisualSize } from './VisualView';
 import { describeRoads } from '../../engine/games/describe';
 
-const R = 17;
+/** Radius of a stop. */
+export const R = 17;
 
-export function RoadsView({ v, size, label }: { v: RoadsVisual; size: VisualSize; label?: string }) {
+/** `traffic` is drawn on the roads, under the stops and the labels ("Show me"). */
+export function RoadsView({ v, size, label, traffic }: { v: RoadsVisual; size: VisualSize; label?: string; traffic?: ReactNode }) {
   const crossing = v.roads.filter((r) => Math.abs(v.nodes[r.a].y - v.nodes[r.b].y) > 100 && v.nodes[r.a].x !== v.nodes[r.b].x);
   const upright = v.roads.find((r) => v.nodes[r.a].x === v.nodes[r.b].x);
   /** Where along the road its label sits, so that labels in the middle of the picture stay apart. */
@@ -36,6 +39,7 @@ export function RoadsView({ v, size, label }: { v: RoadsVisual; size: VisualSize
           </g>
         );
       })}
+      {traffic}
       {v.nodes.map((n, i) => (
         <g key={i}>
           <circle cx={n.x} cy={n.y} r={R} className={`rd-node${i === 0 || i === v.nodes.length - 1 ? ' is-end' : ''}`} />
