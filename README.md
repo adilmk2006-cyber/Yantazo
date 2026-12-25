@@ -3,9 +3,10 @@
 An endless reasoning and puzzle game that runs entirely in the browser, plus a separate campaign of hand-written murder mysteries.
 
 - **Endless Reasoning**: puzzles are generated on demand from seeded rule systems. Each one is checked for a single defensible answer before you see it, and comes with three progressive hints and a full explanation.
-- **The Curiosity Wing**: five rooms of classic puzzles, paradoxes, codes, mechanisms and games — sudoku, nonograms, Monty Hall, ciphers, river crossings, payoff matrices and more — generated and checked like everything else.
+- **The Curiosity Wing**: five rooms of classic puzzles, paradoxes, codes, mechanisms and games — sudoku, Slitherlink, Star Battle, Monty Hall, ciphers, river crossings, auctions and more — generated and checked like everything else.
 - **Murder Mysteries**: eleven authored cases, including whodunits, a howdunit, a two-culprit case, a "prove it" case where the killer is known from the start, and one where you must decide whether there was a murder at all. Every case is checked by a formal verifier.
 - **The Vault Heist**: a new weekly heist with five to seven doors, each a puzzle, and a final lock built from the key fragments you earn.
+- **Made to keep**: back up your progress to a file, send a friend the same puzzle or a challenge as a link, and let the review deck bring back what you missed. No account, no server.
 
 Statistics in MINDVAULT are practice statistics. They are **not** an IQ score or a validated measure of intelligence.
 
@@ -33,7 +34,7 @@ Single-file build:
 npm run build:single # builds dist-single/index.html and copies it to mindvault.html
 ```
 
-`mindvault.html` is the whole game in one self-contained file (about 854 KB): every script, style and the icon are inlined, and it makes no network requests. The script and stylesheet are stored deflate-compressed inside the page and unpacked at start-up — the page they unpack to is about 2.0 MB — so the file is already close to its compressed size. Open it straight from disk (`file://`) or send it to someone. Progress is saved in the browser's local storage for that file. It has no service worker or install manifest — it doesn't need them. A built copy is committed at the repo root; rebuild it after changing the game.
+`mindvault.html` is the whole game in one self-contained file (about 1.1 MB): every script, style and the icon are inlined, and it makes no network requests. The script and stylesheet are stored deflate-compressed inside the page and unpacked at start-up — the page they unpack to is about 2.6 MB — so the file is already close to its compressed size. Open it straight from disk (`file://`) or send it to someone. Progress is saved in the browser's local storage for that file. It has no service worker or install manifest — it doesn't need them. A built copy is committed at the repo root; rebuild it after changing the game.
 
 Offline play: in a production build, a service worker precaches every built file on the first visit. After that the whole game works without a network, including the mysteries and puzzle generation. The dev server does not register the service worker.
 
@@ -41,7 +42,7 @@ Offline play: in a production build, a service worker precaches every built file
 
 ### Endless Reasoning
 
-There are 72 generator families across twelve categories — 40 in Endless Reasoning and 32 in the Curiosity Wing.
+There are 84 generator families across twelve categories — 40 in Endless Reasoning and 44 in the Curiosity Wing.
 
 | Category             | Families                                                                                                                                                                   |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -57,13 +58,13 @@ There are 72 generator families across twelve categories — 40 in Endless Reaso
 
 A second wing of five rooms, opened alongside Endless Reasoning. Its puzzles are built and verified by the same engine but are drawn from the classics rather than from abstract rule systems.
 
-| Room                | Families                                                                                                                                                              |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Grid Classics       | mini sudoku, skyscrapers, KenKen, nonograms, kakuro, magic squares and triangles, suspect grids                                                                       |
-| Chance & Paradox    | Monty Hall and friends, the Wason selection task, the base-rate trap, Simpson's paradox                                                                               |
-| Codes & Wordplay    | substitution ciphers, cryptarithms, word ladders, word squares and wordplay                                                                                           |
-| Curios & Mechanisms | one-stroke drawings and bridges, clocks, calendars, make 24, the counterfeit coin, river crossings, gears and belts, domino tilings, measured illusions, Venn regions |
-| Games & Strategy    | take-away games, payoff matrices, backward induction, truels, who-knows-what, hat puzzles, and "beat the computer" where you play the game out                        |
+| Room                | Families                                                                                                                                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Grid Classics       | mini sudoku, skyscrapers, KenKen, nonograms, kakuro, magic squares and triangles, suspect grids, Minesweeper without guessing, pipes, Slitherlink, Nurikabe, Hashi, Star Battle                                                             |
+| Chance & Paradox    | Monty Hall and friends, the Wason selection task, the base-rate trap, Simpson's paradox                                                                                                                                                     |
+| Codes & Wordplay    | substitution ciphers, cryptarithms, word ladders, word squares and wordplay                                                                                                                                                                 |
+| Curios & Mechanisms | one-stroke drawings and bridges, clocks, calendars, make 24, the counterfeit coin, river crossings, gears and belts, domino tilings, measured illusions, Venn regions, Lights Out                                                           |
+| Games & Strategy    | take-away games, payoff matrices, backward induction, truels, who-knows-what, hat puzzles, voting paradoxes, selfish traffic, stable matching, auctions, Vault Cracker (find the code), and "beat the computer" where you play the game out |
 
 Every room is open from the start; each has its own accent, illustration and room card.
 
@@ -78,6 +79,8 @@ Every room is open from the start; each has its own accent, illustration and roo
 - a structural fingerprint used to avoid repetition.
 
 **Play options:** Show Hint, Reveal Answer (which ends the attempt as unsolved), Skip (not counted as wrong), Pause (hides the puzzle and stops the timer), Save, and Replay.
+
+**Show me.** After an answer or a reveal, sixteen families can play the solution on their own drawing, picture by picture, next to the matching line of the explanation: cube nets fold, gears turn, grids fill. Play, pause, step and change the speed; with reduced motion the same pictures are stills.
 
 **Session setup.** Choose a single category or mix any of them. Mixed play never repeats a category twice in a row. Other options:
 
@@ -103,6 +106,24 @@ The week's puzzles and lock are stored the first time you open the heist, so upd
 ### Your progress
 
 A Progress screen with a level ring, personal bests, accuracy by category and tier as small multiples, solving times kept apart from accuracy, the families you practise most, and a badge per achievement. The **practice profile** is a radar chart of your first attempts per category: this week, this month or all time, each against the period before (or your first 30 days). You can step back through the last 12 weeks and months, categories you have not played are marked as blind spots, and the same numbers are in a table for screen readers. Home looks back on each finished week and month.
+
+**Review deck.** A puzzle you miss on the first attempt comes back after 1, 3, 7 and 14 days, as a new puzzle of the same kind, so you practise the skill rather than remember the answer. Pass the last step and it counts as mastered. It holds up to 60 kinds of puzzle and can be switched off.
+
+**Backup and restore.** Settings → Data saves everything to one JSON file and reads it back. A backup is checked and cleaned before anything is replaced, you see what is in it first, and backups made by older versions work. A reminder after 30 days is optional.
+
+### Playing with others
+
+Everything travels inside the link; there is no server.
+
+- **Share a puzzle** as a link that opens the very same puzzle.
+- **Challenge a friend** with up to five puzzles and compare results. Your results are in the link; a name is optional and is only what you type.
+- **Share cards.** The daily, a heist, a finished session or a challenge, as a picture or as text. A card never shows an answer.
+
+Links are treated as untrusted: they have a length limit, only known puzzle families and versions are accepted, and a damaged link says so.
+
+### Settings
+
+Sound (ten short tones made by the browser, off by default) and vibration, text size, high contrast, reduced motion, colour palettes that are safe for red-green or blue-yellow colour vision, a parchment style for the mysteries, and a short tour that can be taken again at any time. Press `?` on any screen for the keyboard shortcuts that work there.
 
 **Difficulty tiers:** Initiate, Analyst, Investigator, Mastermind. Each tier changes rule count, number of distractors, depth of the deduction chain, grid size and exposure time, calibrated per family.
 
@@ -151,10 +172,11 @@ src/
     logic/             CSP solver (solution counting + narrated deduction)
     spatial/           polyominoes, cube nets and folding
     content/           authored riddles, lateral cases, word lists
-    generators/        the 72 generator families, by category
+    grids/             solvers, second checkers and wording for the logic grids
+    generators/        the 84 generator families, by category
     heist/             the Vault Heist's final locks (combination, route, word)
   mysteries/           case data, types, the formal case verifier and its report
-  state/               storage wrapper, progression, persisted collections, daily set, heist plan and play
+  state/               storage wrapper, progression, persisted collections, daily set, heist, review deck, links, backup
   ui/                  React screens, puzzle player, inputs, SVG renderers
     art/               original SVG illustrations (case covers, badges, category art)
     mysteries/         the case screens: board, notebook, floor plan, accusation
@@ -174,6 +196,7 @@ scripts/verify-case.mjs  the npm run verify:case command
    - Cube nets are checked by folding.
    - Matchstick equations enumerate every possible single move.
    - Grid classics (sudoku, skyscrapers, KenKen, kakuro, nonograms, magic squares) are re-solved by an exhaustive or constraint solver that must find exactly one solution.
+   - Slitherlink, Nurikabe, Hashi, Star Battle, pipes and Minesweeper are worked out with certain steps only, which gives the tier (the hardest technique needed) and the explanation in words. For the four logic grids a second, differently written method counts the solutions and must find exactly one.
    - Chance puzzles are checked by enumerating the whole sample space. The strategy games are solved over the whole game tree and checked a second way, for example against the theory of Nim or by trying every split of the coins.
    - Syllogisms are checked with a second theory that never enumerates models; cube and block puzzles by a second fold and by brute force over stacks; hidden shapes by turning the target in screen coordinates.
    - Cipher, word-ladder and word-square puzzles are re-derived against the word list.
@@ -189,7 +212,7 @@ scripts/verify-case.mjs  the npm run verify:case command
 - **Fingerprints.** Each puzzle carries a fingerprint: a structural key (the rule combination), feature tokens and an exact-detail key.
 - **History.** A bounded history of recent fingerprints (40 per category, 220 in total) penalises exact repeats, recently seen structures and overused features. Selection prefers under-used combinations.
 - **Reset.** You can reset this history from History or Settings.
-- **Storage.** Only puzzle references and seeds are stored, never puzzle bodies. Everything persisted is bounded: 100 recent puzzles, 100 saved, 30 sessions, 60 daily records and 20 accusations per case. A long session stays in the tens of kilobytes.
+- **Storage.** Only puzzle references and seeds are stored, never puzzle bodies. Everything persisted is bounded: 100 recent puzzles, 100 saved, 30 sessions, 60 daily records and 20 accusations per case, 60 review items, 20 challenges, and 62 days plus 12 weeks and 12 months of practice counts. A long session stays in the tens of kilobytes.
 - **Generation and storage failures.** Puzzles are generated one at a time, with one prefetched. Storage writes go through a defensive wrapper:
   - if writes fail, it falls back to memory;
   - when the quota is hit, it trims the larger lists and retries;
@@ -198,11 +221,11 @@ scripts/verify-case.mjs  the npm run verify:case command
 ### Accessibility
 
 - Shading is always encoded twice, as a pattern and a colour, and no state is shown by colour alone: selected, correct, wrong, locked and alarmed all differ in shape, border style or wording too.
-- Every interaction works from the keyboard, including the grids, the cipher bench, the investigation board and the heist's locks. Grids use roving focus with arrow keys, Home and End.
+- Every interaction works from the keyboard, including the grids, the loops, bridges and star boards, the cipher bench, the investigation board and the heist's locks. Grids use roving focus with arrow keys, Home and End.
 - Screen-reader labels describe the visuals and options; charts also publish their numbers as a table.
 - No screen scrolls sideways at 390 px, and touch targets are at least 40 px, with two exceptions: the cells of large nonograms shrink to fit the phone (a "Bigger cells" button switches to 40 px cells that scroll in their own box), and the cipher bench's letter boxes are 28 px wide so that a word stays on one line.
 - Screen and control animations are 400 ms or less. A few one-off moments (a completed day, a verdict stamp, the illusion rulers, the vault opening) take up to 1.2 s, and the Home dial turns slowly in the background. All of it stops under reduced motion.
-- Optional settings: larger text (checked at 390 px), high contrast, reduced motion (which follows the system setting by default) and longer memorisation time.
+- Optional settings: larger text (checked at 390 px), high contrast, reduced motion (which follows the system setting by default), a colour palette for red-green or blue-yellow colour vision, and longer memorisation time.
 
 ## Testing
 
@@ -227,6 +250,7 @@ What the suites cover:
 
   Generators must also stay productive and varied.
 
+- **Independent checks** (`src/engine/__tests__/independent/`): since Phase 1, families are solved a second time from nothing but what the player sees, with a method that shares no code with the generator, and for the newer ones every sentence of the explanation is checked against that solution. `fixtures/` holds puzzles worked by hand, with the working in the comments.
 - **Core** (`core.test.ts`):
   - RNG reproducibility;
   - free-text matching;

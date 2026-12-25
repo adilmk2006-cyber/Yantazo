@@ -1,5 +1,5 @@
 # MINDVAULT improvement programme — progress
-Last updated: 2026-12-24 (Phase 9 — player features)
+Last updated: 2026-12-25 (Phases 9–12 finished)
 
 ## Phase 0 audit (written before any change)
 1. `spatial.cube`: `foldNet()` rolls the cube on top of the paper, so the stamped faces are the print folded inward (mirror image of a real net). `verify()` reuses `foldNet`/`isValidView`, so it agrees with the bug → 1.1.
@@ -36,12 +36,15 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 9: done on improve/phase-9-features (from improve/phase-8-release) — player features 9.1–9.7 and Checkpoint 9 (report below). Pushed to its own branch; nothing merged to main.
 - Phase 10: done on improve/phase-10-puzzles (from improve/phase-9-features) — seven new puzzle families, 10.1–10.7, a fix for the solving clock, and Checkpoint 10 (report below). Pushed to its own branch; nothing merged to main.
 - Phase 11: finished on improve/phase-11-show-me (from improve/phase-10-puzzles) — 11.1 to 11.4 and Checkpoint 11 done.
-- Phase 12: in progress on improve/phase-12-extras (from improve/phase-11-show-me) — 12.1, 12.2 and the Heist pool entry done; Checkpoint 12 and the final checks to do.
+- Phase 12: finished on improve/phase-12-extras (from improve/phase-11-show-me) — auctions, four logic grids, the Heist pool entry, Checkpoint 12 and the final checks for Phases 9–12 (reports below). Pushed to its own branch; nothing merged to main.
 
 ## Baseline (Phase 9)
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
+- [done] Final checks for Phases 9–12 (H12F) — the finishing list of the brief, run on the packed file from disk (see the final report). They turned up four older layout faults, all fixed: "Mastermind" was cut off in its personal-best plaque on phones, even at normal text size; with extra-large text the MINDVAULT title and the weekly heist's facts ran past their boxes; and with large text the tab bar shortened "Challenges" to "Challen…". Every screen was then measured at 390 px in all three text sizes, and at 768 and 1280 px: no text leaves its box.
+  - The test "the correct option is not systematically the longest" built puzzles of all 84 families under one 60-second limit and passed it once on a busy machine. It is now one test per family with the same checks. The keyboard test of Vault Cracker took 26 s because its chosen seed gives no puzzle, so it searched all other families for one; it has a working seed now and takes under a second.
+  - README brought up to date: 84 families, sharing and challenges, review deck, backup, "Show me", sound and palettes, the independent checks, and the new file size.
 - [done] Vault Heist pool for Phase 12 (b910bd3) — a third entry in HEIST_POOL_EPOCHS from 2027-W09 (Monday 1 March 2027) adds game.auction, wing.slitherlink, wing.nurikabe, wing.hashi and wing.starbattle. Nothing about them can be learned from an unfinished attempt: their checks look at the player's own marks only. The two earlier entries are unchanged, tests check that the weeks before are exactly as they were, and that every new family turns up afterwards. The Daily pool is unchanged. Full run 4604/4606, 2 skipped, 0 failed.
 - [done] 12.2 Star Battle (a6b5d86) — `wing.starbattle`, category `grids`
   - **Boards.** 5×5, 6×6, 7×7 and 8×8 with one star per row, column and region. The tier is the hardest technique a board needs: one place left; what all places of a region, row or column have in common; two regions in two rows or columns (or the other way round); three in three, or a short what-if (at most 3 further stars, at most 4 of them on a board).
@@ -256,6 +259,56 @@ Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skip
 - [done] phase0.baseline — numbers and audit recorded
 
 ## Checkpoint reports (newest first)
+
+```
+PHASE 12 CHECKPOINT — OPTIONAL EXTRAS
+Branch: improve/phase-12-extras (from improve/phase-11-show-me; pushed to its own branch, nothing merged to main)   Commits: ef87d38 (12.1), 7e4d2ce, 860adfa, b7dd035, a6b5d86 (12.2), b910bd3 (heist pool), H12F (final checks)
+npm test:            4687/4689, 2 skipped, 0 failed (4439/4441 before the phase)
+MV_SEEDS=200 sweep:  pass (15621/15623, 2 skipped: probe and the VARIETY report). Run before the layout fixes, which change no engine code
+npm run typecheck:   clean
+npm run build:       ok (no warnings)
+npm run build:single: ok, mindvault.html = 1058 KB (1,083,562 bytes, up from 1,024,978; limit 1.6 MB)
+Offline / file://:   all 5 new families at all 4 tiers in the packed file from disk with the network blocked, on a phone and with extra-large text, high contrast and reduced motion (40 of 40 opened and revealed)
+New generators:      5 — game.auction, wing.slitherlink, wing.nurikabe, wing.hashi, wing.starbattle. 79 families before, 84 now
+Variety (300 seeds a tier, tiers 1/2/3/4):
+  game.auction       yield 100/100/99/92%    distinct 300/296/300/241   structures 12/51/54/18   p95 up to 0.8 ms
+  wing.slitherlink   yield 100/100/100/100%  distinct 300/300/300/300   structures 9/31/58/77    p95 up to 182 ms
+  wing.nurikabe      yield 100/100/100/99%   distinct 299/300/300/300   structures 8/23/23/40    p95 up to 339 ms
+  wing.hashi         yield 100/100/100/100%  distinct 300/300/300/300   structures 28/58/69/84   p95 up to 322 ms
+  wing.starbattle    yield 100/100/100/100%  distinct 300/300/300/300   structures 10/49/20/35   p95 up to 241 ms
+  All 20 generator-tiers meet the bar (yield 20%, 40 distinct, 4 structures). Times measured while other checks were running
+Logic grids:         the tier is the hardest technique a board needs; exactly one solution, counted in verify() with a second method and again in the independent test with a third; every sentence of the explanation is checked
+New interactions:    grid-edges (loops) and island-links (bridges); grid-shade learned boards for Nurikabe and Star Battle. The player's moves are stored and the engine replays them
+New saved data:      none
+New modes:           none
+Heist and Daily:     Daily is unchanged. All five join the Vault Heist from 2027-W09
+Accessibility:       every new board solved with the keyboard alone at all 4 tiers in a browser, also with extra-large text and high contrast (32 of 32); no sideways scroll, no target under 40 px
+Found and fixed:     four older layout faults (see the item log)
+Dropped or deferred: nothing
+Open questions for the owner: one new one, three spelling slips in older puzzles — under decisions
+```
+
+```
+FINAL REPORT — PHASES 9 TO 12
+Branches: improve/phase-9-features → phase-10-puzzles → phase-11-show-me → phase-12-extras, each from the one before and pushed to its own branch. Nothing merged to main
+Items:               all done: 9.1–9.7, 10.1–10.7, 11.1–11.4, 12.1 and the four grids of 12.2. Not built, as the brief says: word grouping, the suspect grid's reveal mode, finance puzzles
+npm test:            4687/4689, 2 skipped, 0 failed (2982/2984 at the end of Phase 8)
+MV_SEEDS=200 sweep:  pass (15621/15623)
+VARIETY=1 report:    run for all 84 families; every new family meets the bar at every tier (numbers in the checkpoint reports)
+verify:case -- all:  11 of 11 cases PASS
+mindvault.html:      1,083,562 bytes (874,494 at the end of Phase 8; limit 1.6 MB). No new runtime dependency, web font, image, sound file or network call
+From disk, network blocked:
+  all 24 answer types, with and without the browser's own unpacking: 0 problems
+  export and import; a puzzle link opened in another browser shows the same board; a challenge of five puzzles there and back, both results compared and the reply saved; the share card is a 1200 × 630 PNG; damaged links explain themselves
+  sound off: no audio device is made; on: one, after the first press, and a signal reaches the output
+  the three profile views; "Show me" for 16 families in 3 set-ups by keyboard
+  all 12 new puzzle families at all 4 tiers in two set-ups (96 of 96)
+Keyboard only:       every new kind of answer solved at all 4 tiers in a browser (48 of 48)
+Large text:          32 screens at 390 px with extra-large text, high contrast and reduced motion: no sideways scroll, no target under 40 px, nothing moving, focus stays in open dialogs
+Older data:          45 days of play made with the Phase 8 code (256 first attempts, 41 daily days, 3 heists, 2 cases, 46 saved puzzles). The Phase 8 file accepts it unchanged. Opened in the new file, exported, and imported into an empty browser: nothing lost. The one field that was replaced (attempts per tier, by the day log of 9.3) has all 256 attempts in its new place
+Not verified:        how the sounds sound to the ear; the colour palettes with real colour-blind players; real phones (all phone checks ran in Chromium's phone set-up)
+Waiting for the owner: see "decisions waiting for the owner"
+```
 
 ```
 PHASE 11 CHECKPOINT — SHOW, SOUND AND LOOKS

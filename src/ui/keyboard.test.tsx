@@ -214,7 +214,7 @@ const SOURCE: Record<string, { gen: string; d: 1 | 2 | 3 | 4; seed: string }> = 
   'code-guess': {
     gen: 'game.cracker',
     d: 2,
-    seed: 'kb-0',
+    seed: 'kb-1',
   },
 };
 
@@ -259,13 +259,16 @@ function play(p: Puzzle) {
 
 /** True once the player could submit — the interaction counts the answer as complete. */
 const canSubmit = () => {
-  const b = screen.queryByRole('button', { name: /Submit answer|Compare with the solution/ }) as HTMLButtonElement | null;
+  // asked after every key press, so by text; the test itself finds the button by its accessible name
+  const b = [...document.querySelectorAll('button')].find((x) => /Submit answer|Compare with the solution/.test(x.textContent ?? ''));
   return !!b && !b.disabled;
 };
 
 /** The controls of the answer area, skipping the ones that are not part of giving an answer. */
+let answerArea: HTMLElement | null = null;
 const answerControls = () => {
-  const area = screen.getByRole('region', { name: 'Your answer' });
+  if (!answerArea?.isConnected) answerArea = screen.getByRole('region', { name: 'Your answer' });
+  const area = answerArea;
   const FORM = new Set(['input', 'select', 'textarea']);
   return [...area.querySelectorAll<HTMLElement>('a[href],button,input,select,textarea,[tabindex]')].filter((el) => {
     // a form control carrying sr-only is kept: it is visually hidden behind its

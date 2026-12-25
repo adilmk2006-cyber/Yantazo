@@ -66,7 +66,7 @@ function Record({ icon, value, label, detail }: { icon: string; value: string; l
       <span className="rp-icon" aria-hidden="true">
         <Icon name={icon} size={20} />
       </span>
-      <span className="rp-value">{value}</span>
+      <span className={/\d/.test(value) ? 'rp-value' : 'rp-value is-word'}>{value}</span>
       <span className="rp-label">{label}</span>
       {detail && <span className="rp-detail muted small">{detail}</span>}
     </li>

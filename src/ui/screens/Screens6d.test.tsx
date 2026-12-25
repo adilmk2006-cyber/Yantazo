@@ -99,6 +99,8 @@ describe('Progress', () => {
     await open('#/dashboard');
     expect(screen.getByRole('img', { name: /Level 1: 0 of 50 XP towards level 2/ })).toBeTruthy();
     expect(document.querySelectorAll('.records .record-plaque').length).toBeGreaterThanOrEqual(6);
+    // a tier's name is one long word and may shrink to fit its plaque; numbers keep their size
+    for (const v of document.querySelectorAll('.records .rp-value')) expect(v.classList.contains('is-word'), v.textContent!).toBe(!/\d/.test(v.textContent!));
     expect(document.querySelectorAll('.small-multiples .stat-card').length).toBeGreaterThanOrEqual(7);
     expect(screen.getAllByRole('img', { name: /Accuracy by tier/ }).length).toBeGreaterThanOrEqual(7);
     expect(screen.getAllByRole('img', { name: /median .* fastest/ }).length).toBeGreaterThan(0);

@@ -221,7 +221,8 @@
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 0.7rem;
+  /* with larger text the longest label ("Challenges") still fits a sixth of a phone's width */
+  font-size: clamp(11px, 3.05vw, 0.7rem);
   text-decoration: none;
   cursor: pointer;
 }

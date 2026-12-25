@@ -5577,6 +5577,7 @@ html[data-motion='reduced'] .viz-illusion.is-measured .il-rulers {
 }
 .heist-pips {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 0.45rem;
   letter-spacing: 1px;
   font-size: 0.7rem;
