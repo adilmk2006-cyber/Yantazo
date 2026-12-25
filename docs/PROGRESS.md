@@ -42,7 +42,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
-- [done] Final checks for Phases 9–12 (H12F) — the finishing list of the brief, run on the packed file from disk (see the final report). They turned up four older layout faults, all fixed: "Mastermind" was cut off in its personal-best plaque on phones, even at normal text size; with extra-large text the MINDVAULT title and the weekly heist's facts ran past their boxes; and with large text the tab bar shortened "Challenges" to "Challen…". Every screen was then measured at 390 px in all three text sizes, and at 768 and 1280 px: no text leaves its box.
+- [done] Final checks for Phases 9–12 (4f19b8e) — the finishing list of the brief, run on the packed file from disk (see the final report). They turned up four older layout faults, all fixed: "Mastermind" was cut off in its personal-best plaque on phones, even at normal text size; with extra-large text the MINDVAULT title and the weekly heist's facts ran past their boxes; and with large text the tab bar shortened "Challenges" to "Challen…". Every screen was then measured at 390 px in all three text sizes, and at 768 and 1280 px: no text leaves its box.
   - The test "the correct option is not systematically the longest" built puzzles of all 84 families under one 60-second limit and passed it once on a busy machine. It is now one test per family with the same checks. The keyboard test of Vault Cracker took 26 s because its chosen seed gives no puzzle, so it searched all other families for one; it has a working seed now and takes under a second.
   - README brought up to date: 84 families, sharing and challenges, review deck, backup, "Show me", sound and palettes, the independent checks, and the new file size.
 - [done] Vault Heist pool for Phase 12 (b910bd3) — a third entry in HEIST_POOL_EPOCHS from 2027-W09 (Monday 1 March 2027) adds game.auction, wing.slitherlink, wing.nurikabe, wing.hashi and wing.starbattle. Nothing about them can be learned from an unfinished attempt: their checks look at the player's own marks only. The two earlier entries are unchanged, tests check that the weeks before are exactly as they were, and that every new family turns up afterwards. The Daily pool is unchanged. Full run 4604/4606, 2 skipped, 0 failed.
@@ -262,7 +262,7 @@ Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skip
 
 ```
 PHASE 12 CHECKPOINT — OPTIONAL EXTRAS
-Branch: improve/phase-12-extras (from improve/phase-11-show-me; pushed to its own branch, nothing merged to main)   Commits: ef87d38 (12.1), 7e4d2ce, 860adfa, b7dd035, a6b5d86 (12.2), b910bd3 (heist pool), H12F (final checks)
+Branch: improve/phase-12-extras (from improve/phase-11-show-me; pushed to its own branch, nothing merged to main)   Commits: ef87d38 (12.1), 7e4d2ce, 860adfa, b7dd035, a6b5d86 (12.2), b910bd3 (heist pool), 4f19b8e (final checks)
 npm test:            4687/4689, 2 skipped, 0 failed (4439/4441 before the phase)
 MV_SEEDS=200 sweep:  pass (15621/15623, 2 skipped: probe and the VARIETY report). Run before the layout fixes, which change no engine code
 npm run typecheck:   clean
