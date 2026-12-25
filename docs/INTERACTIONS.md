@@ -173,6 +173,27 @@ the source is a square, outlets have round ends, locked tiles have bolts in
 the corners and blocked cells are hatched. Each cell says its kind, the ways
 it points, and whether it is locked and joined.
 
+### `grid-edges` — one loop along the lines *(built, 12.2)*
+
+```ts
+interaction: { type: 'grid-edges'; rows: number; cols: number; clues: (number | null)[] }
+answer:   { type: 'grid-edges'; edges: boolean[] }                // is each side part of the loop?
+response: { type: 'grid-edges'; edges: ('on' | 'off' | null)[] }  // line, cross, blank
+```
+
+Sides are numbered as in `shapeOf` (`grids/slither.ts`): all horizontal ones
+row by row from the top, then all vertical ones row by row. Checked by
+**rules** (`judgeLoop`): the lines form one closed loop and every number has
+that many lines round its cell; crosses are notes and never count. `score` is
+1 or 0. Complete as soon as the lines form one closed loop without loose ends,
+whether or not it fits the numbers. Input (`ui/play/EdgesInput.tsx`): the grid
+contract above, with the cells as grid cells; W, A, S and D change the top,
+left, bottom and right side of the cell (line → cross → blank), Backspace
+blanks all four, Ctrl+Z / Ctrl+Y undo and redo. A tap changes the nearest
+side; a right-click crosses it out. “Check numbers” (on at first only when
+hints are allowed) greys a number that has its lines and puts a “!” on one
+that no longer fits, from the drawing alone, never from the solution.
+
 ### `mapping` — cryptarithms, substitution ciphers (built in W7)
 
 ```ts
@@ -398,6 +419,7 @@ aria-label generator in the engine (like `describeGlyph`) so labels are tested.
 | `persons` *(built)* | suspect cards in a rows × cols grid: name, job, state (criminal / innocent / unmarked) and a `wrong` flag for the result view (dashed outline and ✗, never colour alone); described by `describePersons` ("Row 1: Ada (baker), criminal; …") | W11 |
 | `sum` *(built)* | a cryptarithm in columns: the words right-aligned, the operator beside the last, a rule, the result; optional digits under the letters, given letters underlined, wrong ones struck through and crossed; described by `describeSum` ("SEND (9567) plus MORE (1085) equals MONEY (10652), written in columns.") | W12 |
 | `pipes` | tiles with their openings, source, locked tiles | wing.pipes |
+| `loop` | dots, numbers, the lines of a loop, crosses on ruled-out sides | wing.slitherlink |
 | `graph` *(built)* | points (x, y, letter) and lines in a 100 × 100 box; optional counts beside each point (odd ones ringed), a line rubbed out (dashed, ×) or added (bold); described by `describeGraph` | W8 |
 | `bridges` *(built)* | a river town from a fixed layout (one island, lake, two islands, island chain): land shapes, numbered bridges on slots between facing regions (several per pair), optional counts, a bridge taken down or added; described by `describeBridges`. Bridges got their own kind instead of curved graph edges: a map reads far better than a graph with multi-edges | W8 |
 | `clock` *(built)* | an analogue face at a time (whole minutes after 12:00; the hour hand between the numbers), optionally seen in a mirror (the whole face reflected, numbers and hands), optionally with the smaller angle between the hands shaded; described by `describeClock` ("A clock seen in a mirror: … the hands appear to show 2:35.") | W15 |

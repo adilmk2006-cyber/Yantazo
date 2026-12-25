@@ -8,6 +8,7 @@ import { judgeMoves } from './curios/river';
 import { playMines, safePresses } from './grids/mines';
 import { playLights } from './curios/lights';
 import { judgeTurns } from './grids/pipes';
+import { judgeLoop, shapeOf } from './grids/slither';
 import { judgeGuesses } from './games/cracker';
 import { judgePlay, losingFirstMove } from './games/play';
 import { judgeLadder } from './codes/ladder';
@@ -208,6 +209,13 @@ export function checkResponse(p: Puzzle, r: PlayerResponse): CheckResult {
       const n = g.joined.filter(Boolean).length;
       return { correct: g.done, score: g.done ? 1 : 0, detail: g.done ? 'every tile joined, no leaks' : `${n} of ${g.tiles} tiles joined, ${plural(g.leaks.length, 'open end')}` };
     }
+    case 'grid-edges': {
+      const it = p.interaction;
+      if (a.type !== 'grid-edges' || it.type !== 'grid-edges') return result(false);
+      const g = judgeLoop(it, r.edges);
+      const n = it.clues.filter((k) => k !== null).length;
+      return { correct: g.done, score: g.done ? 1 : 0, detail: g.done ? 'one loop, every number right' : `${n - g.wrong.length} of ${n} numbers have their lines` };
+    }
     case 'ladder': {
       const it = p.interaction;
       if (a.type !== 'ladder' || it.type !== 'ladder') return result(false);
@@ -289,6 +297,8 @@ export function correctResponse(p: Puzzle): PlayerResponse {
       return { type: 'grid-press', presses: a.example.slice() };
     case 'grid-rotate':
       return { type: 'grid-rotate', rotations: a.rotations.slice() };
+    case 'grid-edges':
+      return { type: 'grid-edges', edges: a.edges.map((x) => (x ? 'on' : 'off')) };
   }
 }
 
@@ -368,6 +378,12 @@ export function wrongResponse(p: Puzzle): PlayerResponse | null {
       return { type: 'grid-press', presses: a.example.slice(1) };
     case 'grid-rotate':
       return { type: 'grid-rotate', rotations: p.interaction.type === 'grid-rotate' ? p.interaction.tiles.map((t) => t.rot) : [] };
+    case 'grid-edges': {
+      // a loop round the first cell only
+      if (p.interaction.type !== 'grid-edges') return null;
+      const first = shapeOf(p.interaction.rows, p.interaction.cols).sides[0];
+      return { type: 'grid-edges', edges: a.edges.map((_, e) => (first.includes(e) ? 'on' : null)) };
+    }
     case 'ladder': {
       // the right ladder with its last rung left out: the final step changes two or more letters
       if (a.example.length < 4) return null;

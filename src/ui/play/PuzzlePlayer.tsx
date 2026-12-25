@@ -33,7 +33,9 @@ import { finalField, MinesInput, MinesPath } from './MinesInput';
 import { playLights } from '../../engine/curios/lights';
 import { LightsInput, pressedBoard } from './LightsInput';
 import { judgeTurns } from '../../engine/grids/pipes';
+import { judgeLoop } from '../../engine/grids/slither';
 import { PipesInput, turnedBoard } from './PipesInput';
+import { drawnLoop, EdgesInput } from './EdgesInput';
 import { judgePlay, moveText } from '../../engine/games/play';
 import { judgeMoves } from '../../engine/curios/river';
 import { ScaleSandbox } from './ScaleSandbox';
@@ -113,6 +115,12 @@ function isComplete(p: Puzzle, r: PlayerResponse | null): boolean {
       return p.interaction.type === 'grid-press' && playLights(p.interaction, p.interaction.lights, r.presses).solved;
     case 'grid-rotate':
       return p.interaction.type === 'grid-rotate' && judgeTurns(p.interaction, r.rotations).done;
+    case 'grid-edges': {
+      // one closed loop, whether or not it fits the numbers
+      if (p.interaction.type !== 'grid-edges') return false;
+      const g = judgeLoop(p.interaction, r.edges);
+      return g.loops === 1 && g.loose.length === 0;
+    }
     case 'mapping': {
       // a typed message, or a full table
       if (r.text?.trim()) return true;
@@ -569,6 +577,8 @@ export function AnswerInput({
       return <LightsInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'grid-rotate':
       return <PipesInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
+    case 'grid-edges':
+      return <EdgesInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
     case 'ladder':
       return <LadderInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'expression':
@@ -715,6 +725,13 @@ function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
       const g = judgeTurns(it, r.rotations);
       return g.done ? 'every tile joined to the source, without a leak.' : `${g.joined.filter(Boolean).length} of ${g.tiles} tiles joined to the source, ${plural(g.leaks.length, 'open end')}.`;
     }
+    case 'grid-edges': {
+      if (it.type !== 'grid-edges') return null;
+      const g = judgeLoop(it, r.edges);
+      const n = it.clues.filter((k) => k !== null).length;
+      const what = g.loops === 1 && !g.loose.length ? `one closed loop of ${g.lines} lines` : `${plural(g.lines, 'line')}, not one closed loop`;
+      return g.done ? `${what}, with every number right.` : `${what}. ${n - g.wrong.length} of ${n} numbers have their lines.`;
+    }
     case 'ladder': {
       if (it.type !== 'ladder') return null;
       const j = judgeLadder(it.from, it.to, r.rungs, it.maxSteps);
@@ -830,7 +847,9 @@ function ResultPanel({
                     ? pressedBoard(it, response.presses)
                     : it.type === 'grid-rotate' && response?.type === 'grid-rotate' && result.outcome === 'incorrect'
                       ? turnedBoard(it, response.rotations)
-                      : null;
+                      : it.type === 'grid-edges' && response?.type === 'grid-edges' && result.outcome === 'incorrect'
+                        ? drawnLoop(it, response.edges)
+                        : null;
   const wrongCount = yourGrid
     ? yourGrid.kind === 'cipher'
       ? yourGrid.words.flat().filter((c) => c.wrong).length
@@ -904,7 +923,9 @@ function ResultPanel({
                               ? 'Your presses, on the starting board'
                               : yourGrid.kind === 'pipes'
                                 ? 'Your pipes'
-                                : 'Your grid'}
+                                : yourGrid.kind === 'loop'
+                                  ? 'Your lines'
+                                  : 'Your grid'}
                 {wrongCount
                   ? yourGrid.kind === 'cipher'
                     ? ' (wrong letters crossed)'

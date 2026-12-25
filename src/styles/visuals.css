@@ -1043,3 +1043,97 @@
 .bd-key.bd-line-1 {
   border-left-style: solid;
 }
+
+/* ---------- one loop round the numbers (12.2) ---------- */
+.lp-line {
+  stroke: var(--cyan);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.lp-cross {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.lp-dot {
+  fill: var(--ink);
+}
+.lp-number {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.lp-area {
+  fill: transparent;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .lp-area:hover {
+    fill: var(--viz-highlight);
+    fill-opacity: 0.18;
+  }
+}
+.answer-visual .viz-loop,
+.grid-compare .viz-loop {
+  width: min(100%, 20rem);
+}
+/* room for the lines and the tap areas outside the border */
+.edges-board {
+  position: relative;
+  width: min(100% - 1.5rem, calc(var(--ge-cols) * 60px));
+  margin: var(--space-4) auto;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.edges-row {
+  display: grid;
+  grid-template-columns: repeat(var(--ge-cols), minmax(0, 1fr));
+}
+.edges-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  outline: none;
+  box-shadow: inset 0 0 0 0.5px var(--line);
+  color: var(--ink);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1;
+}
+.edges-cell.is-done {
+  color: var(--muted);
+  font-weight: 400;
+}
+.edges-cell.is-broken {
+  color: var(--red);
+}
+.edges-flag {
+  position: absolute;
+  top: 14%;
+  right: 16%;
+  font-size: var(--text-sm);
+}
+.edges-cell:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 14%;
+  border: 2px solid var(--viz-select);
+  border-radius: var(--radius-1);
+  pointer-events: none;
+}
+.edges-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.edges-count {
+  min-height: 1.5em;
+  margin: 0 0 var(--space-2);
+}

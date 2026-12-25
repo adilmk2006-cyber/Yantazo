@@ -12751,6 +12751,798 @@ exports[`visual regression: every visual kind > lights #4 (every mark) > lights-
 </svg>"
 `;
 
+exports[`visual regression: every visual kind > loop #1 (wing.slitherlink|d1|fixture-0|answer) > loop-1-md 1`] = `
+"<svg viewBox="-3 -3 106 106" class="viz viz-md viz-loop" role="img" aria-label="5 by 5 board with 24 lines drawn. Row 1: column 2 number 1, lines right; column 3 number 3, lines top, bottom and left; column 4 number 1, lines top; column 5 empty, lines top and right. Row 2: column 1 number 0; column 2 number 0; column 3 empty, lines top, right and bottom; column 4 number 1, lines left; column 5 empty, lines right. Row 3: column 2 number 1, lines right; column 3 empty, lines top and left; column 4 empty, lines bottom; column 5 empty, lines right. Row 4: column 1 number 0; column 2 number 2, lines right and bottom; column 3 number 2, lines right and left; column 4 empty, lines top, right and left; column 5 empty, lines right and left. Row 5: column 1 number 1, lines right; column 2 empty, lines top, bottom and left; column 3 number 2, lines right and bottom; column 4 number 2, lines right and left; column 5 number 3, lines right, bottom and left.">
+<text x="30" y="10" class="lp-number">1</text>
+<text x="50" y="10" class="lp-number">3</text>
+<text x="70" y="10" class="lp-number">1</text>
+<text x="10" y="30" class="lp-number">0</text>
+<text x="30" y="30" class="lp-number">0</text>
+<text x="70" y="30" class="lp-number">1</text>
+<text x="30" y="50" class="lp-number">1</text>
+<text x="10" y="70" class="lp-number">0</text>
+<text x="30" y="70" class="lp-number">2</text>
+<text x="50" y="70" class="lp-number">2</text>
+<text x="10" y="90" class="lp-number">1</text>
+<text x="50" y="90" class="lp-number">2</text>
+<text x="70" y="90" class="lp-number">2</text>
+<text x="90" y="90" class="lp-number">3</text>
+<line x1="40" y1="0" x2="60" y2="0" class="lp-line">
+</line>
+<line x1="60" y1="0" x2="80" y2="0" class="lp-line">
+</line>
+<line x1="80" y1="0" x2="100" y2="0" class="lp-line">
+</line>
+<line x1="40" y1="20" x2="60" y2="20" class="lp-line">
+</line>
+<line x1="40" y1="40" x2="60" y2="40" class="lp-line">
+</line>
+<line x1="60" y1="60" x2="80" y2="60" class="lp-line">
+</line>
+<line x1="20" y1="80" x2="40" y2="80" class="lp-line">
+</line>
+<line x1="20" y1="100" x2="40" y2="100" class="lp-line">
+</line>
+<line x1="40" y1="100" x2="60" y2="100" class="lp-line">
+</line>
+<line x1="80" y1="100" x2="100" y2="100" class="lp-line">
+</line>
+<line x1="40" y1="0" x2="40" y2="20" class="lp-line">
+</line>
+<line x1="100" y1="0" x2="100" y2="20" class="lp-line">
+</line>
+<line x1="60" y1="20" x2="60" y2="40" class="lp-line">
+</line>
+<line x1="100" y1="20" x2="100" y2="40" class="lp-line">
+</line>
+<line x1="40" y1="40" x2="40" y2="60" class="lp-line">
+</line>
+<line x1="100" y1="40" x2="100" y2="60" class="lp-line">
+</line>
+<line x1="40" y1="60" x2="40" y2="80" class="lp-line">
+</line>
+<line x1="60" y1="60" x2="60" y2="80" class="lp-line">
+</line>
+<line x1="80" y1="60" x2="80" y2="80" class="lp-line">
+</line>
+<line x1="100" y1="60" x2="100" y2="80" class="lp-line">
+</line>
+<line x1="20" y1="80" x2="20" y2="100" class="lp-line">
+</line>
+<line x1="60" y1="80" x2="60" y2="100" class="lp-line">
+</line>
+<line x1="80" y1="80" x2="80" y2="100" class="lp-line">
+</line>
+<line x1="100" y1="80" x2="100" y2="100" class="lp-line">
+</line>
+<circle cx="0" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="100" r="1.3" class="lp-dot">
+</circle>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > loop #1 (wing.slitherlink|d1|fixture-0|answer) > loop-1-sm 1`] = `
+"<svg viewBox="-3 -3 106 106" class="viz viz-sm viz-loop" role="img" aria-label="5 by 5 board with 24 lines drawn. Row 1: column 2 number 1, lines right; column 3 number 3, lines top, bottom and left; column 4 number 1, lines top; column 5 empty, lines top and right. Row 2: column 1 number 0; column 2 number 0; column 3 empty, lines top, right and bottom; column 4 number 1, lines left; column 5 empty, lines right. Row 3: column 2 number 1, lines right; column 3 empty, lines top and left; column 4 empty, lines bottom; column 5 empty, lines right. Row 4: column 1 number 0; column 2 number 2, lines right and bottom; column 3 number 2, lines right and left; column 4 empty, lines top, right and left; column 5 empty, lines right and left. Row 5: column 1 number 1, lines right; column 2 empty, lines top, bottom and left; column 3 number 2, lines right and bottom; column 4 number 2, lines right and left; column 5 number 3, lines right, bottom and left.">
+<text x="30" y="10" class="lp-number">1</text>
+<text x="50" y="10" class="lp-number">3</text>
+<text x="70" y="10" class="lp-number">1</text>
+<text x="10" y="30" class="lp-number">0</text>
+<text x="30" y="30" class="lp-number">0</text>
+<text x="70" y="30" class="lp-number">1</text>
+<text x="30" y="50" class="lp-number">1</text>
+<text x="10" y="70" class="lp-number">0</text>
+<text x="30" y="70" class="lp-number">2</text>
+<text x="50" y="70" class="lp-number">2</text>
+<text x="10" y="90" class="lp-number">1</text>
+<text x="50" y="90" class="lp-number">2</text>
+<text x="70" y="90" class="lp-number">2</text>
+<text x="90" y="90" class="lp-number">3</text>
+<line x1="40" y1="0" x2="60" y2="0" class="lp-line">
+</line>
+<line x1="60" y1="0" x2="80" y2="0" class="lp-line">
+</line>
+<line x1="80" y1="0" x2="100" y2="0" class="lp-line">
+</line>
+<line x1="40" y1="20" x2="60" y2="20" class="lp-line">
+</line>
+<line x1="40" y1="40" x2="60" y2="40" class="lp-line">
+</line>
+<line x1="60" y1="60" x2="80" y2="60" class="lp-line">
+</line>
+<line x1="20" y1="80" x2="40" y2="80" class="lp-line">
+</line>
+<line x1="20" y1="100" x2="40" y2="100" class="lp-line">
+</line>
+<line x1="40" y1="100" x2="60" y2="100" class="lp-line">
+</line>
+<line x1="80" y1="100" x2="100" y2="100" class="lp-line">
+</line>
+<line x1="40" y1="0" x2="40" y2="20" class="lp-line">
+</line>
+<line x1="100" y1="0" x2="100" y2="20" class="lp-line">
+</line>
+<line x1="60" y1="20" x2="60" y2="40" class="lp-line">
+</line>
+<line x1="100" y1="20" x2="100" y2="40" class="lp-line">
+</line>
+<line x1="40" y1="40" x2="40" y2="60" class="lp-line">
+</line>
+<line x1="100" y1="40" x2="100" y2="60" class="lp-line">
+</line>
+<line x1="40" y1="60" x2="40" y2="80" class="lp-line">
+</line>
+<line x1="60" y1="60" x2="60" y2="80" class="lp-line">
+</line>
+<line x1="80" y1="60" x2="80" y2="80" class="lp-line">
+</line>
+<line x1="100" y1="60" x2="100" y2="80" class="lp-line">
+</line>
+<line x1="20" y1="80" x2="20" y2="100" class="lp-line">
+</line>
+<line x1="60" y1="80" x2="60" y2="100" class="lp-line">
+</line>
+<line x1="80" y1="80" x2="80" y2="100" class="lp-line">
+</line>
+<line x1="100" y1="80" x2="100" y2="100" class="lp-line">
+</line>
+<circle cx="0" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="100" r="1.3" class="lp-dot">
+</circle>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > loop #2 (wing.slitherlink|d4|fixture-0|answer) > loop-2-md 1`] = `
+"<svg viewBox="-3 -3 146 146" class="viz viz-md viz-loop" role="img" aria-label="7 by 7 board with 52 lines drawn. Row 1: column 1 empty, lines right and bottom; column 2 empty, lines top and left; column 3 number 1, lines top; column 4 number 1, lines top; column 5 empty, lines top; column 6 number 2, lines top and bottom; column 7 number 2, lines top and right. Row 2: column 1 number 2, lines top and left; column 2 empty, lines bottom; column 4 empty, lines bottom; column 5 empty, lines right; column 6 number 3, lines top, right and left; column 7 number 2, lines right and left. Row 3: column 1 empty, lines right and left; column 2 number 3, lines top, right and left; column 3 empty, lines right, bottom and left; column 4 number 3, lines top, right and left; column 5 empty, lines right and left; column 6 empty, lines right and left; column 7 empty, lines right and left. Row 4: column 1 number 2, lines right and left; column 2 number 2, lines bottom and left; column 3 empty, lines top and bottom; column 4 empty, lines right; column 5 empty, lines right and left; column 6 empty, lines right and left; column 7 number 3, lines right, bottom and left. Row 5: column 1 number 1, lines left; column 2 empty, lines top and bottom; column 3 number 3, lines top, right and bottom; column 4 number 2, lines right and left; column 5 empty, lines right, bottom and left; column 6 number 1, lines left; column 7 empty, lines top. Row 6: column 1 empty, lines right and left; column 2 number 3, lines top, bottom and left; column 3 empty, lines top and bottom; column 4 empty, lines bottom; column 5 number 1, lines top. Row 7: column 1 number 2, lines bottom and left; column 2 empty, lines top and bottom; column 3 number 2, lines top and bottom; column 4 empty, lines top, right and bottom; column 5 empty, lines left.">
+<text x="50" y="10" class="lp-number">1</text>
+<text x="70" y="10" class="lp-number">1</text>
+<text x="110" y="10" class="lp-number">2</text>
+<text x="130" y="10" class="lp-number">2</text>
+<text x="10" y="30" class="lp-number">2</text>
+<text x="110" y="30" class="lp-number">3</text>
+<text x="130" y="30" class="lp-number">2</text>
+<text x="30" y="50" class="lp-number">3</text>
+<text x="70" y="50" class="lp-number">3</text>
+<text x="10" y="70" class="lp-number">2</text>
+<text x="30" y="70" class="lp-number">2</text>
+<text x="130" y="70" class="lp-number">3</text>
+<text x="10" y="90" class="lp-number">1</text>
+<text x="50" y="90" class="lp-number">3</text>
+<text x="70" y="90" class="lp-number">2</text>
+<text x="110" y="90" class="lp-number">1</text>
+<text x="30" y="110" class="lp-number">3</text>
+<text x="90" y="110" class="lp-number">1</text>
+<text x="10" y="130" class="lp-number">2</text>
+<text x="50" y="130" class="lp-number">2</text>
+<line x1="20" y1="0" x2="40" y2="0" class="lp-line">
+</line>
+<line x1="40" y1="0" x2="60" y2="0" class="lp-line">
+</line>
+<line x1="60" y1="0" x2="80" y2="0" class="lp-line">
+</line>
+<line x1="80" y1="0" x2="100" y2="0" class="lp-line">
+</line>
+<line x1="100" y1="0" x2="120" y2="0" class="lp-line">
+</line>
+<line x1="120" y1="0" x2="140" y2="0" class="lp-line">
+</line>
+<line x1="0" y1="20" x2="20" y2="20" class="lp-line">
+</line>
+<line x1="100" y1="20" x2="120" y2="20" class="lp-line">
+</line>
+<line x1="20" y1="40" x2="40" y2="40" class="lp-line">
+</line>
+<line x1="60" y1="40" x2="80" y2="40" class="lp-line">
+</line>
+<line x1="40" y1="60" x2="60" y2="60" class="lp-line">
+</line>
+<line x1="20" y1="80" x2="40" y2="80" class="lp-line">
+</line>
+<line x1="40" y1="80" x2="60" y2="80" class="lp-line">
+</line>
+<line x1="120" y1="80" x2="140" y2="80" class="lp-line">
+</line>
+<line x1="20" y1="100" x2="40" y2="100" class="lp-line">
+</line>
+<line x1="40" y1="100" x2="60" y2="100" class="lp-line">
+</line>
+<line x1="80" y1="100" x2="100" y2="100" class="lp-line">
+</line>
+<line x1="20" y1="120" x2="40" y2="120" class="lp-line">
+</line>
+<line x1="40" y1="120" x2="60" y2="120" class="lp-line">
+</line>
+<line x1="60" y1="120" x2="80" y2="120" class="lp-line">
+</line>
+<line x1="0" y1="140" x2="20" y2="140" class="lp-line">
+</line>
+<line x1="20" y1="140" x2="40" y2="140" class="lp-line">
+</line>
+<line x1="40" y1="140" x2="60" y2="140" class="lp-line">
+</line>
+<line x1="60" y1="140" x2="80" y2="140" class="lp-line">
+</line>
+<line x1="20" y1="0" x2="20" y2="20" class="lp-line">
+</line>
+<line x1="140" y1="0" x2="140" y2="20" class="lp-line">
+</line>
+<line x1="0" y1="20" x2="0" y2="40" class="lp-line">
+</line>
+<line x1="100" y1="20" x2="100" y2="40" class="lp-line">
+</line>
+<line x1="120" y1="20" x2="120" y2="40" class="lp-line">
+</line>
+<line x1="140" y1="20" x2="140" y2="40" class="lp-line">
+</line>
+<line x1="0" y1="40" x2="0" y2="60" class="lp-line">
+</line>
+<line x1="20" y1="40" x2="20" y2="60" class="lp-line">
+</line>
+<line x1="40" y1="40" x2="40" y2="60" class="lp-line">
+</line>
+<line x1="60" y1="40" x2="60" y2="60" class="lp-line">
+</line>
+<line x1="80" y1="40" x2="80" y2="60" class="lp-line">
+</line>
+<line x1="100" y1="40" x2="100" y2="60" class="lp-line">
+</line>
+<line x1="120" y1="40" x2="120" y2="60" class="lp-line">
+</line>
+<line x1="140" y1="40" x2="140" y2="60" class="lp-line">
+</line>
+<line x1="0" y1="60" x2="0" y2="80" class="lp-line">
+</line>
+<line x1="20" y1="60" x2="20" y2="80" class="lp-line">
+</line>
+<line x1="80" y1="60" x2="80" y2="80" class="lp-line">
+</line>
+<line x1="100" y1="60" x2="100" y2="80" class="lp-line">
+</line>
+<line x1="120" y1="60" x2="120" y2="80" class="lp-line">
+</line>
+<line x1="140" y1="60" x2="140" y2="80" class="lp-line">
+</line>
+<line x1="0" y1="80" x2="0" y2="100" class="lp-line">
+</line>
+<line x1="60" y1="80" x2="60" y2="100" class="lp-line">
+</line>
+<line x1="80" y1="80" x2="80" y2="100" class="lp-line">
+</line>
+<line x1="100" y1="80" x2="100" y2="100" class="lp-line">
+</line>
+<line x1="0" y1="100" x2="0" y2="120" class="lp-line">
+</line>
+<line x1="20" y1="100" x2="20" y2="120" class="lp-line">
+</line>
+<line x1="0" y1="120" x2="0" y2="140" class="lp-line">
+</line>
+<line x1="80" y1="120" x2="80" y2="140" class="lp-line">
+</line>
+<circle cx="0" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="120" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="140" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="120" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="140" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="120" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="140" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="120" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="140" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="120" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="140" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="120" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="140" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="120" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="120" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="120" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="120" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="120" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="120" r="1.3" class="lp-dot">
+</circle>
+<circle cx="120" cy="120" r="1.3" class="lp-dot">
+</circle>
+<circle cx="140" cy="120" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="140" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="140" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="140" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="140" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="140" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="140" r="1.3" class="lp-dot">
+</circle>
+<circle cx="120" cy="140" r="1.3" class="lp-dot">
+</circle>
+<circle cx="140" cy="140" r="1.3" class="lp-dot">
+</circle>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > loop #2 (wing.slitherlink|d4|fixture-0|answer) > loop-2-sm 1`] = `
+"<svg viewBox="-3 -3 146 146" class="viz viz-sm viz-loop" role="img" aria-label="7 by 7 board with 52 lines drawn. Row 1: column 1 empty, lines right and bottom; column 2 empty, lines top and left; column 3 number 1, lines top; column 4 number 1, lines top; column 5 empty, lines top; column 6 number 2, lines top and bottom; column 7 number 2, lines top and right. Row 2: column 1 number 2, lines top and left; column 2 empty, lines bottom; column 4 empty, lines bottom; column 5 empty, lines right; column 6 number 3, lines top, right and left; column 7 number 2, lines right and left. Row 3: column 1 empty, lines right and left; column 2 number 3, lines top, right and left; column 3 empty, lines right, bottom and left; column 4 number 3, lines top, right and left; column 5 empty, lines right and left; column 6 empty, lines right and left; column 7 empty, lines right and left. Row 4: column 1 number 2, lines right and left; column 2 number 2, lines bottom and left; column 3 empty, lines top and bottom; column 4 empty, lines right; column 5 empty, lines right and left; column 6 empty, lines right and left; column 7 number 3, lines right, bottom and left. Row 5: column 1 number 1, lines left; column 2 empty, lines top and bottom; column 3 number 3, lines top, right and bottom; column 4 number 2, lines right and left; column 5 empty, lines right, bottom and left; column 6 number 1, lines left; column 7 empty, lines top. Row 6: column 1 empty, lines right and left; column 2 number 3, lines top, bottom and left; column 3 empty, lines top and bottom; column 4 empty, lines bottom; column 5 number 1, lines top. Row 7: column 1 number 2, lines bottom and left; column 2 empty, lines top and bottom; column 3 number 2, lines top and bottom; column 4 empty, lines top, right and bottom; column 5 empty, lines left.">
+<text x="50" y="10" class="lp-number">1</text>
+<text x="70" y="10" class="lp-number">1</text>
+<text x="110" y="10" class="lp-number">2</text>
+<text x="130" y="10" class="lp-number">2</text>
+<text x="10" y="30" class="lp-number">2</text>
+<text x="110" y="30" class="lp-number">3</text>
+<text x="130" y="30" class="lp-number">2</text>
+<text x="30" y="50" class="lp-number">3</text>
+<text x="70" y="50" class="lp-number">3</text>
+<text x="10" y="70" class="lp-number">2</text>
+<text x="30" y="70" class="lp-number">2</text>
+<text x="130" y="70" class="lp-number">3</text>
+<text x="10" y="90" class="lp-number">1</text>
+<text x="50" y="90" class="lp-number">3</text>
+<text x="70" y="90" class="lp-number">2</text>
+<text x="110" y="90" class="lp-number">1</text>
+<text x="30" y="110" class="lp-number">3</text>
+<text x="90" y="110" class="lp-number">1</text>
+<text x="10" y="130" class="lp-number">2</text>
+<text x="50" y="130" class="lp-number">2</text>
+<line x1="20" y1="0" x2="40" y2="0" class="lp-line">
+</line>
+<line x1="40" y1="0" x2="60" y2="0" class="lp-line">
+</line>
+<line x1="60" y1="0" x2="80" y2="0" class="lp-line">
+</line>
+<line x1="80" y1="0" x2="100" y2="0" class="lp-line">
+</line>
+<line x1="100" y1="0" x2="120" y2="0" class="lp-line">
+</line>
+<line x1="120" y1="0" x2="140" y2="0" class="lp-line">
+</line>
+<line x1="0" y1="20" x2="20" y2="20" class="lp-line">
+</line>
+<line x1="100" y1="20" x2="120" y2="20" class="lp-line">
+</line>
+<line x1="20" y1="40" x2="40" y2="40" class="lp-line">
+</line>
+<line x1="60" y1="40" x2="80" y2="40" class="lp-line">
+</line>
+<line x1="40" y1="60" x2="60" y2="60" class="lp-line">
+</line>
+<line x1="20" y1="80" x2="40" y2="80" class="lp-line">
+</line>
+<line x1="40" y1="80" x2="60" y2="80" class="lp-line">
+</line>
+<line x1="120" y1="80" x2="140" y2="80" class="lp-line">
+</line>
+<line x1="20" y1="100" x2="40" y2="100" class="lp-line">
+</line>
+<line x1="40" y1="100" x2="60" y2="100" class="lp-line">
+</line>
+<line x1="80" y1="100" x2="100" y2="100" class="lp-line">
+</line>
+<line x1="20" y1="120" x2="40" y2="120" class="lp-line">
+</line>
+<line x1="40" y1="120" x2="60" y2="120" class="lp-line">
+</line>
+<line x1="60" y1="120" x2="80" y2="120" class="lp-line">
+</line>
+<line x1="0" y1="140" x2="20" y2="140" class="lp-line">
+</line>
+<line x1="20" y1="140" x2="40" y2="140" class="lp-line">
+</line>
+<line x1="40" y1="140" x2="60" y2="140" class="lp-line">
+</line>
+<line x1="60" y1="140" x2="80" y2="140" class="lp-line">
+</line>
+<line x1="20" y1="0" x2="20" y2="20" class="lp-line">
+</line>
+<line x1="140" y1="0" x2="140" y2="20" class="lp-line">
+</line>
+<line x1="0" y1="20" x2="0" y2="40" class="lp-line">
+</line>
+<line x1="100" y1="20" x2="100" y2="40" class="lp-line">
+</line>
+<line x1="120" y1="20" x2="120" y2="40" class="lp-line">
+</line>
+<line x1="140" y1="20" x2="140" y2="40" class="lp-line">
+</line>
+<line x1="0" y1="40" x2="0" y2="60" class="lp-line">
+</line>
+<line x1="20" y1="40" x2="20" y2="60" class="lp-line">
+</line>
+<line x1="40" y1="40" x2="40" y2="60" class="lp-line">
+</line>
+<line x1="60" y1="40" x2="60" y2="60" class="lp-line">
+</line>
+<line x1="80" y1="40" x2="80" y2="60" class="lp-line">
+</line>
+<line x1="100" y1="40" x2="100" y2="60" class="lp-line">
+</line>
+<line x1="120" y1="40" x2="120" y2="60" class="lp-line">
+</line>
+<line x1="140" y1="40" x2="140" y2="60" class="lp-line">
+</line>
+<line x1="0" y1="60" x2="0" y2="80" class="lp-line">
+</line>
+<line x1="20" y1="60" x2="20" y2="80" class="lp-line">
+</line>
+<line x1="80" y1="60" x2="80" y2="80" class="lp-line">
+</line>
+<line x1="100" y1="60" x2="100" y2="80" class="lp-line">
+</line>
+<line x1="120" y1="60" x2="120" y2="80" class="lp-line">
+</line>
+<line x1="140" y1="60" x2="140" y2="80" class="lp-line">
+</line>
+<line x1="0" y1="80" x2="0" y2="100" class="lp-line">
+</line>
+<line x1="60" y1="80" x2="60" y2="100" class="lp-line">
+</line>
+<line x1="80" y1="80" x2="80" y2="100" class="lp-line">
+</line>
+<line x1="100" y1="80" x2="100" y2="100" class="lp-line">
+</line>
+<line x1="0" y1="100" x2="0" y2="120" class="lp-line">
+</line>
+<line x1="20" y1="100" x2="20" y2="120" class="lp-line">
+</line>
+<line x1="0" y1="120" x2="0" y2="140" class="lp-line">
+</line>
+<line x1="80" y1="120" x2="80" y2="140" class="lp-line">
+</line>
+<circle cx="0" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="120" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="140" cy="0" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="120" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="140" cy="20" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="120" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="140" cy="40" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="120" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="140" cy="60" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="120" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="140" cy="80" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="120" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="140" cy="100" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="120" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="120" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="120" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="120" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="120" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="120" r="1.3" class="lp-dot">
+</circle>
+<circle cx="120" cy="120" r="1.3" class="lp-dot">
+</circle>
+<circle cx="140" cy="120" r="1.3" class="lp-dot">
+</circle>
+<circle cx="0" cy="140" r="1.3" class="lp-dot">
+</circle>
+<circle cx="20" cy="140" r="1.3" class="lp-dot">
+</circle>
+<circle cx="40" cy="140" r="1.3" class="lp-dot">
+</circle>
+<circle cx="60" cy="140" r="1.3" class="lp-dot">
+</circle>
+<circle cx="80" cy="140" r="1.3" class="lp-dot">
+</circle>
+<circle cx="100" cy="140" r="1.3" class="lp-dot">
+</circle>
+<circle cx="120" cy="140" r="1.3" class="lp-dot">
+</circle>
+<circle cx="140" cy="140" r="1.3" class="lp-dot">
+</circle>
+</svg>"
+`;
+
 exports[`visual regression: every visual kind > magic #1 (wing.magic|d4|fixture-0) > magic-1-md 1`] = `
 "<svg viewBox="-10 -6 120 112" class="viz viz-md viz-magic" role="img" aria-label="A magic triangle of 9 circles lettered A to I, three along each side between the corners. line A, B, D, F: 6, 1, empty, empty; line F, G, H, I: empty, empty, 7, empty; line I, E, C, A: empty, 4, starred, 6.">
 <line x1="50" y1="10" x2="10" y2="88" class="mg-line">

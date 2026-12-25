@@ -36,12 +36,18 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 9: done on improve/phase-9-features (from improve/phase-8-release) — player features 9.1–9.7 and Checkpoint 9 (report below). Pushed to its own branch; nothing merged to main.
 - Phase 10: done on improve/phase-10-puzzles (from improve/phase-9-features) — seven new puzzle families, 10.1–10.7, a fix for the solving clock, and Checkpoint 10 (report below). Pushed to its own branch; nothing merged to main.
 - Phase 11: finished on improve/phase-11-show-me (from improve/phase-10-puzzles) — 11.1 to 11.4 and Checkpoint 11 done.
-- Phase 12: in progress on improve/phase-12-extras (from improve/phase-11-show-me) — 12.1 done; 12.2 (Slitherlink, Nurikabe, Hashi, Star Battle) to do.
+- Phase 12: in progress on improve/phase-12-extras (from improve/phase-11-show-me) — 12.1 done; 12.2: Slitherlink done, Nurikabe, Hashi and Star Battle to do.
 
 ## Baseline (Phase 9)
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
+- [done] 12.2 Slitherlink (H122A) — `wing.slitherlink`, category `grids`
+  - **Boards.** 5×5, 6×6 and two kinds of 7×7. The tier is the hardest technique a board needs: counting alone; one number with its corners, and never closing a loop early; two numbers taken together; a short what-if (at most 12 further marks, at most 4 of them on a board). Below tier 4 a board that needs less than its tier is not used.
+  - **Explanation.** The whole solution in words, in the order it can be worked out; runs of plain counting are summed up.
+  - **Checks.** `verify()` counts all loops with a second method (cells coloured inside or outside, row by row), which also gives the published counts for empty boards from 2×2 to 5×5. The independent test walks from dot to dot from the printed numbers, finds exactly one loop per board, and checks every sentence of the explanation against it. Six boards worked by hand, each settled by exactly the technique the working uses.
+  - **Numbers** (300 attempts per tier): yield 100 / 100 / 100 / 100 %, distinct puzzles 300 / 300 / 300 / 300, structures 9 / 34 / 61 / 79; making a board takes at most 0.2 s. Full run 4515/4517, 2 skipped, 0 failed.
+  - New interaction `grid-edges` and drawing `loop`: W, A, S and D or a tap change a side (line, cross, blank), undo and redo, and a number check that looks at the drawing only. No new saved data.
 - [done] 12.1 Auctions (ef87d38) — `game.auction`, category `games`
   - **Questions.** Tier 1: who wins and what they pay, when the winner pays their own bid or the second-highest. Tier 2: what to bid when the second-highest bid is the price, how long to keep a hand up in a rising sale, where such a sale stops, and the winner's gain. Tier 3: what a bid other than your true value did to you, a reserve price, two or three identical items, and one group of bidders in two kinds of sale. Tier 4: averages over every equally likely case: the winner's curse, the cut that cancels it, and what a seller can expect.
   - **Assumptions.** Every value, rule and tie is printed. Where the winner pays their own bid, the bids are given and only the result is asked, as the brief says. The reasons for wrong bids show a case in pounds where they lose.

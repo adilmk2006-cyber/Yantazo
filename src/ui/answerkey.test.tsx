@@ -19,8 +19,9 @@ import { cubeSymbolShape, shapePath } from './render/shapes';
 import type { CubeSymbol } from '../engine/types';
 import { GENERATORS } from '../engine/generators';
 import { buildPuzzle } from '../engine/registry';
-import type { Difficulty, PipesVisual, Puzzle, Visual } from '../engine/types';
-import { describePipes } from '../engine/grids/describe';
+import type { Difficulty, LoopVisual, PipesVisual, Puzzle, Visual } from '../engine/types';
+import { describeLoop, describePipes } from '../engine/grids/describe';
+import { shapeOf } from '../engine/grids/slither';
 import { describeGlyph } from '../engine/visual/shapes';
 import { symbolName } from '../engine/codes/describe';
 import { RejectCandidate } from '../engine/util';
@@ -77,7 +78,11 @@ function samples(id: string): Puzzle[] {
 }
 
 const norm = (html: string) => html.replace(/ id="[^"]*"/g, '').replace(/url\(#[^)]*\)/g, 'url(#)');
-const words = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9×]+/g, ' ').trim()} `;
+const words = (s: string) =>
+  ` ${s
+    .toLowerCase()
+    .replace(/[^a-z0-9×]+/g, ' ')
+    .trim()} `;
 
 function renderedVisual(v: Visual): string {
   const host = document.createElement('div');
@@ -96,7 +101,10 @@ const CUBE_NAMES: Record<CubeSymbol, string> = { circle: 'disc', ring: 'ring', c
 /** Reads which symbol is drawn on the top, left and right face of a rendered cube. */
 function drawnCubeFaces(svg: Element): { top: string; left: string; right: string } {
   const faces = [...svg.querySelectorAll('polygon')].map((poly) => {
-    const pts = poly.getAttribute('points')!.split(' ').map((q) => q.split(',').map(Number));
+    const pts = poly
+      .getAttribute('points')!
+      .split(' ')
+      .map((q) => q.split(',').map(Number));
     const cx = pts.reduce((a, q) => a + q[0], 0) / pts.length;
     const cy = pts.reduce((a, q) => a + q[1], 0) / pts.length;
     const d = poly.nextElementSibling!.querySelector('path')!.getAttribute('d');
@@ -143,7 +151,7 @@ function pickOption(p: Puzzle, scope: HTMLElement): HTMLLabelElement {
   }
   // Last resort: the engine's own correct option, rendered on its own and found on screen.
   const it = p.interaction;
-  const list = it.type === 'choice' || it.type === 'investigation' ? it.choices : it.type === 'text' || it.type === 'number' ? it.fallback ?? [] : [];
+  const list = it.type === 'choice' || it.type === 'investigation' ? it.choices : it.type === 'text' || it.type === 'number' ? (it.fallback ?? []) : [];
   const correctId = p.answer.type === 'choice' ? p.answer.correct : 'fallbackCorrect' in p.answer ? p.answer.fallbackCorrect : undefined;
   const c = list.find((x) => x.id === correctId)!;
   const hits = labels.filter((l) => (c.visual ? svgOf(l) === renderedVisual(c.visual) : textOf(l) === c.text));
@@ -254,7 +262,10 @@ function play(p: Puzzle, viaFallback = false) {
       const spoken = (s: string) => pic.names?.[s] ?? s;
       const cells = within(area).getAllByRole('gridcell');
       expect(cells).toHaveLength(pic.values.length);
-      expect(cells.filter((c) => c.tabIndex === 0), `${p.id}: the grid is one tab stop`).toHaveLength(1);
+      expect(
+        cells.filter((c) => c.tabIndex === 0),
+        `${p.id}: the grid is one tab stop`,
+      ).toHaveLength(1);
       const blackCells = new Map((pic.blocked ?? []).map((b) => [b.cell, b]));
       cells.forEach((cell, i) => {
         const label = cell.getAttribute('aria-label')!;
@@ -285,7 +296,10 @@ function play(p: Puzzle, viaFallback = false) {
         const pic = p.explanation.answerVisual;
         if (a.type !== 'grid-shade' || pic?.kind !== 'persons') throw new Error(`${p.id}: no solution picture`);
         const cards = within(area).getAllByRole('gridcell');
-        expect(cards.filter((c) => c.tabIndex === 0), `${p.id}: the grid is one tab stop`).toHaveLength(1);
+        expect(
+          cards.filter((c) => c.tabIndex === 0),
+          `${p.id}: the grid is one tab stop`,
+        ).toHaveLength(1);
         cards.forEach((card, i) => {
           const want = pic.people[i].state!;
           expect(card.getAttribute('aria-label')).toContain(`: ${pic.people[i].name}, ${pic.people[i].job}.`);
@@ -303,7 +317,12 @@ function play(p: Puzzle, viaFallback = false) {
       // The clues on screen must describe the solution picture; then shade it by keyboard (Space).
       const pic = p.explanation.answerVisual;
       if (a.type !== 'grid-shade' || pic?.kind !== 'pixels') throw new Error(`${p.id}: no solution picture`);
-      const runs = (xs: boolean[]) => xs.join('').split('false').filter(Boolean).map((r) => r.split('true').length - 1);
+      const runs = (xs: boolean[]) =>
+        xs
+          .join('')
+          .split('false')
+          .filter(Boolean)
+          .map((r) => r.split('true').length - 1);
       const spoken = (xs: number[]) => (xs.length ? xs.join(', ') : '0, empty');
       for (let r = 0; r < pic.rows; r++) {
         const want = spoken(runs(pic.cells.slice(r * pic.cols, (r + 1) * pic.cols)));
@@ -314,7 +333,10 @@ function play(p: Puzzle, viaFallback = false) {
         expect(within(area).getByRole('columnheader', { name: new RegExp(`^Column ${c + 1} clue: ${want}(,|$)`) })).toBeTruthy();
       }
       const cells = within(area).getAllByRole('gridcell');
-      expect(cells.filter((c) => c.tabIndex === 0), `${p.id}: the grid is one tab stop`).toHaveLength(1);
+      expect(
+        cells.filter((c) => c.tabIndex === 0),
+        `${p.id}: the grid is one tab stop`,
+      ).toHaveLength(1);
       cells.forEach((cell, i) => {
         if (!pic.cells[i]) return;
         act(() => cell.focus());
@@ -381,6 +403,25 @@ function play(p: Puzzle, viaFallback = false) {
       methods.set(`${p.generator} ${p.interaction.type}`, 'every tile turned the way the answer drawing describes');
       break;
     }
+    case 'grid-edges': {
+      // Draw every line that the description of the answer drawing names, by tapping it.
+      if (it.type !== 'grid-edges') throw new Error('bad interaction');
+      const shown = describeLoop(p.explanation.answerVisual as LoopVisual);
+      const words = ['top', 'right', 'bottom', 'left'];
+      const done = new Set<number>();
+      for (const row of shown.matchAll(/Row (\d+): ([^.]+)\./g))
+        for (const m of row[2].matchAll(/column (\d+) (?:empty|number \d), lines ([a-z, ]+)/g))
+          for (const w of m[2].split(/, | and /)) {
+            const e = shapeOf(it.rows, it.cols).sides[(Number(row[1]) - 1) * it.cols + Number(m[1]) - 1][words.indexOf(w.trim())];
+            if (done.has(e)) continue;
+            done.add(e);
+            fireEvent.click(area.querySelector(`[data-edge="${e}"]`)!);
+          }
+      expect(shown).toContain(`with ${done.size} lines drawn`);
+      expect(within(area).getByText('One closed loop, and every number has its lines. Submit your answer.')).toBeTruthy();
+      methods.set(`${p.generator} ${p.interaction.type}`, 'every line of the loop tapped as the answer drawing describes it');
+      break;
+    }
     case 'grid-press': {
       // Press the cells in the order the explanation names them.
       if (it.type !== 'grid-press') throw new Error('bad interaction');
@@ -389,7 +430,12 @@ function play(p: Puzzle, viaFallback = false) {
         return m ? [`Row ${m[1]}, column ${m[2]}, `] : [];
       });
       expect(p.explanation.answer).toMatch(new RegExp(`^${named.length} press`));
-      for (const n of named) fireEvent.click(within(area).getAllByRole('gridcell').find((c) => c.getAttribute('aria-label')!.startsWith(n))!);
+      for (const n of named)
+        fireEvent.click(
+          within(area)
+            .getAllByRole('gridcell')
+            .find((c) => c.getAttribute('aria-label')!.startsWith(n))!,
+        );
       expect(within(area).getByText(/Every light is off\./)).toBeTruthy();
       methods.set(`${p.generator} ${p.interaction.type}`, 'the presses named in the explanation');
       break;
@@ -402,7 +448,10 @@ function play(p: Puzzle, viaFallback = false) {
       const mines = new Set([...m[2].matchAll(/R(\d+)C(\d+)/g)].map((x) => `Row ${x[1]}, column ${x[2]}`));
       expect(mines.size).toBe(Number(m[1]));
       const cells = within(area).getAllByRole('gridcell');
-      expect(cells.filter((c) => c.tabIndex === 0), `${p.id}: the field is one tab stop`).toHaveLength(1);
+      expect(
+        cells.filter((c) => c.tabIndex === 0),
+        `${p.id}: the field is one tab stop`,
+      ).toHaveLength(1);
       for (const c of cells) {
         const name = c.getAttribute('aria-label')!;
         if (name.endsWith(', closed') && !mines.has(name.replace(', closed', ''))) fireEvent.click(c);
@@ -471,7 +520,10 @@ function play(p: Puzzle, viaFallback = false) {
       } else {
         const cells = within(area).getAllByRole('textbox', { name: /^Word \d+, \d+(st|nd|rd|th) (letter|symbol): code / });
         expect(cells).toHaveLength(flat.length);
-        expect(cells.filter((c) => c.tabIndex === 0), `${p.id}: the code text is one tab stop`).toHaveLength(1);
+        expect(
+          cells.filter((c) => c.tabIndex === 0),
+          `${p.id}: the code text is one tab stop`,
+        ).toHaveLength(1);
         cells.forEach((cell, i) => {
           const name = symbolName(flat[i].sym, pic.glyphs).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
           expect(cell.getAttribute('aria-label'), `${p.id}: box ${i} sits under the picture's symbol`).toMatch(new RegExp(`: code ${name}(,|$)`));

@@ -64,6 +64,7 @@ import { gameCracker } from './games/cracker';
 import { gameAuction } from './games/auction';
 import { wingLights } from './wing/lights';
 import { wingPipes } from './wing/pipes';
+import { wingSlitherlink } from './wing/slitherlink';
 import { wingMines } from './wing/mines';
 import { gameMatching } from './games/matching';
 import { gameTraffic } from './games/traffic';
@@ -153,4 +154,5 @@ export const GENERATORS: GeneratorDef[] = [
   wingLights,
   wingPipes,
   gameAuction,
+  wingSlitherlink,
 ];

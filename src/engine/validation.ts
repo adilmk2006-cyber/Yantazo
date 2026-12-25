@@ -8,6 +8,7 @@ import { judgeMoves } from './curios/river';
 import { CODE_SYMBOLS } from './content/codeSymbols';
 import { playLights, reachOf } from './curios/lights';
 import { judgeTurns, settlePipes, specOf } from './grids/pipes';
+import { judgeLoop, settleLoop } from './grids/slither';
 import { countMines, playMines, safePresses, solveMines } from './grids/mines';
 import { isLegal, judgeGuesses } from './games/cracker';
 import { judgePlay, longestWin, losingFirstMove, wins } from './games/play';
@@ -287,6 +288,22 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
       )
         fail('the board starts out finished');
       if (!settlePipes(specOf(it))) fail('the board cannot be worked out step by step');
+      break;
+    }
+    case 'grid-edges': {
+      if (ans.type !== 'grid-edges') {
+        fail('grid-edges interaction needs a grid-edges answer');
+        break;
+      }
+      if (it.clues.length !== it.rows * it.cols || it.clues.some((k) => k !== null && (k < 0 || k > 3))) fail('the numbers do not match the board');
+      if (
+        !judgeLoop(
+          it,
+          ans.edges.map((x) => (x ? 'on' : 'off')),
+        ).done
+      )
+        fail('the answer is not one loop that fits the numbers');
+      if (!settleLoop(it)) fail('the board cannot be worked out step by step');
       break;
     }
     case 'ladder': {

@@ -149,6 +149,7 @@ export interface PaperHole {
 export type Visual =
   | BallotsVisual
   | BidsVisual
+  | LoopVisual
   | RoadsVisual
   | RankingsVisual
   | CodeBoardVisual
@@ -251,6 +252,16 @@ export interface BallotsVisual {
   blocs?: { n: number; rank: number[] }[];
   /** `votes` is null for a name that is not in the round; `out` leaves after it. */
   rounds?: { title: string; votes: (number | null)[]; out: number[]; win?: number }[];
+}
+
+/** Slitherlink (12.2): numbers, and the edges (numbered as in `grids/slither.ts`) that are drawn or crossed out. */
+export interface LoopVisual {
+  kind: 'loop';
+  rows: number;
+  cols: number;
+  clues: (number | null)[];
+  on: number[];
+  off?: number[];
 }
 
 /**
@@ -756,9 +767,19 @@ export type Interaction =
   | CodeGuessInteraction
   | MinesInteraction
   | GridPressInteraction
+  | GridEdgesInteraction
   | GridRotateInteraction;
 
 export type PipeKind = 'end' | 'straight' | 'corner' | 'tee' | 'cross' | 'blocked';
+/** Slitherlink (12.2): draw or cross out the sides of the cells until the lines make one loop that fits the numbers. */
+export interface GridEdgesInteraction {
+  type: 'grid-edges';
+  rows: number;
+  cols: number;
+  /** One per cell; null is an empty cell. */
+  clues: (number | null)[];
+}
+
 /** Pipes (10.7): turn the tiles until every tile is joined to the source and nothing leaks. */
 export interface GridRotateInteraction {
   type: 'grid-rotate';
@@ -959,7 +980,9 @@ export type Answer =
   /** The fewest presses, and one way to do it. Any presses that turn every light off are right. */
   | { type: 'grid-press'; fewest: number; example: number[] }
   /** One way to turn the tiles; every way that meets the rules is right. */
-  | { type: 'grid-rotate'; rotations: number[] };
+  | { type: 'grid-rotate'; rotations: number[] }
+  /** Which edges the loop uses; edges are numbered as in `grids/slither.ts`. */
+  | { type: 'grid-edges'; edges: boolean[] };
 
 export type PlayerResponse =
   | { type: 'choice'; id: string; viaFallback?: boolean }
@@ -990,7 +1013,9 @@ export type PlayerResponse =
   /** The cells pressed, in order. */
   | { type: 'grid-press'; presses: number[] }
   /** How every tile lies: quarter turns clockwise. */
-  | { type: 'grid-rotate'; rotations: number[] };
+  | { type: 'grid-rotate'; rotations: number[] }
+  /** 'on' = drawn, 'off' = crossed out, null = undecided (counts as not drawn). */
+  | { type: 'grid-edges'; edges: ('on' | 'off' | null)[] };
 
 export interface Explanation {
   /** Human readable statement of the correct answer. */

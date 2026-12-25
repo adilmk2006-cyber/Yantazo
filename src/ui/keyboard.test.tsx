@@ -13,6 +13,7 @@ import App from '../App';
 import { GameProvider } from './GameContext';
 import { PuzzlePlayer } from './play/PuzzlePlayer';
 import { GENERATORS } from '../engine/generators';
+import { shapeOf } from '../engine/grids/slither';
 import { buildPuzzle } from '../engine/registry';
 import type { Interaction, Puzzle } from '../engine/types';
 import { RejectCandidate } from '../engine/util';
@@ -189,6 +190,11 @@ const SOURCE: Record<string, { gen: string; d: 1 | 2 | 3 | 4; seed: string }> = 
     d: 1,
     seed: 'kb-0',
   },
+  'grid-edges': {
+    gen: 'wing.slitherlink',
+    d: 1,
+    seed: 'kb-0',
+  },
   'grid-press': {
     gen: 'wing.lights',
     d: 1,
@@ -347,6 +353,13 @@ function answerByKeyboard(p: Puzzle): boolean {
           // a tile is turned until it lies as in the answer
           const quarters = (p.answer.rotations[r * cols + c] - p.interaction.tiles[r * cols + c].rot + 4) % 4;
           for (let q = 0; q < quarters && !canSubmit(); q++) key(cell, fill);
+        } else if (p.answer.type === 'grid-edges') {
+          // the lines of the loop round this cell that are not drawn yet
+          shapeOf(rows.length, cols).sides[r * cols + c].forEach((e, side) => {
+            const word = ['top', 'right', 'bottom', 'left'][side];
+            const lines = /Lines: ([^.]*)\./.exec(cell.getAttribute('aria-label')!)?.[1] ?? '';
+            if ((p.answer as { edges: boolean[] }).edges[e] && !lines.includes(word)) key(cell, 'wdsa'[side]);
+          });
         } else if (p.answer.type !== 'grid-press' || p.answer.example.includes(r * cols + c)) key(cell, fill);
         touched++;
         if (c < cols - 1) act(() => fireEvent.keyDown((document.activeElement as HTMLElement) ?? cell, { key: 'ArrowRight' }));
@@ -404,6 +417,7 @@ describe('keyboard-only: every interaction type', () => {
     'mines',
     'grid-press',
     'grid-rotate',
+    'grid-edges',
     'ladder',
     'expression',
     'mapping',

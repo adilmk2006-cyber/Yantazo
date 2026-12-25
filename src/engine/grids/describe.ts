@@ -1,8 +1,11 @@
 /** Screen-reader descriptions for grid visuals (kept in the engine so they are tested). */
-import type { MagicVisual, MinefieldVisual, PipesVisual, NumGridVisual, PersonsVisual, PixelsVisual } from '../types';
+import type { LoopVisual, MagicVisual, MinefieldVisual, PipesVisual, NumGridVisual, PersonsVisual, PixelsVisual } from '../types';
 import { magicLetters, magicLines } from './magic';
 import { kindOf } from './pipes';
 import { KIND_WORD, pointsText } from './pipesText';
+import { listJoin } from '../util';
+import { shapeOf } from './slither';
+import { SIDE_WORD } from './slitherText';
 
 const cell = (i: number, cols: number) => `R${Math.floor(i / cols) + 1}C${(i % cols) + 1}`;
 
@@ -112,4 +115,21 @@ export function describePipes(v: PipesVisual): string {
   };
   const rows = Array.from({ length: v.rows }, (_, r) => `Row ${r + 1}: ${Array.from({ length: v.cols }, (_, c) => tile(r * v.cols + c)).join('; ')}.`);
   return `${v.rows} by ${v.cols} board of pipes, source at row ${Math.floor(v.source / v.cols) + 1}, column ${(v.source % v.cols) + 1}. ${rows.join(' ')}`;
+}
+
+/** "5 by 5 board, a loop of 24 lines. Row 1: 3 with lines top, right and left; …" (cells without a number or a line are left out) */
+export function describeLoop(v: LoopVisual): string {
+  const g = shapeOf(v.rows, v.cols);
+  const sides = (i: number, list: readonly number[]) => listJoin(SIDE_WORD.filter((_, k) => list.includes(g.sides[i][k])));
+  const cell = (i: number) => {
+    const on = sides(i, v.on);
+    const off = v.off ? sides(i, v.off) : '';
+    if (v.clues[i] === null && !on && !off) return null;
+    return `column ${(i % v.cols) + 1} ${v.clues[i] === null ? 'empty' : `number ${v.clues[i]}`}${on ? `, lines ${on}` : ''}${off ? `, crossed out ${off}` : ''}`;
+  };
+  const rows = Array.from({ length: v.rows }, (_, r) => {
+    const cells = Array.from({ length: v.cols }, (_, c) => cell(r * v.cols + c)).filter((x) => x !== null);
+    return cells.length ? `Row ${r + 1}: ${cells.join('; ')}.` : `Row ${r + 1}: empty.`;
+  });
+  return `${v.rows} by ${v.cols} board with ${v.on.length} ${v.on.length === 1 ? 'line' : 'lines'} drawn. ${rows.join(' ')}`;
 }
