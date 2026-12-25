@@ -148,6 +148,7 @@ export interface PaperHole {
 
 export type Visual =
   | BallotsVisual
+  | BidsVisual
   | RoadsVisual
   | RankingsVisual
   | CodeBoardVisual
@@ -250,6 +251,21 @@ export interface BallotsVisual {
   blocs?: { n: number; rank: number[] }[];
   /** `votes` is null for a name that is not in the round; `out` leaves after it. */
   rounds?: { title: string; votes: (number | null)[]; out: number[]; win?: number }[];
+}
+
+/**
+ * Bidders with their bids, values or estimates as bars (12.1); null is a
+ * sealed envelope. Also used for "how many ways" bars in an explanation.
+ */
+export interface BidsVisual {
+  kind: 'bids';
+  /** What the numbers are: "Bids", "Private values", "The highest of the 3 estimates". */
+  title: string;
+  unit: 'pounds' | 'ways';
+  rows: { name: string; amount: number | null; note?: string }[];
+  winners?: number[];
+  /** Price marks drawn across the bars, e.g. the reserve or the price paid. */
+  marks?: { at: number; label: string }[];
 }
 
 /**

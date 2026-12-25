@@ -22,6 +22,7 @@ describe('visual regression: every visual kind', () => {
     expect(Object.keys(data.visuals).sort()).toEqual(
       [
         'ballots',
+        'bids',
         'board',
         'bridges',
         'calendar',

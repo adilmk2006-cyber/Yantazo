@@ -1,5 +1,5 @@
 /** Screen-reader descriptions of the Games room pictures. */
-import type { BallotsVisual, CodeBoardVisual, DuelVisual, HatsVisual, GameTreeNodeV, GameTreeVisual, HeapsVisual, PayoffVisual, RankingsVisual, RoadsVisual } from '../types';
+import type { BallotsVisual, BidsVisual, CodeBoardVisual, DuelVisual, HatsVisual, GameTreeNodeV, GameTreeVisual, HeapsVisual, PayoffVisual, RankingsVisual, RoadsVisual } from '../types';
 import { LETTERS, SKINS } from './nim';
 
 export function describeHeaps(v: HeapsVisual): string {
@@ -23,6 +23,13 @@ export function describeBallots(v: BallotsVisual): string {
   return [blocs, ...rounds].filter(Boolean).join(' ');
 }
 
+export const bidAmount = (v: BidsVisual, x: number) => (v.unit === 'pounds' ? `£${x}` : `${x} ${x === 1 ? 'way' : 'ways'}`);
+export function describeBids(v: BidsVisual): string {
+  const rows = v.rows.map((r, i) => `${r.name}: ${r.amount === null ? 'not known' : bidAmount(v, r.amount)}${r.note ? ` (${r.note})` : ''}${v.winners?.includes(i) ? ', wins' : ''}`);
+  const marks = (v.marks ?? []).map((m) => ` ${m.label}: ${bidAmount(v, m.at)}.`);
+  return `${v.title}. ${rows.join('; ')}.${marks.join('')}`;
+}
+
 export function describeRoads(v: RoadsVisual): string {
   const one = v.roads.map((r) => {
     const mark = r.state === 'new' ? 'new road ' : r.state === 'closed' ? 'closed road ' : '';
@@ -42,7 +49,9 @@ export const codeText = (symbols: readonly string[], code: readonly number[]) =>
 export function describeCodeBoard(v: CodeBoardVisual): string {
   if (v.rows.length === 1 && !v.rows[0].mark) return codeText(v.symbols, v.rows[0].code);
   const legend = v.legend ? `Symbols: ${v.symbols.join(', ')}. ` : '';
-  const rows = v.rows.map((r, i) => `Guess ${i + 1}: ${codeText(v.symbols, r.code)}${r.mark ? ` — ${markText(r.mark)}` : ''}${r.left === undefined ? '' : `, ${r.left} ${r.left === 1 ? 'code fits' : 'codes fit'}`}`);
+  const rows = v.rows.map(
+    (r, i) => `Guess ${i + 1}: ${codeText(v.symbols, r.code)}${r.mark ? ` — ${markText(r.mark)}` : ''}${r.left === undefined ? '' : `, ${r.left} ${r.left === 1 ? 'code fits' : 'codes fit'}`}`,
+  );
   return `${legend}${rows.join('. ')}${rows.length ? '.' : ''}`;
 }
 

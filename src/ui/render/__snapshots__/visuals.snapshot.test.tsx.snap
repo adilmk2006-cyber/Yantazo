@@ -1621,6 +1621,554 @@ exports[`visual regression: every visual kind > ballots #6 (game.voting|d4|fixtu
 </div>"
 `;
 
+exports[`visual regression: every visual kind > bids #1 (game.auction|d1|fixture-0) > bids-1-md 1`] = `
+"<div class="viz-bids" role="img" aria-label="The bids. Farid: £55; Esme: £48; Dana: £80.">
+<p class="bd-title" aria-hidden="true">The bids</p>
+<div class="bd-rows" aria-hidden="true">
+<div class="bd-row">
+<span class="bd-name">Farid</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:68.75%">
+</span>
+</span>
+<span class="bd-amount">£55</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Esme</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:60%">
+</span>
+</span>
+<span class="bd-amount">£48</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Dana</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:100%">
+</span>
+</span>
+<span class="bd-amount">£80</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > bids #1 (game.auction|d1|fixture-0) > bids-1-sm 1`] = `
+"<div class="viz-bids" role="img" aria-label="The bids. Farid: £55; Esme: £48; Dana: £80.">
+<p class="bd-title" aria-hidden="true">The bids</p>
+<div class="bd-rows" aria-hidden="true">
+<div class="bd-row">
+<span class="bd-name">Farid</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:68.75%">
+</span>
+</span>
+<span class="bd-amount">£55</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Esme</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:60%">
+</span>
+</span>
+<span class="bd-amount">£48</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Dana</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:100%">
+</span>
+</span>
+<span class="bd-amount">£80</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > bids #2 (game.auction|d1|fixture-0|answer) > bids-2-md 1`] = `
+"<div class="viz-bids" role="img" aria-label="The bids. Farid: £55; Esme: £48; Dana: £80, wins. Price paid: £55.">
+<p class="bd-title" aria-hidden="true">The bids</p>
+<div class="bd-rows" aria-hidden="true">
+<div class="bd-row">
+<span class="bd-name">Farid</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:68.75%">
+</span>
+<span class="bd-line bd-line-0" style="left:68.75%">
+</span>
+</span>
+<span class="bd-amount">£55</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Esme</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:60%">
+</span>
+<span class="bd-line bd-line-0" style="left:68.75%">
+</span>
+</span>
+<span class="bd-amount">£48</span>
+</div>
+<div class="bd-row is-win">
+<span class="bd-name">Dana</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:100%">
+</span>
+<span class="bd-line bd-line-0" style="left:68.75%">
+</span>
+</span>
+<span class="bd-amount">£80</span>
+<span class="bd-note">✓ wins</span>
+</div>
+</div>
+<p class="bd-marks" aria-hidden="true">
+<span>
+<span class="bd-key bd-line-0">
+</span> Price paid: <strong>£55</strong>
+</span>
+</p>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > bids #2 (game.auction|d1|fixture-0|answer) > bids-2-sm 1`] = `
+"<div class="viz-bids" role="img" aria-label="The bids. Farid: £55; Esme: £48; Dana: £80, wins. Price paid: £55.">
+<p class="bd-title" aria-hidden="true">The bids</p>
+<div class="bd-rows" aria-hidden="true">
+<div class="bd-row">
+<span class="bd-name">Farid</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:68.75%">
+</span>
+<span class="bd-line bd-line-0" style="left:68.75%">
+</span>
+</span>
+<span class="bd-amount">£55</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Esme</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:60%">
+</span>
+<span class="bd-line bd-line-0" style="left:68.75%">
+</span>
+</span>
+<span class="bd-amount">£48</span>
+</div>
+<div class="bd-row is-win">
+<span class="bd-name">Dana</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:100%">
+</span>
+<span class="bd-line bd-line-0" style="left:68.75%">
+</span>
+</span>
+<span class="bd-amount">£80</span>
+<span class="bd-note">✓ wins</span>
+</div>
+</div>
+<p class="bd-marks" aria-hidden="true">
+<span>
+<span class="bd-key bd-line-0">
+</span> Price paid: <strong>£55</strong>
+</span>
+</p>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > bids #3 (game.auction|d2|fixture-0) > bids-3-md 1`] = `
+"<div class="viz-bids" role="img" aria-label="Before the sale. First price: £10; Worth to you: £34.">
+<p class="bd-title" aria-hidden="true">Before the sale</p>
+<div class="bd-rows" aria-hidden="true">
+<div class="bd-row">
+<span class="bd-name">First price</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:29.41176470588235%">
+</span>
+</span>
+<span class="bd-amount">£10</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Worth to you</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:100%">
+</span>
+</span>
+<span class="bd-amount">£34</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > bids #3 (game.auction|d2|fixture-0) > bids-3-sm 1`] = `
+"<div class="viz-bids" role="img" aria-label="Before the sale. First price: £10; Worth to you: £34.">
+<p class="bd-title" aria-hidden="true">Before the sale</p>
+<div class="bd-rows" aria-hidden="true">
+<div class="bd-row">
+<span class="bd-name">First price</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:29.41176470588235%">
+</span>
+</span>
+<span class="bd-amount">£10</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Worth to you</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:100%">
+</span>
+</span>
+<span class="bd-amount">£34</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > bids #4 (game.auction|d2|fixture-0|answer) > bids-4-md 1`] = `
+"<div class="viz-bids" role="img" aria-label="The calls around your value. Hand up: £30 (gain £4 if you win here); Hand down: £35 (loss £1 if you win here). Worth to you: £34.">
+<p class="bd-title" aria-hidden="true">The calls around your value</p>
+<div class="bd-rows" aria-hidden="true">
+<div class="bd-row">
+<span class="bd-name">Hand up</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:85.71428571428571%">
+</span>
+<span class="bd-line bd-line-0" style="left:97.14285714285714%">
+</span>
+</span>
+<span class="bd-amount">£30</span>
+<span class="bd-note">gain £4 if you win here</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Hand down</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:100%">
+</span>
+<span class="bd-line bd-line-0" style="left:97.14285714285714%">
+</span>
+</span>
+<span class="bd-amount">£35</span>
+<span class="bd-note">loss £1 if you win here</span>
+</div>
+</div>
+<p class="bd-marks" aria-hidden="true">
+<span>
+<span class="bd-key bd-line-0">
+</span> Worth to you: <strong>£34</strong>
+</span>
+</p>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > bids #4 (game.auction|d2|fixture-0|answer) > bids-4-sm 1`] = `
+"<div class="viz-bids" role="img" aria-label="The calls around your value. Hand up: £30 (gain £4 if you win here); Hand down: £35 (loss £1 if you win here). Worth to you: £34.">
+<p class="bd-title" aria-hidden="true">The calls around your value</p>
+<div class="bd-rows" aria-hidden="true">
+<div class="bd-row">
+<span class="bd-name">Hand up</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:85.71428571428571%">
+</span>
+<span class="bd-line bd-line-0" style="left:97.14285714285714%">
+</span>
+</span>
+<span class="bd-amount">£30</span>
+<span class="bd-note">gain £4 if you win here</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Hand down</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:100%">
+</span>
+<span class="bd-line bd-line-0" style="left:97.14285714285714%">
+</span>
+</span>
+<span class="bd-amount">£35</span>
+<span class="bd-note">loss £1 if you win here</span>
+</div>
+</div>
+<p class="bd-marks" aria-hidden="true">
+<span>
+<span class="bd-key bd-line-0">
+</span> Worth to you: <strong>£34</strong>
+</span>
+</p>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > bids #5 (game.auction|d3|fixture-0) > bids-5-md 1`] = `
+"<div class="viz-bids" role="img" aria-label="The bids. You: £63; Milo: £15; Nia: £14; Otis: £31; Priya: £13.">
+<p class="bd-title" aria-hidden="true">The bids</p>
+<div class="bd-rows" aria-hidden="true">
+<div class="bd-row">
+<span class="bd-name">You</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:100%">
+</span>
+</span>
+<span class="bd-amount">£63</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Milo</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:23.80952380952381%">
+</span>
+</span>
+<span class="bd-amount">£15</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Nia</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:22.22222222222222%">
+</span>
+</span>
+<span class="bd-amount">£14</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Otis</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:49.20634920634921%">
+</span>
+</span>
+<span class="bd-amount">£31</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Priya</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:20.634920634920636%">
+</span>
+</span>
+<span class="bd-amount">£13</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > bids #5 (game.auction|d3|fixture-0) > bids-5-sm 1`] = `
+"<div class="viz-bids" role="img" aria-label="The bids. You: £63; Milo: £15; Nia: £14; Otis: £31; Priya: £13.">
+<p class="bd-title" aria-hidden="true">The bids</p>
+<div class="bd-rows" aria-hidden="true">
+<div class="bd-row">
+<span class="bd-name">You</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:100%">
+</span>
+</span>
+<span class="bd-amount">£63</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Milo</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:23.80952380952381%">
+</span>
+</span>
+<span class="bd-amount">£15</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Nia</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:22.22222222222222%">
+</span>
+</span>
+<span class="bd-amount">£14</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Otis</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:49.20634920634921%">
+</span>
+</span>
+<span class="bd-amount">£31</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Priya</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:20.634920634920636%">
+</span>
+</span>
+<span class="bd-amount">£13</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > bids #6 (game.auction|d3|fixture-0|answer) > bids-6-md 1`] = `
+"<div class="viz-bids" role="img" aria-label="The bids. You: £63, wins; Milo: £15; Nia: £14; Otis: £31; Priya: £13. Worth to you: £43.">
+<p class="bd-title" aria-hidden="true">The bids</p>
+<div class="bd-rows" aria-hidden="true">
+<div class="bd-row is-win">
+<span class="bd-name">You</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:100%">
+</span>
+<span class="bd-line bd-line-0" style="left:68.25396825396825%">
+</span>
+</span>
+<span class="bd-amount">£63</span>
+<span class="bd-note">✓ wins</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Milo</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:23.80952380952381%">
+</span>
+<span class="bd-line bd-line-0" style="left:68.25396825396825%">
+</span>
+</span>
+<span class="bd-amount">£15</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Nia</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:22.22222222222222%">
+</span>
+<span class="bd-line bd-line-0" style="left:68.25396825396825%">
+</span>
+</span>
+<span class="bd-amount">£14</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Otis</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:49.20634920634921%">
+</span>
+<span class="bd-line bd-line-0" style="left:68.25396825396825%">
+</span>
+</span>
+<span class="bd-amount">£31</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Priya</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:20.634920634920636%">
+</span>
+<span class="bd-line bd-line-0" style="left:68.25396825396825%">
+</span>
+</span>
+<span class="bd-amount">£13</span>
+</div>
+</div>
+<p class="bd-marks" aria-hidden="true">
+<span>
+<span class="bd-key bd-line-0">
+</span> Worth to you: <strong>£43</strong>
+</span>
+</p>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > bids #6 (game.auction|d3|fixture-0|answer) > bids-6-sm 1`] = `
+"<div class="viz-bids" role="img" aria-label="The bids. You: £63, wins; Milo: £15; Nia: £14; Otis: £31; Priya: £13. Worth to you: £43.">
+<p class="bd-title" aria-hidden="true">The bids</p>
+<div class="bd-rows" aria-hidden="true">
+<div class="bd-row is-win">
+<span class="bd-name">You</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:100%">
+</span>
+<span class="bd-line bd-line-0" style="left:68.25396825396825%">
+</span>
+</span>
+<span class="bd-amount">£63</span>
+<span class="bd-note">✓ wins</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Milo</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:23.80952380952381%">
+</span>
+<span class="bd-line bd-line-0" style="left:68.25396825396825%">
+</span>
+</span>
+<span class="bd-amount">£15</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Nia</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:22.22222222222222%">
+</span>
+<span class="bd-line bd-line-0" style="left:68.25396825396825%">
+</span>
+</span>
+<span class="bd-amount">£14</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Otis</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:49.20634920634921%">
+</span>
+<span class="bd-line bd-line-0" style="left:68.25396825396825%">
+</span>
+</span>
+<span class="bd-amount">£31</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">Priya</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:20.634920634920636%">
+</span>
+<span class="bd-line bd-line-0" style="left:68.25396825396825%">
+</span>
+</span>
+<span class="bd-amount">£13</span>
+</div>
+</div>
+<p class="bd-marks" aria-hidden="true">
+<span>
+<span class="bd-key bd-line-0">
+</span> Worth to you: <strong>£43</strong>
+</span>
+</p>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > bids #7 (game.auction|d4|fixture-0|answer) > bids-7-md 1`] = `
+"<div class="viz-bids" role="img" aria-label="The price, in 4 equally likely cases. £75: 1 way; £15: 3 ways.">
+<p class="bd-title" aria-hidden="true">The price, in 4 equally likely cases</p>
+<div class="bd-rows" aria-hidden="true">
+<div class="bd-row">
+<span class="bd-name">£75</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:33.333333333333336%">
+</span>
+</span>
+<span class="bd-amount">1 way</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">£15</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:100%">
+</span>
+</span>
+<span class="bd-amount">3 ways</span>
+</div>
+</div>
+</div>"
+`;
+
+exports[`visual regression: every visual kind > bids #7 (game.auction|d4|fixture-0|answer) > bids-7-sm 1`] = `
+"<div class="viz-bids" role="img" aria-label="The price, in 4 equally likely cases. £75: 1 way; £15: 3 ways.">
+<p class="bd-title" aria-hidden="true">The price, in 4 equally likely cases</p>
+<div class="bd-rows" aria-hidden="true">
+<div class="bd-row">
+<span class="bd-name">£75</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:33.333333333333336%">
+</span>
+</span>
+<span class="bd-amount">1 way</span>
+</div>
+<div class="bd-row">
+<span class="bd-name">£15</span>
+<span class="bd-track">
+<span class="bd-fill" style="width:100%">
+</span>
+</span>
+<span class="bd-amount">3 ways</span>
+</div>
+</div>
+</div>"
+`;
+
 exports[`visual regression: every visual kind > board #1 (wing.dominoes|d1|fixture-0) > board-1-md 1`] = `
 "<svg class="viz-board" viewBox="0 0 162 162" role="img" aria-label="A 5 by 5 chequered board, columns A to E and rows 1 to 5 from the bottom. Removed: D1. 11 shaded and 13 white squares remain." style="max-width:259.2px">
 <defs>

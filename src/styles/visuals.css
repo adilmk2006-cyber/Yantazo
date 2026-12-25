@@ -955,3 +955,91 @@
   min-height: 3em;
   margin: var(--space-2) 0;
 }
+
+/* ---------- bids, values and counts of cases (12.1) ---------- */
+.viz-bids {
+  width: 100%;
+}
+.bd-title {
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+}
+/* one grid for all rows, so the name column is only as wide as the longest name */
+.bd-rows {
+  display: grid;
+  grid-template-columns: fit-content(9em) minmax(40px, 1fr) max-content;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.bd-row {
+  display: contents;
+}
+.bd-name {
+  overflow-wrap: anywhere;
+}
+.bd-track {
+  position: relative;
+  height: 18px;
+  border-radius: var(--radius-1);
+  background: var(--panel-2);
+}
+.bd-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cyan);
+}
+.bd-sealed {
+  display: block;
+  height: 100%;
+  border: 1px dashed var(--line-2);
+  border-radius: inherit;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 16px;
+  text-align: center;
+}
+.bd-line {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 0;
+  margin-left: -1px;
+  border-left: 3px dashed var(--ink);
+}
+.bd-line-1 {
+  border-left-style: solid;
+}
+.bd-amount {
+  font-weight: 700;
+  text-align: right;
+}
+.bd-note {
+  grid-column: 2 / -1;
+  margin-top: calc(-1 * var(--space-1));
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+.bd-row.is-win .bd-name,
+.bd-row.is-win .bd-note {
+  color: var(--ink);
+  font-weight: 700;
+}
+.bd-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0 0;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+.bd-key {
+  display: inline-block;
+  height: 14px;
+  margin-right: var(--space-1);
+  border-left: 3px dashed var(--ink);
+  vertical-align: middle;
+}
+.bd-key.bd-line-1 {
+  border-left-style: solid;
+}
