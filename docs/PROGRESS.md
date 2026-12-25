@@ -42,7 +42,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
-- [done] 12.2 Hashi (H122C) — `wing.hashi`, category `grids`
+- [done] 12.2 Hashi (b7dd035) — `wing.hashi`, category `grids`
   - **Maps.** 7–9 islands on 6×6, 9–11 and 10–13 on 7×7, 11–14 on 8×7. The tier is the hardest technique a map needs: counting at one island; two islands never joined to each other only; the same for larger groups, pairs that hold the map together, all ways to complete one island; a short what-if (at most 6 further steps, at most 4 of them on a map).
   - **Explanation.** Every step in words with the theme's own nouns (islands and bridges, stations and cables, huts and paths), with the reason for each limit.
   - **Checks.** `verify()` counts the solutions with a second method (island by island, bridges to the right and down). The independent test sweeps the printed map cell by cell and remembers only what crosses the edge of the part already seen, so every set of bridges is covered; it finds exactly one solution per map, compares it with the drawing, and checks every statement about a pair. Seven maps worked by hand, among them one without and one with two solutions.
