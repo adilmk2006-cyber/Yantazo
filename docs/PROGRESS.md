@@ -42,7 +42,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
-- [done] 12.2 Slitherlink (H122A) — `wing.slitherlink`, category `grids`
+- [done] 12.2 Slitherlink (7e4d2ce) — `wing.slitherlink`, category `grids`
   - **Boards.** 5×5, 6×6 and two kinds of 7×7. The tier is the hardest technique a board needs: counting alone; one number with its corners, and never closing a loop early; two numbers taken together; a short what-if (at most 12 further marks, at most 4 of them on a board). Below tier 4 a board that needs less than its tier is not used.
   - **Explanation.** The whole solution in words, in the order it can be worked out; runs of plain counting are summed up.
   - **Checks.** `verify()` counts all loops with a second method (cells coloured inside or outside, row by row), which also gives the published counts for empty boards from 2×2 to 5×5. The independent test walks from dot to dot from the printed numbers, finds exactly one loop per board, and checks every sentence of the explanation against it. Six boards worked by hand, each settled by exactly the technique the working uses.
