@@ -42,7 +42,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
-- [fix] Three spelling slips, approved by the owner on 2026-12-25 (H13) — "stitchs" is now "stitches" (`wing.nonogram`, version 2; also in the line above the grid), "crosss" is "crosses" (`fluid.transform`, version 3) and "sixs" is "sixes" (`wing.probability`, version 2, which also said "a 8" for "an 8" in a few reasons and one hint).
+- [fix] Three spelling slips, approved by the owner on 2026-12-25 (6b62dad) — "stitchs" is now "stitches" (`wing.nonogram`, version 2; also in the line above the grid), "crosss" is "crosses" (`fluid.transform`, version 3) and "sixs" is "sixes" (`wing.probability`, version 2, which also said "a 8" for "an 8" in a few reasons and one hint).
   - 4,800 puzzles built before and after: only those words, the version and the id differ. The nonogram deck keeps its own version, so nobody's order of pictures starts again.
   - As announced, copies of these three types saved or listed before now say "Puzzle unavailable". XP, results and statistics stay; in the 45-day test save that is 5 of 46 saved puzzles, and nothing else is lost.
   - The shared sweep now fails on any misspelt plural of this kind in any family. The two it knows about are listed in it (see "decisions waiting for the owner").
