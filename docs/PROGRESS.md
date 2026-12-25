@@ -23,6 +23,7 @@ Last updated: 2026-12-25 (Phases 9–12 finished)
 tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok (no warnings), build:single: ok, mindvault.html size: 783 KB (782,910 bytes)
 
 ## Phase status
+- Released: on 2026-12-25 the owner asked for everything to be merged into main. main moved forward from 9ae2351 to the end of improve/phase-12-extras, which contains every earlier phase branch; nothing had to be reconciled. Before that, a fresh copy was installed, tested and built. "Nothing merged to main" in the lines and reports below was true when each was written.
 - Phase 0: done — baseline and audit recorded.
 - Phase 1: done — cube handedness fixed; 3 more bugs found and fixed by independent tests (squares, matchsticks, location hint); answer-key test; daily stability.
 - Phase 2: done — Wing plumbing, interaction design, wording + decks, variety reporting, tokens + primitives.
