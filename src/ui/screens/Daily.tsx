@@ -43,14 +43,21 @@ export function DailyScreen() {
   useEffect(() => {
     if (refs.length) openDaily(date, refs, retired);
   }, [openDaily, date, refs, retired]);
-  const [active, setActive] = useState<number | null>(null);
+  // Whether it is a replay is settled when the puzzle is opened: the result recorded by the first
+  // attempt must not turn the finished puzzle, with its explanation, into a fresh copy.
+  const [opened, setOpened] = useState<{ index: number; replay: boolean } | null>(null);
   const reduced = useReducedMotion();
   const results: (Outcome | null)[] = record?.results ?? new Array<Outcome | null>(DAILY_SIZE).fill(null);
   const firstOpen = results.findIndex((r, i) => !r && puzzles[i]);
 
-  if (active !== null && puzzles[active]) {
+  const setActive = (index: number | null) => setOpened(index === null ? null : { index, replay: !!results[index] });
+
+  if (opened && puzzles[opened.index]) {
+    const { index: active, replay } = opened;
     const p = puzzles[active] as Puzzle;
-    const replay = !!results[active];
+    // a puzzle that an update retired is passed over
+    const after = puzzles.findIndex((q, i) => i > active && q);
+    const next = after < 0 ? null : after;
     return (
       <div className="screen play">
         <div className="session-bar">
@@ -74,11 +81,11 @@ export function DailyScreen() {
           onFinished={(rec, res) => {
             if (!replay) game.setDailyResult(date, active, rec.outcome, DAILY_SIZE, res.xp, { hints: rec.hintsUsed, timeMs: rec.timeMs });
           }}
-          nextLabel={active + 1 < DAILY_SIZE ? 'Next daily puzzle' : 'Back to the daily overview'}
-          onNext={() => setActive(active + 1 < DAILY_SIZE ? active + 1 : null)}
+          nextLabel={next !== null ? 'Next daily puzzle' : 'Back to the daily overview'}
+          onNext={() => setActive(next)}
           onSkip={() => {
             if (!replay) game.setDailyResult(date, active, 'skipped', DAILY_SIZE, 0);
-            setActive(active + 1 < DAILY_SIZE ? active + 1 : null);
+            setActive(next);
           }}
         />
       </div>

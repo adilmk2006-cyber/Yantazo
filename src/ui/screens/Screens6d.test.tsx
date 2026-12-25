@@ -162,4 +162,42 @@ describe('Daily', () => {
     expect(screen.getByRole('status').textContent).toContain('Day complete');
     expect(document.querySelector('.day-summary')!.textContent).toContain('+31');
   });
+
+  const saved = () => JSON.parse(store.getItem('mindvault.v1.daily')!)[0] as { results: (string | null)[]; completed: boolean };
+  const reveal = () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Reveal answer' }));
+    const sure = within(document.body).queryByRole('alertdialog');
+    if (sure) fireEvent.click(within(sure).getByRole('button', { name: /Reveal/ }));
+  };
+
+  it('keeps the result and the explanation on screen after a first attempt', async () => {
+    await open('#/daily');
+    fireEvent.click(screen.getByRole('button', { name: /^Start/ }));
+    reveal();
+    expect(document.querySelector('.pill-replay')).toBeNull();
+    expect(saved().results).toEqual(['revealed', null, null, null, null]);
+    expect(document.querySelector('.result-head')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Submit answer' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Next daily puzzle/ }));
+    expect(document.querySelector('.session-count')!.textContent).toBe('Puzzle 2 / 5');
+    expect(document.querySelector('.result-head')).toBeNull();
+  });
+
+  it('passes over a puzzle that an update retired, and a replay changes nothing', async () => {
+    const date = todayString();
+    const refs = dailyRefs(date).map((r, i) => (i === 3 || i === 4 ? { ...r, version: r.version + 99 } : r));
+    put('daily', [{ date, results: ['correct', null, null, null, null], completed: false, xp: 5, refs }]);
+    await open('#/daily');
+    fireEvent.click(screen.getByRole('button', { name: 'Continue with puzzle 2' }));
+    reveal();
+    fireEvent.click(screen.getByRole('button', { name: /Next daily puzzle/ }));
+    reveal();
+    expect(saved()).toMatchObject({ results: ['correct', 'revealed', 'revealed', null, null], completed: true });
+    fireEvent.click(screen.getByRole('button', { name: /Back to the daily overview/ }));
+    fireEvent.click(screen.getAllByRole('button', { name: /^Replay/ })[0]);
+    expect(document.querySelector('.pill-replay')).toBeTruthy();
+    reveal();
+    expect(document.querySelector('.result-head')).toBeTruthy();
+    expect(saved().results[0]).toBe('correct');
+  });
 });
