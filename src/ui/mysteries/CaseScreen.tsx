@@ -16,6 +16,7 @@ import { DIFFICULTY_NAMES } from '../../engine/types';
 import type { Accusation, CaseProgress } from '../../state/stores';
 import { emptyCaseProgress } from '../../state/stores';
 import { useGame } from '../GameContext';
+import { playSound } from '../sound';
 import { href } from '../router';
 import { Icon } from '../components/Icon';
 import { TierBadge } from '../components/TierBadge';
@@ -50,6 +51,34 @@ const KIND_ICON: Record<Evidence['kind'], string> = {
 
 const evCode = (c: MysteryCase, id: string) => `E${c.evidence.findIndex((e) => e.id === id) + 1}`;
 
+/** Says what has just been found: an item examined for the first time, or one that turned up because of something heard. */
+function EvidenceNews({ c, prog }: { c: MysteryCase; prog: CaseProgress }) {
+  const found = [...foundEvidence(c, prog)];
+  const before = useRef({ found, seen: prog.inspected });
+  const [news, setNews] = useState('');
+  useEffect(() => {
+    const was = before.current;
+    before.current = { found, seen: prog.inspected };
+    const name = (id: string) => `${evCode(c, id)}, ${c.evidence.find((e) => e.id === id)?.title}`;
+    const turnedUp = found.filter((id) => !was.found.includes(id));
+    const examined = prog.inspected.filter((id) => !was.seen.includes(id));
+    if (!turnedUp.length && !examined.length) return;
+    playSound('evidence');
+    setNews(
+      [
+        ...examined.map((id) => `Examined ${name(id)}. ${prog.inspected.length} of ${found.length} items examined.`),
+        ...turnedUp.map((id) => `New evidence has turned up: ${name(id)}. It is on the Evidence tab.`),
+      ].join(' '),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only what is found or examined matters
+  }, [found.join(), prog.inspected.join()]);
+  return (
+    <span className="sr-only" aria-live="polite">
+      {news}
+    </span>
+  );
+}
+
 export default function CaseScreen({ caseId }: { caseId: string }) {
   const c = caseById(caseId);
   const game = useGame();
@@ -80,6 +109,7 @@ export default function CaseScreen({ caseId }: { caseId: string }) {
 
   return (
     <div className="screen case-screen">
+      <EvidenceNews key={c.id} c={c} prog={prog} />
       <a className="back-link" href={href('/mysteries')}>
         <Icon name="back" /> All cases
       </a>
@@ -469,6 +499,7 @@ function Board({ c, prog, update }: { c: MysteryCase; prog: CaseProgress; update
     if (k) {
       if (!prog.contradictions.includes(k.id)) update((p) => ({ ...p, contradictions: [...p.contradictions, k.id] }));
       setFeedback({ ok: true, herring: k.redHerring, text: k.explanation });
+      playSound('contradiction');
     } else setFeedback({ ok: false, text: 'These two do not contradict each other. Look for a statement about where someone was, or what they knew, that a record or witness proves false.' });
   };
   const stChosen = statements.find((x) => x.st.id === stId);
@@ -581,12 +612,15 @@ function Board({ c, prog, update }: { c: MysteryCase; prog: CaseProgress; update
           <Icon name="link" /> Test pair
         </button>
       </div>
-      {feedback && (
-        <p className={`board-feedback ${feedback.ok ? (feedback.herring ? 'is-herring' : 'is-found') : 'is-none'}`} role="status">
-          <strong>{feedback.ok ? (feedback.herring ? 'A lie — but not about the murder: ' : 'Contradiction confirmed: ') : 'No contradiction: '}</strong>
-          {feedback.text}
-        </p>
-      )}
+      {/* always there, so that a screen reader notices the text arriving */}
+      <div role="status">
+        {feedback && (
+          <p className={`board-feedback ${feedback.ok ? (feedback.herring ? 'is-herring' : 'is-found') : 'is-none'}`}>
+            <strong>{feedback.ok ? (feedback.herring ? 'A lie — but not about the murder: ' : 'Contradiction confirmed: ') : 'No contradiction: '}</strong>
+            {feedback.text}
+          </p>
+        )}
+      </div>
       <section className="panel" aria-labelledby="found-h">
         <h2 id="found-h">
           Contradictions confirmed ({found.length} of {c.contradictions.length})
@@ -760,6 +794,7 @@ function Accuse({ c, prog, update, onSolution }: { c: MysteryCase; prog: CasePro
       replayCorrect: p.replaying && acc.correct ? p.replayCorrect + 1 : p.replayCorrect,
       replaying: acc.correct ? false : p.replaying,
     }));
+    playSound(acc.correct ? 'correct' : 'wrong');
     if (acc.correct) game.mysterySolved(firstEver && acc.methodCorrect && acc.evidenceCorrect, !wasSolved);
     setConfirmThin(false);
     setAccusedHere(true);

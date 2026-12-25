@@ -36,6 +36,7 @@ import {
   startHeist,
 } from '../../state/heistPlay';
 import { useGame } from '../GameContext';
+import { playSound } from '../sound';
 import { PuzzlePlayer } from '../play/PuzzlePlayer';
 import { Icon } from '../components/Icon';
 import { ShareResult } from '../components/ShareResult';
@@ -530,7 +531,7 @@ function Lock({ h }: { h: HeistRecord }) {
       const weekly = res.record.practice ? game.heists.weekly : [...game.heists.weekly.filter((x) => x.id !== res.record.id), res.record];
       game.rewardHeist(res.record, heistStreak(weekly, week));
       navigate(heistPath(h.id, '/opened'));
-    }
+    } else playSound('wrong');
   };
 
   return (

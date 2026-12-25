@@ -16,7 +16,7 @@ import { randomSeed } from '../engine/rng';
 import { historyEntryFor, pushHistory } from '../engine/diversity';
 import type { Puzzle, PuzzleRef } from '../engine/types';
 import type { AchievementDef, AttemptRecord, Profile, RecordResult } from '../state/progress';
-import { checkAchievements, dayNumber, recordAttempt, recordDailyCompletion, rollProfile } from '../state/progress';
+import { checkAchievements, dayNumber, levelFor, recordAttempt, recordDailyCompletion, rollProfile } from '../state/progress';
 import type { ReviewDeck, ReviewResult } from '../state/review';
 import { addMistake, dropItem, isMistake, reviewed } from '../state/review';
 import type { SliceKey, Slices } from '../state/slices';
@@ -24,6 +24,7 @@ import { SLICES, SLICE_KEYS } from '../state/slices';
 import { hasActivity } from '../state/tour';
 import { clearAll, lastStorageError, load, onQuotaPressure, save, storageIsPersistent } from '../state/storage';
 import type { AppMeta, CaseProgress, DailyRecord, RecentPuzzle, SavedPuzzle, SessionSummary, Settings } from '../state/stores';
+import { listenForInteraction, playSound, setSoundPrefs } from './sound';
 import { LIMITS, MAX_DECKS, dailyComplete, emptyCaseProgress, pushBounded, refKey } from '../state/stores';
 
 export interface Toast {
@@ -162,7 +163,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const announce = useCallback(
     (unlocked: AchievementDef[]) => {
+      if (unlocked.length) playSound('achievement');
       for (const a of unlocked) pushToast({ title: `Achievement unlocked: ${a.name}`, body: a.description, tone: 'success' });
+    },
+    [pushToast],
+  );
+
+  /** XP from outside the puzzles: says how much, and whether it was enough for a new level. */
+  const rewarded = useCallback(
+    (title: string, before: number, after: number) => {
+      if (after > before) playSound('xp');
+      pushToast({ title, body: after > before ? `+${after - before} XP` : undefined, tone: 'success' });
+      if (levelFor(after).level <= levelFor(before).level) return;
+      playSound('levelUp');
+      pushToast({ title: 'Level up!', body: 'Your practice level increased.', tone: 'success' });
     },
     [pushToast],
   );
@@ -196,6 +210,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const res = recordAttempt(profileRef.current, rec);
       profileRef.current = res.profile;
       setProfile(res.profile);
+      if (res.xp > 0) playSound('xp');
+      if (res.levelUp) playSound('levelUp');
       announce(res.unlocked);
       if (puzzle && reviewOn.current && isMistake(rec)) putReview(addMistake(reviewRef.current, puzzle, dayNumber()));
       if (res.levelUp) pushToast({ title: 'Level up!', body: 'Your practice level increased.', tone: 'success' });
@@ -264,13 +280,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
   );
   const rewardHeist = useCallback(
     (h: HeistRecord, streak: number) => {
+      const before = profileRef.current.xp;
       const r = heistOpened(profileRef.current, h, streak);
       profileRef.current = r.profile;
       setProfile(r.profile);
+      playSound('vault');
+      rewarded('Vault opened', before, r.profile.xp);
       announce(r.unlocked);
       return { xp: r.xp, unlocked: r.unlocked };
     },
-    [setProfile, announce],
+    [setProfile, announce, rewarded],
   );
 
   const saveChallenge = useCallback((c: Challenge) => setChallenges((l) => putChallenge(l, c)), [setChallenges]);
@@ -330,16 +349,22 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const mysterySolved = useCallback(
     (perfect: boolean, firstTime: boolean) => {
       const p = { ...profileRef.current };
+      const before = p.xp;
       if (firstTime) p.mysteriesSolved = Math.min(99, p.mysteriesSolved + 1);
       if (perfect) p.mysteriesPerfect += 1;
       p.xp += firstTime ? 150 : 30;
       const unlocked = checkAchievements(p);
       profileRef.current = p;
       setProfile(p);
+      rewarded('Mystery solved', before, p.xp);
       announce(unlocked);
     },
-    [setProfile, announce],
+    [setProfile, announce, rewarded],
   );
+
+  // sound follows the settings, and waits for the first press or key
+  useEffect(() => setSoundPrefs(settings), [settings]);
+  useEffect(() => listenForInteraction(), []);
 
   const setSettings = useCallback((s: Partial<Settings>) => setSettingsState((prev) => ({ ...prev, ...s })), [setSettingsState]);
   // Anti-repetition memory: the structural history and the authored-pool decks.

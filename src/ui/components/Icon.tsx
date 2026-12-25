@@ -25,6 +25,7 @@ const P: Record<string, string> = {
   calendar: 'M4 5h16v16H4zM4 9h16M8 3v4M16 3v4M8 13h3v3H8z',
   mystery: 'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM14.5 14.5L21 21',
   play: 'M7 4l13 8-13 8z',
+  sound: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11',
   pause: 'M7 4h4v16H7zM13 4h4v16h-4z',
   restart: 'M4 4v6h6M4.5 15a8 8 0 1 0 2-8.5L4 10',
   star: 'M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z',
@@ -43,13 +44,26 @@ const P: Record<string, string> = {
   grids: 'M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16M11.3 10.8l.9-.6v3.6',
   chance: 'M3 9h9v9H3zM13 4h8v8h-8zM5.8 11.8h.01M9.2 15.2h.01M7.5 13.5h.01M15.6 6.6h.01M18.4 9.4h.01',
   codes: 'M8 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10.5 7.5L17 14M14 11l2-2M16 13l2-2M4 21l2-5 2 5M5 19h2M12 21v-5h2a1.25 1.25 0 0 1 0 2.5h-2M14 18.5a1.25 1.25 0 0 1 0 2.5h-2M21 16.5a2.5 2.5 0 1 0 0 4',
-  curios: 'M8 5.5V3M8 13v2.5M3.5 9.5H1M14.5 9.5H12M4.8 6.3L3 4.5M12.7 14.2l-1.4-1.4M4.8 12.7L3 14.5M11.3 6.3l1.4-1.4M8 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM13 18s2-3.5 5-3.5 5 3.5 5 3.5-2 3.5-5 3.5-5-3.5-5-3.5zM18 17.2v1.6',
+  curios:
+    'M8 5.5V3M8 13v2.5M3.5 9.5H1M14.5 9.5H12M4.8 6.3L3 4.5M12.7 14.2l-1.4-1.4M4.8 12.7L3 14.5M11.3 6.3l1.4-1.4M8 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM13 18s2-3.5 5-3.5 5 3.5 5 3.5-2 3.5-5 3.5-5-3.5-5-3.5zM18 17.2v1.6',
   games: 'M7 21h10M8 21v-2l1-3c-2-.5-3-2-3-4l3-5 1-3 2 2h2c2 1 3 3 3 6v7M9 9h.01M11 12l-3 1',
 };
 
 export function Icon({ name, size = 18, className }: { name: string; size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" className={`icon ${className ?? ''}`}>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      className={`icon ${className ?? ''}`}
+    >
       <path d={P[name] ?? P.star} />
     </svg>
   );

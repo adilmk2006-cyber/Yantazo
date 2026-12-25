@@ -43,6 +43,7 @@ import { CipherBench } from './CipherBench';
 import { symbolName } from '../../engine/codes/describe';
 import { gridCellName, gridEntryVisual, gridWrongCells } from '../../engine/grids/entry';
 import { canShow } from '../animate/available';
+import { playSound } from '../sound';
 
 const ShowMe = lazy(() => import('../animate/ShowMe'));
 
@@ -138,6 +139,8 @@ export function PuzzlePlayer(props: PlayerProps) {
   const [result, setResult] = useState<{ outcome: Outcome; check: CheckResult | null; xp: number; timedOut?: boolean } | null>(null);
   const [memLeft, setMemLeft] = useState(0);
   const finished = useRef(false);
+  /** Read out politely: the time running low, and the result. */
+  const [note, setNote] = useState('');
   const nextRef = useRef<HTMLButtonElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -185,6 +188,8 @@ export function PuzzlePlayer(props: PlayerProps) {
     (outcome: Outcome, check: CheckResult | null, opts: { timedOut?: boolean; selfAssessed?: boolean } = {}) => {
       if (finished.current) return;
       finished.current = true;
+      if (outcome === 'correct') playSound('correct');
+      else if (outcome === 'incorrect') playSound('wrong');
       const rec: AttemptRecord = {
         ref: { generator: puzzle.generator, version: puzzle.version, difficulty: puzzle.difficulty, seed: puzzle.seed },
         category: puzzle.category,
@@ -203,6 +208,10 @@ export function PuzzlePlayer(props: PlayerProps) {
       const res: RecordResult = props.unrecorded ? { profile: game.profile, xp: 0, levelUp: false, unlocked: [], adaptive: null } : game.record(rec, puzzle);
       setResult({ outcome, check, xp: res.xp, timedOut: opts.timedOut });
       setPhase('result');
+      const word = { correct: 'correct', incorrect: opts.timedOut ? 'time is up' : check && check.score > 0 ? 'partly right' : 'not correct', revealed: 'answer revealed', skipped: 'skipped' }[
+        outcome
+      ];
+      setNote(`Result: ${word}${props.unrecorded ? '' : `, ${res.xp} XP`}.`);
       props.onFinished?.(rec, res);
       window.setTimeout(() => nextRef.current?.focus(), 50);
     },
@@ -210,16 +219,25 @@ export function PuzzlePlayer(props: PlayerProps) {
   );
 
   // the last 15 seconds are announced once, politely
-  const [timeNote, setTimeNote] = useState('');
   const lowNow = !!timeLimitSec && phase === 'solve' && timeLimitSec * 1000 - elapsed < 15000;
   useEffect(() => {
-    if (lowNow) setTimeNote('15 seconds left.');
+    if (lowNow) setNote('15 seconds left.');
   }, [lowNow]);
 
   // timed mode
   useEffect(() => {
     if (timeLimitSec && phase === 'solve' && elapsed >= timeLimitSec * 1000) finish('incorrect', null, { timedOut: true });
   }, [elapsed, timeLimitSec, phase, finish]);
+
+  const choose = (r: PlayerResponse | null) => {
+    setResponse(r);
+    // typing is quiet; choosing, marking and placing are not
+    if (r && !['text', 'number', 'open', 'self'].includes(r.type)) playSound('select');
+  };
+  const showHint = () => {
+    setHints((h) => Math.min(3, h + 1));
+    playSound('hint');
+  };
 
   const submit = () => {
     if (!response || !isComplete(puzzle, response)) return;
@@ -285,7 +303,7 @@ export function PuzzlePlayer(props: PlayerProps) {
             </span>
           )}
           <span className="sr-only" aria-live="polite">
-            {timeNote}
+            {note}
           </span>
           {!props.unrecorded && (
             <button
@@ -336,8 +354,8 @@ export function PuzzlePlayer(props: PlayerProps) {
 
       {phase === 'solve' && (
         <section className="answer-area" aria-label="Your answer">
-          <AnswerInput puzzle={puzzle} value={response} onChange={setResponse} disabled={false} hintsEnabled={hintsEnabled} />
-          <HintPanel hints={puzzle.hints} shown={hints} enabled={hintsEnabled} onMore={() => setHints((h) => Math.min(3, h + 1))} />
+          <AnswerInput puzzle={puzzle} value={response} onChange={choose} disabled={false} hintsEnabled={hintsEnabled} />
+          <HintPanel hints={puzzle.hints} shown={hints} enabled={hintsEnabled} onMore={showHint} />
           <div className="actions">
             <button type="button" className="btn btn-primary" onClick={submit} disabled={!isComplete(puzzle, response)}>
               {puzzle.interaction.type === 'open' ? 'Compare with the solution' : 'Submit answer'}
@@ -826,7 +844,7 @@ function ResultPanel({
   const tone = result.outcome === 'correct' ? 'correct' : result.outcome === 'revealed' ? 'revealed' : result.timedOut ? 'timeout' : result.check && result.check.score > 0 ? 'partial' : 'incorrect';
   const sub = tone === 'correct' ? null : tone === 'revealed' ? '— this attempt counts as not solved' : '— see why below';
   return (
-    <section className={`result result-${result.outcome} tone-${tone}`} aria-live="polite" aria-labelledby="result-heading">
+    <section className={`result result-${result.outcome} tone-${tone}`} aria-labelledby="result-heading">
       <div className="result-head">
         <ResultMark tone={tone} />
         <h3 id="result-heading">

@@ -39,6 +39,13 @@ export interface Settings {
   backupReminder: boolean;
   /** Phase 9.6: puzzles missed on the first attempt come back later as new ones of the same kind. */
   reviewMistakes: boolean;
+  /** Phase 11.2: sound and vibration, off until the player turns them on. */
+  sound: boolean;
+  /** 0 to 100. */
+  soundVolume: number;
+  soundInterface: boolean;
+  soundRewards: boolean;
+  vibration: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -53,6 +60,11 @@ export const DEFAULT_SETTINGS: Settings = {
   timerSeconds: 120,
   backupReminder: true,
   reviewMistakes: true,
+  sound: false,
+  soundVolume: 50,
+  soundInterface: true,
+  soundRewards: true,
+  vibration: false,
 };
 
 export function sanitizeSettings(raw: unknown): Settings | null {
@@ -71,6 +83,12 @@ export function sanitizeSettings(raw: unknown): Settings | null {
     timerSeconds: Math.min(600, Math.max(20, Number(raw.timerSeconds) || 120)),
     backupReminder: raw.backupReminder !== false,
     reviewMistakes: raw.reviewMistakes !== false,
+    // only an explicit yes turns these on
+    sound: raw.sound === true,
+    soundVolume: typeof raw.soundVolume === 'number' && Number.isFinite(raw.soundVolume) ? Math.round(Math.min(100, Math.max(0, raw.soundVolume))) : 50,
+    soundInterface: raw.soundInterface !== false,
+    soundRewards: raw.soundRewards !== false,
+    vibration: raw.vibration === true,
   };
   return s;
 }

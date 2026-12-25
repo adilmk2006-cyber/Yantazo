@@ -6,7 +6,10 @@
  */
 import { useState } from 'react';
 import { usageBytes } from '../../state/storage';
+import type { Settings } from '../../state/stores';
 import { useGame } from '../GameContext';
+import type { SoundName } from '../sound';
+import { canPlaySound, canVibrate, playSound, setSoundPrefs } from '../sound';
 import { href } from '../router';
 import { Dialog, SegmentedControl, Toggle } from '../primitives';
 import { Icon } from '../components/Icon';
@@ -17,6 +20,13 @@ export function SettingsScreen() {
   const game = useGame();
   const s = game.settings;
   const [ask, setAsk] = useState<null | 'history' | 'all'>(null);
+  /** Changes a sound setting and lets the player hear (or feel) the result at once. */
+  const tune = (change: Partial<Settings>, sample?: SoundName) => {
+    game.setSettings(change);
+    setSoundPrefs({ ...s, ...change });
+    if (sample) playSound(sample);
+  };
+  const [sounds, vibrates] = [canPlaySound(), canVibrate()];
   return (
     <div className="screen narrow settings">
       <h1>
@@ -80,6 +90,49 @@ export function SettingsScreen() {
             Show shortcuts
           </button>
         </div>
+      </section>
+
+      <section className="panel settings-group" aria-labelledby="set-sound">
+        <h2 id="set-sound">
+          <Icon name="sound" /> Sound
+        </h2>
+        <Toggle
+          checked={s.sound && sounds}
+          onChange={(v) => tune({ sound: v }, 'correct')}
+          disabled={!sounds}
+          label="Sound"
+          description={sounds ? 'Short tones made by your browser. Everything they tell you is also shown and read out.' : 'This browser cannot play sounds.'}
+        />
+        {s.sound && sounds && (
+          <>
+            <label className="field">
+              <span className="field-label">Volume: {s.soundVolume}%</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={10}
+                value={s.soundVolume}
+                aria-valuetext={`${s.soundVolume}%`}
+                onChange={(e) => tune({ soundVolume: Number(e.target.value) }, s.soundInterface ? 'select' : 'xp')}
+              />
+            </label>
+            <Toggle
+              checked={s.soundInterface}
+              onChange={(v) => tune({ soundInterface: v }, 'select')}
+              label="Interface sounds"
+              description="Choosing, right and wrong answers, hints, and finds in a mystery."
+            />
+            <Toggle checked={s.soundRewards} onChange={(v) => tune({ soundRewards: v }, 'xp')} label="Reward sounds" description="XP, a new level, achievements and an opened vault." />
+          </>
+        )}
+        <Toggle
+          checked={s.vibration && vibrates}
+          onChange={(v) => tune({ vibration: v }, 'correct')}
+          disabled={!vibrates}
+          label="Vibration"
+          description={vibrates ? 'A short buzz for a right answer and a double one for a wrong answer, on phones that support it.' : 'This browser cannot vibrate.'}
+        />
       </section>
 
       <section className="panel settings-group" aria-labelledby="set-play">
