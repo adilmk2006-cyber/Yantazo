@@ -36,12 +36,13 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 9: done on improve/phase-9-features (from improve/phase-8-release) — player features 9.1–9.7 and Checkpoint 9 (report below). Pushed to its own branch; nothing merged to main.
 - Phase 10: done on improve/phase-10-puzzles (from improve/phase-9-features) — seven new puzzle families, 10.1–10.7, a fix for the solving clock, and Checkpoint 10 (report below). Pushed to its own branch; nothing merged to main.
 - Phase 11: finished on improve/phase-11-show-me (from improve/phase-10-puzzles) — 11.1 to 11.4 and Checkpoint 11 done.
-- Phase 12: in progress on improve/phase-12-extras (from improve/phase-11-show-me) — 12.1 and 12.2 done; Heist pool entry, Checkpoint 12 and the final checks to do.
+- Phase 12: in progress on improve/phase-12-extras (from improve/phase-11-show-me) — 12.1, 12.2 and the Heist pool entry done; Checkpoint 12 and the final checks to do.
 
 ## Baseline (Phase 9)
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
+- [done] Vault Heist pool for Phase 12 (H122E) — a third entry in HEIST_POOL_EPOCHS from 2027-W09 (Monday 1 March 2027) adds game.auction, wing.slitherlink, wing.nurikabe, wing.hashi and wing.starbattle. Nothing about them can be learned from an unfinished attempt: their checks look at the player's own marks only. The two earlier entries are unchanged, tests check that the weeks before are exactly as they were, and that every new family turns up afterwards. The Daily pool is unchanged. Full run 4604/4606, 2 skipped, 0 failed.
 - [done] 12.2 Star Battle (a6b5d86) — `wing.starbattle`, category `grids`
   - **Boards.** 5×5, 6×6, 7×7 and 8×8 with one star per row, column and region. The tier is the hardest technique a board needs: one place left; what all places of a region, row or column have in common; two regions in two rows or columns (or the other way round); three in three, or a short what-if (at most 3 further stars, at most 4 of them on a board).
   - **Explanation.** Every step in words with the theme's own nouns (star map, festival lanterns, quilt); regions have letters as well as thick borders, in the drawing, the input and the labels.

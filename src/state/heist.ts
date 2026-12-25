@@ -130,6 +130,8 @@ const POOL_1: readonly string[] = [
   'game.play',
 ];
 
+const POOL_2: readonly string[] = [...POOL_1, 'game.voting', 'game.traffic', 'game.matching', 'wing.lights', 'wing.pipes'];
+
 /**
  * Frozen generator pools. Append a new epoch dated next week or later to add
  * generators; never edit or remove an epoch whose week has started.
@@ -138,7 +140,9 @@ export const HEIST_POOL_EPOCHS: readonly HeistPoolEpoch[] = [
   { from: '2000-W01', generators: POOL_1 },
   // Phase 10. Not here: `game.cracker` and `wing.mines`. An attempt at them reveals things as it goes, and a heist does
   // not store moves, so leaving the door and coming back would give a fresh attempt with everything already known.
-  { from: '2027-W05', generators: [...POOL_1, 'game.voting', 'game.traffic', 'game.matching', 'wing.lights', 'wing.pipes'] },
+  { from: '2027-W05', generators: POOL_2 },
+  // Phase 12. Their checks look at the player's own marks only, so an attempt gives nothing away.
+  { from: '2027-W09', generators: [...POOL_2, 'game.auction', 'wing.slitherlink', 'wing.nurikabe', 'wing.hashi', 'wing.starbattle'] },
 ];
 
 /** The pool for a week: the epoch with the latest start on or before it (week ids sort as text). */

@@ -80,6 +80,30 @@ describe('heist plan', () => {
     for (const id of added) expect(seen, id).toContain(id);
   });
 
+  it('the Phase 12 families join from 2027-W09 and change nothing before it', () => {
+    const [first, second, third] = HEIST_POOL_EPOCHS;
+    expect(HEIST_POOL_EPOCHS).toHaveLength(3);
+    expect(third.from).toBe('2027-W09');
+    expect(third.generators.slice(0, second.generators.length)).toEqual(second.generators);
+    const added = third.generators.slice(second.generators.length);
+    expect(added).toEqual(['game.auction', 'wing.slitherlink', 'wing.nurikabe', 'wing.hashi', 'wing.starbattle']);
+    for (const id of ['game.cracker', 'wing.mines']) expect(third.generators).not.toContain(id);
+    for (const id of added)
+      expect(
+        GENERATORS.some((g) => g.id === id),
+        id,
+      ).toBe(true);
+
+    expect(heistPool('2027-W08')).toBe(second.generators);
+    expect(heistPool('2027-W09')).toBe(third.generators);
+    for (const w of ['2026-W52', '2027-W04', '2027-W05', '2027-W08']) expect(heistPlan(w), w).toEqual(heistPlan(w, { epochs: [first, second] }));
+    // and in the weeks after it every one of them turns up
+    const seen = new Set<string>();
+    let w = '2027-W09';
+    for (let i = 0; i < 80; i++, w = nextWeekId(w)) for (const s of heistPlan(w).stages) for (const r of [s.ref, ...s.backups]) seen.add(r.generator);
+    for (const id of added) expect(seen, id).toContain(id);
+  });
+
   it('follows the stage rules', () => {
     for (const w of weeks) {
       const p = heistPlan(w);
