@@ -28,6 +28,7 @@ import {
   startHeist,
 } from './heistPlay';
 import type { MetaAttempt } from '../engine/heist/meta';
+import { currentRef, regeneratePuzzle } from '../engine/registry';
 
 const WEEK = '2027-W01';
 const plan = heistPlan(WEEK);
@@ -96,6 +97,32 @@ describe('heist stages', () => {
     expect(stageRef(swapped, 1)).toEqual(h.stages[1].backups[0]);
     expect(ensurePlayable(h, 1, () => true)).toBe(h);
     expect(ensurePlayable(h, 1, () => false)).toBeNull();
+  });
+  it('when an update took the puzzle and both backups, the door gets them in the new version', () => {
+    const builds = (r: Parameters<typeof regeneratePuzzle>[0]) => regeneratePuzzle(r) !== null;
+    const old = <T extends { version: number }>(r: T) => ({ ...r, version: r.version - 1 });
+    const h = fresh();
+    const stored = { ...h, stages: h.stages.map((s) => ({ ...s, ref: old(s.ref), backups: s.backups.map(old) })) };
+    for (let i = 0; i < h.stages.length; i++) {
+      expect(ensurePlayable(stored, i, builds)).toBeNull();
+      const now = ensurePlayable(stored, i, builds, currentRef)!;
+      expect(now.results[i]).toMatchObject({ current: 0, swapped: true });
+      expect(now.stages[i]).toEqual(h.stages[i]);
+      expect(now.stages.filter((_, j) => j !== i)).toEqual(stored.stages.filter((_, j) => j !== i));
+      expect(now.meta).toBe(stored.meta);
+    }
+    // after an alarm only the puzzles still to come are renewed
+    const alarmed = stageAnswered(stored, 0, 'incorrect', 0, 10);
+    const now = ensurePlayable(alarmed, 0, builds, currentRef)!;
+    expect(now.results[0]).toMatchObject({ status: 'alarmed', alarm: true, current: 1, swapped: true });
+    expect(now.stages[0]).toEqual({ ...h.stages[0], ref: stored.stages[0].ref });
+    // a door that jammed before the update can still be revealed
+    const jammed = [1, 2].reduce((acc) => stageAnswered(acc, 0, 'incorrect', 0, 10), alarmed);
+    expect(jammed.results[0].status).toBe('jammed');
+    expect(ensurePlayable(jammed, 0, builds, currentRef)!.results[0].status).toBe('jammed');
+    // nothing changes while a stored puzzle still builds, and a family that is gone stays gone
+    expect(ensurePlayable(h, 0, builds, currentRef)).toBe(h);
+    expect(ensurePlayable(h, 0, () => false, currentRef)).toBeNull();
   });
 });
 

@@ -256,6 +256,23 @@ describe('Vault Heist on the Home page', () => {
   });
 });
 
+describe('a heist that was started before an update', () => {
+  it('opens a door whose puzzle and backups all have a new version', async () => {
+    setup('combo');
+    const old = (r: PuzzleRef) => ({ ...r, version: r.version - 1 });
+    const before: HeistRecord = { ...fixture, stages: fixture.stages.map((s) => ({ ...s, ref: old(s.ref), backups: s.backups.map(old) })) };
+    store.setItem('mindvault.v1.heists', JSON.stringify(putHeist(emptyHeists(), before)));
+    window.location.hash = `#/heist/${fixture.id}/door`;
+    render(<App />);
+    await settle();
+    expect(document.querySelector('.player')).toBeTruthy();
+    expect(document.querySelector('.heist-frame')!.textContent).toContain('so a replacement stands in');
+    const saved = (JSON.parse(store.getItem('mindvault.v1.heists')!) as { weekly: HeistRecord[] }).weekly.find((x) => x.id === fixture.id)!;
+    expect(saved.stages[0]).toEqual(fixture.stages[0]);
+    expect(saved.stages[1]).toEqual(before.stages[1]);
+  });
+});
+
 describe('a heist stage only counts accepted answers', () => {
   it('offers no self-assessed credit for an unrecognised text answer', async () => {
     const { PuzzlePlayer } = await import('../play/PuzzlePlayer');

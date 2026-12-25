@@ -69,6 +69,9 @@ export function regeneratePuzzle(ref: PuzzleRef): Puzzle | null {
   }
 }
 
+/** The same tier and seed in the version of the generator that is installed now. */
+export const currentRef = (ref: PuzzleRef): PuzzleRef => ({ ...ref, version: BY_ID.get(ref.generator)?.version ?? ref.version });
+
 export interface GenerateOptions {
   difficulty: Difficulty;
   /** Focus on one category. */

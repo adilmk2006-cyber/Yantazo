@@ -40,7 +40,7 @@ export interface StageResult {
   alarm: boolean;
   hints: number;
   timeMs: number;
-  /** A stored puzzle could not be rebuilt after an update, so a backup stands in (said on screen). */
+  /** A stored puzzle could not be rebuilt after an update, so a replacement stands in (said on screen). */
   swapped?: boolean;
 }
 
@@ -111,9 +111,12 @@ export const stageRef = (h: HeistRecord, i: number): PuzzleRef => {
 
 /**
  * After an update a stored ref may no longer rebuild. Moves the stage on to the
- * first backup that does, marking it swapped; returns null if none can.
+ * first backup that does, marking it swapped. A category with a single family has
+ * its backups from that family too, so an update can take all of them: the puzzles
+ * still to come are then renewed (`renew` gives the ref in today's version), because
+ * a door cannot be skipped. Returns null if that does not help either.
  */
-export function ensurePlayable(h: HeistRecord, i: number, canBuild: (ref: PuzzleRef) => boolean): HeistRecord | null {
+export function ensurePlayable(h: HeistRecord, i: number, canBuild: (ref: PuzzleRef) => boolean, renew?: (ref: PuzzleRef) => PuzzleRef): HeistRecord | null {
   const r = h.results[i];
   for (let c = r.current; c <= h.stages[i].backups.length; c++) {
     const ref = c === 0 ? h.stages[i].ref : h.stages[i].backups[c - 1];
@@ -121,6 +124,12 @@ export function ensurePlayable(h: HeistRecord, i: number, canBuild: (ref: Puzzle
       if (c === r.current) return h;
       return withResult(h, i, { ...r, current: c, swapped: true });
     }
+  }
+  if (renew) {
+    const s = h.stages[i];
+    const stage = { ...s, ref: r.current === 0 ? renew(s.ref) : s.ref, backups: s.backups.map((b, k) => (k + 1 >= r.current ? renew(b) : b)) };
+    const renewed = ensurePlayable({ ...h, stages: h.stages.map((x, j) => (j === i ? stage : x)) }, i, canBuild);
+    return renewed && withResult(renewed, i, { ...renewed.results[i], swapped: true });
   }
   return null;
 }

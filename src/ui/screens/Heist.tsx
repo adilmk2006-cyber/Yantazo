@@ -12,7 +12,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Puzzle } from '../../engine/types';
 import { CATEGORY_INFO, DIFFICULTY_NAMES } from '../../engine/types';
-import { regeneratePuzzle } from '../../engine/registry';
+import { currentRef, regeneratePuzzle } from '../../engine/registry';
 import { randomSeed } from '../../engine/rng';
 import { themeById } from '../../engine/content/heistThemes';
 import type { HeistTheme } from '../../engine/content/heistThemes';
@@ -380,7 +380,7 @@ function HeistMap({ h }: { h: HeistRecord }) {
                   {CATEGORY_INFO[s.category].name} · {DIFFICULTY_NAMES[s.difficulty]}
                 </span>
                 <span className="heist-door-status">{STATUS_TEXT[r.status]}</span>
-                {r.swapped && <span className="muted small">The puzzle stored for this door could not be rebuilt after an update, so its backup stands in.</span>}
+                {r.swapped && <span className="muted small">The puzzle stored for this door could not be rebuilt after an update, so a replacement stands in.</span>}
                 {isCur && (r.status === 'open' || r.status === 'alarmed' || r.status === 'jammed') && (
                   <a className="btn btn-primary" href={href(heistPath(h.id, '/door'))}>
                     {r.status === 'jammed' ? 'Go to the jammed door' : r.status === 'alarmed' ? `Try backup puzzle ${r.current} of ${s.backups.length}` : `Enter the ${s.door}`}
@@ -415,10 +415,10 @@ function Stage({ h }: { h: HeistRecord }) {
   const game = useGame();
   const theme = themeById(h.theme);
   // The door and its puzzle are fixed when the screen opens, so the result stays on screen after answering.
-  // A stored puzzle that no longer rebuilds is replaced by the next backup that does (and the record says so).
+  // A stored puzzle that no longer rebuilds is replaced by a backup, or by itself in today's version (and the record says so).
   const [start] = useState(() => {
     const i = currentStage(h);
-    return i < 0 ? null : { i, rec: ensurePlayable(h, i, (r) => regeneratePuzzle(r) !== null) };
+    return i < 0 ? null : { i, rec: ensurePlayable(h, i, (r) => regeneratePuzzle(r) !== null, currentRef) };
   });
   useEffect(() => {
     if (start?.rec && start.rec !== h) game.saveHeist(start.rec);
@@ -475,7 +475,7 @@ function Stage({ h }: { h: HeistRecord }) {
         ) : (
           <>The {s.door} is sealed by this puzzle. Solve it to earn the next key fragment.</>
         )}
-        {r.swapped && <> The puzzle stored for this door could not be rebuilt after an update, so its backup stands in.</>}
+        {r.swapped && <> The puzzle stored for this door could not be rebuilt after an update, so a replacement stands in.</>}
       </p>
       <PuzzlePlayer
         key={`${s.ref.seed}-${r.current}`}
