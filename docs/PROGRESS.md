@@ -42,7 +42,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
-- [fix] "1" with a plural in the last five families, approved by the owner on 2026-12-25 (H18) — `riddle.numeric` version 4 ("1 more wheel", "1 full day"), `wing.gears` version 2 ("there is 1, an odd number"), `wing.dominoes` version 2 ("1 white square"), `wing.nonogram` version 3 ("1 more cell"; the deck keeps its own version) and `wing.clock` version 2 ("1 minute round").
+- [fix] "1" with a plural in the last five families, approved by the owner on 2026-12-25 (f623fe4) — `riddle.numeric` version 4 ("1 more wheel", "1 full day"), `wing.gears` version 2 ("there is 1, an odd number"), `wing.dominoes` version 2 ("1 white square"), `wing.nonogram` version 3 ("1 more cell"; the deck keeps its own version) and `wing.clock` version 2 ("1 minute round").
   - 11,413 puzzles of these five built before and after: 564 have a corrected phrase, nearly all in `wing.gears`, and nothing else differs but the version and the id. The clock phrase is too rare to come up there, so a test with a fixed seed covers it.
   - The shared sweep no longer has any known slip to excuse: a wrong plural, a wrong "a" or a plural after 1 now fails in every family except `wing.cipher`, whose coded letters are not words.
   - Copies of these five saved or listed before now say "Puzzle unavailable". All the wording fixes of this day together touch 15 families, and 15 of the 46 saved puzzles in the 45-day test save. That save keeps every other value, and its half-played Daily and heist can be finished.
