@@ -42,7 +42,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
-- [done] 12.2 Star Battle (H122D) — `wing.starbattle`, category `grids`
+- [done] 12.2 Star Battle (a6b5d86) — `wing.starbattle`, category `grids`
   - **Boards.** 5×5, 6×6, 7×7 and 8×8 with one star per row, column and region. The tier is the hardest technique a board needs: one place left; what all places of a region, row or column have in common; two regions in two rows or columns (or the other way round); three in three, or a short what-if (at most 3 further stars, at most 4 of them on a board).
   - **Explanation.** Every step in words with the theme's own nouns (star map, festival lanterns, quilt); regions have letters as well as thick borders, in the drawing, the input and the labels.
   - **Checks.** `verify()` tries every placement row by row. The independent test places stars region by region from the printed regions, finds exactly one solution per board, and checks every sentence of the explanation against it, including that each listed place really is in the way of each cell that is ruled out. Boards worked by hand for all four techniques; with rows as regions the counter gives the published counts 2, 14, 90, 646 and 5242.
