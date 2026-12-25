@@ -42,7 +42,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
-- [fix] The Daily keeps the result on screen (H15) — found while testing the wording fixes on an old save. As soon as a Daily puzzle was answered for the first time, its result, explanation and "Next daily puzzle" button were replaced by a fresh copy marked "Replay". The result itself was always recorded correctly. The fault dates from the first version of the game.
+- [fix] The Daily keeps the result on screen (1ea894c) — found while testing the wording fixes on an old save. As soon as a Daily puzzle was answered for the first time, its result, explanation and "Next daily puzzle" button were replaced by a fresh copy marked "Replay". The result itself was always recorded correctly. The fault dates from the first version of the game.
   - Cause: whether it is a replay was worked out again after the result was stored, and it is part of the player's key. It is now settled when the puzzle is opened, as shared links already do. "Next daily puzzle" also passes over a puzzle that an update retired.
   - Two new tests, which fail on the old code. In the built file, puzzles 1 and 2 of a fresh Daily keep their result; the older files do not. No other screen has the fault.
   - Full run 4694/4696, 2 skipped, 0 failed; `mindvault.html` 1,083,866 bytes.
