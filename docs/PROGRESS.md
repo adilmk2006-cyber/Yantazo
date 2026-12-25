@@ -42,7 +42,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
-- [done] 12.2 Nurikabe (H122B) — `wing.nurikabe`, category `grids`
+- [done] 12.2 Nurikabe (860adfa) — `wing.nurikabe`, category `grids`
   - **Boards.** 5×5, 6×6, 6×6 and 7×6. The tier is the hardest technique a board needs: one place at a time; the whole board (cells no number can reach, cells that keep the shaded part together); all ways to finish one island, at most 12; a short what-if (at most 8 further cells, at most 4 of them on a board). A board that needs less than its tier is not used.
   - **Explanation.** Every step in words with the theme's own nouns (lake, garden, old town).
   - **Checks.** `verify()` counts the solutions with a second method (whole islands placed one after the other, then the shaded part tested). The independent test colours the board cell by cell from the printed numbers and keeps only the last row in mind, so every colouring is covered; it finds exactly one solution per board and checks every sentence of the explanation against it. Six boards worked by hand, each settled by exactly the technique the working uses.
