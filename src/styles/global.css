@@ -2035,6 +2035,10 @@ textarea {
   box-shadow: var(--shadow);
   animation: rise 0.25s ease;
 }
+.toast > div {
+  flex: 1;
+  min-width: 0;
+}
 .toast p {
   margin: 2px 0 0;
   color: var(--ink-2);
@@ -2371,12 +2375,12 @@ textarea {
 }
 .suspects-layout {
   display: grid;
-  grid-template-columns: minmax(220px, 300px) 1fr;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
   gap: 16px;
 }
 @media (max-width: 760px) {
   .suspects-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .suspect-list {

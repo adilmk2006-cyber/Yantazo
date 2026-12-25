@@ -1129,6 +1129,11 @@
 .present-row .field {
   margin: 0;
   flex: 1 1 220px;
+  min-width: 0;
+}
+.present-row select {
+  width: 100%;
+  min-width: 0;
 }
 .present-reply {
   margin: var(--space-2) 0 0;

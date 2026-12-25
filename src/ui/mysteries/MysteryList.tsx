@@ -11,12 +11,14 @@ import { Icon } from '../components/Icon';
 import { TierBadge } from '../components/TierBadge';
 import { CaseCover } from '../art/CaseCover';
 import { caseStatus } from './caseStatus';
+import { useMysteryLook } from './look';
 
 export default function MysteryList() {
   const { cases } = useGame();
+  const look = useMysteryLook();
   const solved = CASES.filter((c) => cases[c.id]?.solved).length;
   return (
-    <div className="screen mysteries">
+    <div className={`screen mysteries${look}`}>
       <header className="archive-head">
         <p className="eyebrow">The detective archive</p>
         <h1>

@@ -20,6 +20,18 @@ interface Placement {
   source: string;
 }
 
+/** A room's name in lines that fit its width (about 6.5 units a letter), clear of the SCENE mark. */
+export function roomLines(name: string, width: number, scene: boolean): string[] {
+  const fits = Math.max(6, Math.floor((width - 12 - (scene ? 46 : 0)) / 6.5));
+  const lines: string[] = [];
+  for (const word of name.split(' ')) {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && last.length + 1 + word.length <= fits) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  return lines;
+}
+
 export function FloorPlanView({ c, prog }: { c: MysteryCase; prog: CaseProgress }) {
   const plan = c.floorPlan!;
   const m = (t: string) => toMinutes(t, c.crossesMidnight);
@@ -73,11 +85,17 @@ export function FloorPlanView({ c, prog }: { c: MysteryCase; prog: CaseProgress 
         >
           {plan.rooms.map((r) => {
             const here = shown.filter((p) => p.room === r.id);
+            const label = roomLines(r.name, r.w, r.id === plan.scene);
+            const drop = (label.length - 1) * 13;
             return (
               <g key={r.id} className={`fp-room${r.id === plan.scene ? ' is-scene' : ''}`}>
                 <rect x={r.x} y={r.y} width={r.w} height={r.h} />
-                <text x={r.x + 6} y={r.y + 14} className="fp-name">
-                  {r.name}
+                <text className="fp-name">
+                  {label.map((line, i) => (
+                    <tspan key={line} x={r.x + 6} y={r.y + 14 + i * 13}>
+                      {i < label.length - 1 ? `${line} ` : line}
+                    </tspan>
+                  ))}
                 </text>
                 {r.id === plan.scene && (
                   <text x={r.x + r.w - 6} y={r.y + 14} textAnchor="end" className="fp-scene">
@@ -87,7 +105,7 @@ export function FloorPlanView({ c, prog }: { c: MysteryCase; prog: CaseProgress 
                 {here.map((p, i) => {
                   const per = Math.max(1, Math.floor((r.w - 12) / 26));
                   const cx = r.x + 18 + (i % per) * 26;
-                  const cy = r.y + 34 + Math.floor(i / per) * 26;
+                  const cy = r.y + 34 + drop + Math.floor(i / per) * 26;
                   return (
                     <g key={`${p.who}-${p.source}-${i}`} className={`fp-token is-${p.kind}`}>
                       <circle cx={cx} cy={cy} r="10" />

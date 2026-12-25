@@ -50,6 +50,21 @@ export function SettingsScreen() {
             ]}
           />
         </div>
+        <div className="field">
+          <span className="field-label">Mystery style</span>
+          <SegmentedControl
+            label="Mystery style"
+            value={s.mysteryStyle}
+            onChange={(v) => game.setSettings({ mysteryStyle: v })}
+            options={[
+              { value: 'vault', label: 'Vault' },
+              { value: 'parchment', label: 'Parchment' },
+            ]}
+          />
+          <span className="field-help">
+            Parchment turns the case files, and only those, into aged paper with stamps, clips and pins.{s.highContrast ? ' High contrast is on, so they keep the Vault style for now.' : ''}
+          </span>
+        </div>
       </section>
 
       <section className="panel settings-group" aria-labelledby="set-a11y">

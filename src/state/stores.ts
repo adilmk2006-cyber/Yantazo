@@ -46,6 +46,8 @@ export interface Settings {
   soundInterface: boolean;
   soundRewards: boolean;
   vibration: boolean;
+  /** Phase 11.3: how the Murder Mysteries look. */
+  mysteryStyle: 'vault' | 'parchment';
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -65,6 +67,7 @@ export const DEFAULT_SETTINGS: Settings = {
   soundInterface: true,
   soundRewards: true,
   vibration: false,
+  mysteryStyle: 'vault',
 };
 
 export function sanitizeSettings(raw: unknown): Settings | null {
@@ -89,6 +92,7 @@ export function sanitizeSettings(raw: unknown): Settings | null {
     soundInterface: raw.soundInterface !== false,
     soundRewards: raw.soundRewards !== false,
     vibration: raw.vibration === true,
+    mysteryStyle: one(raw.mysteryStyle, ['vault', 'parchment'] as const, 'vault'),
   };
   return s;
 }

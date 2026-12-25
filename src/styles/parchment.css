@@ -1,0 +1,358 @@
+/* ==========================================================================
+   11.3 — the parchment style, for Murder Mysteries only (Settings → Mystery
+   style). `.is-parchment` sits on the root of the case list and of a case
+   file, never together with high contrast. The mystery screens take every
+   colour from the design tokens, so giving those tokens ink-on-paper values
+   here restyles all of them; below that come the paper, stamps, clips and pins.
+   Text colours keep at least 4.5:1 on every paper tone (parchment.test.tsx).
+   ========================================================================== */
+
+.is-parchment {
+  /* paper, from the desk-worn edge to a clean sheet */
+  --bg: #e7d6ae;
+  --bg-2: #e2cfa4;
+  --panel: #f6ecd3;
+  --panel-2: #eadcb9;
+  --panel-ink: #f1e5c8;
+  --paper-stain: #a9803f;
+  /* inks */
+  --ink: #2a1f12;
+  --ink-2: #41321e;
+  --muted: #5a4729;
+  --line: #cdb888;
+  --line-2: #84693a;
+  --cyan: #0b4f5c;
+  --purple: #563383;
+  --amber: #7a3e06;
+  --green: #22542a;
+  --red: #941a1a;
+  --pink: #8c1f52;
+  --blue: #214583;
+  --teal: #0c4f47;
+  --gold: #67470a;
+  --coral: #86330f;
+  --lilac: #54357c;
+  --mint: #1d5641;
+  --sky: #1d4a72;
+  --amber-ink: #6a3504;
+  --amber-ink-2: #6a3504;
+  --red-ink: #7c1515;
+  --green-ink: #1d4824;
+  --green-ink-2: #1d4824;
+  --purple-ink: #48296f;
+  --cyan-ink: #0a434e;
+  --cyan-ink-2: #0a434e;
+  /* buttons: sealing wax and brown leather, with paper-white text */
+  --brand-a: #7d1f17;
+  --brand-b: #6b3a12;
+  /* tokens that were worked out from the dark colours further up */
+  --cat: var(--cyan);
+  --viz-ink: var(--ink-2);
+  --viz-soft: var(--muted);
+  --viz-highlight: var(--amber);
+  --viz-select: var(--cyan);
+  --viz-wrong: var(--red);
+  --elev-1-border: 1px solid var(--line);
+  --elev-1-shadow: 0 1px 2px color-mix(in srgb, var(--paper-stain) 45%, transparent);
+  --elev-2-border: 1px solid var(--line-2);
+  --elev-2-shadow: 0 3px 10px color-mix(in srgb, var(--paper-stain) 45%, transparent);
+  --elev-3-border: 1px solid var(--line-2);
+  --elev-3-shadow: 0 14px 34px color-mix(in srgb, var(--ink) 40%, transparent);
+  --shadow: 0 5px 14px color-mix(in srgb, var(--paper-stain) 45%, transparent);
+  --focus: 0 0 0 3px var(--amber);
+  /* paper fibres: a few thin strokes on a 180 px tile */
+  --paper-fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='none' stroke='%235a3c12' stroke-width='.7' stroke-linecap='round' opacity='.16'%3E%3Cpath d='M12 22q9 4 17 1M58 9q3 8 1 15M96 30q10-3 19 2M150 17q-6 7-4 14M31 71q8-5 16 0M83 62q4 9 11 11M128 78q9 2 15-3M165 58q3 7 0 13M9 112q7 6 15 5M55 104q9-2 14 4M104 118q3-8 11-9M146 108q8 5 16 3M27 151q3 8 11 9M76 146q9 4 18 0M121 158q6-7 14-6M166 146q-5 8-1 15M40 38h2M112 96h2M20 90h1.6M140 134h2M70 170h2M172 100h1.6'/%3E%3C/svg%3E");
+  color-scheme: light;
+  color: var(--ink);
+}
+
+/* the sheet that a whole screen lies on: foxed towards the edges */
+.screen.is-parchment {
+  padding: clamp(var(--space-3), 3vw, var(--space-6));
+  border-radius: 3px;
+  background-color: var(--bg);
+  background-image:
+    var(--paper-fibres), radial-gradient(60% 40% at 12% 4%, color-mix(in srgb, var(--paper-stain) 17%, transparent), transparent 70%),
+    radial-gradient(45% 30% at 92% 38%, color-mix(in srgb, var(--paper-stain) 13%, transparent), transparent 70%),
+    radial-gradient(70% 30% at 40% 100%, color-mix(in srgb, var(--paper-stain) 17%, transparent), transparent 75%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--paper-stain) 55%, transparent),
+    inset 0 0 46px color-mix(in srgb, var(--paper-stain) 34%, transparent),
+    0 10px 30px color-mix(in srgb, var(--shadow-ink) 45%, transparent);
+}
+@media (max-width: 767px) {
+  .screen.is-parchment {
+    margin-inline: calc(-1 * var(--space-2));
+  }
+}
+.is-parchment ::selection {
+  background: color-mix(in srgb, var(--amber) 28%, transparent);
+}
+.is-parchment a {
+  color: var(--blue);
+}
+.is-parchment a.case-card {
+  color: var(--ink);
+}
+
+/* sheets of paper on top of it */
+.is-parchment .panel,
+.is-parchment .case-card.case-file,
+.is-parchment .folder-sheet,
+.is-parchment .suspect-btn,
+.is-parchment .evidence-card,
+.is-parchment .victim-card,
+.is-parchment .ui-dialog,
+.is-parchment .test-bar {
+  background-color: var(--panel);
+  background-image: var(--paper-fibres), linear-gradient(170deg, transparent 60%, color-mix(in srgb, var(--paper-stain) 12%, transparent));
+  border-radius: 3px;
+}
+.is-parchment .folder-sheet {
+  background-color: var(--panel-2);
+  border-color: var(--line-2);
+}
+.is-parchment .folder-tab {
+  background: var(--panel-2);
+  border-color: var(--line-2);
+  border-radius: 6px 6px 0 0;
+}
+.is-parchment .ui-dialog-backdrop {
+  background: color-mix(in srgb, var(--ink) 62%, transparent);
+}
+.is-parchment .btn {
+  border-radius: 4px;
+}
+.is-parchment .btn-primary {
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.is-parchment .btn:disabled {
+  opacity: 0.8;
+}
+.is-parchment .btn-primary:disabled {
+  background: var(--panel-2);
+  border-color: var(--line-2);
+  color: var(--muted);
+  box-shadow: none;
+}
+.is-parchment .accuse-step.is-waiting {
+  opacity: 0.8;
+}
+.is-parchment .btn-danger {
+  background: color-mix(in srgb, var(--red) 10%, var(--panel));
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* documents are typed */
+.is-parchment .victim-card,
+.is-parchment .folder-sheet .kv,
+.is-parchment .ev-document .evidence-head,
+.is-parchment .ev-forensic .evidence-head,
+.is-parchment .ev-record .evidence-head,
+.is-parchment .evidence-body,
+.is-parchment .nb-table,
+.is-parchment .tl-body {
+  font-family: var(--mono);
+  font-size: 0.93em;
+}
+.is-parchment .victim-card {
+  border: 1px solid var(--line-2);
+  border-left: 4px solid var(--red);
+}
+/* what people said is written by hand, as far as system fonts go */
+.is-parchment .interview blockquote.a,
+.is-parchment .ev-testimony .ev-summary {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+}
+
+/* stamps */
+.is-parchment .case-status-tag,
+.is-parchment .case-number,
+.is-parchment .ev-id,
+.is-parchment .evidence-kind,
+.is-parchment .unlock-tag,
+.is-parchment .cork-marker {
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.is-parchment .case-status-tag {
+  padding: 3px var(--space-2);
+  border-radius: 3px;
+  background: var(--panel);
+  transform: rotate(-2deg);
+}
+/* typed letters are wide, so the stamp sits across from the file number */
+.is-parchment .case-cover-wrap .case-status-tag {
+  top: auto;
+  bottom: var(--space-3);
+}
+.is-parchment .tag-solved,
+.is-parchment .tag-revealed,
+.is-parchment .tag-progress {
+  border-style: solid;
+  border-width: 2px;
+}
+.is-parchment .case-cover-wrap .case-number {
+  border-radius: 2px;
+  background: var(--panel);
+}
+.is-parchment .ev-id {
+  border: 2px solid var(--red);
+  border-radius: 3px;
+  background: none;
+  color: var(--red);
+  transform: rotate(-3deg);
+}
+.is-parchment .file-stamp {
+  background: var(--panel-2);
+  opacity: 1;
+}
+.is-parchment .chip-evidence {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* covers and scenes are old photographs, held by a clip */
+.is-parchment .case-cover {
+  --bg: #21180e;
+  --bg-2: #2c2013;
+  --panel: #37291a;
+  --panel-2: #4b3922;
+  --panel-ink: #2c2013;
+  --line-2: #94784a;
+  --ink-2: #efe0bd;
+  --amber: #f0c06a;
+  --gold: #d3a652;
+  --red: #b4553a;
+  --green: #93a068;
+  --mint: #b7b98c;
+  --cyan: #b59a68;
+  --blue: #8d8468;
+  --white: #f6ecd3;
+  --board-light: #cbb585;
+  --board-dark: #6d5330;
+}
+.is-parchment .case-cover .cc-onair text {
+  fill: var(--ink-2);
+}
+.is-parchment .case-cover-wrap,
+.is-parchment .scene-plate {
+  border: 6px solid var(--panel);
+  border-radius: 2px;
+}
+.is-parchment .scene-plate {
+  overflow: visible;
+  background: var(--panel);
+  box-shadow: var(--elev-2-shadow);
+  transform: rotate(-0.7deg);
+}
+.is-parchment .scene-plate,
+.is-parchment .cork-card.card-evidence {
+  position: relative;
+}
+.is-parchment .scene-plate::before,
+.is-parchment .cork-card.card-evidence::before,
+.is-parchment .victim-card::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  right: 22px;
+  width: 14px;
+  height: 36px;
+  z-index: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 36' fill='none' stroke='%23594f41' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M10.5 11v15a3.5 3.5 0 0 1-7 0V7a5 5 0 0 1 9.6-2V27'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  pointer-events: none;
+}
+.is-parchment .victim-card {
+  position: relative;
+}
+
+/* evidence: each kind keeps its own shape, now in paper */
+.is-parchment .ev-document {
+  background-image: linear-gradient(90deg, transparent 9px, color-mix(in srgb, var(--red) 45%, transparent) 9px 10px, transparent 10px), var(--paper-fibres);
+  background-size: auto;
+  border-top-color: var(--line);
+}
+.is-parchment .ev-record {
+  background-size: auto;
+}
+.is-parchment .ev-physical {
+  border-color: var(--panel-2);
+}
+.is-parchment .ev-photo {
+  border-color: var(--panel);
+  outline: 1px solid var(--line-2);
+  background: var(--bg-2);
+}
+.is-parchment .ev-testimony {
+  background-color: var(--panel-ink);
+}
+
+/* the board: real cork, pins for what was said and clips for what was found */
+.is-parchment .corkboard {
+  border: 8px solid var(--line-2);
+  border-radius: 3px;
+  background:
+    radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--ink) 26%, transparent) 0 1px, transparent 1.6px) 0 0 / 13px 11px,
+    radial-gradient(circle at 70% 60%, color-mix(in srgb, var(--panel) 42%, transparent) 0 1px, transparent 1.8px) 5px 4px / 17px 19px,
+    var(--cork);
+  --cork: #cfa468;
+}
+.is-parchment .cork-col h3 {
+  color: var(--ink);
+}
+.is-parchment .cork-card {
+  border-radius: 2px;
+  border-color: var(--line-2);
+  background-image: var(--paper-fibres);
+  box-shadow: 1px 3px 6px color-mix(in srgb, var(--ink) 34%, transparent);
+}
+.is-parchment .cork-col li:nth-child(odd) .cork-card:not(.is-chosen) {
+  transform: rotate(-0.5deg);
+}
+.is-parchment .cork-col li:nth-child(even) .cork-card:not(.is-chosen) {
+  transform: rotate(0.4deg);
+}
+.is-parchment .cork-card.is-chosen {
+  border: 3px solid var(--red);
+}
+.is-parchment .cork-card.is-chosen::after {
+  color: var(--red);
+}
+.is-parchment .card-statement .cork-pin {
+  left: 50%;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--panel) 80%, var(--red)) 0 14%, var(--red) 45%);
+  box-shadow: 2px 4px 3px color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.is-parchment .card-evidence .cork-pin {
+  display: none;
+}
+.is-parchment .cork-card.card-evidence::before {
+  right: auto;
+  left: 14px;
+}
+.is-parchment .cork-card.card-evidence {
+  padding-left: 38px;
+}
+
+/* floor plan: an architect's drawing */
+.is-parchment .fp-room rect {
+  fill: var(--panel);
+  stroke: var(--ink-2);
+}
+.is-parchment .fp-token.is-claimed circle {
+  fill: var(--panel);
+}
+
+/* typed notes need wider columns; the table scrolls inside its own box */
+.is-parchment .nb-table td {
+  min-width: 11rem;
+}

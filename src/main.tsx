@@ -12,6 +12,7 @@ import './styles/setup.css';
 import './styles/player.css';
 import './styles/mysteries.css';
 import './styles/screens.css';
+import './styles/parchment.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

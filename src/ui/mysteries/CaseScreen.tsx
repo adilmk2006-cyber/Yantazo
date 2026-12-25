@@ -25,6 +25,7 @@ import { CaseCover } from '../art/CaseCover';
 import { NARROW, useMediaQuery, useReducedMotion } from '../hooks';
 import { Portrait } from './Portrait';
 import { caseStatus } from './caseStatus';
+import { useMysteryLook } from './look';
 import { FORMAT_INFO, culpritCorrect, culpritGiven, culpritLabel, formatOf, foundEvidence, heardStatements } from './format';
 import { Notebook } from './Notebook';
 import { FloorPlanView } from './FloorPlanView';
@@ -83,9 +84,10 @@ export default function CaseScreen({ caseId }: { caseId: string }) {
   const c = caseById(caseId);
   const game = useGame();
   const [tab, setTab] = useState<Tab>('briefing');
+  const look = useMysteryLook();
   if (!c)
     return (
-      <div className="screen narrow">
+      <div className={`screen narrow${look}`}>
         <h1>Case not found</h1>
         <a href={href('/mysteries')}>Back to the case files</a>
       </div>
@@ -108,7 +110,7 @@ export default function CaseScreen({ caseId }: { caseId: string }) {
   const number = CASES.findIndex((x) => x.id === c.id) + 1;
 
   return (
-    <div className="screen case-screen">
+    <div className={`screen case-screen${look}`}>
       <EvidenceNews key={c.id} c={c} prog={prog} />
       <a className="back-link" href={href('/mysteries')}>
         <Icon name="back" /> All cases
