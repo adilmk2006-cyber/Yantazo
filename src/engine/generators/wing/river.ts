@@ -19,7 +19,7 @@ import type { GeneratorDef } from '../../generator';
 import { buildChoices } from '../../generator';
 import type { Puzzle, Skill } from '../../types';
 import type { Rng } from '../../rng';
-import { reject } from '../../util';
+import { capitalize, reject, withArticle } from '../../util';
 import { variant, wording } from '../../wording';
 import type { RiverItem, RiverSpec } from '../../curios/river';
 import { groupText, judgeMoves, solve } from '../../curios/river';
@@ -179,7 +179,8 @@ interface RiverHidden {
 export const wingRiver: GeneratorDef = {
   id: 'wing.river',
   category: 'curios',
-  version: 1,
+  // v2: "An engineer" was "A engineer".
+  version: 2,
   family: 'River crossings',
   description: 'Get everyone across without breaking the rules — farmers, guards and thieves, knights and squires, and a bridge by lantern-light.',
   weight: 1,
@@ -249,9 +250,9 @@ export const wingRiver: GeneratorDef = {
     const who = torch
       ? `${spec.items.length} explorers with one lantern must cross a rickety bridge at night`
       : spec.kind === 'escort'
-        ? `A ${spec.items[0].name} must get ${spec.items
+        ? `${capitalize(withArticle(spec.items[0].name))} must get ${spec.items
             .slice(1)
-            .map((x) => `a ${x.name}`)
+            .map((x) => withArticle(x.name))
             .join(', ')} across a river`
         : spec.kind === 'outnumber'
           ? `${spec.items.length / 2} ${spec.words!.protected} and ${spec.items.length / 2} ${spec.words!.other} must cross a river`

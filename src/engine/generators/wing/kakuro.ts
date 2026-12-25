@@ -80,7 +80,8 @@ const PROMPTS = [
 export const wingKakuro: GeneratorDef = {
   id: 'wing.kakuro',
   category: 'grids',
-  version: 1,
+  // v2: "needs an 8" was "needs a 8".
+  version: 2,
   family: 'Kakuro',
   description: 'Cross sums: runs of open cells add up to the totals in the clue cells, no digit repeated in a run — from about 5×5 up to 8×9.',
   weight: 1,

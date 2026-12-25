@@ -95,9 +95,15 @@ export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** The plural of a noun that is filled in later: "tile" → "tiles", "stitch" → "stitches", "six" → "sixes", "8" → "8s". */
+/** The plural of a noun that is filled in later: "tile" → "tiles", "stitch" → "stitches", "battery" → "batteries", "8" → "8s". */
 export function nounPlural(noun: string): string {
+  if (/[^aeiou]y$/i.test(noun)) return `${noun.slice(0, -1)}ies`;
   return /(?:s|x|z|ch|sh)$/i.test(noun) ? `${noun}es` : `${noun}s`;
+}
+
+/** A word or number that is filled in later, with its article: "an engineer", "a robot", "an 8", "an 11", "a 10". */
+export function withArticle(x: string | number): string {
+  return `${/^(?:[aeiou]|8|1[18](?!\d))/i.test(String(x)) ? 'an' : 'a'} ${x}`;
 }
 
 export const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];

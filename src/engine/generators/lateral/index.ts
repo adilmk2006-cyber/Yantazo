@@ -44,7 +44,8 @@ export const lateralThinking: GeneratorDef = {
   id: 'lateral.scenario',
   category: 'lateral',
   // v2: 51 authored cases (28 added in E9) and four parametric families (time zones and BCE dates added), dealt from a deck; varied wording.
-  version: 2,
+  // v3: "an 8-hour flight" was "a 8-hour flight". The deck of cases is unchanged and keeps its own version.
+  version: 3,
   family: 'Lateral thinking',
   description: 'Strange situations with a hidden but fully consistent explanation.',
   weight: 1,

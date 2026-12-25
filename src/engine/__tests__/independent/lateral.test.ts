@@ -28,7 +28,7 @@ const story = (p: Puzzle) => p.display.blocks.map((b) => (b.type === 'text' ? b.
 const hidden = (p: Puzzle) => p.hidden as { caseId: string };
 
 function checkTimezone(p: Puzzle) {
-  const m = story(p).match(/took off from ([A-Za-z ]+?) at (\d\d):00 on a (\d+)-hour flight and landed in ([A-Za-z ]+?) at (\d\d):00 that same/);
+  const m = story(p).match(/took off from ([A-Za-z ]+?) at (\d\d):00 on an? (\d+)-hour flight and landed in ([A-Za-z ]+?) at (\d\d):00 that same/);
   expect(m, story(p)).toBeTruthy();
   const [, from, dep, hours, to, arr] = m!;
   const departUtc = Number(dep) - UTC[from];

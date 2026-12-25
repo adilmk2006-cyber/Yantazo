@@ -4,7 +4,7 @@ import { deckId, deckIndexFromSeed, deckOrder, deckSeed, drawFromDeck, variant, 
 import type { DeckState } from '../wording';
 import { GENERATORS } from '../generators';
 import { buildPuzzle, generatePuzzle, regeneratePuzzle } from '../registry';
-import { RejectCandidate, nounPlural } from '../util';
+import { RejectCandidate, nounPlural, withArticle } from '../util';
 import { AUTHORED_RIDDLES } from '../content/riddles';
 import { sanitizeDecks } from '../../state/stores';
 
@@ -101,13 +101,19 @@ describe('riddle.classic through a deck', () => {
   });
 });
 
-describe('plurals of nouns that are filled in later', () => {
-  it('takes "es" after a hissing sound and "s" otherwise', () => {
+describe('nouns that are filled in later', () => {
+  it('take "es" after a hissing sound, "ies" for a "y" after a consonant, and "s" otherwise', () => {
+    expect(['battery', 'key', 'day'].map(nounPlural)).toEqual(['batteries', 'keys', 'days']);
     expect(['stitch', 'cross', 'six', 'patch', 'dish'].map(nounPlural)).toEqual(['stitches', 'crosses', 'sixes', 'patches', 'dishes']);
     expect(['tile', 'pixel', 'square', 'ace', '8'].map(nounPlural)).toEqual(['tiles', 'pixels', 'squares', 'aces', '8s']);
   });
 
-  /** The text of the first puzzles of a family that match. */
+  it('take "an" before a vowel sound, also in numbers', () => {
+    expect(['engineer', 'apprentice', 8, 11, 18, 80].map(withArticle)).toEqual(['an engineer', 'an apprentice', 'an 8', 'an 11', 'an 18', 'an 80']);
+    expect(['robot', 'sack of corn', 7, 10, 12, 110].map(withArticle)).toEqual(['a robot', 'a sack of corn', 'a 7', 'a 10', 'a 12', 'a 110']);
+  });
+
+  /** The text of the first puzzle of a family that matches. */
   const find = (id: string, want: RegExp, tiers: readonly (1 | 2 | 3 | 4)[] = [1, 2, 3, 4]) => {
     const def = GENERATORS.find((g) => g.id === id)!;
     for (const d of tiers)
@@ -122,11 +128,19 @@ describe('plurals of nouns that are filled in later', () => {
     return null;
   };
 
-  it('three families spell theirs right since their last version', () => {
+  it('eight families have theirs right since their last version', () => {
     expect(find('wing.nonogram', /runs of filled stitches in that line/, [1])).toBeTruthy();
     expect(find('fluid.transform', /swap (?:\w+ and crosses|crosses and \w+) wherever/)).toBeTruthy();
     expect(find('wing.probability', /as if two sixes could never happen together/)).toBeTruthy();
     expect(find('wing.probability', /every roll is an 8/)).toBeTruthy();
+    expect(find('riddle.numeric', /Two batteries plus/)).toBeTruthy();
+    expect(find('riddle.numeric', /Two compasses plus/)).toBeTruthy();
+    expect(find('riddle.numeric', /at the bottom of an (?:8|11|18) m well/)).toBeTruthy();
+    expect(find('lateral.scenario', /on an 8-hour flight/)).toBeTruthy();
+    expect(find('wing.kakuro', /needs an 8 \(/)).toBeTruthy();
+    expect(find('wing.river', /An engineer must get a [a-z]+, a /)).toBeTruthy();
+    expect(find('game.matching', /When an astronaut changes/)).toBeTruthy();
+    expect(find('game.matching', /is kept by an apprentice higher/)).toBeTruthy();
   });
 
   it('puzzles saved before that are refused, not changed', () => {
@@ -134,6 +148,11 @@ describe('plurals of nouns that are filled in later', () => {
       ['wing.nonogram', 1],
       ['fluid.transform', 2],
       ['wing.probability', 1],
+      ['riddle.numeric', 2],
+      ['lateral.scenario', 2],
+      ['wing.kakuro', 1],
+      ['wing.river', 1],
+      ['game.matching', 1],
     ] as const) {
       expect(regeneratePuzzle({ generator, version, difficulty: 2, seed: 'pl-0' }), generator).toBeNull();
       expect(GENERATORS.find((g) => g.id === generator)!.version, generator).toBe(version + 1);

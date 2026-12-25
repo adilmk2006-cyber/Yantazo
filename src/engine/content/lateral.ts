@@ -4,6 +4,7 @@
  * consistently. Wrong explanations are listed with the fact that refutes them.
  */
 import type { Rng } from '../rng';
+import { withArticle } from '../util';
 import { MORE_CASES } from './lateralMore';
 
 export type Mechanism =
@@ -692,7 +693,7 @@ export function timezoneCase(rng: Rng): LateralCase {
     id: `tz-${r.from}-${r.to}-${dep}`.toLowerCase().replace(/ /g, ''),
     mechanism: 'time-and-place',
     level: 2,
-    setup: `One ${day} in ${r.month}, ${name} took off from ${r.from} at ${t(dep)} on a ${r.hours}-hour flight and landed in ${r.to} at ${t(arr)} that same ${day} — ${dep - arr} hours before take-off, by the clocks. Every clock involved was right.`,
+    setup: `One ${day} in ${r.month}, ${name} took off from ${r.from} at ${t(dep)} on ${withArticle(r.hours)}-hour flight and landed in ${r.to} at ${t(arr)} that same ${day} — ${dep - arr} hours before take-off, by the clocks. Every clock involved was right.`,
     question: 'How did the flight land before it took off?',
     solution: `Each time was read from the local clock. ${r.to} is ${r.diff} hours behind ${r.from}, across the date line, so the clocks there read ${r.diff} hours earlier: ${t(dep)} in ${r.from} plus ${r.hours} hours of flying is ${t(arr)} in ${r.to}.`,
     short: `${r.to}’s clocks are ${r.diff} hours behind ${r.from}’s.`,

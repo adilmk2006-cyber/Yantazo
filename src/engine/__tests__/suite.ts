@@ -16,8 +16,8 @@ export const SEEDS_PER_CASE = Number(process.env.MV_SEEDS ?? 40);
 
 /** Plurals with a bare "s" where "es" or "ies" belongs: "stitchs", "sixs", "batterys". */
 const WRONG_PLURAL = /\b[a-z]*(?:ss|x|z|ch|sh|[^\Waeiou]y)s\b/g;
-/** Known slips in released wording: correcting them changes puzzles, which is the owner's decision (docs/PROGRESS.md). */
-const KNOWN_SLIPS: Record<string, string[]> = { 'riddle.numeric': ['batterys', 'compasss'] };
+/** "a" before a vowel sound: "a astronaut", "a 8" (but "a one-cell room", "a unit", "a useful clue"). */
+const WRONG_ARTICLE = /\ba (?:(?:8\d?|11|18)\b|(?!one\b|once\b|use|usu|uni|eu)[aeiou][a-z]+)/g;
 /** Everything the player reads in a puzzle. */
 const shownText = (p: Puzzle) => JSON.stringify([p.title, p.prompt, p.display, p.interaction, p.hints, p.explanation]);
 
@@ -61,8 +61,8 @@ export function runCategorySuite(category: Category) {
             }
             // every hint is distinct from the answer explanation
             expect(p.hints.every((h) => h.length > 5)).toBe(true);
-            // no misspelt plurals (a cipher's coded letters are not words)
-            if (def.id !== 'wing.cipher') expect((shownText(p).match(WRONG_PLURAL) ?? []).filter((w) => !KNOWN_SLIPS[def.id]?.includes(w))).toEqual([]);
+            // no misspelt plurals and no wrong "a" (a cipher's coded letters are not words)
+            if (def.id !== 'wing.cipher') expect([...(shownText(p).match(WRONG_PLURAL) ?? []), ...(shownText(p).match(WRONG_ARTICLE) ?? [])]).toEqual([]);
             keys.add(p.fingerprint.key);
           }
           // reproducibility: rebuild from the stored reference

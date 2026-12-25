@@ -10,6 +10,7 @@
  * branching. An independent brute force lives in kakuroCheck.ts.
  */
 import type { Rng } from '../rng';
+import { withArticle } from '../util';
 
 export interface KakuroLayout {
   rows: number;
@@ -330,7 +331,7 @@ function round(ctx: Ctx): boolean {
         const spots = r.cells.filter((c) => !ctx.val[c] && ctx.cand[c] & bit(d));
         if (spots.length !== 1) continue;
         const i = spots[0];
-        const text = `${kCell(i, cols)} = ${d}: ${runName(ctx, k)} needs a ${d} (${ctx.combos[k].length === 1 ? `it is ${comboText(ctx.combos[k][0])}` : `every way to make it uses one`}), and ${kCell(i, cols)} is the only cell of that run that can take it.`;
+        const text = `${kCell(i, cols)} = ${d}: ${runName(ctx, k)} needs ${withArticle(d)} (${ctx.combos[k].length === 1 ? `it is ${comboText(ctx.combos[k][0])}` : `every way to make it uses one`}), and ${kCell(i, cols)} is the only cell of that run that can take it.`;
         place(ctx, i, d);
         step(ctx, 'hidden', text, [i]);
         return true;

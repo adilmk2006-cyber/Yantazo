@@ -8,7 +8,7 @@ import type { GeneratorDef } from '../../generator';
 import { buildChoices } from '../../generator';
 import type { Puzzle } from '../../types';
 import type { Rng } from '../../rng';
-import { range, reject } from '../../util';
+import { nounPlural, range, reject, withArticle } from '../../util';
 import { DAYS } from '../../logic/names';
 import { variant, wording } from '../../wording';
 
@@ -106,7 +106,7 @@ const sumDiff: Template = (rng) => {
       `Check: ${small} + ${small + diff} = ${total}, and the difference is ${diff}.`,
     ],
     rule: `${items[1]} = (${total} − ${diff}) ÷ 2 = ${small}p.`,
-    hints: ['The quick answer is a trap — check it against both conditions.', `If the ${items[1]} costs x, the ${items[0]} costs x + ${diff}.`, `Two ${items[1]}s plus ${diff}p make ${total}p.`],
+    hints: ['The quick answer is a trap — check it against both conditions.', `If the ${items[1]} costs x, the ${items[0]} costs x + ${diff}.`, `Two ${nounPlural(items[1])} plus ${diff}p make ${total}p.`],
     check: () => {
       const s = range(total + 1).filter((x) => x + (x + diff) === total);
       return s.length === 1 ? s[0] : null;
@@ -366,7 +366,7 @@ const snail: Template = (rng) => {
   return {
     mechanism: 'snail',
     level: 3,
-    text: `A snail is at the bottom of a ${depth} m well. Each day it climbs ${up} m, and each night it slides back ${down} m. On which day does it reach the top?`,
+    text: `A snail is at the bottom of ${withArticle(depth)} m well. Each day it climbs ${up} m, and each night it slides back ${down} m. On which day does it reach the top?`,
     answer: day,
     traps: [
       { value: naive, why: `this assumes it gains ${up - down} m every single day, but on the final day it reaches the top before sliding back` },
@@ -552,8 +552,8 @@ interface NumHidden {
 export const riddleNumeric: GeneratorDef = {
   id: 'riddle.numeric',
   category: 'riddle',
-  // v2: varied titles and prompts (E10).
-  version: 2,
+  // v2: varied titles and prompts (E10). v3: "Two batteries" was "Two batterys", and "an 8 m well" was "a 8 m well".
+  version: 3,
   family: 'Numerical teasers',
   description: 'Word problems with classic traps: intervals, doubling, pigeonholes, relative speed and more.',
   weight: 1.2,

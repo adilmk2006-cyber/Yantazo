@@ -15,7 +15,7 @@ import type { Explanation, Puzzle, PuzzleDraft, RankingsVisual, Skill } from '..
 import type { Match, Prefs } from '../../games/matching';
 import { above, drawPrefs, flip, propose, restless } from '../../games/matching';
 import { Listing } from '../../games/matchingCheck';
-import { capitalize, listJoin, range, reject } from '../../util';
+import { capitalize, listJoin, range, reject, withArticle } from '../../util';
 import { variant, wording } from '../../wording';
 
 interface Side {
@@ -76,7 +76,8 @@ const SAME = 'No, the same pairs form';
 export const gameMatching: GeneratorDef = {
   id: 'game.matching',
   category: 'games',
-  version: 1,
+  // v2: "an astronaut" and "an apprentice" were "a astronaut" and "a apprentice".
+  version: 2,
   family: 'Stable matching',
   description: 'Two sides rank each other and pair up. Follow the offers, find a pair that would run off together, or see whether it matters who asks.',
   weight: 1,
@@ -370,7 +371,7 @@ export const gameMatching: GeneratorDef = {
         hints: [
           'Work out both matchings from the start. The second is not simply the first one turned round.',
           'The side that asks does at least as well as when it is asked. So if a pair changes, look for who gains.',
-          `When a ${theme.left.one} changes, somebody else must change as well: the ${theme.right.one} left behind needs a new partner. It is also possible that nothing changes.`,
+          `When ${withArticle(theme.left.one)} changes, somebody else must change as well: the ${theme.right.one} left behind needs a new partner. It is also possible that nothing changes.`,
         ],
         answerPairs: byLeft,
         rule: 'Run the offers twice, once from each side, and compare the pairs.',
@@ -397,7 +398,7 @@ export const gameMatching: GeneratorDef = {
       const bad = restless(left, right, m)[0];
       wrongs.push({ m, why: why ?? (bad ? `Not stable: ${L[bad[0]]} and ${R[bad[1]]} would both leave their partners for each other.` : reject('a second stable matching among the options')) });
     };
-    if (movers.length) add(revLeft, `That is what happens when the ${Bs.many} ask. Here ${An[asks === 'L' ? movers[0] : byLeft[movers[0]]]} is kept by a ${Bs.one} higher on the list.`);
+    if (movers.length) add(revLeft, `That is what happens when the ${Bs.many} ask. Here ${An[asks === 'L' ? movers[0] : byLeft[movers[0]]]} is kept by ${withArticle(Bs.one)} higher on the list.`);
     // pairs of partners exchanged in the right answer
     for (const [i, j] of rng.shuffle(range(n).flatMap((i) => range(i).map((j) => [i, j])))) {
       if (wrongs.length >= 3) break;
