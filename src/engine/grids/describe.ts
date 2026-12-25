@@ -1,5 +1,5 @@
 /** Screen-reader descriptions for grid visuals (kept in the engine so they are tested). */
-import type { LoopVisual, MagicVisual, MarkedVisual, MinefieldVisual, PipesVisual, NumGridVisual, PersonsVisual, PixelsVisual } from '../types';
+import type { LinksVisual, LoopVisual, MagicVisual, MarkedVisual, MinefieldVisual, PipesVisual, NumGridVisual, PersonsVisual, PixelsVisual } from '../types';
 import { magicLetters, magicLines } from './magic';
 import { kindOf } from './pipes';
 import { KIND_WORD, pointsText } from './pipesText';
@@ -140,4 +140,19 @@ export function describeMarked(v: MarkedVisual): string {
   const rows = Array.from({ length: v.rows }, (_, r) => `Row ${r + 1}: ${Array.from({ length: v.cols }, (_, c) => one(r * v.cols + c)).join(', ')}.`);
   const wrong = v.wrong?.length ? ` Wrong cells: ${v.wrong.map((i) => cell(i, v.cols)).join(', ')}.` : '';
   return `${v.rows} by ${v.cols} board, ${v.on.length} ${v.on.length === 1 ? 'cell' : 'cells'} shaded. ${rows.join(' ')}${wrong}`;
+}
+
+/** "6 by 6 map with 8 islands and 11 bridges. Row 1: column 2, 3, right 2, down 1; …" (what goes up or left is said at the other end) */
+export function describeLinks(v: LinksVisual): string {
+  const rows = Array.from({ length: v.rows }, (_, r) => {
+    const mine = v.islands.filter((x) => Math.floor(x.at / v.cols) === r);
+    const one = (x: (typeof mine)[number]) => {
+      const to = v.spans.filter((s) => s.from === x.at);
+      const go = (across: boolean) => to.find((s) => (s.to - s.from < v.cols && Math.floor(s.to / v.cols) === r) === across)?.n;
+      return `${x.n} in column ${(x.at % v.cols) + 1}${go(true) ? `, right ${go(true)}` : ''}${go(false) ? `, down ${go(false)}` : ''}`;
+    };
+    return `Row ${r + 1}: ${mine.length ? mine.map(one).join('; ') : 'empty'}.`;
+  });
+  const all = v.spans.reduce((a, s) => a + s.n, 0);
+  return `${v.rows} by ${v.cols} map, ${v.islands.length} numbers with ${all} ${all === 1 ? 'link' : 'links'} between them. ${rows.join(' ')}`;
 }

@@ -207,6 +207,30 @@ side; a right-click crosses it out. “Check numbers” (on at first only when
 hints are allowed) greys a number that has its lines and puts a “!” on one
 that no longer fits, from the drawing alone, never from the solution.
 
+### `island-links` — bridges between numbered islands *(built, 12.2)*
+
+```ts
+interaction: { type: 'island-links'; rows: number; cols: number; islands: { at: number; n: number }[];
+               nouns: { isle: string; link: string } }         // what islands and bridges are called in the theme
+answer:   { type: 'island-links'; links: number[] }              // 0, 1 or 2 per pair of neighbours
+response: { type: 'island-links'; links: number[] }
+```
+
+Islands are listed in reading order. Pairs are numbered as in `mapOf`
+(`grids/links.ts`): island by island, first the neighbour to the right, then
+the one below. Checked by **rules** (`judgeLinks`): every number is right, no
+two bridges cross, and everything hangs together. `score` is 1 or 0. Complete
+as soon as all islands hang together, whether or not the numbers fit. Input
+(`ui/play/LinksInput.tsx`): the grid contract above, over all cells of the
+map; on an island W, A, S and D change the bridges up, left, down and right
+(one → two → none), Backspace takes all of its bridges away, Ctrl+Z / Ctrl+Y
+undo and redo. A tap between two islands does the same. A bridge that would
+cross another one is refused with a message. “Check numbers” (on at first only
+when hints are allowed) greys a number that is right and puts a “!” on one
+that has too many or cannot be reached any more, from the drawing alone, never
+from the solution. The generator avoids maps where two pairs would have to
+share the only cell between two islands, so there is always room to tap.
+
 ### `mapping` — cryptarithms, substitution ciphers (built in W7)
 
 ```ts
@@ -434,6 +458,7 @@ aria-label generator in the engine (like `describeGlyph`) so labels are tested.
 | `pipes` | tiles with their openings, source, locked tiles | wing.pipes |
 | `loop` | dots, numbers, the lines of a loop, crosses on ruled-out sides | wing.slitherlink |
 | `marked` | board with numbers, shaded cells, the player's dots, wrong cells | wing.nurikabe |
+| `links` | numbered islands with one or two lines between them (`bridges` below is the river town) | wing.hashi |
 | `graph` *(built)* | points (x, y, letter) and lines in a 100 × 100 box; optional counts beside each point (odd ones ringed), a line rubbed out (dashed, ×) or added (bold); described by `describeGraph` | W8 |
 | `bridges` *(built)* | a river town from a fixed layout (one island, lake, two islands, island chain): land shapes, numbered bridges on slots between facing regions (several per pair), optional counts, a bridge taken down or added; described by `describeBridges`. Bridges got their own kind instead of curved graph edges: a map reads far better than a graph with multi-edges | W8 |
 | `clock` *(built)* | an analogue face at a time (whole minutes after 12:00; the hour hand between the numbers), optionally seen in a mirror (the whole face reflected, numbers and hands), optionally with the smaller angle between the hands shaded; described by `describeClock` ("A clock seen in a mirror: … the hands appear to show 2:35.") | W15 |

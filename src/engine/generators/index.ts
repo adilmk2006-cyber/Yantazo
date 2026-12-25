@@ -66,6 +66,7 @@ import { wingLights } from './wing/lights';
 import { wingPipes } from './wing/pipes';
 import { wingSlitherlink } from './wing/slitherlink';
 import { wingNurikabe } from './wing/nurikabe';
+import { wingHashi } from './wing/hashi';
 import { wingMines } from './wing/mines';
 import { gameMatching } from './games/matching';
 import { gameTraffic } from './games/traffic';
@@ -157,4 +158,5 @@ export const GENERATORS: GeneratorDef[] = [
   gameAuction,
   wingSlitherlink,
   wingNurikabe,
+  wingHashi,
 ];

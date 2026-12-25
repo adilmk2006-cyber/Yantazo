@@ -8,6 +8,7 @@ import { judgeMoves } from './curios/river';
 import { CODE_SYMBOLS } from './content/codeSymbols';
 import { playLights, reachOf } from './curios/lights';
 import { judgeTurns, settlePipes, specOf } from './grids/pipes';
+import { judgeLinks, settleLinks } from './grids/links';
 import { judgeLoop, settleLoop } from './grids/slither';
 import { judgeIslands, settleIslands } from './grids/islands';
 import { countMines, playMines, safePresses, solveMines } from './grids/mines';
@@ -313,6 +314,16 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
       )
         fail('the answer is not one loop that fits the numbers');
       if (!settleLoop(it)) fail('the board cannot be worked out step by step');
+      break;
+    }
+    case 'island-links': {
+      if (ans.type !== 'island-links') {
+        fail('island-links interaction needs an island-links answer');
+        break;
+      }
+      if (it.islands.some((x, i) => x.at < 0 || x.at >= it.rows * it.cols || x.n < 1 || x.n > 8 || (i > 0 && x.at <= it.islands[i - 1].at))) fail('the islands are not in reading order on the map');
+      if (!judgeLinks(it, ans.links).done) fail('the answer does not meet the rules of the map');
+      if (!settleLinks(it)) fail('the map cannot be worked out step by step');
       break;
     }
     case 'ladder': {

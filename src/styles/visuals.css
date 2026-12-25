@@ -1067,6 +1067,7 @@
   dominant-baseline: central;
 }
 .lp-area {
+  -webkit-tap-highlight-color: transparent;
   fill: transparent;
   cursor: pointer;
 }
@@ -1241,6 +1242,98 @@
   pointer-events: none;
 }
 .mb-count {
+  min-height: 1.5em;
+  margin: 0 0 var(--space-2);
+}
+
+/* ---------- islands and bridges (12.2) ---------- */
+.lk-line {
+  stroke: var(--cyan);
+  stroke-width: 1.7;
+}
+.lk-isle circle {
+  fill: var(--panel-ink);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.lk-isle text {
+  fill: var(--ink);
+  font-size: 9.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.lk-isle.is-done circle {
+  stroke: var(--muted);
+}
+.lk-isle.is-done text {
+  fill: var(--muted);
+  font-weight: 400;
+}
+.lk-isle.is-bad circle {
+  stroke: var(--red);
+}
+.lk-isle.is-bad text {
+  fill: var(--red);
+}
+.lk-isle .lk-flag {
+  font-size: 8px;
+}
+.lk-area {
+  fill: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lk-area.is-isle {
+  cursor: default;
+}
+@media (hover: hover) {
+  .lk-area:not(.is-isle):hover {
+    fill: var(--viz-highlight);
+    fill-opacity: 0.18;
+  }
+}
+.answer-visual .viz-links,
+.grid-compare .viz-links {
+  width: min(100%, 20rem);
+}
+.links-board {
+  position: relative;
+  width: min(100%, calc(var(--lk-cols) * 60px));
+  margin: var(--space-3) auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-1);
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.links-row {
+  display: grid;
+  grid-template-columns: repeat(var(--lk-cols), minmax(0, 1fr));
+}
+.links-cell {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  outline: none;
+}
+.links-cell:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: 2px dashed var(--amber);
+  border-radius: var(--radius-1);
+  pointer-events: none;
+}
+.links-cell.is-isle:focus-visible::after {
+  border: 3px solid var(--amber);
+}
+.links-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.links-count {
   min-height: 1.5em;
   margin: 0 0 var(--space-2);
 }

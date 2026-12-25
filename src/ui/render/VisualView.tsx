@@ -17,6 +17,7 @@ import { BallotsView } from './BallotsView';
 import { BidsView } from './BidsView';
 import { LoopView } from './LoopView';
 import { MarkedView } from './MarkedView';
+import { LinksView } from './LinksView';
 import { CodeBoardView } from './CodeBoardView';
 import { HeapsView } from './HeapsView';
 import { RankingsView } from './RankingsView';
@@ -451,6 +452,8 @@ export function VisualView({ v, size = 'md', label }: { v: Visual; size?: Visual
       return <ClockFace v={v} label={label} />;
     case 'ballots':
       return <BallotsView v={v} label={label} />;
+    case 'links':
+      return <LinksView v={v} size={size} label={label} />;
     case 'marked':
       return <MarkedView v={v} size={size} label={label} />;
     case 'loop':

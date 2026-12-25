@@ -8,6 +8,7 @@ import { judgeMoves } from './curios/river';
 import { playMines, safePresses } from './grids/mines';
 import { playLights } from './curios/lights';
 import { judgeTurns } from './grids/pipes';
+import { judgeLinks } from './grids/links';
 import { judgeLoop, shapeOf } from './grids/slither';
 import { judgeGuesses } from './games/cracker';
 import { judgePlay, losingFirstMove } from './games/play';
@@ -218,6 +219,12 @@ export function checkResponse(p: Puzzle, r: PlayerResponse): CheckResult {
       const n = it.clues.filter((k) => k !== null).length;
       return { correct: g.done, score: g.done ? 1 : 0, detail: g.done ? 'one loop, every number right' : `${n - g.wrong.length} of ${n} numbers have their lines` };
     }
+    case 'island-links': {
+      const it = p.interaction;
+      if (a.type !== 'island-links' || it.type !== 'island-links') return result(false);
+      const j = judgeLinks(it, r.links);
+      return { correct: j.done, score: j.done ? 1 : 0, detail: `${j.right} of ${it.islands.length} numbers right${j.groups > 1 ? `, in ${j.groups} groups` : ''}` };
+    }
     case 'ladder': {
       const it = p.interaction;
       if (a.type !== 'ladder' || it.type !== 'ladder') return result(false);
@@ -299,6 +306,8 @@ export function correctResponse(p: Puzzle): PlayerResponse {
       return { type: 'grid-press', presses: a.example.slice() };
     case 'grid-rotate':
       return { type: 'grid-rotate', rotations: a.rotations.slice() };
+    case 'island-links':
+      return { type: 'island-links', links: a.links.slice() };
     case 'grid-edges':
       return { type: 'grid-edges', edges: a.edges.map((x) => (x ? 'on' : 'off')) };
   }
@@ -380,6 +389,11 @@ export function wrongResponse(p: Puzzle): PlayerResponse | null {
       return { type: 'grid-press', presses: a.example.slice(1) };
     case 'grid-rotate':
       return { type: 'grid-rotate', rotations: p.interaction.type === 'grid-rotate' ? p.interaction.tiles.map((t) => t.rot) : [] };
+    case 'island-links': {
+      // the right pairs, but one of them joined twice instead of once or the other way round
+      const k = a.links.findIndex((x) => x > 0);
+      return { type: 'island-links', links: a.links.map((x, i) => (i === k ? 3 - x : x)) };
+    }
     case 'grid-edges': {
       // a loop round the first cell only
       if (p.interaction.type !== 'grid-edges') return null;

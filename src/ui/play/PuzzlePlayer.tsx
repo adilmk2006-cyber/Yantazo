@@ -33,9 +33,11 @@ import { finalField, MinesInput, MinesPath } from './MinesInput';
 import { playLights } from '../../engine/curios/lights';
 import { LightsInput, pressedBoard } from './LightsInput';
 import { judgeTurns } from '../../engine/grids/pipes';
+import { judgeLinks } from '../../engine/grids/links';
 import { judgeLoop } from '../../engine/grids/slither';
 import { PipesInput, turnedBoard } from './PipesInput';
 import { drawnLoop, EdgesInput } from './EdgesInput';
+import { drawnLinks, LinksInput } from './LinksInput';
 import { MarkBoardInput, markedBoard } from './MarkBoardInput';
 import { judgePlay, moveText } from '../../engine/games/play';
 import { judgeMoves } from '../../engine/curios/river';
@@ -116,6 +118,11 @@ function isComplete(p: Puzzle, r: PlayerResponse | null): boolean {
       return p.interaction.type === 'grid-press' && playLights(p.interaction, p.interaction.lights, r.presses).solved;
     case 'grid-rotate':
       return p.interaction.type === 'grid-rotate' && judgeTurns(p.interaction, r.rotations).done;
+    case 'island-links': {
+      // everything hangs together, whether or not the numbers are right
+      if (p.interaction.type !== 'island-links') return false;
+      return judgeLinks(p.interaction, r.links).groups === 1;
+    }
     case 'grid-edges': {
       // one closed loop, whether or not it fits the numbers
       if (p.interaction.type !== 'grid-edges') return false;
@@ -579,6 +586,8 @@ export function AnswerInput({
       return <LightsInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
     case 'grid-rotate':
       return <PipesInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
+    case 'island-links':
+      return <LinksInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
     case 'grid-edges':
       return <EdgesInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
     case 'ladder':
@@ -727,6 +736,11 @@ function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
       const g = judgeTurns(it, r.rotations);
       return g.done ? 'every tile joined to the source, without a leak.' : `${g.joined.filter(Boolean).length} of ${g.tiles} tiles joined to the source, ${plural(g.leaks.length, 'open end')}.`;
     }
+    case 'island-links': {
+      if (it.type !== 'island-links') return null;
+      const j = judgeLinks(it, r.links);
+      return `${plural(j.built, it.nouns.link)}${j.groups > 1 ? `, with the ${it.nouns.isle}s in ${j.groups} groups` : ''}. ${j.right} of ${it.islands.length} numbers are right.`;
+    }
     case 'grid-edges': {
       if (it.type !== 'grid-edges') return null;
       const g = judgeLoop(it, r.edges);
@@ -854,7 +868,9 @@ function ResultPanel({
                         ? turnedBoard(it, response.rotations)
                         : it.type === 'grid-edges' && response?.type === 'grid-edges' && result.outcome === 'incorrect'
                           ? drawnLoop(it, response.edges)
-                          : null;
+                          : it.type === 'island-links' && response?.type === 'island-links' && result.outcome === 'incorrect'
+                            ? drawnLinks(it, response.links)
+                            : null;
   const wrongCount = yourGrid
     ? yourGrid.kind === 'cipher'
       ? yourGrid.words.flat().filter((c) => c.wrong).length
@@ -932,7 +948,9 @@ function ResultPanel({
                                   ? 'Your lines'
                                   : yourGrid.kind === 'marked'
                                     ? 'Your board'
-                                    : 'Your grid'}
+                                    : yourGrid.kind === 'links'
+                                      ? 'Your map'
+                                      : 'Your grid'}
                 {wrongCount
                   ? yourGrid.kind === 'cipher'
                     ? ' (wrong letters crossed)'

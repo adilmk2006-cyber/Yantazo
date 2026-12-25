@@ -19,9 +19,10 @@ import { cubeSymbolShape, shapePath } from './render/shapes';
 import type { CubeSymbol } from '../engine/types';
 import { GENERATORS } from '../engine/generators';
 import { buildPuzzle } from '../engine/registry';
-import type { Difficulty, LoopVisual, MarkedVisual, PipesVisual, Puzzle, Visual } from '../engine/types';
-import { describeLoop, describeMarked, describePipes } from '../engine/grids/describe';
+import type { Difficulty, LinksVisual, LoopVisual, MarkedVisual, PipesVisual, Puzzle, Visual } from '../engine/types';
+import { describeLinks, describeLoop, describeMarked, describePipes } from '../engine/grids/describe';
 import { shapeOf } from '../engine/grids/slither';
+import { mapOf } from '../engine/grids/links';
 import { describeGlyph } from '../engine/visual/shapes';
 import { symbolName } from '../engine/codes/describe';
 import { RejectCandidate } from '../engine/util';
@@ -437,6 +438,29 @@ function play(p: Puzzle, viaFallback = false) {
       expect(shown).toContain(`with ${done.size} lines drawn`);
       expect(within(area).getByText('One closed loop, and every number has its lines. Submit your answer.')).toBeTruthy();
       methods.set(`${p.generator} ${p.interaction.type}`, 'every line of the loop tapped as the answer drawing describes it');
+      break;
+    }
+    case 'island-links': {
+      // Draw every bridge that the description of the answer drawing names, by tapping between the islands.
+      if (it.type !== 'island-links') throw new Error('bad interaction');
+      const shown = describeLinks(p.explanation.answerVisual as LinksVisual);
+      const { pairs } = mapOf(it);
+      let drawn = 0;
+      for (const row of shown.matchAll(/Row (\d+): ([^.]+)\./g))
+        for (const m of row[2].matchAll(/(\d) in column (\d+)(?:, right (\d))?(?:, down (\d))?/g)) {
+          const at = (Number(row[1]) - 1) * it.cols + Number(m[2]) - 1;
+          for (const [across, n] of [
+            [true, Number(m[3] ?? 0)],
+            [false, Number(m[4] ?? 0)],
+          ] as const) {
+            const k = pairs.findIndex((q) => q.across === across && it.islands[q.a].at === at);
+            for (let i = 0; i < n; i++) fireEvent.click(area.querySelector(`[data-pair="${k}"]`)!);
+            drawn += n;
+          }
+        }
+      expect(shown).toContain(`${it.islands.length} numbers with ${drawn} links between them`);
+      expect(within(area).getByText(/^All \d+ \w+ are there, and everything hangs together\. Submit your answer\.$/)).toBeTruthy();
+      methods.set(`${p.generator} ${p.interaction.type}`, 'every bridge tapped as the answer drawing describes it');
       break;
     }
     case 'grid-press': {

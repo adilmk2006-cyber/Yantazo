@@ -12751,6 +12751,304 @@ exports[`visual regression: every visual kind > lights #4 (every mark) > lights-
 </svg>"
 `;
 
+exports[`visual regression: every visual kind > links #1 (wing.hashi|d1|fixture-0|answer) > links-1-md 1`] = `
+"<svg viewBox="0 0 120 120" class="viz viz-md viz-links" role="img" aria-label="6 by 6 map, 8 numbers with 8 links between them. Row 1: empty. Row 2: 2 in column 1, right 1, down 1; 2 in column 5, down 1. Row 3: 1 in column 2, down 1; 1 in column 6, down 1. Row 4: empty. Row 5: 3 in column 2, right 2; 3 in column 5. Row 6: 2 in column 1, right 1; 2 in column 6.">
+<line x1="10" x2="90" y1="30" y2="30" class="lk-line">
+</line>
+<line x1="10" x2="10" y1="30" y2="110" class="lk-line">
+</line>
+<line x1="90" x2="90" y1="30" y2="90" class="lk-line">
+</line>
+<line x1="30" x2="30" y1="50" y2="90" class="lk-line">
+</line>
+<line x1="110" x2="110" y1="50" y2="110" class="lk-line">
+</line>
+<line x1="30" x2="90" y1="87.8" y2="87.8" class="lk-line">
+</line>
+<line x1="30" x2="90" y1="92.2" y2="92.2" class="lk-line">
+</line>
+<line x1="10" x2="110" y1="110" y2="110" class="lk-line">
+</line>
+<g class="lk-isle">
+<circle cx="10" cy="30" r="7.6">
+</circle>
+<text x="10" y="30">2</text>
+</g>
+<g class="lk-isle">
+<circle cx="90" cy="30" r="7.6">
+</circle>
+<text x="90" y="30">2</text>
+</g>
+<g class="lk-isle">
+<circle cx="30" cy="50" r="7.6">
+</circle>
+<text x="30" y="50">1</text>
+</g>
+<g class="lk-isle">
+<circle cx="110" cy="50" r="7.6">
+</circle>
+<text x="110" y="50">1</text>
+</g>
+<g class="lk-isle">
+<circle cx="30" cy="90" r="7.6">
+</circle>
+<text x="30" y="90">3</text>
+</g>
+<g class="lk-isle">
+<circle cx="90" cy="90" r="7.6">
+</circle>
+<text x="90" y="90">3</text>
+</g>
+<g class="lk-isle">
+<circle cx="10" cy="110" r="7.6">
+</circle>
+<text x="10" y="110">2</text>
+</g>
+<g class="lk-isle">
+<circle cx="110" cy="110" r="7.6">
+</circle>
+<text x="110" y="110">2</text>
+</g>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > links #1 (wing.hashi|d1|fixture-0|answer) > links-1-sm 1`] = `
+"<svg viewBox="0 0 120 120" class="viz viz-sm viz-links" role="img" aria-label="6 by 6 map, 8 numbers with 8 links between them. Row 1: empty. Row 2: 2 in column 1, right 1, down 1; 2 in column 5, down 1. Row 3: 1 in column 2, down 1; 1 in column 6, down 1. Row 4: empty. Row 5: 3 in column 2, right 2; 3 in column 5. Row 6: 2 in column 1, right 1; 2 in column 6.">
+<line x1="10" x2="90" y1="30" y2="30" class="lk-line">
+</line>
+<line x1="10" x2="10" y1="30" y2="110" class="lk-line">
+</line>
+<line x1="90" x2="90" y1="30" y2="90" class="lk-line">
+</line>
+<line x1="30" x2="30" y1="50" y2="90" class="lk-line">
+</line>
+<line x1="110" x2="110" y1="50" y2="110" class="lk-line">
+</line>
+<line x1="30" x2="90" y1="87.8" y2="87.8" class="lk-line">
+</line>
+<line x1="30" x2="90" y1="92.2" y2="92.2" class="lk-line">
+</line>
+<line x1="10" x2="110" y1="110" y2="110" class="lk-line">
+</line>
+<g class="lk-isle">
+<circle cx="10" cy="30" r="7.6">
+</circle>
+<text x="10" y="30">2</text>
+</g>
+<g class="lk-isle">
+<circle cx="90" cy="30" r="7.6">
+</circle>
+<text x="90" y="30">2</text>
+</g>
+<g class="lk-isle">
+<circle cx="30" cy="50" r="7.6">
+</circle>
+<text x="30" y="50">1</text>
+</g>
+<g class="lk-isle">
+<circle cx="110" cy="50" r="7.6">
+</circle>
+<text x="110" y="50">1</text>
+</g>
+<g class="lk-isle">
+<circle cx="30" cy="90" r="7.6">
+</circle>
+<text x="30" y="90">3</text>
+</g>
+<g class="lk-isle">
+<circle cx="90" cy="90" r="7.6">
+</circle>
+<text x="90" y="90">3</text>
+</g>
+<g class="lk-isle">
+<circle cx="10" cy="110" r="7.6">
+</circle>
+<text x="10" y="110">2</text>
+</g>
+<g class="lk-isle">
+<circle cx="110" cy="110" r="7.6">
+</circle>
+<text x="110" y="110">2</text>
+</g>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > links #2 (wing.hashi|d4|fixture-0|answer) > links-2-md 1`] = `
+"<svg viewBox="0 0 140 160" class="viz viz-md viz-links" role="img" aria-label="8 by 7 map, 11 numbers with 14 links between them. Row 1: 3 in column 1, right 2, down 1; 3 in column 5, down 1; 1 in column 7, down 1. Row 2: empty. Row 3: 4 in column 1, right 2, down 1; 2 in column 3; 2 in column 7, down 1. Row 4: empty. Row 5: empty. Row 6: 3 in column 1, right 2; 5 in column 5, right 1, down 1; 2 in column 7. Row 7: empty. Row 8: 2 in column 5, right 1; 1 in column 7.">
+<line x1="10" x2="90" y1="7.8" y2="7.8" class="lk-line">
+</line>
+<line x1="10" x2="90" y1="12.2" y2="12.2" class="lk-line">
+</line>
+<line x1="10" x2="10" y1="10" y2="50" class="lk-line">
+</line>
+<line x1="90" x2="90" y1="10" y2="110" class="lk-line">
+</line>
+<line x1="130" x2="130" y1="10" y2="50" class="lk-line">
+</line>
+<line x1="10" x2="50" y1="47.8" y2="47.8" class="lk-line">
+</line>
+<line x1="10" x2="50" y1="52.2" y2="52.2" class="lk-line">
+</line>
+<line x1="10" x2="10" y1="50" y2="110" class="lk-line">
+</line>
+<line x1="130" x2="130" y1="50" y2="110" class="lk-line">
+</line>
+<line x1="10" x2="90" y1="107.8" y2="107.8" class="lk-line">
+</line>
+<line x1="10" x2="90" y1="112.2" y2="112.2" class="lk-line">
+</line>
+<line x1="90" x2="130" y1="110" y2="110" class="lk-line">
+</line>
+<line x1="90" x2="90" y1="110" y2="150" class="lk-line">
+</line>
+<line x1="90" x2="130" y1="150" y2="150" class="lk-line">
+</line>
+<g class="lk-isle">
+<circle cx="10" cy="10" r="7.6">
+</circle>
+<text x="10" y="10">3</text>
+</g>
+<g class="lk-isle">
+<circle cx="90" cy="10" r="7.6">
+</circle>
+<text x="90" y="10">3</text>
+</g>
+<g class="lk-isle">
+<circle cx="130" cy="10" r="7.6">
+</circle>
+<text x="130" y="10">1</text>
+</g>
+<g class="lk-isle">
+<circle cx="10" cy="50" r="7.6">
+</circle>
+<text x="10" y="50">4</text>
+</g>
+<g class="lk-isle">
+<circle cx="50" cy="50" r="7.6">
+</circle>
+<text x="50" y="50">2</text>
+</g>
+<g class="lk-isle">
+<circle cx="130" cy="50" r="7.6">
+</circle>
+<text x="130" y="50">2</text>
+</g>
+<g class="lk-isle">
+<circle cx="10" cy="110" r="7.6">
+</circle>
+<text x="10" y="110">3</text>
+</g>
+<g class="lk-isle">
+<circle cx="90" cy="110" r="7.6">
+</circle>
+<text x="90" y="110">5</text>
+</g>
+<g class="lk-isle">
+<circle cx="130" cy="110" r="7.6">
+</circle>
+<text x="130" y="110">2</text>
+</g>
+<g class="lk-isle">
+<circle cx="90" cy="150" r="7.6">
+</circle>
+<text x="90" y="150">2</text>
+</g>
+<g class="lk-isle">
+<circle cx="130" cy="150" r="7.6">
+</circle>
+<text x="130" y="150">1</text>
+</g>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > links #2 (wing.hashi|d4|fixture-0|answer) > links-2-sm 1`] = `
+"<svg viewBox="0 0 140 160" class="viz viz-sm viz-links" role="img" aria-label="8 by 7 map, 11 numbers with 14 links between them. Row 1: 3 in column 1, right 2, down 1; 3 in column 5, down 1; 1 in column 7, down 1. Row 2: empty. Row 3: 4 in column 1, right 2, down 1; 2 in column 3; 2 in column 7, down 1. Row 4: empty. Row 5: empty. Row 6: 3 in column 1, right 2; 5 in column 5, right 1, down 1; 2 in column 7. Row 7: empty. Row 8: 2 in column 5, right 1; 1 in column 7.">
+<line x1="10" x2="90" y1="7.8" y2="7.8" class="lk-line">
+</line>
+<line x1="10" x2="90" y1="12.2" y2="12.2" class="lk-line">
+</line>
+<line x1="10" x2="10" y1="10" y2="50" class="lk-line">
+</line>
+<line x1="90" x2="90" y1="10" y2="110" class="lk-line">
+</line>
+<line x1="130" x2="130" y1="10" y2="50" class="lk-line">
+</line>
+<line x1="10" x2="50" y1="47.8" y2="47.8" class="lk-line">
+</line>
+<line x1="10" x2="50" y1="52.2" y2="52.2" class="lk-line">
+</line>
+<line x1="10" x2="10" y1="50" y2="110" class="lk-line">
+</line>
+<line x1="130" x2="130" y1="50" y2="110" class="lk-line">
+</line>
+<line x1="10" x2="90" y1="107.8" y2="107.8" class="lk-line">
+</line>
+<line x1="10" x2="90" y1="112.2" y2="112.2" class="lk-line">
+</line>
+<line x1="90" x2="130" y1="110" y2="110" class="lk-line">
+</line>
+<line x1="90" x2="90" y1="110" y2="150" class="lk-line">
+</line>
+<line x1="90" x2="130" y1="150" y2="150" class="lk-line">
+</line>
+<g class="lk-isle">
+<circle cx="10" cy="10" r="7.6">
+</circle>
+<text x="10" y="10">3</text>
+</g>
+<g class="lk-isle">
+<circle cx="90" cy="10" r="7.6">
+</circle>
+<text x="90" y="10">3</text>
+</g>
+<g class="lk-isle">
+<circle cx="130" cy="10" r="7.6">
+</circle>
+<text x="130" y="10">1</text>
+</g>
+<g class="lk-isle">
+<circle cx="10" cy="50" r="7.6">
+</circle>
+<text x="10" y="50">4</text>
+</g>
+<g class="lk-isle">
+<circle cx="50" cy="50" r="7.6">
+</circle>
+<text x="50" y="50">2</text>
+</g>
+<g class="lk-isle">
+<circle cx="130" cy="50" r="7.6">
+</circle>
+<text x="130" y="50">2</text>
+</g>
+<g class="lk-isle">
+<circle cx="10" cy="110" r="7.6">
+</circle>
+<text x="10" y="110">3</text>
+</g>
+<g class="lk-isle">
+<circle cx="90" cy="110" r="7.6">
+</circle>
+<text x="90" y="110">5</text>
+</g>
+<g class="lk-isle">
+<circle cx="130" cy="110" r="7.6">
+</circle>
+<text x="130" y="110">2</text>
+</g>
+<g class="lk-isle">
+<circle cx="90" cy="150" r="7.6">
+</circle>
+<text x="90" y="150">2</text>
+</g>
+<g class="lk-isle">
+<circle cx="130" cy="150" r="7.6">
+</circle>
+<text x="130" y="150">1</text>
+</g>
+</svg>"
+`;
+
 exports[`visual regression: every visual kind > loop #1 (wing.slitherlink|d1|fixture-0|answer) > loop-1-md 1`] = `
 "<svg viewBox="-3 -3 106 106" class="viz viz-md viz-loop" role="img" aria-label="5 by 5 board with 24 lines drawn. Row 1: column 2 number 1, lines right; column 3 number 3, lines top, bottom and left; column 4 number 1, lines top; column 5 empty, lines top and right. Row 2: column 1 number 0; column 2 number 0; column 3 empty, lines top, right and bottom; column 4 number 1, lines left; column 5 empty, lines right. Row 3: column 2 number 1, lines right; column 3 empty, lines top and left; column 4 empty, lines bottom; column 5 empty, lines right. Row 4: column 1 number 0; column 2 number 2, lines right and bottom; column 3 number 2, lines right and left; column 4 empty, lines top, right and left; column 5 empty, lines right and left. Row 5: column 1 number 1, lines right; column 2 empty, lines top, bottom and left; column 3 number 2, lines right and bottom; column 4 number 2, lines right and left; column 5 number 3, lines right, bottom and left.">
 <text x="30" y="10" class="lp-number">1</text>

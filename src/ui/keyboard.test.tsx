@@ -14,6 +14,7 @@ import { GameProvider } from './GameContext';
 import { PuzzlePlayer } from './play/PuzzlePlayer';
 import { GENERATORS } from '../engine/generators';
 import { shapeOf } from '../engine/grids/slither';
+import { mapOf } from '../engine/grids/links';
 import { buildPuzzle } from '../engine/registry';
 import type { Interaction, Puzzle } from '../engine/types';
 import { RejectCandidate } from '../engine/util';
@@ -195,6 +196,11 @@ const SOURCE: Record<string, { gen: string; d: 1 | 2 | 3 | 4; seed: string }> = 
     d: 1,
     seed: 'kb-0',
   },
+  'island-links': {
+    gen: 'wing.hashi',
+    d: 1,
+    seed: 'kb-0',
+  },
   'grid-press': {
     gen: 'wing.lights',
     d: 1,
@@ -343,8 +349,9 @@ function answerByKeyboard(p: Puzzle): boolean {
     const start = [...g.querySelectorAll<HTMLElement>('[role="gridcell"]')].find((c) => c.getAttribute('tabindex') === '0');
     if (!start) return false;
     act(() => start.focus());
-    // the board of pipes starts on its source, so walk to the top left corner first
-    if (p.interaction.type === 'grid-rotate') for (const k of [...rows.map(() => 'ArrowUp'), 'Home']) act(() => fireEvent.keyDown(document.activeElement as HTMLElement, { key: k }));
+    // pipes start on their source and maps on their first island, so walk to the top left corner first
+    if (['grid-rotate', 'island-links'].includes(p.interaction.type))
+      for (const k of [...rows.map(() => 'ArrowUp'), 'Home']) act(() => fireEvent.keyDown(document.activeElement as HTMLElement, { key: k }));
     for (let r = 0; r < rows.length && !canSubmit(); r++) {
       for (let c = 0; c < cols; c++) {
         const cell = (document.activeElement as HTMLElement) ?? start;
@@ -359,6 +366,13 @@ function answerByKeyboard(p: Puzzle): boolean {
             const word = ['top', 'right', 'bottom', 'left'][side];
             const lines = /Lines: ([^.]*)\./.exec(cell.getAttribute('aria-label')!)?.[1] ?? '';
             if ((p.answer as { edges: boolean[] }).edges[e] && !lines.includes(word)) key(cell, 'wdsa'[side]);
+          });
+        } else if (p.answer.type === 'island-links' && p.interaction.type === 'island-links') {
+          // the bridges that go right and down from the island in this cell
+          const { islands } = p.interaction;
+          mapOf(p.interaction).pairs.forEach((q, k) => {
+            if (islands[q.a].at !== r * cols + c) return;
+            for (let n = 0; n < (p.answer as { links: number[] }).links[k]; n++) key(cell, q.across ? 'd' : 's');
           });
         } else if (p.answer.type !== 'grid-press' || p.answer.example.includes(r * cols + c)) key(cell, fill);
         touched++;
@@ -418,6 +432,7 @@ describe('keyboard-only: every interaction type', () => {
     'grid-press',
     'grid-rotate',
     'grid-edges',
+    'island-links',
     'ladder',
     'expression',
     'mapping',

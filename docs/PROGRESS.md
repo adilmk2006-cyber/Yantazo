@@ -36,12 +36,20 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 9: done on improve/phase-9-features (from improve/phase-8-release) — player features 9.1–9.7 and Checkpoint 9 (report below). Pushed to its own branch; nothing merged to main.
 - Phase 10: done on improve/phase-10-puzzles (from improve/phase-9-features) — seven new puzzle families, 10.1–10.7, a fix for the solving clock, and Checkpoint 10 (report below). Pushed to its own branch; nothing merged to main.
 - Phase 11: finished on improve/phase-11-show-me (from improve/phase-10-puzzles) — 11.1 to 11.4 and Checkpoint 11 done.
-- Phase 12: in progress on improve/phase-12-extras (from improve/phase-11-show-me) — 12.1 done; 12.2: Slitherlink and Nurikabe done, Hashi and Star Battle to do.
+- Phase 12: in progress on improve/phase-12-extras (from improve/phase-11-show-me) — 12.1 done; 12.2: Slitherlink, Nurikabe and Hashi done, Star Battle to do.
 
 ## Baseline (Phase 9)
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
+- [done] 12.2 Hashi (H122C) — `wing.hashi`, category `grids`
+  - **Maps.** 7–9 islands on 6×6, 9–11 and 10–13 on 7×7, 11–14 on 8×7. The tier is the hardest technique a map needs: counting at one island; two islands never joined to each other only; the same for larger groups, pairs that hold the map together, all ways to complete one island; a short what-if (at most 6 further steps, at most 4 of them on a map).
+  - **Explanation.** Every step in words with the theme's own nouns (islands and bridges, stations and cables, huts and paths), with the reason for each limit.
+  - **Checks.** `verify()` counts the solutions with a second method (island by island, bridges to the right and down). The independent test sweeps the printed map cell by cell and remembers only what crosses the edge of the part already seen, so every set of bridges is covered; it finds exactly one solution per map, compares it with the drawing, and checks every statement about a pair. Seven maps worked by hand, among them one without and one with two solutions.
+  - **Numbers** (300 attempts per tier): yield 100 / 100 / 100 / 100 %, distinct puzzles 300 / 300 / 300 / 298, structures 28 / 55 / 71 / 90; making a map takes 0.26 s or less for 95 % of tier 4. Full run 4575/4577, 2 skipped, 0 failed.
+  - New interaction `island-links` (tap between two islands, or W, A, S and D on an island; a bridge that would cross another is refused with a message; undo, redo, a number check that looks at the drawing only). New drawing `links`; the name `bridges` stays with the river town. No new saved data.
+  - Maps where two pairs would share the only cell between two islands are left out, so that there is always a full cell to tap.
+  - The model and the second counter (`grids/links.ts`, `linksCheck.ts`) were already in the Nurikabe commit by mistake, unused there; they are finished here.
 - [done] 12.2 Nurikabe (860adfa) — `wing.nurikabe`, category `grids`
   - **Boards.** 5×5, 6×6, 6×6 and 7×6. The tier is the hardest technique a board needs: one place at a time; the whole board (cells no number can reach, cells that keep the shaded part together); all ways to finish one island, at most 12; a short what-if (at most 8 further cells, at most 4 of them on a board). A board that needs less than its tier is not used.
   - **Explanation.** Every step in words with the theme's own nouns (lake, garden, old town).

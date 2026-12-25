@@ -151,6 +151,7 @@ export type Visual =
   | BidsVisual
   | LoopVisual
   | MarkedVisual
+  | LinksVisual
   | RoadsVisual
   | RankingsVisual
   | CodeBoardVisual
@@ -253,6 +254,17 @@ export interface BallotsVisual {
   blocs?: { n: number; rank: number[] }[];
   /** `votes` is null for a name that is not in the round; `out` leaves after it. */
   rounds?: { title: string; votes: (number | null)[]; out: number[]; win?: number }[];
+}
+
+/** Islands with numbers and the bridges between them (12.2 Hashi). */
+export interface LinksVisual {
+  kind: 'links';
+  rows: number;
+  cols: number;
+  /** Cell and number of each island. */
+  islands: { at: number; n: number }[];
+  /** One or two bridges between two cells; `from` comes first in reading order. */
+  spans: { from: number; to: number; n: number }[];
 }
 
 /** A board with shaded cells (12.2 Nurikabe). */
@@ -785,6 +797,7 @@ export type Interaction =
   | MinesInteraction
   | GridPressInteraction
   | GridEdgesInteraction
+  | IslandLinksInteraction
   | GridRotateInteraction;
 
 export type PipeKind = 'end' | 'straight' | 'corner' | 'tee' | 'cross' | 'blocked';
@@ -795,6 +808,17 @@ export interface GridEdgesInteraction {
   cols: number;
   /** One per cell; null is an empty cell. */
   clues: (number | null)[];
+}
+
+/** Hashi (12.2): no, one or two bridges between islands that see each other. */
+export interface IslandLinksInteraction {
+  type: 'island-links';
+  rows: number;
+  cols: number;
+  /** Islands in reading order: cell and number of bridges. */
+  islands: { at: number; n: number }[];
+  /** What islands and bridges are called in this theme. */
+  nouns: { isle: string; link: string };
 }
 
 /** Pipes (10.7): turn the tiles until every tile is joined to the source and nothing leaks. */
@@ -1004,7 +1028,9 @@ export type Answer =
   /** One way to turn the tiles; every way that meets the rules is right. */
   | { type: 'grid-rotate'; rotations: number[] }
   /** Which edges the loop uses; edges are numbered as in `grids/slither.ts`. */
-  | { type: 'grid-edges'; edges: boolean[] };
+  | { type: 'grid-edges'; edges: boolean[] }
+  /** One entry per pair of neighbours, in the order of `mapOf` (`grids/links.ts`). */
+  | { type: 'island-links'; links: number[] };
 
 export type PlayerResponse =
   | { type: 'choice'; id: string; viaFallback?: boolean }
@@ -1037,7 +1063,8 @@ export type PlayerResponse =
   /** How every tile lies: quarter turns clockwise. */
   | { type: 'grid-rotate'; rotations: number[] }
   /** 'on' = drawn, 'off' = crossed out, null = undecided (counts as not drawn). */
-  | { type: 'grid-edges'; edges: ('on' | 'off' | null)[] };
+  | { type: 'grid-edges'; edges: ('on' | 'off' | null)[] }
+  | { type: 'island-links'; links: number[] };
 
 export interface Explanation {
   /** Human readable statement of the correct answer. */

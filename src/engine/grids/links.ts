@@ -8,9 +8,10 @@
  * bridges that are still possible. Each kind of step has a level, and the
  * hardest one needed is the difficulty of the map:
  *  1. counting at one island, and bridges that block others;
- *  2. never finishing a group of islands while others are left out;
- *  3. pairs without which the map would fall apart, and all ways to complete
- *     one island;
+ *  2. never joining two islands to each other only (1 and 1, or 2 and 2 with
+ *     both bridges) while others are left out;
+ *  3. the same for larger groups, pairs without which the map would fall
+ *     apart, and all ways to complete one island;
  *  4. a what-if that breaks a rule within a few steps.
  */
 import { range, sum } from '../util';
@@ -188,21 +189,28 @@ function closes(w: Work, extra: ReadonlyMap<number, number>): boolean {
   return g.of.every((x, i) => x !== g.of[start] || sum(own(w, i).map(v)) === s.islands[i].n);
 }
 
-/** Level 2: a bridge that would finish a group too early. */
-function* lone(w: Work): Generator<Found> {
+/** A bridge that would finish a group too early: of two islands (level 2), or of any size (level 3). */
+function* lone(w: Work, two: boolean): Generator<Found> {
   const { m, lo, hi } = w;
-  for (let k = 0; k < m.pairs.length; k++)
+  const single = (i: number) => own(w, i).every((k) => !lo[k]);
+  for (let k = 0; k < m.pairs.length; k++) {
+    const { a, b } = m.pairs[k];
+    if (two && !(lo[k] ? [a, b].every((i) => own(w, i).every((q) => q === k || !lo[q])) : single(a) && single(b))) continue;
     for (let v = Math.max(1, lo[k] + 1); v <= hi[k]; v++)
       if (closes(w, new Map([[k, v]]))) {
         yield { kind: 'lone', at: k, changes: [change(w, k, lo[k], v - 1)] };
         break;
       }
+  }
 }
 
-/** Level 3: pairs that hold the map together, and all ways to complete one island. */
+/** Level 3: larger groups, pairs that hold the map together, and all ways to complete one island. */
 function wide(w: Work): Found | null {
   const { s, m, lo, hi } = w;
-  for (let k = 0; k < m.pairs.length; k++) if (!lo[k] && hi[k] && linkGroups(s.islands.length, m, (q) => q !== k && hi[q] > 0).count > 1) return { kind: 'cut', at: k, changes: [change(w, k, 1, hi[k])] };
+  const group = lone(w, false).next().value as Found | undefined;
+  if (group) return group;
+  for (let k = 0; k < m.pairs.length; k++)
+    if (!lo[k] && hi[k] && linkGroups(s.islands.length, m, (q) => q !== k && hi[q] > 0).count > 1) return { kind: 'cut', at: k, changes: [change(w, k, 1, hi[k])] };
   let best: Found | null = null;
   for (let i = 0; i < s.islands.length; i++) {
     const ks = own(w, i).filter((k) => lo[k] < hi[k]);
@@ -240,7 +248,7 @@ function guess(w: Work): Found | null {
       let after = 0;
       let broke = broken(t);
       while (!broke) {
-        const f = (local(t).next().value ?? lone(t).next().value) as Found | undefined;
+        const f = (local(t).next().value ?? lone(t, false).next().value) as Found | undefined;
         if (!f || ++after > most) break;
         put(t, f.changes);
         broke = broken(t);
@@ -267,7 +275,7 @@ export function settleLinks(s: LinkSpec, upTo: LinkLevel = 4): LinkSolution | nu
     if (broken(w)) return null;
     let level: LinkLevel = 1;
     let f = (local(w).next().value ?? null) as Found | null;
-    if (!f && upTo >= 2) [f, level] = [(lone(w).next().value ?? null) as Found | null, 2];
+    if (!f && upTo >= 2) [f, level] = [(lone(w, true).next().value ?? null) as Found | null, 2];
     if (!f && upTo >= 3) [f, level] = [wide(w), 3];
     if (!f && upTo >= 4) [f, level] = [guess(w), 4];
     if (!f) return null;
