@@ -20,7 +20,7 @@ import type { Bloc, Count, Method } from '../../games/voting';
 import { METHODS, beatsAll, count, firsts, makeBlocs, misreports, pairwise, points, prefers, rankings, spoilers, voters } from '../../games/voting';
 import { duel, elect, electWith, everyOrder, papers, without } from '../../games/votingCheck';
 import type { Rng } from '../../rng';
-import { listJoin, range, reject } from '../../util';
+import { counted, listJoin, range, reject } from '../../util';
 import { variant, wording } from '../../wording';
 
 interface Theme {
@@ -115,7 +115,8 @@ function deal(rng: Rng, m: number, blocs: [number, number], total: [number, numb
 export const gameVoting: GeneratorDef = {
   id: 'game.voting',
   category: 'games',
-  version: 1,
+  // v2: "1 vote", "1 point" and "1 first choice" were plurals, and "1 of the 9 pupils ranks" was "rank".
+  version: 2,
   family: 'Voting paradoxes',
   description: 'The same ballots, counted in different ways: first choices, runoffs, ranked points and head-to-heads. Sometimes the winner changes and sometimes it does not.',
   weight: 1,
@@ -258,16 +259,16 @@ export const gameVoting: GeneratorDef = {
     };
     /** Why a candidate does not win a count. */
     const whyNot = (k: Method, c: Count, x: number): string => {
-      if (k === 'plurality') return `${names[x]} has ${c.rounds[0].votes[x]} first choices, and ${names[c.winner]} has ${c.rounds[0].votes[c.winner]}.`;
+      if (k === 'plurality') return `${names[x]} has ${counted(c.rounds[0].votes[x], 'first choice')}, and ${names[c.winner]} has ${c.rounds[0].votes[c.winner]}.`;
       if (k === 'borda') {
         const f = firsts(b, m, all);
         const lead = f[x] === Math.max(...f) ? `${names[x]} has the most first choices, but lower places count too: ` : '';
-        return `${lead}${names[x]} gets ${c.rounds[0].votes[x]} points and ${names[c.winner]} gets ${c.rounds[0].votes[c.winner]}.`;
+        return `${lead}${names[x]} gets ${counted(c.rounds[0].votes[x], 'point')} and ${names[c.winner]} gets ${c.rounds[0].votes[c.winner]}.`;
       }
       const at = c.rounds.findIndex((r) => r.out.includes(x));
       const r = c.rounds[at];
       if (at === c.rounds.length - 1) return `${names[x]} reaches the last round but gets only ${r.votes[x]} of ${total} votes there.`;
-      return k === 'runoff' ? `${names[x]} has ${r.votes[x]} first choices, which is not enough for the top two.` : `${names[x]} goes out in round ${at + 1} with ${r.votes[x]} votes.`;
+      return k === 'runoff' ? `${names[x]} has ${counted(r.votes[x], 'first choice')}, which is not enough for the top two.` : `${names[x]} goes out in round ${at + 1} with ${counted(r.votes[x], 'vote')}.`;
     };
     const barRounds = (k: Method, c: Count): NonNullable<BallotsVisual['rounds']> =>
       c.rounds.map((r, i) => ({
@@ -329,7 +330,7 @@ export const gameVoting: GeneratorDef = {
       const wn = Math.max(n, total - n);
       right = [option(names[win])];
       wrong = [
-        option(names[lose], `Only ${total - wn} of the ${total} ${T} rank ${names[lose]} above ${names[win]}.`),
+        option(names[lose], `Only ${total - wn} of the ${total} ${T} ${total - wn === 1 ? 'ranks' : 'rank'} ${names[lose]} above ${names[win]}.`),
         option('It is a tie', `${names[win]} gets ${wn} votes and ${names[lose]} gets ${total - wn}.`),
         option('It can’t be decided from these rankings', `Every ranking puts one of the two above the other, so every voter’s choice is known.`),
       ];

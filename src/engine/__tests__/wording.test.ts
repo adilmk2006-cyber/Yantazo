@@ -4,7 +4,7 @@ import { deckId, deckIndexFromSeed, deckOrder, deckSeed, drawFromDeck, variant, 
 import type { DeckState } from '../wording';
 import { GENERATORS } from '../generators';
 import { buildPuzzle, generatePuzzle, regeneratePuzzle } from '../registry';
-import { RejectCandidate, nounPlural, withArticle } from '../util';
+import { RejectCandidate, counted, nounPlural, withArticle } from '../util';
 import { AUTHORED_RIDDLES } from '../content/riddles';
 import { sanitizeDecks } from '../../state/stores';
 
@@ -113,6 +113,16 @@ describe('nouns that are filled in later', () => {
     expect(['robot', 'sack of corn', 7, 10, 12, 110].map(withArticle)).toEqual(['a robot', 'a sack of corn', 'a 7', 'a 10', 'a 12', 'a 110']);
   });
 
+  it('stay in the singular after 1', () => {
+    expect([counted(1, 'dot'), counted(3, 'dot'), counted(0, 'vote'), counted(1, 'first choice'), counted(2, 'first choice')]).toEqual([
+      '1 dot',
+      '3 dots',
+      '0 votes',
+      '1 first choice',
+      '2 first choices',
+    ]);
+  });
+
   /** The text of the first puzzle of a family that matches. */
   const find = (id: string, want: RegExp, tiers: readonly (1 | 2 | 3 | 4)[] = [1, 2, 3, 4]) => {
     const def = GENERATORS.find((g) => g.id === id)!;
@@ -128,7 +138,7 @@ describe('nouns that are filled in later', () => {
     return null;
   };
 
-  it('eight families have theirs right since their last version', () => {
+  it('twelve families have theirs right since their last version', () => {
     expect(find('wing.nonogram', /runs of filled stitches in that line/, [1])).toBeTruthy();
     expect(find('fluid.transform', /swap (?:\w+ and crosses|crosses and \w+) wherever/)).toBeTruthy();
     expect(find('wing.probability', /as if two sixes could never happen together/)).toBeTruthy();
@@ -141,6 +151,11 @@ describe('nouns that are filled in later', () => {
     expect(find('wing.river', /An engineer must get a [a-z]+, a /)).toBeTruthy();
     expect(find('game.matching', /When an astronaut changes/)).toBeTruthy();
     expect(find('game.matching', /is kept by an apprentice higher/)).toBeTruthy();
+    expect(find('visual.oddone', /[Ii]t has 1 dot — an odd number/)).toBeTruthy();
+    expect(find('wing.ladder', /must be exactly 1 step from the start and \d from the end/)).toBeTruthy();
+    expect(find('wing.baserate', /the 1 (?:spam email|bag with a forbidden item|faulty part|evening with a real fire|fraudulent payment) it missed/)).toBeTruthy();
+    expect(find('game.voting', /has 1 first choice, /)).toBeTruthy();
+    expect(find('game.voting', /goes out in round \d with 1 vote\./)).toBeTruthy();
   });
 
   it('puzzles saved before that are refused, not changed', () => {
@@ -153,6 +168,10 @@ describe('nouns that are filled in later', () => {
       ['wing.kakuro', 1],
       ['wing.river', 1],
       ['game.matching', 1],
+      ['visual.oddone', 2],
+      ['wing.ladder', 1],
+      ['wing.baserate', 1],
+      ['game.voting', 1],
     ] as const) {
       expect(regeneratePuzzle({ generator, version, difficulty: 2, seed: 'pl-0' }), generator).toBeNull();
       expect(GENERATORS.find((g) => g.id === generator)!.version, generator).toBe(version + 1);

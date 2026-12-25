@@ -101,6 +101,9 @@ export function nounPlural(noun: string): string {
   return /(?:s|x|z|ch|sh)$/i.test(noun) ? `${noun}es` : `${noun}s`;
 }
 
+/** A number with its noun: "1 dot", "3 dots", "1 first choice". The noun is given in the singular. */
+export const counted = (n: number, noun: string): string => `${n} ${n === 1 ? noun : nounPlural(noun)}`;
+
 /** A word or number that is filled in later, with its article: "an engineer", "a robot", "an 8", "an 11", "a 10". */
 export function withArticle(x: string | number): string {
   return `${/^(?:[aeiou]|8|1[18](?!\d))/i.test(String(x)) ? 'an' : 'a'} ${x}`;

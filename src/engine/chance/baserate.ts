@@ -15,6 +15,8 @@ export interface Theme {
   item: string;
   /** "spam emails", "bags with a forbidden item" … */
   realItems: string;
+  /** One of them: "spam email", "bag with a forbidden item" … */
+  realItem: string;
   cleanItems: string;
   /** Singular / plural predicate: "is spam" / "are spam". */
   realPred: [string, string];
@@ -34,6 +36,7 @@ export const THEMES: Theme[] = [
     items: 'emails',
     item: 'email',
     realItems: 'spam emails',
+    realItem: 'spam email',
     cleanItems: 'genuine emails',
     realPred: ['is spam', 'are spam'],
     detector: 'the spam filter',
@@ -52,6 +55,7 @@ export const THEMES: Theme[] = [
     items: 'bags',
     item: 'bag',
     realItems: 'bags with a forbidden item',
+    realItem: 'bag with a forbidden item',
     cleanItems: 'harmless bags',
     realPred: ['carries a forbidden item', 'carry a forbidden item'],
     detector: 'the scanner',
@@ -70,6 +74,7 @@ export const THEMES: Theme[] = [
     items: 'parts',
     item: 'part',
     realItems: 'faulty parts',
+    realItem: 'faulty part',
     cleanItems: 'good parts',
     realPred: ['is faulty', 'are faulty'],
     detector: 'the defect detector',
@@ -88,6 +93,7 @@ export const THEMES: Theme[] = [
     items: 'evenings',
     item: 'evening',
     realItems: 'evenings with a real fire',
+    realItem: 'evening with a real fire',
     cleanItems: 'evenings without a fire',
     realPred: ['has a real fire', 'have a real fire'],
     detector: 'the smoke alarm',
@@ -106,6 +112,7 @@ export const THEMES: Theme[] = [
     items: 'card payments',
     item: 'payment',
     realItems: 'fraudulent payments',
+    realItem: 'fraudulent payment',
     cleanItems: 'honest payments',
     realPred: ['is fraudulent', 'are fraudulent'],
     detector: 'the bank’s fraud check',

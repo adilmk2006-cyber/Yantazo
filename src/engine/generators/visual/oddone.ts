@@ -13,7 +13,7 @@ import { figureKey, mirrorFigure, rotateFigure, shapeInfo, PLAIN_SHAPES, ORIENTA
 import type { FigureLine } from '../../types';
 import { variant, wording } from '../../wording';
 import { slotXY } from '../../visual/attributes';
-import { capitalize, mod, range, reject } from '../../util';
+import { capitalize, counted, mod, range, reject } from '../../util';
 
 type Principle = 'mirror' | 'symmetry' | 'sides' | 'largest' | 'pair' | 'mirrorlines' | 'parity' | 'enclosure' | 'crossings' | 'loops';
 
@@ -427,8 +427,8 @@ function buildParity(rng: Rng, n: number): Built {
     odd,
     variant: evenCommon ? 'even' : 'odd',
     rule: `Every other panel has ${evenCommon ? 'an even' : 'an odd'} number of dots.`,
-    oddReason: `it has ${counts[odd]} dots — ${word(counts[odd])}`,
-    normalReason: (i) => `it has ${counts[i]} dots — ${word(counts[i])}`,
+    oddReason: `it has ${counted(counts[odd], 'dot')} — ${word(counts[odd])}`,
+    normalReason: (i) => `it has ${counted(counts[i], 'dot')} — ${word(counts[i])}`,
     hint2: 'Ignore the big shapes; count something small in every panel.',
     hint3: 'The counts are all different — look at a property of each count rather than the counts themselves.',
   };
@@ -567,7 +567,8 @@ export const visualOddOne: GeneratorDef = {
   id: 'visual.oddone',
   category: 'visual',
   // v2: five more rule families (lines of symmetry, odd/even counts, inside/outside, crossings, closed loops) and varied wording.
-  version: 2,
+  // v3: "1 dot" was "1 dots".
+  version: 3,
   family: 'Odd one out',
   description: 'All panels but one share a structural property.',
   weight: 0.9,

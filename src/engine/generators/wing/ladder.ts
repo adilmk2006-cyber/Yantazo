@@ -20,7 +20,7 @@ import type { GeneratorDef } from '../../generator';
 import { buildChoices } from '../../generator';
 import type { Puzzle, Skill } from '../../types';
 import type { Rng } from '../../rng';
-import { reject } from '../../util';
+import { counted, reject } from '../../util';
 import { variant, wording } from '../../wording';
 import { change, distances, hamming, judgeLadder, shortestLadders, showableWords } from '../../codes/ladder';
 import { ladderFacts } from '../../codes/ladderCheck';
@@ -69,7 +69,8 @@ function pair(rng: Rng, len: number, ds: number[]): { a: string; b: string; d: n
 export const wingLadder: GeneratorDef = {
   id: 'wing.ladder',
   category: 'codes',
-  version: 1,
+  // v2: "1 step" was "1 steps".
+  version: 2,
   family: 'Word ladders',
   description: 'Change one letter at a time, every rung a word — any valid ladder counts.',
   weight: 1,
@@ -234,7 +235,7 @@ export const wingLadder: GeneratorDef = {
         ],
         explanation: {
           answer: `${up(ans)}.`,
-          rule: `A word after step ${i} of a shortest ladder must be exactly ${i} steps from the start and ${d - i} from the end.`,
+          rule: `A word after step ${i} of a shortest ladder must be exactly ${counted(i, 'step')} from the start and ${d - i} from the end.`,
           steps: [
             `${ladders.length === 2 ? 'Both' : `All ${ladders.length}`} shortest ladders (a search of every word reachable from ${up(a)} finds them):`,
             ...listShown.map((l) => `${lad(l)}`),

@@ -145,7 +145,8 @@ const optionText = (o: { real: number; of: number }) => `${percent(o.real, o.of)
 export const wingBaserate: GeneratorDef = {
   id: 'wing.baserate',
   category: 'chance',
-  version: 1,
+  // v2: "the 1 bag with a forbidden item it missed" was "the 1 bags …".
+  version: 2,
   family: 'Base-rate trap',
   description: 'An alarm goes off — how likely is it to be real? Natural frequencies and a picture of everyone, to see through the false alarms.',
   weight: 1,
@@ -229,7 +230,7 @@ export const wingBaserate: GeneratorDef = {
           ]
         : s.mode === 'silent'
           ? [
-              `It stays quiet for ${num(misses + quiet)} ${t.items}: the ${misses} ${t.realItems} it missed and ${num(quiet)} ${t.cleanItems}. So the chance is ${misses} in ${num(misses + quiet)}, ${percent(misses, misses + quiet)}.`,
+              `It stays quiet for ${num(misses + quiet)} ${t.items}: the ${misses} ${misses === 1 ? t.realItem : t.realItems} it missed and ${num(quiet)} ${t.cleanItems}. So the chance is ${misses} in ${num(misses + quiet)}, ${percent(misses, misses + quiet)}.`,
             ]
           : [
               `After the first check, ${c.hits} of the ${flaggedAll} flagged ${t.items} are ${t.realItems} (${percent(c.hits, flaggedAll)}).`,
