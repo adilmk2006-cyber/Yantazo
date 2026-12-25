@@ -152,4 +152,17 @@ describe('the code lock', () => {
     guess(lk.symbols, line[0]);
     expect(document.activeElement?.closest('.cg-palette')).toBeTruthy();
   });
+
+  it('waits at the outcome after the last guess, whether it was right or the guesses ran out', () => {
+    const { p, it: lk, code } = lock(2);
+    play(p);
+    guess(lk.symbols, code);
+    expect(document.activeElement?.className).toBe('cg-status');
+    expect(document.activeElement?.textContent).toMatch(/^Cracked in 1 guess: /);
+    cleanup();
+    play(p);
+    for (let i = 0; i < lk.limit; i++) guess(lk.symbols, [...code.slice(1), code[0]]);
+    expect(document.activeElement?.className).toBe('cg-status');
+    expect(document.activeElement?.textContent).toMatch(/No guesses left/);
+  });
 });

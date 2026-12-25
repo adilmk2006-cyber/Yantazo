@@ -30,6 +30,7 @@ export function CodeGuessInput({ interaction: it, code, value, onChange, disable
   const [slots, setSlots] = useState(empty);
   const [at, setAt] = useState(0);
   const palette = useRef<HTMLDivElement>(null);
+  const outcome = useRef<HTMLParagraphElement>(null);
   const full = slots.every((s) => s !== null);
   const locked = disabled || j.over;
 
@@ -57,11 +58,14 @@ export function CodeGuessInput({ interaction: it, code, value, onChange, disable
   };
   const check = () => {
     if (locked || !full) return;
-    onChange({ type: 'code-guess', guesses: [...guesses, slots as number[]] });
+    const next = [...guesses, slots as number[]];
+    onChange({ type: 'code-guess', guesses: next });
     setSlots(empty());
     setAt(0);
-    // the check button switches itself off, so the keyboard carries on at the symbols
-    palette.current?.querySelector('button')?.focus();
+    // the check button switches itself off, so the keyboard carries on at the symbols; after the last guess all the
+    // buttons go away, so it waits at the outcome, with the submit button next in line
+    if (judgeGuesses(spec, it.limit, code, next).over) outcome.current?.focus();
+    else palette.current?.querySelector('button')?.focus();
   };
   const keys = (e: React.KeyboardEvent) => {
     if (hit(e, 'code-guess.back')) {
@@ -137,7 +141,7 @@ export function CodeGuessInput({ interaction: it, code, value, onChange, disable
           </p>
         </>
       )}
-      <p className="cg-status" aria-live="polite">
+      <p className="cg-status" aria-live="polite" ref={outcome} tabIndex={-1}>
         {capitalize(status)}
       </p>
     </div>

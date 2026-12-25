@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** Mistake reviews in the UI (Phase 9.6): from a miss to a due card on Home, a round of reviews, the toggle, a retired generator and the Progress section. */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import App from '../../App';
 import { buildPuzzle, getGenerator } from '../../engine/registry';
@@ -38,7 +38,10 @@ beforeEach(() => {
   setStorageBackend(store);
   window.scrollTo = () => {};
 });
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 /** Waits for the next screen, and for the spinner to go when a review puzzle is being looked for. */
 const settle = async () => {
   await act(async () => void (await new Promise((r) => setTimeout(r, 60))));
@@ -113,6 +116,11 @@ describe('from a mistake to a review', () => {
 
 describe('a round of reviews', () => {
   it('plays each due item as a new puzzle, says when it returns, and replaces "Try again" on Home', async () => {
+    // the review draws its puzzles from a random seed, and about one seed in ten finds nothing of the same structure
+    vi.spyOn(globalThis.crypto, 'getRandomValues').mockImplementation((a) => {
+      (a as Uint8Array).fill(5);
+      return a;
+    });
     put('review', {
       items: [item(), item({ generator: 'logic.implication', structure: 'gone', category: 'logic', due: today - 3, step: 3 }), item({ structure: 'later', due: today + 5 })],
       mastered: 0,

@@ -76,6 +76,8 @@ describe('playing against the computer', () => {
       if (p.answer.type === 'game-play' && i < p.answer.line.length - 1) expect(status()).toMatch(/^You add \d+\. The computer adds \d+\. Now total \d+ — your move\.$/);
     });
     expect(status()).toMatch(/You win!$/);
+    // the controls are gone, so the keyboard waits at the outcome
+    expect(document.activeElement?.className).toBe('gp-status');
     submit();
     expect(screen.getByText('Correct!')).toBeTruthy();
   });

@@ -34,13 +34,14 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 7: done on improve/phase-7-mysteries (from improve/phase-6-redesign; confirmed by the owner: "do everything one go", 2026-12-24) — verify-case, notebook, present evidence, floor plans, five new cases, new formats, and Checkpoint 7 (report below). Nothing pushed or merged to main.
 - Phase 8: done on improve/phase-8-release (from improve/phase-7-mysteries) — hardening, accessibility pass, README and the final report (below). Nothing pushed or merged to main.
 - Phase 9: done on improve/phase-9-features (from improve/phase-8-release) — player features 9.1–9.7 and Checkpoint 9 (report below). Pushed to its own branch; nothing merged to main.
-- Phase 10: in progress on improve/phase-10-puzzles (from improve/phase-9-features) — new puzzle families: 10.1–10.7 done; Checkpoint 10 is next.
-- Phases 11–12: not started (new puzzles; show, sound and looks; optional extras).
+- Phase 10: done on improve/phase-10-puzzles (from improve/phase-9-features) — seven new puzzle families, 10.1–10.7, a fix for the solving clock, and Checkpoint 10 (report below). Pushed to its own branch; nothing merged to main.
+- Phases 11–12: not started (show, sound and looks; optional extras).
 
 ## Baseline (Phase 9)
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
+- [done] Focus after a game ends (PENDING-CP10) — in Vault Cracker, and in the older play-it-out games, the controls disappear after the last guess or move, and the keyboard focus fell back to the top of the page. It now goes to the line that says how the game ended, one Tab before Submit. Found by the Checkpoint 10 keyboard-only run in a browser. Two tests changed with it: the keyboard test no longer counts that line as a control, and the review-deck test uses a fixed seed. Its puzzles came from a random seed, and 193 of 2,000 seeds found no puzzle of the same structure, so the test failed about one time in ten; the review deck itself was working as designed.
 - [done] Vault Heist pool for Phase 10 (e5aa4ff) — a second entry in HEIST_POOL_EPOCHS from 2027-W05 (Monday 1 February 2027) adds game.voting, game.traffic, game.matching, wing.lights and wing.pipes. The first entry keeps its 72 generators in the same order, and tests check that the weeks before 2027-W05 get exactly the same heists. Within 60 weeks after it all five new families turn up. Practice heists always use the newest pool, so they can deal the new families now; heists that were already started keep their own puzzles. game.cracker and wing.mines stay out, as the brief asks when the heist screen cannot handle them: tried in the app, a lost attempt that is submitted trips the alarm as it should, but opening a mine, leaving the door before submitting and coming back gave a clean field and no alarm, with every mine already seen.
 - [done] 10.7 Pipes, wing.pipes v1 (5457338) — Grid Classics, with the new interaction grid-rotate (designed in Phase 2, built now) and the new drawing pipes. Turn ends, straight pipes, corners, T-pieces and crosses until every tile is joined to the source and nothing leaks. Tier 1: 4 × 4, walls and neighbours are enough. Tier 2: 5 × 5 with at least one step about a group that would be shut off (or a ring). Tier 3: 6 × 6 with at least two such steps. Tier 4: 7 × 7 with at least three. Tiers 3–4 have 2–4 locked tiles and 2–4 blocked cells. A random tree grows from the source, the tile types come from it, and the tiles are turned until at least 60% lie wrong. Random boards rarely need more than walls and neighbours, so boards are drawn until one needs enough steps (at most 2,500 draws; the slowest puzzle took 0.13 s). The solver only takes certain steps, so a board it finishes has one solution; verify() counts the networks with a search that uses no deductions. The independent test reads the answer from its description, floods it from the source, and counts solutions with a third method that sweeps the board cell by cell. Straight pipes turned halfway count as the same network. An unfinished board cannot be submitted; when time runs out it is shown beside the solution. Themes: water pipes, circuit, garden, starship. Independent test: 802 checks at 200 seeds; 15 fixture checks. Yield 100% ×4, 300 of 300 distinct ×4, structures 10 / 20 / 53 / 97.
 - [done] Bug fix, found during 10.7: the solving clock ran at half speed (67bcfeb) — since the first version, the clock on every puzzle lost about every second tick: in Chromium it showed 12 s after 24 real seconds. The time that had passed was worked out inside a React state updater, which can run after the "last tick" mark has already moved on. A timed puzzle with a limit of 120 seconds therefore lasted about 240, and saved solving times are about half the real ones. Found because the pipes test for running out of time never ran out. Now the time is worked out before the updater; measured again: 24 s after 24 s, also with a 4× slower processor and on a busy page. XP, levels, adaptive difficulty and achievements never use the time and are unchanged. Saved times are left as they are (see "decisions waiting for the owner"). Three tests in src/ui/ui.test.tsx; all three fail on the old code.
@@ -196,6 +197,34 @@ Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skip
 - [done] phase0.baseline — numbers and audit recorded
 
 ## Checkpoint reports (newest first)
+
+```
+PHASE 10 CHECKPOINT — NEW PUZZLES
+Branch: improve/phase-10-puzzles (from improve/phase-9-features; pushed to its own branch, nothing merged to main)   Commits: 54f513a (10.1), e731d2f (10.2), 926ee81 (10.3), 99f0fa2 (10.4), 9ed64c8 (10.5), 9d9015c (10.6), 5457338 (10.7), 67bcfeb (clock fix), e5aa4ff (heist pool), PENDING-CP10 (focus fix)
+npm test:            4365/4367, 2 skipped, 0 failed (3117/3119 before the phase)
+MV_SEEDS=200 sweep:  pass (15381/15383, 2 skipped: probe and the VARIETY report). Run before the focus fix, which changes no engine code
+npm run typecheck:   clean
+npm run build:       ok (no warnings)
+npm run build:single: ok, mindvault.html = 965 KB (988,234 bytes, up from 911,488; limit 1.6 MB)
+Offline / file://:   the packed file, opened from disk with every network request blocked: all 7 new families at all 4 tiers, on a phone and with extra-large text, high contrast and reduced motion (56 of 56 opened and revealed), and all 22 answer types with and without the browser's own unpacking. 0 errors, 0 requests
+New generators:      7 — game.voting, game.traffic, game.matching, game.cracker, wing.mines, wing.lights, wing.pipes. 72 families before, 79 now
+Variety (300 seeds a tier, tiers 1/2/3/4):
+  game.voting        yield 100/100/100/100%   distinct 300/300/300/300   structures 8/18/32/35    p95 up to 2.5 ms
+  game.traffic       yield 99/66/100/98%      distinct 298/198/299/295   structures 6/29/22/31    p95 up to 60 ms
+  game.matching      yield 100/100/100/100%   distinct 300/300/300/300   structures 31/22/38/41   p95 up to 1.7 ms
+  game.cracker       yield 81/92/97/99%       distinct 243/277/292/296   structures 8/15/23/42    p95 up to 33 ms
+  wing.mines         yield 100/100/100/100%   distinct 300/300/300/300   structures 14/43/83/75   p95 up to 62 ms
+  wing.lights        yield 100/90/93/94%      distinct 286/264/280/281   structures 13/18/25/56   p95 up to 6.6 ms
+  wing.pipes         yield 100/100/100/100%   distinct 300/300/300/300   structures 10/20/53/97   p95 up to 64 ms
+  All 28 generator-tiers meet the bar (yield 20%, 40 distinct, 4 structures)
+New interactions:    code-guess, mines, grid-press, grid-rotate. The player's moves are stored and the engine replays them
+New saved data:      none
+Heist and Daily:     Daily is unchanged. Five of the families join the Vault Heist from 2027-W05; game.cracker and wing.mines do not (see decisions)
+Accessibility:       Vault Cracker, Minesweeper, Lights Out and pipes solved with the keyboard alone at all 4 tiers in a browser (16 of 16); no sideways scroll at 390 px
+Found and fixed:     the solving clock had run at half speed since the first version, so a 120-second limit really lasted about 240; focus was lost at the end of two kinds of game; the review-deck test failed about one time in ten
+Dropped or deferred: nothing
+Open questions for the owner: the timed-mode default and old saved times after the clock fix; Vault Cracker and Minesweeper in the Heist; the start week of the new heist pool — all under decisions
+```
 
 ```
 PHASE 9 CHECKPOINT — PLAYER FEATURES

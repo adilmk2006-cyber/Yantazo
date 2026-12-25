@@ -5,7 +5,7 @@
  * back. Every control is a native radio button or button, so the whole game
  * can be played from the keyboard.
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { GamePlayInteraction, HeapsVisual, PlayerResponse } from '../../engine/types';
 import type { PlayMove } from '../../engine/games/play';
 import { HEAP, judgePlay, moveText, options, over, positionText, total } from '../../engine/games/play';
@@ -28,13 +28,18 @@ export function GamePlayInput({ interaction: it, value, onChange, disabled }: Pr
   const finished = over(spec, heaps);
   const [heap, setHeap] = useState<number | null>(spec.kind === 'nim' ? null : 0);
   const [amount, setAmount] = useState<number | null>(null);
+  const outcome = useRef<HTMLParagraphElement>(null);
   const legal = options(spec, heaps);
   const amounts = heap === null ? [] : legal.filter((m) => m[0] === heap).map((m) => m[1]);
   const ready = heap !== null && amount !== null && amounts.includes(amount);
   const verb = spec.kind === 'race' ? 'Add' : 'Take';
   const play = () => {
     if (!ready || finished) return;
-    onChange({ type: 'game-play', moves: [...moves, [heap!, amount!]] });
+    const next: PlayMove[] = [...moves, [heap!, amount!]];
+    onChange({ type: 'game-play', moves: next });
+    // the controls go away when the game is over, so the keyboard waits at the outcome, with the submit button next in line
+    const steps = judgePlay(spec, next, it.limit).steps;
+    if (over(spec, steps[steps.length - 1].heaps)) outcome.current?.focus();
     setAmount(null);
     if (spec.kind === 'nim') setHeap(null);
   };
@@ -107,7 +112,7 @@ export function GamePlayInput({ interaction: it, value, onChange, disabled }: Pr
           </p>
         </div>
       )}
-      <p className="gp-status" aria-live="polite">
+      <p className="gp-status" aria-live="polite" ref={outcome} tabIndex={-1}>
         {status}
       </p>
       {j.steps.length > 0 && (

@@ -259,6 +259,8 @@ const answerControls = () => {
     // a form control carrying sr-only is kept: it is visually hidden behind its
     // label, but it is exactly what the keyboard reaches
     const hidden = el.closest('.sr-only') && !(FORM.has(el.tagName.toLowerCase()) && el.classList.contains('sr-only'));
+    // a line that takes the focus only from the program (when a game ends) is not a control
+    if (el.getAttribute('tabindex') === '-1' && el.hasAttribute('aria-live')) return false;
     return !hidden && !/hint|reveal|skip|clear|reset|undo|practice|submit|compare with/i.test(`${el.textContent ?? ''} ${el.getAttribute('aria-label') ?? ''}`);
   });
 };
