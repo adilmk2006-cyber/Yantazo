@@ -6,6 +6,7 @@ import { KIND_WORD, pointsText } from './pipesText';
 import { listJoin } from '../util';
 import { shapeOf } from './slither';
 import { SIDE_WORD } from './slitherText';
+import { areaLetter } from './starsText';
 
 const cell = (i: number, cols: number) => `R${Math.floor(i / cols) + 1}C${(i % cols) + 1}`;
 
@@ -134,12 +135,19 @@ export function describeLoop(v: LoopVisual): string {
   return `${v.rows} by ${v.cols} board with ${v.on.length} ${v.on.length === 1 ? 'line' : 'lines'} drawn. ${rows.join(' ')}`;
 }
 
-/** "5 by 5 board, 16 cells shaded. Row 1: 2, shaded, blank, …" */
+/**
+ * "5 by 5 board, 12 cells shaded. Row 1: 2, shaded, dot, …" With regions:
+ * "6 by 6 board in 6 regions, 6 stars. Row 1: A blank, A star, …"
+ */
 export function describeMarked(v: MarkedVisual): string {
-  const one = (i: number) => (v.clues?.[i] != null ? String(v.clues[i]) : v.on.includes(i) ? 'shaded' : v.off?.includes(i) ? 'dot' : 'blank');
-  const rows = Array.from({ length: v.rows }, (_, r) => `Row ${r + 1}: ${Array.from({ length: v.cols }, (_, c) => one(r * v.cols + c)).join(', ')}.`);
+  const on = v.mark === 'star' ? 'star' : 'shaded';
+  const one = (i: number) => (v.clues?.[i] != null ? String(v.clues[i]) : v.on.includes(i) ? on : v.off?.includes(i) ? 'dot' : 'blank');
+  const area = (i: number) => (v.regions ? `${areaLetter(v.regions[i])} ` : '');
+  const rows = Array.from({ length: v.rows }, (_, r) => `Row ${r + 1}: ${Array.from({ length: v.cols }, (_, c) => area(r * v.cols + c) + one(r * v.cols + c)).join(', ')}.`);
   const wrong = v.wrong?.length ? ` Wrong cells: ${v.wrong.map((i) => cell(i, v.cols)).join(', ')}.` : '';
-  return `${v.rows} by ${v.cols} board, ${v.on.length} ${v.on.length === 1 ? 'cell' : 'cells'} shaded. ${rows.join(' ')}${wrong}`;
+  const n = v.on.length;
+  const what = v.mark === 'star' ? `${n} ${n === 1 ? 'star' : 'stars'}` : `${n} ${n === 1 ? 'cell' : 'cells'} shaded`;
+  return `${v.rows} by ${v.cols} board${v.regions ? ` in ${new Set(v.regions).size} regions` : ''}, ${what}. ${rows.join(' ')}${wrong}`;
 }
 
 /** "6 by 6 map with 8 islands and 11 bridges. Row 1: column 2, 3, right 2, down 1; …" (what goes up or left is said at the other end) */

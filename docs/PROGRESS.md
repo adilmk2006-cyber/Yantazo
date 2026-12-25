@@ -36,12 +36,19 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 9: done on improve/phase-9-features (from improve/phase-8-release) — player features 9.1–9.7 and Checkpoint 9 (report below). Pushed to its own branch; nothing merged to main.
 - Phase 10: done on improve/phase-10-puzzles (from improve/phase-9-features) — seven new puzzle families, 10.1–10.7, a fix for the solving clock, and Checkpoint 10 (report below). Pushed to its own branch; nothing merged to main.
 - Phase 11: finished on improve/phase-11-show-me (from improve/phase-10-puzzles) — 11.1 to 11.4 and Checkpoint 11 done.
-- Phase 12: in progress on improve/phase-12-extras (from improve/phase-11-show-me) — 12.1 done; 12.2: Slitherlink, Nurikabe and Hashi done, Star Battle to do.
+- Phase 12: in progress on improve/phase-12-extras (from improve/phase-11-show-me) — 12.1 and 12.2 done; Heist pool entry, Checkpoint 12 and the final checks to do.
 
 ## Baseline (Phase 9)
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
+- [done] 12.2 Star Battle (H122D) — `wing.starbattle`, category `grids`
+  - **Boards.** 5×5, 6×6, 7×7 and 8×8 with one star per row, column and region. The tier is the hardest technique a board needs: one place left; what all places of a region, row or column have in common; two regions in two rows or columns (or the other way round); three in three, or a short what-if (at most 3 further stars, at most 4 of them on a board).
+  - **Explanation.** Every step in words with the theme's own nouns (star map, festival lanterns, quilt); regions have letters as well as thick borders, in the drawing, the input and the labels.
+  - **Checks.** `verify()` tries every placement row by row. The independent test places stars region by region from the printed regions, finds exactly one solution per board, and checks every sentence of the explanation against it, including that each listed place really is in the way of each cell that is ruled out. Boards worked by hand for all four techniques; with rows as regions the counter gives the published counts 2, 14, 90, 646 and 5242.
+  - **Numbers** (300 attempts per tier): yield 100 / 100 / 100 / 100 %, distinct puzzles 299 / 300 / 300 / 299, structures 10 / 51 / 16 / 31; making a board takes 0.22 s or less for 95 % of tier 4. Full run 4603/4605, 2 skipped, 0 failed.
+  - Uses the `board` option of `grid-shade` (second kind, `stars`) and the drawing `marked` with regions and stars. It can be submitted once there are as many stars as rows. No new saved data.
+  - While checking the words I scanned all families for wrong plurals. Three older ones have one; see "decisions waiting for the owner".
 - [done] 12.2 Hashi (b7dd035) — `wing.hashi`, category `grids`
   - **Maps.** 7–9 islands on 6×6, 9–11 and 10–13 on 7×7, 11–14 on 8×7. The tier is the hardest technique a map needs: counting at one island; two islands never joined to each other only; the same for larger groups, pairs that hold the map together, all ways to complete one island; a short what-if (at most 6 further steps, at most 4 of them on a map).
   - **Explanation.** Every step in words with the theme's own nouns (islands and bridges, stations and cables, huts and paths), with the reason for each limit.
@@ -660,6 +667,7 @@ Open questions for the owner: see below
 ```
 
 ## Known issues / decisions waiting for the owner
+- Three spelling slips in older puzzles (found during 12.2): "stitchs" in the Cross-stitch theme of `wing.nonogram` (about one puzzle in three), "crosss" in `fluid.transform` (about one in fourteen) and "sixs" in one reason of `wing.probability` (about one in a hundred). The answers are right. I left them alone, because the brief for these phases says not to change existing puzzle outputs; correcting them is a small change that needs a new version of each of the three.
 - Wording in the explanations of misère Nim (found during 11.1): a winning last move is explained as "an odd number of single counters, so you are forced to take the last", where "you" means whoever has to move next. The answer is right, but the line reads as if it were about the player. "Show me" says "the other player is forced". I left the explanation itself alone, because the brief for these phases says not to change existing puzzle outputs; correcting it needs a new version of `game.nim`.
 - Vault Heist and the two attempts that can end early (logged at Checkpoint 10): Vault Cracker and Minesweeper are not in the Heist, because a player could learn from an attempt, leave the door and start again (see the item log). To let them in, a heist would have to save the moves of a started door and bring them back. That is a change to saved data with its own size cap, sanitiser and tests; say so if you want it.
 - Vault Heist, start of the new pool (logged at Checkpoint 10): 2027-W05 leaves about five weeks to release. It can be moved or extended until that Monday; after that it is frozen.

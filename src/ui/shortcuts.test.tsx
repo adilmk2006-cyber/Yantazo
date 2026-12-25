@@ -91,6 +91,7 @@ describe('the shortcuts dialog', () => {
       [puzzle('wing.pipes', 1), ['pipes', 'grid']],
       [puzzle('wing.slitherlink', 1), ['grid-edges', 'grid', 'grid-edit']],
       [puzzle('wing.nurikabe', 1), ['grid-shade', 'grid', 'grid-edit']],
+      [puzzle('wing.starbattle', 1), ['grid-shade', 'grid', 'grid-edit']],
       [puzzle('wing.hashi', 1), ['island-links', 'grid', 'grid-edit']],
       [puzzle('wing.lights', 1, (p) => p.interaction.type === 'grid-press'), ['grid-press', 'grid']],
       [puzzle('wing.cryptarithm', 3, (p) => p.interaction.type === 'mapping'), ['sum-bench']],

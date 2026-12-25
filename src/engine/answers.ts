@@ -355,6 +355,8 @@ export function wrongResponse(p: Puzzle): PlayerResponse | null {
       const it = p.interaction;
       const fixed = it.type === 'grid-shade' && it.people ? (it.fixed ?? []) : [];
       cells[a.solution.findIndex((on, i) => on && fixed[i] == null)] = 'off';
+      // a board of stars needs all of them: one is in the wrong place
+      if (it.type === 'grid-shade' && it.board?.kind === 'stars') cells[a.solution.indexOf(false)] = 'on';
       return { type: 'grid-shade', cells };
     }
     case 'grid-entry': {

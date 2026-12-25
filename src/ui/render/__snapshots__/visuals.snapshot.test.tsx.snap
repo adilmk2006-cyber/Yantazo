@@ -14301,6 +14301,216 @@ exports[`visual regression: every visual kind > marked #2 (wing.nurikabe|d4|fixt
 </svg>"
 `;
 
+exports[`visual regression: every visual kind > marked #3 (wing.starbattle|d1|fixture-0|answer) > marked-3-md 1`] = `
+"<svg viewBox="-1 -1 102 102" class="viz viz-md viz-marked" role="img" aria-label="5 by 5 board in 5 regions, 5 stars. Row 1: A blank, A blank, A blank, B star, C blank. Row 2: A blank, A star, A blank, C blank, C blank. Row 3: A blank, A blank, A blank, A blank, C star. Row 4: D blank, A blank, E star, A blank, A blank. Row 5: D star, A blank, A blank, A blank, A blank.">
+<rect x="0" y="0" width="100" height="100" class="mk-bg">
+</rect>
+<line x1="20" y1="0" x2="20" y2="100" class="mk-grid">
+</line>
+<line x1="40" y1="0" x2="40" y2="100" class="mk-grid">
+</line>
+<line x1="60" y1="0" x2="60" y2="100" class="mk-grid">
+</line>
+<line x1="80" y1="0" x2="80" y2="100" class="mk-grid">
+</line>
+<line x1="0" y1="20" x2="100" y2="20" class="mk-grid">
+</line>
+<line x1="0" y1="40" x2="100" y2="40" class="mk-grid">
+</line>
+<line x1="0" y1="60" x2="100" y2="60" class="mk-grid">
+</line>
+<line x1="0" y1="80" x2="100" y2="80" class="mk-grid">
+</line>
+<path d="M60 0v20M80 0v20M60 20h20M60 20v20M60 40h20M0 60h20M40 60h20M80 40v20M80 60h20M20 60v20M40 60v20M60 60v20M40 80h20M20 80v20" class="mk-region">
+</path>
+<text x="2.2" y="7" class="mk-letter">A</text>
+<text x="62.2" y="7" class="mk-letter">B</text>
+<text x="82.2" y="7" class="mk-letter">C</text>
+<text x="2.2" y="67" class="mk-letter">D</text>
+<text x="42.2" y="67" class="mk-letter">E</text>
+<polygon points="70.00,4.60 71.59,8.82 76.09,9.02 72.57,11.83 73.76,16.18 70.00,13.70 66.24,16.18 67.43,11.83 63.91,9.02 68.41,8.82" class="mk-star">
+</polygon>
+<polygon points="30.00,24.60 31.59,28.82 36.09,29.02 32.57,31.83 33.76,36.18 30.00,33.70 26.24,36.18 27.43,31.83 23.91,29.02 28.41,28.82" class="mk-star">
+</polygon>
+<polygon points="90.00,44.60 91.59,48.82 96.09,49.02 92.57,51.83 93.76,56.18 90.00,53.70 86.24,56.18 87.43,51.83 83.91,49.02 88.41,48.82" class="mk-star">
+</polygon>
+<polygon points="50.00,64.60 51.59,68.82 56.09,69.02 52.57,71.83 53.76,76.18 50.00,73.70 46.24,76.18 47.43,71.83 43.91,69.02 48.41,68.82" class="mk-star">
+</polygon>
+<polygon points="10.00,84.60 11.59,88.82 16.09,89.02 12.57,91.83 13.76,96.18 10.00,93.70 6.24,96.18 7.43,91.83 3.91,89.02 8.41,88.82" class="mk-star">
+</polygon>
+<rect x="0" y="0" width="100" height="100" class="mk-border">
+</rect>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > marked #3 (wing.starbattle|d1|fixture-0|answer) > marked-3-sm 1`] = `
+"<svg viewBox="-1 -1 102 102" class="viz viz-sm viz-marked" role="img" aria-label="5 by 5 board in 5 regions, 5 stars. Row 1: A blank, A blank, A blank, B star, C blank. Row 2: A blank, A star, A blank, C blank, C blank. Row 3: A blank, A blank, A blank, A blank, C star. Row 4: D blank, A blank, E star, A blank, A blank. Row 5: D star, A blank, A blank, A blank, A blank.">
+<rect x="0" y="0" width="100" height="100" class="mk-bg">
+</rect>
+<line x1="20" y1="0" x2="20" y2="100" class="mk-grid">
+</line>
+<line x1="40" y1="0" x2="40" y2="100" class="mk-grid">
+</line>
+<line x1="60" y1="0" x2="60" y2="100" class="mk-grid">
+</line>
+<line x1="80" y1="0" x2="80" y2="100" class="mk-grid">
+</line>
+<line x1="0" y1="20" x2="100" y2="20" class="mk-grid">
+</line>
+<line x1="0" y1="40" x2="100" y2="40" class="mk-grid">
+</line>
+<line x1="0" y1="60" x2="100" y2="60" class="mk-grid">
+</line>
+<line x1="0" y1="80" x2="100" y2="80" class="mk-grid">
+</line>
+<path d="M60 0v20M80 0v20M60 20h20M60 20v20M60 40h20M0 60h20M40 60h20M80 40v20M80 60h20M20 60v20M40 60v20M60 60v20M40 80h20M20 80v20" class="mk-region">
+</path>
+<text x="2.2" y="7" class="mk-letter">A</text>
+<text x="62.2" y="7" class="mk-letter">B</text>
+<text x="82.2" y="7" class="mk-letter">C</text>
+<text x="2.2" y="67" class="mk-letter">D</text>
+<text x="42.2" y="67" class="mk-letter">E</text>
+<polygon points="70.00,4.60 71.59,8.82 76.09,9.02 72.57,11.83 73.76,16.18 70.00,13.70 66.24,16.18 67.43,11.83 63.91,9.02 68.41,8.82" class="mk-star">
+</polygon>
+<polygon points="30.00,24.60 31.59,28.82 36.09,29.02 32.57,31.83 33.76,36.18 30.00,33.70 26.24,36.18 27.43,31.83 23.91,29.02 28.41,28.82" class="mk-star">
+</polygon>
+<polygon points="90.00,44.60 91.59,48.82 96.09,49.02 92.57,51.83 93.76,56.18 90.00,53.70 86.24,56.18 87.43,51.83 83.91,49.02 88.41,48.82" class="mk-star">
+</polygon>
+<polygon points="50.00,64.60 51.59,68.82 56.09,69.02 52.57,71.83 53.76,76.18 50.00,73.70 46.24,76.18 47.43,71.83 43.91,69.02 48.41,68.82" class="mk-star">
+</polygon>
+<polygon points="10.00,84.60 11.59,88.82 16.09,89.02 12.57,91.83 13.76,96.18 10.00,93.70 6.24,96.18 7.43,91.83 3.91,89.02 8.41,88.82" class="mk-star">
+</polygon>
+<rect x="0" y="0" width="100" height="100" class="mk-border">
+</rect>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > marked #4 (wing.starbattle|d4|fixture-0|answer) > marked-4-md 1`] = `
+"<svg viewBox="-1 -1 162 162" class="viz viz-md viz-marked" role="img" aria-label="8 by 8 board in 8 regions, 8 stars. Row 1: A blank, B star, C blank, C blank, C blank, C blank, C blank, C blank. Row 2: A blank, B blank, B blank, C blank, C blank, C blank, C star, C blank. Row 3: A blank, D blank, D star, D blank, C blank, C blank, C blank, C blank. Row 4: A blank, D blank, A blank, E blank, E star, C blank, C blank, C blank. Row 5: A blank, A blank, A blank, A blank, E blank, A blank, A blank, F star. Row 6: G star, G blank, A blank, A blank, A blank, A blank, F blank, F blank. Row 7: A blank, A blank, A blank, A star, A blank, A blank, A blank, F blank. Row 8: A blank, A blank, A blank, A blank, H blank, H star, A blank, A blank.">
+<rect x="0" y="0" width="160" height="160" class="mk-bg">
+</rect>
+<line x1="20" y1="0" x2="20" y2="160" class="mk-grid">
+</line>
+<line x1="40" y1="0" x2="40" y2="160" class="mk-grid">
+</line>
+<line x1="60" y1="0" x2="60" y2="160" class="mk-grid">
+</line>
+<line x1="80" y1="0" x2="80" y2="160" class="mk-grid">
+</line>
+<line x1="100" y1="0" x2="100" y2="160" class="mk-grid">
+</line>
+<line x1="120" y1="0" x2="120" y2="160" class="mk-grid">
+</line>
+<line x1="140" y1="0" x2="140" y2="160" class="mk-grid">
+</line>
+<line x1="0" y1="20" x2="160" y2="20" class="mk-grid">
+</line>
+<line x1="0" y1="40" x2="160" y2="40" class="mk-grid">
+</line>
+<line x1="0" y1="60" x2="160" y2="60" class="mk-grid">
+</line>
+<line x1="0" y1="80" x2="160" y2="80" class="mk-grid">
+</line>
+<line x1="0" y1="100" x2="160" y2="100" class="mk-grid">
+</line>
+<line x1="0" y1="120" x2="160" y2="120" class="mk-grid">
+</line>
+<line x1="0" y1="140" x2="160" y2="140" class="mk-grid">
+</line>
+<path d="M20 0v20M40 0v20M40 20h20M20 20v20M20 40h20M60 20v20M40 40h20M60 40h20M20 40v20M40 60h20M80 40v20M60 60h20M80 60h20M20 60v20M40 60v20M20 80h20M60 60v20M60 80h20M100 60v20M100 80h20M120 80h20M140 80h20M0 100h20M20 100h20M80 80v20M100 80v20M80 100h20M140 80v20M120 100h20M0 120h20M40 100v20M20 120h20M120 100v20M120 120h20M80 140h20M100 140h20M140 120v20M140 140h20M80 140v20M120 140v20" class="mk-region">
+</path>
+<text x="2.2" y="7" class="mk-letter">A</text>
+<text x="22.2" y="7" class="mk-letter">B</text>
+<text x="42.2" y="7" class="mk-letter">C</text>
+<text x="22.2" y="47" class="mk-letter">D</text>
+<text x="62.2" y="67" class="mk-letter">E</text>
+<text x="142.2" y="87" class="mk-letter">F</text>
+<text x="2.2" y="107" class="mk-letter">G</text>
+<text x="82.2" y="147" class="mk-letter">H</text>
+<polygon points="30.00,4.60 31.59,8.82 36.09,9.02 32.57,11.83 33.76,16.18 30.00,13.70 26.24,16.18 27.43,11.83 23.91,9.02 28.41,8.82" class="mk-star">
+</polygon>
+<polygon points="130.00,24.60 131.59,28.82 136.09,29.02 132.57,31.83 133.76,36.18 130.00,33.70 126.24,36.18 127.43,31.83 123.91,29.02 128.41,28.82" class="mk-star">
+</polygon>
+<polygon points="50.00,44.60 51.59,48.82 56.09,49.02 52.57,51.83 53.76,56.18 50.00,53.70 46.24,56.18 47.43,51.83 43.91,49.02 48.41,48.82" class="mk-star">
+</polygon>
+<polygon points="90.00,64.60 91.59,68.82 96.09,69.02 92.57,71.83 93.76,76.18 90.00,73.70 86.24,76.18 87.43,71.83 83.91,69.02 88.41,68.82" class="mk-star">
+</polygon>
+<polygon points="150.00,84.60 151.59,88.82 156.09,89.02 152.57,91.83 153.76,96.18 150.00,93.70 146.24,96.18 147.43,91.83 143.91,89.02 148.41,88.82" class="mk-star">
+</polygon>
+<polygon points="10.00,104.60 11.59,108.82 16.09,109.02 12.57,111.83 13.76,116.18 10.00,113.70 6.24,116.18 7.43,111.83 3.91,109.02 8.41,108.82" class="mk-star">
+</polygon>
+<polygon points="70.00,124.60 71.59,128.82 76.09,129.02 72.57,131.83 73.76,136.18 70.00,133.70 66.24,136.18 67.43,131.83 63.91,129.02 68.41,128.82" class="mk-star">
+</polygon>
+<polygon points="110.00,144.60 111.59,148.82 116.09,149.02 112.57,151.83 113.76,156.18 110.00,153.70 106.24,156.18 107.43,151.83 103.91,149.02 108.41,148.82" class="mk-star">
+</polygon>
+<rect x="0" y="0" width="160" height="160" class="mk-border">
+</rect>
+</svg>"
+`;
+
+exports[`visual regression: every visual kind > marked #4 (wing.starbattle|d4|fixture-0|answer) > marked-4-sm 1`] = `
+"<svg viewBox="-1 -1 162 162" class="viz viz-sm viz-marked" role="img" aria-label="8 by 8 board in 8 regions, 8 stars. Row 1: A blank, B star, C blank, C blank, C blank, C blank, C blank, C blank. Row 2: A blank, B blank, B blank, C blank, C blank, C blank, C star, C blank. Row 3: A blank, D blank, D star, D blank, C blank, C blank, C blank, C blank. Row 4: A blank, D blank, A blank, E blank, E star, C blank, C blank, C blank. Row 5: A blank, A blank, A blank, A blank, E blank, A blank, A blank, F star. Row 6: G star, G blank, A blank, A blank, A blank, A blank, F blank, F blank. Row 7: A blank, A blank, A blank, A star, A blank, A blank, A blank, F blank. Row 8: A blank, A blank, A blank, A blank, H blank, H star, A blank, A blank.">
+<rect x="0" y="0" width="160" height="160" class="mk-bg">
+</rect>
+<line x1="20" y1="0" x2="20" y2="160" class="mk-grid">
+</line>
+<line x1="40" y1="0" x2="40" y2="160" class="mk-grid">
+</line>
+<line x1="60" y1="0" x2="60" y2="160" class="mk-grid">
+</line>
+<line x1="80" y1="0" x2="80" y2="160" class="mk-grid">
+</line>
+<line x1="100" y1="0" x2="100" y2="160" class="mk-grid">
+</line>
+<line x1="120" y1="0" x2="120" y2="160" class="mk-grid">
+</line>
+<line x1="140" y1="0" x2="140" y2="160" class="mk-grid">
+</line>
+<line x1="0" y1="20" x2="160" y2="20" class="mk-grid">
+</line>
+<line x1="0" y1="40" x2="160" y2="40" class="mk-grid">
+</line>
+<line x1="0" y1="60" x2="160" y2="60" class="mk-grid">
+</line>
+<line x1="0" y1="80" x2="160" y2="80" class="mk-grid">
+</line>
+<line x1="0" y1="100" x2="160" y2="100" class="mk-grid">
+</line>
+<line x1="0" y1="120" x2="160" y2="120" class="mk-grid">
+</line>
+<line x1="0" y1="140" x2="160" y2="140" class="mk-grid">
+</line>
+<path d="M20 0v20M40 0v20M40 20h20M20 20v20M20 40h20M60 20v20M40 40h20M60 40h20M20 40v20M40 60h20M80 40v20M60 60h20M80 60h20M20 60v20M40 60v20M20 80h20M60 60v20M60 80h20M100 60v20M100 80h20M120 80h20M140 80h20M0 100h20M20 100h20M80 80v20M100 80v20M80 100h20M140 80v20M120 100h20M0 120h20M40 100v20M20 120h20M120 100v20M120 120h20M80 140h20M100 140h20M140 120v20M140 140h20M80 140v20M120 140v20" class="mk-region">
+</path>
+<text x="2.2" y="7" class="mk-letter">A</text>
+<text x="22.2" y="7" class="mk-letter">B</text>
+<text x="42.2" y="7" class="mk-letter">C</text>
+<text x="22.2" y="47" class="mk-letter">D</text>
+<text x="62.2" y="67" class="mk-letter">E</text>
+<text x="142.2" y="87" class="mk-letter">F</text>
+<text x="2.2" y="107" class="mk-letter">G</text>
+<text x="82.2" y="147" class="mk-letter">H</text>
+<polygon points="30.00,4.60 31.59,8.82 36.09,9.02 32.57,11.83 33.76,16.18 30.00,13.70 26.24,16.18 27.43,11.83 23.91,9.02 28.41,8.82" class="mk-star">
+</polygon>
+<polygon points="130.00,24.60 131.59,28.82 136.09,29.02 132.57,31.83 133.76,36.18 130.00,33.70 126.24,36.18 127.43,31.83 123.91,29.02 128.41,28.82" class="mk-star">
+</polygon>
+<polygon points="50.00,44.60 51.59,48.82 56.09,49.02 52.57,51.83 53.76,56.18 50.00,53.70 46.24,56.18 47.43,51.83 43.91,49.02 48.41,48.82" class="mk-star">
+</polygon>
+<polygon points="90.00,64.60 91.59,68.82 96.09,69.02 92.57,71.83 93.76,76.18 90.00,73.70 86.24,76.18 87.43,71.83 83.91,69.02 88.41,68.82" class="mk-star">
+</polygon>
+<polygon points="150.00,84.60 151.59,88.82 156.09,89.02 152.57,91.83 153.76,96.18 150.00,93.70 146.24,96.18 147.43,91.83 143.91,89.02 148.41,88.82" class="mk-star">
+</polygon>
+<polygon points="10.00,104.60 11.59,108.82 16.09,109.02 12.57,111.83 13.76,116.18 10.00,113.70 6.24,116.18 7.43,111.83 3.91,109.02 8.41,108.82" class="mk-star">
+</polygon>
+<polygon points="70.00,124.60 71.59,128.82 76.09,129.02 72.57,131.83 73.76,136.18 70.00,133.70 66.24,136.18 67.43,131.83 63.91,129.02 68.41,128.82" class="mk-star">
+</polygon>
+<polygon points="110.00,144.60 111.59,148.82 116.09,149.02 112.57,151.83 113.76,156.18 110.00,153.70 106.24,156.18 107.43,151.83 103.91,149.02 108.41,148.82" class="mk-star">
+</polygon>
+<rect x="0" y="0" width="160" height="160" class="mk-border">
+</rect>
+</svg>"
+`;
+
 exports[`visual regression: every visual kind > matchsticks #1 (riddle.matchsticks|d1|fixture-0) > matchsticks-1-md 1`] = `
 "<svg viewBox="-4 -4 174 62" class="viz-match viz-match-md" role="img" aria-label="Matchstick equation 2 plus 9 equals 2">
 <g transform="translate(0 0)">

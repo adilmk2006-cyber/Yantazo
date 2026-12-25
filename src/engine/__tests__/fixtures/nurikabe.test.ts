@@ -104,7 +104,7 @@ describe('the words', () => {
 describe('verify()', () => {
   it('refuses a changed answer, a missing number and a wrong drawing', () => {
     const p = buildPuzzle(wingNurikabe, 'spoil-1', 2);
-    if (p.interaction.type !== 'grid-shade' || p.answer.type !== 'grid-shade' || !p.interaction.board) throw new Error('wrong kind');
+    if (p.interaction.type !== 'grid-shade' || p.answer.type !== 'grid-shade' || p.interaction.board?.kind !== 'islands') throw new Error('wrong kind');
     expect(wingNurikabe.verify!(p)).toEqual([]);
     const solution = p.answer.solution.slice();
     solution[solution.indexOf(true)] = false;

@@ -140,7 +140,13 @@ cells are right by accident. The same keys as above, plus a tap that goes
 from shaded to dot (not shaded) to blank; cells with a number stay unshaded.
 “Check rules” (on at first only with hints) puts a “!” on full 2 × 2 squares
 and on numbers that no longer fit, and greys complete ones, from the marks
-alone. The result view shows the player's board as a `marked` drawing with
+alone. With `board: { kind: 'stars', regions, area }` (Star Battle) `regions`
+gives the region of every cell, numbered in reading order and shown with thick
+borders and a letter in the first cell; `cellNoun` and `area` are the theme's
+words for a star and a region. The same keys and taps put a star, a dot (no
+star here) or nothing; it can be submitted once there are as many stars as
+rows, and the check puts a “!” on stars that touch or share a row, column or
+region. The result view shows the player's board as a `marked` drawing with
 the wrong cells crossed.
 
 ### `grid-press` — Lights Out *(built, 10.6)*
@@ -457,7 +463,7 @@ aria-label generator in the engine (like `describeGlyph`) so labels are tested.
 | `sum` *(built)* | a cryptarithm in columns: the words right-aligned, the operator beside the last, a rule, the result; optional digits under the letters, given letters underlined, wrong ones struck through and crossed; described by `describeSum` ("SEND (9567) plus MORE (1085) equals MONEY (10652), written in columns.") | W12 |
 | `pipes` | tiles with their openings, source, locked tiles | wing.pipes |
 | `loop` | dots, numbers, the lines of a loop, crosses on ruled-out sides | wing.slitherlink |
-| `marked` | board with numbers, shaded cells, the player's dots, wrong cells | wing.nurikabe |
+| `marked` | board with numbers, shaded cells, the player's dots, wrong cells; or regions with letters and stars | wing.nurikabe, wing.starbattle |
 | `links` | numbered islands with one or two lines between them (`bridges` below is the river town) | wing.hashi |
 | `graph` *(built)* | points (x, y, letter) and lines in a 100 × 100 box; optional counts beside each point (odd ones ringed), a line rubbed out (dashed, ×) or added (bold); described by `describeGraph` | W8 |
 | `bridges` *(built)* | a river town from a fixed layout (one island, lake, two islands, island chain): land shapes, numbered bridges on slots between facing regions (several per pair), optional counts, a bridge taken down or added; described by `describeBridges`. Bridges got their own kind instead of curved graph edges: a map reads far better than a graph with multi-edges | W8 |

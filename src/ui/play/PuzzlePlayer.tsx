@@ -97,6 +97,8 @@ function isComplete(p: Puzzle, r: PlayerResponse | null): boolean {
     case 'grid-shade':
       // a suspect grid needs everyone marked; in a picture, undecided cells count as empty
       if (p.interaction.type === 'grid-shade' && p.interaction.people) return r.cells.every((m) => m !== null);
+      // as many stars as rows, wherever they are
+      if (p.interaction.type === 'grid-shade' && p.interaction.board?.kind === 'stars') return r.cells.filter((m) => m === 'on').length === p.interaction.rows;
       return r.cells.some((m) => m === 'on');
     case 'expression':
       return !!r.text.trim();

@@ -47,8 +47,8 @@ interface ShortcutDef {
 export const SHORTCUTS = [
   { id: 'grid-entry.type', scope: 'grid-entry', keys: [], typed: '1–9 or a letter', text: 'Write a symbol in the cell' },
   { id: 'grid-entry.notes', scope: 'grid-entry', keys: ['n'], text: 'Switch between answers and notes' },
-  { id: 'grid-shade.fill', scope: 'grid-shade', keys: [' ', 'f'], text: 'Shade the cell, or undo that' },
-  { id: 'grid-shade.cross', scope: 'grid-shade', keys: ['x'], text: 'Cross the cell out, or undo that' },
+  { id: 'grid-shade.fill', scope: 'grid-shade', keys: [' ', 'f'], text: 'Shade the cell or put a star in it, or undo that' },
+  { id: 'grid-shade.cross', scope: 'grid-shade', keys: ['x'], text: 'Cross the cell out or put a dot in it, or undo that' },
   { id: 'suspect-grid.criminal', scope: 'suspect-grid', keys: ['c'], text: 'Mark the person as a criminal' },
   { id: 'suspect-grid.innocent', scope: 'suspect-grid', keys: ['i'], text: 'Mark the person as innocent' },
   { id: 'suspect-grid.tool', scope: 'suspect-grid', keys: [' '], text: 'Mark the person with the chosen tool' },

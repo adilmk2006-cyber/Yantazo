@@ -267,12 +267,14 @@ export interface LinksVisual {
   spans: { from: number; to: number; n: number }[];
 }
 
-/** A board with shaded cells (12.2 Nurikabe). */
+/** A board with shaded cells or stars (12.2 Nurikabe, Star Battle). */
 export interface MarkedVisual {
   kind: 'marked';
   rows: number;
   cols: number;
-  mark: 'shade';
+  mark: 'shade' | 'star';
+  /** Region of every cell: thick borders, and a letter in the first cell of each. */
+  regions?: number[];
   /** Numbers in the cells, one entry per cell. */
   clues?: (number | null)[];
   /** Marked cells. */
@@ -949,8 +951,11 @@ export interface GridShadeInteraction {
   board?: MarkBoard;
 }
 
-/** Nurikabe: one entry per cell, the size of its island; `isle` is what a numbered area is called. */
-export type MarkBoard = { kind: 'islands'; clues: (number | null)[]; isle: string };
+/**
+ * Nurikabe: one entry per cell, the size of its island; `isle` is what a numbered area is called.
+ * Star Battle: the region of every cell, numbered in reading order; `area` is what a region is called.
+ */
+export type MarkBoard = { kind: 'islands'; clues: (number | null)[]; isle: string } | { kind: 'stars'; regions: number[]; area: string };
 
 /** Fill a grid of symbols (see docs/INTERACTIONS.md). */
 export interface GridEntryInteraction {

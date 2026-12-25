@@ -316,20 +316,21 @@ function play(p: Puzzle, viaFallback = false) {
         break;
       }
       if (it.type === 'grid-shade' && it.board) {
-        // A board with its own rules: shade what the description of the answer drawing calls shaded.
+        // A board with its own rules: mark what the description of the answer drawing calls shaded or a star (after the letter of its region).
         const shown = describeMarked(p.explanation.answerVisual as MarkedVisual);
         const words = [...shown.matchAll(/Row \d+: ([^.]+)\./g)].flatMap((m) => m[1].split(', '));
         const cards = within(area).getAllByRole('gridcell');
         expect(words).toHaveLength(cards.length);
         cards.forEach((c, i) => {
           if (/^\d+$/.test(words[i])) expect(c.getAttribute('aria-label')).toContain(`, number ${words[i]}`);
-          if (words[i] !== 'shaded') return;
+          if (it.board!.kind === 'stars') expect(c.getAttribute('aria-label')).toMatch(new RegExp(`^Row \\d, column \\d, \\w+ ${words[i][0]}, `));
+          if (words[i] !== 'shaded' && !words[i].endsWith(' star')) return;
           act(() => c.focus());
           fireEvent.keyDown(c, { key: ' ' });
-          expect(c.getAttribute('aria-label')).toMatch(/, shaded/);
+          expect(c.getAttribute('aria-label')).toMatch(new RegExp(`, ${it.board!.kind === 'stars' ? it.cellNoun : 'shaded'}`));
         });
         expect(area.querySelector('.mb-count')!.textContent).toMatch(/Submit your answer\.$/);
-        methods.set(`${p.generator} ${p.interaction.type} (board)`, 'shaded by keyboard as the answer drawing describes it');
+        methods.set(`${p.generator} ${p.interaction.type} (board)`, 'marked by keyboard as the answer drawing describes it');
         break;
       }
       // The clues on screen must describe the solution picture; then shade it by keyboard (Space).

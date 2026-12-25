@@ -10,6 +10,7 @@ import { playLights, reachOf } from './curios/lights';
 import { judgeTurns, settlePipes, specOf } from './grids/pipes';
 import { judgeLinks, settleLinks } from './grids/links';
 import { judgeLoop, settleLoop } from './grids/slither';
+import { judgeStars, settleStars } from './grids/stars';
 import { judgeIslands, settleIslands } from './grids/islands';
 import { countMines, playMines, safePresses, solveMines } from './grids/mines';
 import { isLegal, judgeGuesses } from './games/cracker';
@@ -210,6 +211,14 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
         const marks = ans.solution.map((x) => (x ? 'on' : 'off') as 'on' | 'off');
         if (!judgeIslands(spec, marks).done) fail('the answer does not meet the rules of the board');
         if (!settleIslands(spec)) fail('the board cannot be worked out step by step');
+        break;
+      }
+      if (it.board?.kind === 'stars') {
+        const spec = { size: it.rows, regions: it.board.regions };
+        if (it.rows !== it.cols || spec.regions.length !== it.rows * it.cols || new Set(spec.regions).size !== it.rows) fail('the regions do not match the board');
+        const marks = ans.solution.map((x) => (x ? 'on' : null) as 'on' | null);
+        if (!judgeStars(spec, marks).done) fail('the answer does not meet the rules of the board');
+        if (!settleStars(spec)) fail('the board cannot be worked out step by step');
         break;
       }
       if (it.rowClues.length !== it.rows || it.colClues.length !== it.cols) fail('clue count mismatch');

@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-/** UI tests for boards with their own rules (12.2 Nurikabe): keyboard, tapping, undo, the rule check, and a wrong board. */
+/** UI tests for boards with their own rules (12.2 Nurikabe and Star Battle): keyboard, tapping, undo, the rule check, and a wrong board. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { GameProvider } from '../GameContext';
 import { PuzzlePlayer } from './PuzzlePlayer';
 import { wingNurikabe } from '../../engine/generators/wing/nurikabe';
+import { wingStarBattle } from '../../engine/generators/wing/starbattle';
 import { buildPuzzle } from '../../engine/registry';
 import type { Difficulty, Puzzle } from '../../engine/types';
 import { setStorageBackend } from '../../state/storage';
@@ -163,5 +164,82 @@ describe('a board with numbered islands', () => {
     act(() => void vi.advanceTimersByTime(31_000));
     expect(screen.getByText('Time’s up')).toBeTruthy();
     expect(screen.getByText('Your board (wrong cells crossed)')).toBeTruthy();
+  });
+});
+
+function stars(d: Difficulty) {
+  const p = buildPuzzle(wingStarBattle, 'ui-stars-0', d);
+  if (p.interaction.type !== 'grid-shade' || p.interaction.board?.kind !== 'stars' || p.answer.type !== 'grid-shade') throw new Error('not a board of stars');
+  return { p, n: p.interaction.rows, regions: p.interaction.board.regions, star: p.interaction.cellNoun!, area: p.interaction.board.area, solution: p.answer.solution };
+}
+
+describe('a board of stars', () => {
+  it('is one tab stop, and is solved from the keyboard', () => {
+    const { p, n, solution, star, area, regions } = stars(1);
+    play(p);
+    expect(screen.getByRole('grid', { name: 'Board, 5 rows by 5 columns' })).toBeTruthy();
+    expect(cells().filter((c) => c.tabIndex === 0)).toHaveLength(1);
+    expect(label(0)).toBe(`Row 1, column 1, ${area} A, blank`);
+    act(() => cells()[0].focus());
+    let placed = 0;
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        const i = r * n + c;
+        expect(document.activeElement).toBe(cells()[i]);
+        // it can only be submitted with all stars on the board
+        expect(submit().disabled).toBe(placed < n);
+        key(solution[i] ? ' ' : 'x');
+        if (solution[i]) placed++;
+        expect(label(i)).toBe(`Row ${r + 1}, column ${c + 1}, ${area} ${'ABCDE'[regions[i]]}, ${solution[i] ? star : `dot, no ${star}`}`);
+        if (c < n - 1) key('ArrowRight');
+      }
+      key('Home');
+      key('ArrowDown');
+    }
+    expect(count()).toBe(`All 5 ${star}s are in place, and none gets in the way of another. Submit your answer.`);
+    expect(document.querySelectorAll('.mb-overlay .mk-star')).toHaveLength(5);
+    fireEvent.click(submit());
+    expect(screen.getByText('Correct!')).toBeTruthy();
+  });
+
+  it('shows the regions with borders and letters', () => {
+    const { p, n, regions } = stars(3);
+    play(p);
+    expect([...document.querySelectorAll('.mb-overlay .mk-letter')].map((x) => x.textContent)).toEqual([...'ABCDEFG']);
+    const borders = regions.reduce((a, r, i) => a + Number(i % n < n - 1 && regions[i + 1] !== r) + Number(i < n * (n - 1) && regions[i + n] !== r), 0);
+    expect(document.querySelector('.mb-overlay .mk-region')!.getAttribute('d')!.match(/M/g)).toHaveLength(borders);
+  });
+
+  it('marks stars that get in each other’s way, unless the check is off', () => {
+    const { p, star, area } = stars(1);
+    play(p);
+    fireEvent.click(cells()[0]);
+    expect(label(0)).toMatch(new RegExp(`, ${star}$`));
+    expect(said()).toMatch(new RegExp(`^${star[0].toUpperCase()}${star.slice(1)} in row 1, column 1\\. 1 of 5 ${star}s placed\\.$`));
+    fireEvent.click(cells()[6]); // touches it at the corner
+    expect(label(0)).toMatch(new RegExp(`, ${star}, in the way of another ${star}$`));
+    expect(count()).toBe(`2 of 5 ${star}s placed. 2 of them get in each other’s way: they touch or share a row, column or ${area}.`);
+    expect(document.querySelectorAll('.mk-star.is-bad')).toHaveLength(2);
+    expect(cells()[0].textContent).toBe('!');
+    press('Check rules: on');
+    expect(label(0)).toMatch(new RegExp(`, ${star}$`));
+    expect(document.querySelectorAll('.mk-star.is-bad')).toHaveLength(0);
+    fireEvent.click(cells()[6]);
+    expect(label(6)).toMatch(new RegExp(`, dot, no ${star}$`));
+    press('Undo');
+    expect(label(6)).toMatch(new RegExp(`, ${star}$`));
+  });
+
+  it('shows a wrong board beside the solution, with the wrong cells crossed', () => {
+    const { p, solution, n } = stars(2);
+    play(p);
+    const right = solution.flatMap((x, i) => (x ? [i] : []));
+    [...right.slice(1), solution.indexOf(false)].forEach((i) => fireEvent.click(cells()[i]));
+    fireEvent.click(submit());
+    expect(screen.getByText('Not this time')).toBeTruthy();
+    expect(screen.getByText('Your board (wrong cells crossed)')).toBeTruthy();
+    expect(document.querySelectorAll('.grid-compare .viz-marked')).toHaveLength(2);
+    expect(document.querySelectorAll('.grid-compare .mk-star')).toHaveLength(2 * n);
+    expect(document.querySelectorAll('.grid-compare .mk-wrong')).toHaveLength(2);
   });
 });
