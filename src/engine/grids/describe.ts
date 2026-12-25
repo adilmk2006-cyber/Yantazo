@@ -1,5 +1,5 @@
 /** Screen-reader descriptions for grid visuals (kept in the engine so they are tested). */
-import type { LoopVisual, MagicVisual, MinefieldVisual, PipesVisual, NumGridVisual, PersonsVisual, PixelsVisual } from '../types';
+import type { LoopVisual, MagicVisual, MarkedVisual, MinefieldVisual, PipesVisual, NumGridVisual, PersonsVisual, PixelsVisual } from '../types';
 import { magicLetters, magicLines } from './magic';
 import { kindOf } from './pipes';
 import { KIND_WORD, pointsText } from './pipesText';
@@ -132,4 +132,12 @@ export function describeLoop(v: LoopVisual): string {
     return cells.length ? `Row ${r + 1}: ${cells.join('; ')}.` : `Row ${r + 1}: empty.`;
   });
   return `${v.rows} by ${v.cols} board with ${v.on.length} ${v.on.length === 1 ? 'line' : 'lines'} drawn. ${rows.join(' ')}`;
+}
+
+/** "5 by 5 board, 16 cells shaded. Row 1: 2, shaded, blank, …" */
+export function describeMarked(v: MarkedVisual): string {
+  const one = (i: number) => (v.clues?.[i] != null ? String(v.clues[i]) : v.on.includes(i) ? 'shaded' : v.off?.includes(i) ? 'dot' : 'blank');
+  const rows = Array.from({ length: v.rows }, (_, r) => `Row ${r + 1}: ${Array.from({ length: v.cols }, (_, c) => one(r * v.cols + c)).join(', ')}.`);
+  const wrong = v.wrong?.length ? ` Wrong cells: ${v.wrong.map((i) => cell(i, v.cols)).join(', ')}.` : '';
+  return `${v.rows} by ${v.cols} board, ${v.on.length} ${v.on.length === 1 ? 'cell' : 'cells'} shaded. ${rows.join(' ')}${wrong}`;
 }

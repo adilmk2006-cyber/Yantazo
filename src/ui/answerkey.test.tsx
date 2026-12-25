@@ -19,8 +19,8 @@ import { cubeSymbolShape, shapePath } from './render/shapes';
 import type { CubeSymbol } from '../engine/types';
 import { GENERATORS } from '../engine/generators';
 import { buildPuzzle } from '../engine/registry';
-import type { Difficulty, LoopVisual, PipesVisual, Puzzle, Visual } from '../engine/types';
-import { describeLoop, describePipes } from '../engine/grids/describe';
+import type { Difficulty, LoopVisual, MarkedVisual, PipesVisual, Puzzle, Visual } from '../engine/types';
+import { describeLoop, describeMarked, describePipes } from '../engine/grids/describe';
 import { shapeOf } from '../engine/grids/slither';
 import { describeGlyph } from '../engine/visual/shapes';
 import { symbolName } from '../engine/codes/describe';
@@ -312,6 +312,23 @@ function play(p: Puzzle, viaFallback = false) {
           expect(card.getAttribute('aria-label')).toMatch(new RegExp(`Marked ${want}\\.$`));
         });
         methods.set(`${p.generator} ${p.interaction.type} (people)`, 'everyone marked by keyboard (C / I) from the solution picture of the people');
+        break;
+      }
+      if (it.type === 'grid-shade' && it.board) {
+        // A board with its own rules: shade what the description of the answer drawing calls shaded.
+        const shown = describeMarked(p.explanation.answerVisual as MarkedVisual);
+        const words = [...shown.matchAll(/Row \d+: ([^.]+)\./g)].flatMap((m) => m[1].split(', '));
+        const cards = within(area).getAllByRole('gridcell');
+        expect(words).toHaveLength(cards.length);
+        cards.forEach((c, i) => {
+          if (/^\d+$/.test(words[i])) expect(c.getAttribute('aria-label')).toContain(`, number ${words[i]}`);
+          if (words[i] !== 'shaded') return;
+          act(() => c.focus());
+          fireEvent.keyDown(c, { key: ' ' });
+          expect(c.getAttribute('aria-label')).toMatch(/, shaded/);
+        });
+        expect(area.querySelector('.mb-count')!.textContent).toMatch(/Submit your answer\.$/);
+        methods.set(`${p.generator} ${p.interaction.type} (board)`, 'shaded by keyboard as the answer drawing describes it');
         break;
       }
       // The clues on screen must describe the solution picture; then shade it by keyboard (Space).

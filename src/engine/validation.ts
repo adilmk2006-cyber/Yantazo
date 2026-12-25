@@ -9,6 +9,7 @@ import { CODE_SYMBOLS } from './content/codeSymbols';
 import { playLights, reachOf } from './curios/lights';
 import { judgeTurns, settlePipes, specOf } from './grids/pipes';
 import { judgeLoop, settleLoop } from './grids/slither';
+import { judgeIslands, settleIslands } from './grids/islands';
 import { countMines, playMines, safePresses, solveMines } from './grids/mines';
 import { isLegal, judgeGuesses } from './games/cracker';
 import { judgePlay, longestWin, losingFirstMove, wins } from './games/play';
@@ -200,6 +201,14 @@ export function validatePuzzle(p: Puzzle, def?: GeneratorDef): string[] {
         if (it.fixed && it.fixed.some((m, i) => m !== null && (m === 'on') !== ans.solution[i])) fail('a settled person disagrees with the answer');
         if (it.fixed && it.fixed.every((m) => m !== null)) fail('nobody left to mark');
         if (!ans.solution.some(Boolean) || ans.solution.every(Boolean)) fail('needs criminals and innocents');
+        break;
+      }
+      if (it.board?.kind === 'islands') {
+        const spec = { rows: it.rows, cols: it.cols, clues: it.board.clues };
+        if (spec.clues.length !== it.rows * it.cols || spec.clues.some((k) => k !== null && k < 1)) fail('the numbers do not match the board');
+        const marks = ans.solution.map((x) => (x ? 'on' : 'off') as 'on' | 'off');
+        if (!judgeIslands(spec, marks).done) fail('the answer does not meet the rules of the board');
+        if (!settleIslands(spec)) fail('the board cannot be worked out step by step');
         break;
       }
       if (it.rowClues.length !== it.rows || it.colClues.length !== it.cols) fail('clue count mismatch');

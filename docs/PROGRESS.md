@@ -36,12 +36,19 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 9: done on improve/phase-9-features (from improve/phase-8-release) — player features 9.1–9.7 and Checkpoint 9 (report below). Pushed to its own branch; nothing merged to main.
 - Phase 10: done on improve/phase-10-puzzles (from improve/phase-9-features) — seven new puzzle families, 10.1–10.7, a fix for the solving clock, and Checkpoint 10 (report below). Pushed to its own branch; nothing merged to main.
 - Phase 11: finished on improve/phase-11-show-me (from improve/phase-10-puzzles) — 11.1 to 11.4 and Checkpoint 11 done.
-- Phase 12: in progress on improve/phase-12-extras (from improve/phase-11-show-me) — 12.1 done; 12.2: Slitherlink done, Nurikabe, Hashi and Star Battle to do.
+- Phase 12: in progress on improve/phase-12-extras (from improve/phase-11-show-me) — 12.1 done; 12.2: Slitherlink and Nurikabe done, Hashi and Star Battle to do.
 
 ## Baseline (Phase 9)
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
+- [done] 12.2 Nurikabe (H122B) — `wing.nurikabe`, category `grids`
+  - **Boards.** 5×5, 6×6, 6×6 and 7×6. The tier is the hardest technique a board needs: one place at a time; the whole board (cells no number can reach, cells that keep the shaded part together); all ways to finish one island, at most 12; a short what-if (at most 8 further cells, at most 4 of them on a board). A board that needs less than its tier is not used.
+  - **Explanation.** Every step in words with the theme's own nouns (lake, garden, old town).
+  - **Checks.** `verify()` counts the solutions with a second method (whole islands placed one after the other, then the shaded part tested). The independent test colours the board cell by cell from the printed numbers and keeps only the last row in mind, so every colouring is covered; it finds exactly one solution per board and checks every sentence of the explanation against it. Six boards worked by hand, each settled by exactly the technique the working uses.
+  - **Numbers** (300 attempts per tier): yield 100 / 100 / 100 / 99 %, distinct puzzles 296 / 300 / 300 / 297, structures 7 / 26 / 25 / 32; making a board takes 0.23 s or less for 95 % of tier 4. Full run 4544/4546, 2 skipped, 0 failed.
+  - `grid-shade` got an optional `board` with its own input: a tap goes from shaded to dot to blank, undo and redo, and a rule check that looks at the marks only. New drawing `marked`. No new saved data.
+  - First built with 7×7 boards for tiers 3 and 4; making one took up to 0.8 s and slowed a test that builds puzzles of every family past its limit, so the boards are smaller now. The techniques are the same.
 - [done] 12.2 Slitherlink (7e4d2ce) — `wing.slitherlink`, category `grids`
   - **Boards.** 5×5, 6×6 and two kinds of 7×7. The tier is the hardest technique a board needs: counting alone; one number with its corners, and never closing a loop early; two numbers taken together; a short what-if (at most 12 further marks, at most 4 of them on a board). Below tier 4 a board that needs less than its tier is not used.
   - **Explanation.** The whole solution in words, in the order it can be worked out; runs of plain counting are summed up.

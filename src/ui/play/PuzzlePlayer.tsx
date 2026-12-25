@@ -36,6 +36,7 @@ import { judgeTurns } from '../../engine/grids/pipes';
 import { judgeLoop } from '../../engine/grids/slither';
 import { PipesInput, turnedBoard } from './PipesInput';
 import { drawnLoop, EdgesInput } from './EdgesInput';
+import { MarkBoardInput, markedBoard } from './MarkBoardInput';
 import { judgePlay, moveText } from '../../engine/games/play';
 import { judgeMoves } from '../../engine/curios/river';
 import { ScaleSandbox } from './ScaleSandbox';
@@ -564,6 +565,7 @@ export function AnswerInput({
       return <GridEntryInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
     case 'grid-shade':
       if (it.people) return <SuspectGridInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
+      if (it.board) return <MarkBoardInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
       return <GridShadeInput interaction={it} value={value} onChange={onChange} disabled={disabled} hintsEnabled={hintsEnabled} />;
     case 'moves':
       return <RiverInput interaction={it} value={value} onChange={onChange} disabled={disabled} />;
@@ -765,9 +767,10 @@ function yourAnswer(puzzle: Puzzle, r: PlayerResponse | null): string | null {
         return `the people below — ${wrong.length} of ${open} are marked wrongly (${wrong.map((i) => it.people![i].name).join(', ')}), each marked with a cross.`;
       }
       const wrong = sol.map((on, i) => ((r.cells[i] === 'on') !== on ? i : -1)).filter((i) => i >= 0);
-      if (!wrong.length) return 'the picture below — every cell is right.';
+      const what = it.board ? 'board' : 'picture';
+      if (!wrong.length) return `the ${what} below — every cell is right.`;
       const names = wrong.map((i) => gridCellName(i, it.cols));
-      return `the picture below — ${wrong.length} of ${sol.length} cells differ (${names.length > 8 ? `${names.slice(0, 8).join(', ')} …` : names.join(', ')}), each marked with a cross.`;
+      return `the ${what} below — ${wrong.length} of ${sol.length} cells differ (${names.length > 8 ? `${names.slice(0, 8).join(', ')} …` : names.join(', ')}), each marked with a cross.`;
     }
   }
 }
@@ -829,27 +832,29 @@ function ResultPanel({
       ? gridEntryVisual(it, response.cells, gridWrongCells(it, puzzle.answer.solution, response.cells))
       : it.type === 'grid-shade' && it.people && puzzle.answer.type === 'grid-shade' && response?.type === 'grid-shade' && result.outcome !== 'revealed'
         ? playerPersons(it, puzzle.answer.solution, response.cells)
-        : it.type === 'grid-shade' && puzzle.answer.type === 'grid-shade' && response?.type === 'grid-shade' && result.outcome !== 'revealed'
-          ? (() => {
-              const sol = puzzle.answer.solution;
-              const mine = response.cells.map((m) => m === 'on');
-              return { kind: 'pixels', rows: it.rows, cols: it.cols, cells: mine, wrong: sol.map((on, i) => (mine[i] !== on ? i : -1)).filter((i) => i >= 0) };
-            })()
-          : it.type === 'mapping' && it.bench && puzzle.answer.type === 'mapping' && response?.type === 'mapping' && !response.text?.trim() && result.outcome !== 'revealed'
-            ? playerCipher(it, puzzle.answer.solution, response.map)
-            : it.type === 'mapping' && it.sum && puzzle.answer.type === 'mapping' && response?.type === 'mapping' && result.outcome !== 'revealed'
-              ? playerSum(it, puzzle.answer.solution, response.map)
-              : it.type === 'code-guess'
-                ? guessBoard(puzzle, response)
-                : it.type === 'mines' && puzzle.answer.type === 'mines' && response?.type === 'mines' && result.outcome !== 'revealed'
-                  ? finalField(it, puzzle.answer.mines, response.moves)
-                  : it.type === 'grid-press' && response?.type === 'grid-press' && response.presses.length > 0
-                    ? pressedBoard(it, response.presses)
-                    : it.type === 'grid-rotate' && response?.type === 'grid-rotate' && result.outcome === 'incorrect'
-                      ? turnedBoard(it, response.rotations)
-                      : it.type === 'grid-edges' && response?.type === 'grid-edges' && result.outcome === 'incorrect'
-                        ? drawnLoop(it, response.edges)
-                        : null;
+        : it.type === 'grid-shade' && it.board && puzzle.answer.type === 'grid-shade' && response?.type === 'grid-shade' && result.outcome === 'incorrect'
+          ? markedBoard(it, puzzle.answer.solution, response.cells)
+          : it.type === 'grid-shade' && !it.board && puzzle.answer.type === 'grid-shade' && response?.type === 'grid-shade' && result.outcome !== 'revealed'
+            ? (() => {
+                const sol = puzzle.answer.solution;
+                const mine = response.cells.map((m) => m === 'on');
+                return { kind: 'pixels', rows: it.rows, cols: it.cols, cells: mine, wrong: sol.map((on, i) => (mine[i] !== on ? i : -1)).filter((i) => i >= 0) };
+              })()
+            : it.type === 'mapping' && it.bench && puzzle.answer.type === 'mapping' && response?.type === 'mapping' && !response.text?.trim() && result.outcome !== 'revealed'
+              ? playerCipher(it, puzzle.answer.solution, response.map)
+              : it.type === 'mapping' && it.sum && puzzle.answer.type === 'mapping' && response?.type === 'mapping' && result.outcome !== 'revealed'
+                ? playerSum(it, puzzle.answer.solution, response.map)
+                : it.type === 'code-guess'
+                  ? guessBoard(puzzle, response)
+                  : it.type === 'mines' && puzzle.answer.type === 'mines' && response?.type === 'mines' && result.outcome !== 'revealed'
+                    ? finalField(it, puzzle.answer.mines, response.moves)
+                    : it.type === 'grid-press' && response?.type === 'grid-press' && response.presses.length > 0
+                      ? pressedBoard(it, response.presses)
+                      : it.type === 'grid-rotate' && response?.type === 'grid-rotate' && result.outcome === 'incorrect'
+                        ? turnedBoard(it, response.rotations)
+                        : it.type === 'grid-edges' && response?.type === 'grid-edges' && result.outcome === 'incorrect'
+                          ? drawnLoop(it, response.edges)
+                          : null;
   const wrongCount = yourGrid
     ? yourGrid.kind === 'cipher'
       ? yourGrid.words.flat().filter((c) => c.wrong).length
@@ -925,7 +930,9 @@ function ResultPanel({
                                 ? 'Your pipes'
                                 : yourGrid.kind === 'loop'
                                   ? 'Your lines'
-                                  : 'Your grid'}
+                                  : yourGrid.kind === 'marked'
+                                    ? 'Your board'
+                                    : 'Your grid'}
                 {wrongCount
                   ? yourGrid.kind === 'cipher'
                     ? ' (wrong letters crossed)'

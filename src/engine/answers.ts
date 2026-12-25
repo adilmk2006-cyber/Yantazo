@@ -159,7 +159,9 @@ export function checkResponse(p: Puzzle, r: PlayerResponse): CheckResult {
         return { correct: all, score: open.length ? marked / open.length : 1, detail: `${marked} of ${open.length} people right` };
       }
       const right = a.solution.filter((on, i) => (r.cells[i] === 'on') === on).length;
-      return { correct: right === a.solution.length, score: right / a.solution.length, detail: `${right} of ${a.solution.length} cells right` };
+      const all = right === a.solution.length;
+      // on a board with its own rules most cells are right by accident, so only the whole answer counts
+      return { correct: all, score: it.type === 'grid-shade' && it.board ? Number(all) : right / a.solution.length, detail: `${right} of ${a.solution.length} cells right` };
     }
     case 'grid-entry': {
       if (a.type !== 'grid-entry' || p.interaction.type !== 'grid-entry') return result(false);

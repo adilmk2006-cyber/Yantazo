@@ -150,6 +150,7 @@ export type Visual =
   | BallotsVisual
   | BidsVisual
   | LoopVisual
+  | MarkedVisual
   | RoadsVisual
   | RankingsVisual
   | CodeBoardVisual
@@ -252,6 +253,22 @@ export interface BallotsVisual {
   blocs?: { n: number; rank: number[] }[];
   /** `votes` is null for a name that is not in the round; `out` leaves after it. */
   rounds?: { title: string; votes: (number | null)[]; out: number[]; win?: number }[];
+}
+
+/** A board with shaded cells (12.2 Nurikabe). */
+export interface MarkedVisual {
+  kind: 'marked';
+  rows: number;
+  cols: number;
+  mark: 'shade';
+  /** Numbers in the cells, one entry per cell. */
+  clues?: (number | null)[];
+  /** Marked cells. */
+  on: number[];
+  /** Cells the player marked as not shaded. */
+  off?: number[];
+  /** Cells that differ from the solution. */
+  wrong?: number[];
 }
 
 /** Slitherlink (12.2): numbers, and the edges (numbered as in `grids/slither.ts`) that are drawn or crossed out. */
@@ -904,7 +921,12 @@ export interface GridShadeInteraction {
   people?: { name: string; job: string; clue: string | null }[];
   /** Cells settled from the start (shown and locked). */
   fixed?: ('on' | 'off' | null)[];
+  /** Boards checked by their own rules (12.2); the row and column clues are then empty and unused. */
+  board?: MarkBoard;
 }
+
+/** Nurikabe: one entry per cell, the size of its island; `isle` is what a numbered area is called. */
+export type MarkBoard = { kind: 'islands'; clues: (number | null)[]; isle: string };
 
 /** Fill a grid of symbols (see docs/INTERACTIONS.md). */
 export interface GridEntryInteraction {
