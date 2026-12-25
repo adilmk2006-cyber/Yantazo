@@ -8,7 +8,7 @@ import type { GeneratorDef } from '../../generator';
 import { buildChoices } from '../../generator';
 import type { Puzzle } from '../../types';
 import type { Rng } from '../../rng';
-import { nounPlural, range, reject, withArticle } from '../../util';
+import { counted, nounPlural, range, reject, withArticle } from '../../util';
 import { DAYS } from '../../logic/names';
 import { variant, wording } from '../../wording';
 
@@ -64,7 +64,7 @@ const legs: Template = (rng, d) => {
     rule: `${a}: ${na} × ${la} = ${na * la}; ${b}: ${nb} × ${lb} = ${nb * lb}; total ${total}.`,
     hints: [
       `Imagine every one of them were ${a}. How many ${part} would that give?`,
-      `Each of the ${b} has ${lb - la} more ${part} than one of the ${a}.`,
+      `Each of the ${b} has ${lb - la} more ${lb - la === 1 ? part.slice(0, -1) : part} than one of the ${a}.`,
       `The shortfall is ${total - heads * la} ${part}.`,
     ],
     check: () => {
@@ -375,7 +375,7 @@ const snail: Template = (rng) => {
     ],
     steps: [
       `Each full day-and-night it gains ${up - down} m, except the last day, when it climbs out before slipping.`,
-      `After ${day - 1} full days it is at ${(day - 1) * (up - down)} m.`,
+      `After ${counted(day - 1, 'full day')} it is at ${(day - 1) * (up - down)} m.`,
       `On day ${day} it climbs ${up} m to ${(day - 1) * (up - down) + up} m ≥ ${depth} m and escapes.`,
     ],
     rule: `Escape on day ${day}.`,
@@ -552,8 +552,8 @@ interface NumHidden {
 export const riddleNumeric: GeneratorDef = {
   id: 'riddle.numeric',
   category: 'riddle',
-  // v2: varied titles and prompts (E10). v3: "Two batteries" was "Two batterys", and "an 8 m well" was "a 8 m well".
-  version: 3,
+  // v2: varied titles and prompts (E10). v3: "Two batteries" was "Two batterys", and "an 8 m well" was "a 8 m well". v4: "1 more wheel" and "1 full day" were plurals.
+  version: 4,
   family: 'Numerical teasers',
   description: 'Word problems with classic traps: intervals, doubling, pigeonholes, relative speed and more.',
   weight: 1.2,

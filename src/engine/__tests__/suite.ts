@@ -23,14 +23,6 @@ const COUNTED_THINGS =
   'alarms animals arrangements astronauts bags beds beetles belts bicycles birthdays blocks boats bowls boxes bridges cables candidates cards cars cases cells chickens chimes choices circles climbs clubs codes coins colours columns combinations corners counters crates criminals crosses crossings cubes days deductions departures detectives diamonds differences digits districts documents dominoes doors dots ducks edges emails engines estimates evenings explorers faces families flips floors folds forecasts fragments gaps gears generations goats goblins guards guesses guests hands handshakes hats heads heaps hearts hints holes hours households huts instructions islands jacks jars jumps keys knights ladders lamps lanterns layers legs letters lighthouses lights lines links lockers matchsticks members metres mines minutes motorbikes moves names nights numbers objects pairs panels parcels parts patches paths patients payments persons pieces piles points ports positions possibilities posts pounds pupils queens rankings residents results reversals robots rolls rooms rows runners sailors seconds sectors shapes shots sides skiers socks solutions spaces spades spiders sprinklers squares stacks stars statements stations steps stones stops students symbols taps thieves things tickets tiles tosses totals towers travellers trees triangles tricycles trips units vehicles voters votes ways weeks weighings wheels words years';
 /** "1 dots", "1 more cells", "there are 1". */
 const WRONG_NUMBER = new RegExp(`(?<![\\d.,:/–−+×÷=-] ?)\\b1 (?:(?!and |or |of |in |to )[a-z]+ )?(?:${COUNTED_THINGS.replace(/ /g, '|')})\\b|\\bthere are 1\\b(?! of)`, 'g');
-/** Known number slips in released wording: correcting them changes puzzles, which is the owner's decision (docs/PROGRESS.md). */
-const KNOWN_SLIPS: Record<string, RegExp> = {
-  'riddle.numeric': /^1 (?:more|full) /,
-  'wing.dominoes': /^1 white squares$/,
-  'wing.nonogram': /^1 more cells$/,
-  'wing.gears': /^there are 1$/,
-  'wing.clock': /^1 minutes$/,
-};
 /** Everything the player reads in a puzzle. */
 const shownText = (p: Puzzle) => JSON.stringify([p.title, p.prompt, p.display, p.interaction, p.hints, p.explanation]);
 
@@ -77,8 +69,7 @@ export function runCategorySuite(category: Category) {
             // no misspelt plurals, no wrong "a" and no "1 dots" (a cipher's coded letters are not words)
             if (def.id !== 'wing.cipher') {
               const text = shownText(p);
-              const number = (text.match(WRONG_NUMBER) ?? []).filter((x) => !KNOWN_SLIPS[def.id]?.test(x));
-              expect([...(text.match(WRONG_PLURAL) ?? []), ...(text.match(WRONG_ARTICLE) ?? []), ...number]).toEqual([]);
+              expect([WRONG_PLURAL, WRONG_ARTICLE, WRONG_NUMBER].flatMap((slip) => text.match(slip) ?? [])).toEqual([]);
             }
             keys.add(p.fingerprint.key);
           }

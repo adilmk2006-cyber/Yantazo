@@ -19,7 +19,7 @@ import type { GeneratorDef } from '../../generator';
 import { buildChoices } from '../../generator';
 import type { BoardVisual, Puzzle, Skill } from '../../types';
 import type { Rng } from '../../rng';
-import { reject } from '../../util';
+import { counted, reject } from '../../util';
 import { variant, wording } from '../../wording';
 import type { Board } from '../../curios/dominoes';
 import { bottleneck, cells, components, counts, shaded, squareName, tile } from '../../curios/dominoes';
@@ -60,7 +60,8 @@ function verdictOf(b: Board): Verdict {
 export const wingDominoes: GeneratorDef = {
   id: 'wing.dominoes',
   category: 'curios',
-  version: 1,
+  // v2: "1 white square" was "1 white squares".
+  version: 2,
   family: 'Domino tilings',
   description: 'Can dominoes cover the board? Count the colours — and then look again.',
   weight: 1,
@@ -204,7 +205,7 @@ export const wingDominoes: GeneratorDef = {
     const bnText = cut
       ? cut.length === 1
         ? `${squareName(b, cut[0])} is cut off: none of its neighbours is left, so no domino can cover it.`
-        : `The ${cut.length} squares ${names(cut)} are cut off from the rest, and they hold ${cut.filter((x) => shaded(b!, x)).length} shaded and ${cut.filter((x) => !shaded(b!, x)).length} white squares — so they cannot be covered on their own.`
+        : `The ${cut.length} squares ${names(cut)} are cut off from the rest, and they hold ${cut.filter((x) => shaded(b!, x)).length} shaded and ${counted(cut.filter((x) => !shaded(b!, x)).length, 'white square')} — so they cannot be covered on their own.`
       : bn
         ? `${bn.set.length === 1 ? `The ${shaded(b, bn.set[0]) ? 'shaded' : 'white'} square ${names(bn.set)} touches` : `The ${bn.set.length} ${shaded(b, bn.set[0]) ? 'shaded' : 'white'} squares ${names(bn.set)} touch`} only ${bn.touch.length} square${bn.touch.length === 1 ? '' : 's'} of the other colour${bn.touch.length ? ` (${names(bn.touch)})` : ''}, so at least one of them can never be covered.`
         : '';

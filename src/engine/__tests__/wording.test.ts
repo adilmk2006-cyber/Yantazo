@@ -138,7 +138,7 @@ describe('nouns that are filled in later', () => {
     return null;
   };
 
-  it('twelve families have theirs right since their last version', () => {
+  it('fifteen families have theirs right since their last version', () => {
     expect(find('wing.nonogram', /runs of filled stitches in that line/, [1])).toBeTruthy();
     expect(find('fluid.transform', /swap (?:\w+ and crosses|crosses and \w+) wherever/)).toBeTruthy();
     expect(find('wing.probability', /as if two sixes could never happen together/)).toBeTruthy();
@@ -156,14 +156,18 @@ describe('nouns that are filled in later', () => {
     expect(find('wing.baserate', /the 1 (?:spam email|bag with a forbidden item|faulty part|evening with a real fire|fraudulent payment) it missed/)).toBeTruthy();
     expect(find('game.voting', /has 1 first choice, /)).toBeTruthy();
     expect(find('game.voting', /goes out in round \d with 1 vote\./)).toBeTruthy();
+    expect(find('wing.gears', /there is 1, an odd number/)).toBeTruthy();
+    expect(find('riddle.numeric', /has 1 more wheel than one of the bicycles/)).toBeTruthy();
+    // rare: this seed has the minute hand one minute past the hour
+    expect(buildPuzzle(GENERATORS.find((g) => g.id === 'wing.clock')!, 'cl-2-608', 2).explanation.steps[0]).toContain('The minute hand is 1 minute round');
   });
 
   it('puzzles saved before that are refused, not changed', () => {
     for (const [generator, version] of [
-      ['wing.nonogram', 1],
+      ['wing.nonogram', 2],
       ['fluid.transform', 2],
       ['wing.probability', 1],
-      ['riddle.numeric', 2],
+      ['riddle.numeric', 3],
       ['lateral.scenario', 2],
       ['wing.kakuro', 1],
       ['wing.river', 1],
@@ -172,6 +176,9 @@ describe('nouns that are filled in later', () => {
       ['wing.ladder', 1],
       ['wing.baserate', 1],
       ['game.voting', 1],
+      ['wing.gears', 1],
+      ['wing.dominoes', 1],
+      ['wing.clock', 1],
     ] as const) {
       expect(regeneratePuzzle({ generator, version, difficulty: 2, seed: 'pl-0' }), generator).toBeNull();
       expect(GENERATORS.find((g) => g.id === generator)!.version, generator).toBe(version + 1);

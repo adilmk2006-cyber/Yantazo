@@ -16,7 +16,7 @@ import type { GeneratorDef } from '../../generator';
 import { buildChoices } from '../../generator';
 import type { ClockVisual, Difficulty, Puzzle, Skill } from '../../types';
 import type { Rng } from '../../rng';
-import { reject } from '../../util';
+import { counted, reject } from '../../util';
 import { variant, wording } from '../../wording';
 import {
   clock24,
@@ -98,7 +98,7 @@ function angleMode(rng: Rng, tier: Difficulty): Built {
     unit: '°',
     wrong: wrong.slice(0, 3).map((x) => ({ v: String(x.v), why: x.why })),
     steps: [
-      `The minute hand is ${m} minutes round: ${m} × 6° = ${minuteAt}° from the 12.`,
+      `The minute hand is ${counted(m, 'minute')} round: ${m} × 6° = ${minuteAt}° from the 12.`,
       `The hour hand is past the ${h === 0 ? 12 : h}: ${h % 12} × 30° + ${m} × ½° = ${hourAt}° from the 12.`,
       `They are ${Math.abs(minuteAt - hourAt)}° apart${Math.abs(minuteAt - hourAt) > 180 ? `, so the smaller angle is 360° − ${Math.abs(minuteAt - hourAt)}° = ${angle}°` : ''}.`,
     ],
@@ -340,7 +340,8 @@ interface ClockHidden {
 export const wingClock: GeneratorDef = {
   id: 'wing.clock',
   category: 'curios',
-  version: 1,
+  // v2: "1 minute round" was "1 minutes round".
+  version: 2,
   family: 'Clocks',
   description: 'Hands that meet, mirrors, clocks that gain and flights across time zones — exact to the eleventh of a minute.',
   weight: 1,

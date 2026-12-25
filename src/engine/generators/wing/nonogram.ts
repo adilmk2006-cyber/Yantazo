@@ -13,7 +13,7 @@
 import type { GeneratorDef } from '../../generator';
 import type { Difficulty, GridShadeInteraction, PixelsVisual, Puzzle, Skill } from '../../types';
 import type { Rng } from '../../rng';
-import { nounPlural, reject } from '../../util';
+import { counted, nounPlural, reject } from '../../util';
 import { variant, wording } from '../../wording';
 import { PIXEL_ART } from '../../content/pixelart';
 import { countNonoSolutions, nonoLogicSolve, picClues } from '../../grids/nonogram';
@@ -200,8 +200,8 @@ interface NonoHidden {
 export const wingNonogram: GeneratorDef = {
   id: 'wing.nonogram',
   category: 'grids',
-  // v2: "stitches" was spelt "stitchs". The deck of pictures is unchanged and keeps its own version.
-  version: 2,
+  // v2: "stitches" was spelt "stitchs". v3: "1 more cell" was "1 more cells". The deck of pictures is unchanged and keeps its own version.
+  version: 3,
   family: 'Nonogram',
   description: 'Shade the grid from the row and column numbers to reveal a hidden picture — drawn pictures and generated shapes.',
   weight: 1,
@@ -240,8 +240,8 @@ export const wingNonogram: GeneratorDef = {
       rank: { line: 0, probe: 1 },
       names: { line: 'line steps', probe: 'what-if checks' },
       isSingle: (t) => t === 'line',
-      summarise: (run) => `Then line logic decides ${placedCount(run)} more cells.`,
-      rest: (k) => `Working line by line the same way decides the remaining ${k} cells.`,
+      summarise: (run) => `Then line logic decides ${counted(placedCount(run), 'more cell')}.`,
+      rest: (k) => `Working line by line the same way decides the remaining ${counted(k, 'cell')}.`,
       between: 'line logic',
     });
     const first = logic!.steps[0];

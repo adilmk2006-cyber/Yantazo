@@ -63,7 +63,8 @@ interface GearsHidden {
 export const wingGears: GeneratorDef = {
   id: 'wing.gears',
   category: 'curios',
-  version: 1,
+  // v2: "there is 1, an odd number" was "there are 1".
+  version: 2,
   family: 'Gears and belts',
   description: 'Which way does the last gear turn, how fast — and does the whole thing jam?',
   weight: 1,
@@ -167,7 +168,7 @@ export const wingGears: GeneratorDef = {
             reason:
               o.key === 'jam'
                 ? 'Nothing closes a loop here, so every gear can turn: each one is reached from A along a single path.'
-                : `Count the links that reverse the direction (meshing gears and crossed belts) between A and ${m!.gears[last].name}: there are ${flips}, an ${flips % 2 ? 'odd' : 'even'} number, so ${m!.gears[last].name} turns ${right}.`,
+                : `Count the links that reverse the direction (meshing gears and crossed belts) between A and ${m!.gears[last].name}: there ${flips === 1 ? 'is' : 'are'} ${flips}, an ${flips % 2 ? 'odd' : 'even'} number, so ${m!.gears[last].name} turns ${right}.`,
           })),
         rng,
       );
