@@ -42,7 +42,7 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
-- [fix] The same kind of slip in five more families, approved by the owner on 2026-12-25 (H14) — `riddle.numeric` version 3 ("Two batteries", "Two compasses", and "an 8 m well" for 8, 11 and 18), `lateral.scenario` version 3 ("an 8-hour flight"; the deck of cases keeps its own version, so nobody's order starts again), `wing.kakuro` version 2 ("needs an 8"), `wing.river` version 2 ("An engineer") and `game.matching` version 2 ("an astronaut", "an apprentice").
+- [fix] The same kind of slip in five more families, approved by the owner on 2026-12-25 (aa47651) — `riddle.numeric` version 3 ("Two batteries", "Two compasses", and "an 8 m well" for 8, 11 and 18), `lateral.scenario` version 3 ("an 8-hour flight"; the deck of cases keeps its own version, so nobody's order starts again), `wing.kakuro` version 2 ("needs an 8"), `wing.river` version 2 ("An engineer") and `game.matching` version 2 ("an astronaut", "an apprentice").
   - 5,907 puzzles of these five built before and after: 405 have a corrected word, and nothing else differs but the version and the id.
   - Before the change all families were scanned again for wrong "a/an", plurals and doubled words, 120 seeds per tier. No other family has one. "A 11" in `game.pirates` and `game.nim` is a pirate or heap called A, not an article.
   - The shared sweep now fails on a wrong plural or a wrong "a" in any family, with no exceptions left (`wing.cipher` is skipped: its coded letters are not words).
