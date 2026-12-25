@@ -36,12 +36,19 @@ tests: 250 passed / 1 skipped (13 files, 1 skipped), typecheck: clean, build: ok
 - Phase 9: done on improve/phase-9-features (from improve/phase-8-release) — player features 9.1–9.7 and Checkpoint 9 (report below). Pushed to its own branch; nothing merged to main.
 - Phase 10: done on improve/phase-10-puzzles (from improve/phase-9-features) — seven new puzzle families, 10.1–10.7, a fix for the solving clock, and Checkpoint 10 (report below). Pushed to its own branch; nothing merged to main.
 - Phase 11: finished on improve/phase-11-show-me (from improve/phase-10-puzzles) — 11.1 to 11.4 and Checkpoint 11 done.
-- Phase 12: not started (optional extras).
+- Phase 12: in progress on improve/phase-12-extras (from improve/phase-11-show-me) — 12.1 done; 12.2 (Slitherlink, Nurikabe, Hashi, Star Battle) to do.
 
 ## Baseline (Phase 9)
 Measured on improve/phase-8-release before any change: tests 2982 passed, 2 skipped, 0 failed; typecheck clean; build ok (no warnings); mindvault.html 874,494 bytes (854 KB)
 
 ## Item log (newest first)
+- [done] 12.1 Auctions (ef87d38) — `game.auction`, category `games`
+  - **Questions.** Tier 1: who wins and what they pay, when the winner pays their own bid or the second-highest. Tier 2: what to bid when the second-highest bid is the price, how long to keep a hand up in a rising sale, where such a sale stops, and the winner's gain. Tier 3: what a bid other than your true value did to you, a reserve price, two or three identical items, and one group of bidders in two kinds of sale. Tier 4: averages over every equally likely case: the winner's curse, the cut that cancels it, and what a seller can expect.
+  - **Assumptions.** Every value, rule and tie is printed. Where the winner pays their own bid, the bids are given and only the result is asked, as the brief says. The reasons for wrong bids show a case in pounds where they lose.
+  - **Checks.** `verify()` lists every winner and price and keeps those that fit the rule, tries every whole-pound bid against every best other bid, and gets the averages from "how many are at most x". The independent test plays each sale from the printed text. Hand-worked fixtures for every kind of sale, and `verify()` refuses every wrong option of 13 kinds of question.
+  - **Numbers** (300 attempts per tier): yield 100 / 100 / 99 / 92 %, distinct puzzles 300 / 295 / 298 / 220, structures 12 / 50 / 54 / 18. Full run 4482/4484, 2 skipped, 0 failed.
+  - New `bids` drawing: bars with price marks, laid out as text so it grows with the text size. No new saved data and no new interaction.
+  - Found while reading samples: the reason for one wrong option said a price "is never called" when it was; fixed, and the independent test now covers it.
 - [done] 11.4 Colour-vision palettes (a59778f) — Settings → Accessibility → "Colour palette: Standard, Red-green safe or Blue-yellow safe", set as `data-palette` on `<html>` together with a small sample (right, wrong, highlighted, selected). The colours that mean something (13 accents used for categories, right and wrong; the four puzzle shades; chart lines; text tints; the eight named swatches) moved into one palette block in `tokens.css`, and each palette gives all 38 of them a value. Standard is unchanged. Parchment has its own inks for both safe palettes.
   - The colours were chosen by measuring, not by eye: a search over simulated vision (Machado 2009, complete deficiency) and distance in OKLab. The hardest pair among right, wrong, highlight and selected, before and after: 0.089 → 0.188 for red-green deficiency (green against red became red against amber), 0.030 → 0.171 for blue-yellow (green against cyan). The four shades: 0.090 → 0.171 and 0.035 → 0.168. The seven main categories: 0.021 → 0.090 and 0.025 → 0.090.
   - Tests: every palette defines exactly the same variables; no other stylesheet holds a colour of its own; every accent and tint is at least 4.5:1 on every surface, also with high contrast and on paper; every compared set keeps its distance for the eyes the palette is for, and is further apart than Standard.
